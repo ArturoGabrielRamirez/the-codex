@@ -1,0 +1,138 @@
+# Preguntas abiertas
+
+> Prioridad: **P0** bloquea arquitectura · **P1** bloquea sistemas/contenido · **P2** se puede posponer.
+> Se responden por **rondas**. Al responder: crear `D-xxx` en [decision-log](decision-log.md) y actualizar documentos.
+> "Recomendación" = sugerencia del auditor, no decisión.
+
+## Ronda 1 — Fundamentos (P0)
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-01 | **Plataforma y motor.** ¿PC/web/consola? ¿Motor (web nativo con TypeScript + Canvas/WebGL, Godot, Unity, otro)? | G-02, G-14 | **Web/TypeScript**: el juego enseña HTML/CSS/JS y un motor web permite parsear/ejecutar subconjuntos reales con herramientas existentes; PC (teclado) como plataforma primaria. | ✅ Resuelta → D-013, D-014 |
+| Q-02 | **Realismo del código.** ¿El jugador escribe un subconjunto de **HTML/CSS/JS reales** (válido fuera del juego) o una gramática propia "parecida"? ¿La escalera A–F va por concepto o por mundo? | G-06, C-15 | Subconjunto **real** (todo lo que se escribe en el juego funciona en un navegador). Escalera **por concepto**. | ✅ Resuelta (en principio) → D-009 |
+| Q-03 | **NAVI: ¿LLM real, autorada o híbrida?** | G-10, C-06, R-11 | **Autorada** (pistas y código escritos por diseño, errores deliberados). Opcional futuro: LLM solo para explicar. | ✅ Resuelta → D-006 |
+| Q-04 | **El mundo como documento.** ¿Cada entidad es un nodo de un árbol tipo DOM (tag, `id`, `class`, padre/hijos)? ¿Un documento por sala? ¿World API = DOM real (`document.getElementById`) o API aparte (`world.getObject`)? | G-01, G-07 | **Un documento por sala**; entidades = elementos; el jugador usa **DOM real** (`querySelector`, `addEventListener`) + una extensión mínima `world.*` solo para física/materiales. | ✅ Resuelta (en principio) → D-010 |
+| Q-05 | **El tiempo al editar.** ¿El mundo se pausa al abrir editor/Hacker Mode? | G-03, bosses | **Pausa** al editar; los desafíos de timing se resuelven escribiendo código que se ejecuta **después** (automatización), no tipeando rápido. | ✅ Resuelta → D-007 |
+| Q-06 | **CSS y colisiones.** (A) CSS nunca afecta colisiones; rediseñar Growing Bridge/Alignment/Grid. (B) Entidades `LayoutBound` cuya colisión sigue su caja de layout; el resto (materia) no. (C) Otra. | C-01, R-12 | **(B)**, con `transform` puramente visual (fiel a la web: layout cambia geometría, nunca material). | ✅ Resuelta (en principio) → D-011 |
+| Q-07 | **HTML y lo físico.** ¿Los elementos que crea el jugador existen físicamente (son pisables)? ¿Un `<button>` creado en World 1 "hace algo" sin JS? | C-02 | Los elementos creados aparecen dentro de **contenedores `LayoutBound`** existentes (paneles, andamios) que les dan forma. El `<button>` solo funciona porque el mecanismo **ya tiene** un listener esperando un botón con cierto `id` (se revela al inspeccionar) — en World 3 el jugador escribe ese listener. | ✅ Resuelta → D-008 |
+| Q-08 | **Permisos de la World API.** ¿Qué propiedades son escribibles, en qué rangos, sobre qué objetos, y cuánto cuesta escribir? ¿`destructible` es propiedad o capacidad? | R-01–R-04, G-07 | Matriz por propiedad (lectura/escritura/rango/acceso/costo); jugador y objetivos de quest **sellados**; escribir cuesta **Energy**; alcance = sala actual. `Destructible` es capacidad, no propiedad. | ✅ Resuelta (en principio) → D-012 |
+
+## Ronda 2 — Sistemas (P1)
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-09 | Estructura del mapa: ¿niveles lineales, hub, metroidvania interconectado? | C-16, R-17 | Hub + mundos semi-abiertos con atajos (metroidvania liviano). | ✅ Resuelta → D-008, D-035 |
+| Q-10 | ¿Hay salud, daño, muerte, enemigos, ataque? ¿Qué verbos físicos tiene el jugador (agarrar, empujar, cargar, romper)? ¿Inventario? | C-13, G-04, G-16, G-20 | Muerte con respawn inmediato en checkpoint de sala; sin ataque directo (los enemigos se resuelven hackeando); verbos: agarrar/soltar/empujar contenedores. | ✅ Resuelta → D-015 |
+| Q-11 | Reversión y softlocks: ¿undo universal, reset de sala, snapshots, objetos protegidos? | C-12, R-09 | **Reset de sala** diegético ("restaurar backup") siempre disponible + objetos críticos `Protected`. Sin undo granular. | ✅ Resuelta → D-016 |
+| Q-12 | ¿Hay "puertas de conocimiento" que exigen usar el concepto del mundo para avanzar, o cualquier ruta vale siempre? | C-04, R-10 | Quests **abiertas** en general; las de **Mastery** (fin de cada mundo) exigen el concepto (evaluado por estado verificable que solo ese concepto produce). | ✅ Resuelta → D-017 |
+| Q-13 | ¿NAVI puede actuar en Challenge/Mastery? ¿Hay reembolso si se equivoca? | C-05, C-06 | En Mastery solo pistas, no generación/ejecución. Diagnóstico de errores de NAVI gratis. | ✅ Resuelta → D-036 |
+| Q-14 | Taxonomía de recursos: Tokens vs Energy vs Electricity vs Data. ¿Cuáles se fusionan o renombran? | C-07 | **Tokens** = moneda meta para NAVI (renombrar su "lore" a "ciclos de NAVI" o similar). **Energy** = recurso del jugador para ejecutar código/escribir propiedades. **Electricity** = fenómeno físico. **Data** = flujo en conexiones. | ✅ Resuelta → D-018 |
+| Q-15 | ¿Data/Corruption/Virus/Energy son partículas en la cuadrícula o viven en el grafo de nodos? | C-14 | Viven en el **grafo** (nodos/conexiones); Corruption puede tener manifestación visual en celdas pero no es fluido. | ✅ Resuelta → D-037 |
+| Q-16 | Escala de simulación: ¿píxel a píxel (tipo Noita) o tile/celda grande? ¿Todo el mundo es simulable o solo zonas? | sim, arte | Celdas pequeñas solo en **zonas de simulación** marcadas; resto tiles rígidos. | Parcial → D-038 (medir en spike S1) |
+| Q-17 | Tokens: ¿se compran con dinero real? ¿cap? ¿otros sumideros? ¿se recuperan? | G-09, R-06 | **Nunca con dinero real**. Cap por mundo; sumideros adicionales opcionales (entradas extra del Codex, cosméticos). | ✅ Resuelta → D-039 (sumideros → Q-46) |
+| Q-18 | Ofertas de NULL: ¿mecánica concreta y costo oculto? ¿afectan el final? | G-11 | Ofertas en momentos de frustración; aceptar resuelve pero **NULL toma control** del objeto/zona (ya no es inspeccionable) y suma a un contador que altera el final. | ✅ Resuelta → D-040 (recuperación → Q-44) |
+
+### Derivadas de la ronda 2
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-28 | ¿De dónde sale la Energy? ¿Se regenera sola, en cargadores, ambas? ¿Máximo? | resources, R-21 | Máximo ampliable; regeneración lenta fuera de combate + recarga rápida en cargadores | Parcial → D-019 (ver Q-33, Q-34) |
+| Q-29 | Inventario: ¿capacidad (ilimitada, slots, peso)? ¿categorías? ¿los líquidos requieren contenedor? | player | Slots por categoría; líquidos siempre en contenedor | ✅ Resuelta → D-020 |
+| Q-30 | Muerte: ¿penalidad? ¿checkpoints internos en salas grandes? | player, R-19 | Sin penalidad, solo reubicación; checkpoints en salas grandes | ✅ Resuelta → D-021, reemplazada parcialmente por D-023 |
+| Q-31 | ¿Agregamos **Memory** (cupo de scripts activos) y **Fragmentos de memoria** (coleccionables)? | resources, R-07, R-14 | Sí a ambos | ✅ Resuelta (provisoria) → D-022 |
+| Q-32 | ¿Qué significa "roguelike" acá? (a) solo perder algunos objetos al morir, (b) además ir a buscar tus cosas donde moriste, (c) niveles generados al azar, (d) muerte permanente / empezar de cero | C-18, R-23 | (a)+(b): compatibles con el diseño; (c) y (d) lo rompen | ✅ Resuelta → D-023 |
+| Q-33 | ¿Qué acciones consumen Energy? | C-17 | Probar/editar y cambios CSS/HTML gratis; solo cuestan los cambios físicos vía `world.*` | ✅ Resuelta → D-029 |
+| Q-34 | ¿Los monstruitos reaparecen? ¿Siempre dan Energy? | R-22, G-20 | Reaparecen al restaurar backup o tras mucho tiempo, pero solo dan Energy la primera vez (o cada vez menos) | ✅ Resuelta → D-024 |
+| Q-35 | Al morir, ¿qué se pierde y qué se conserva? (inventario por categoría, Energy, Tokens, herramientas de acceso, Fragmentos) | R-25 | Se conservan Codex, herramientas, Fragmentos y llaves; se pierden consumibles y materiales; Energy vuelve a un valor base | ✅ Resuelta → D-026 |
+| Q-36 | Santuarios: ¿cuántos por mundo? ¿se activan solos o hay que repararlos (p. ej. con el concepto del tramo)? | R-28 | 2–3 por mundo; se activan reparándolos con lo aprendido en el tramo | ✅ Resuelta → D-030 |
+| Q-37 | Generación: ¿qué tan "al azar"? ¿solo orden de salas, o también parámetros dentro de cada puzzle? | R-27 | Ambas, dentro de rangos declarados por cada plantilla | ✅ Resuelta → D-027 |
+| Q-38 | Al repetir un tramo, ¿las quests vuelven a dar Tokens/Energy? | R-26 | Tokens solo la primera vez por partida; en repeticiones, Energy reducida | ✅ Resuelta → D-028 |
+| Q-39 | Duración objetivo por mundo y total (propuesta ~16–23 h) | santuarios | Ver tabla en runs-and-death | ✅ Resuelta → D-031 |
+| Q-40 | ¿Qué usos de Energy entran? (E1–E8, X1–X8) | D-029 | MVP: E1, E2, E3, X1, X2, X3 | ✅ Resuelta → D-032 |
+| Q-41 | ¿Hay depósito en los santuarios? ¿De qué tamaño? | R-31 | Depósito chico (2–3 slots) | ✅ Resuelta → D-033 |
+| Q-42 | ¿Cómo crece el valor base de Energy? (por mundo, por mejoras en santuario, por Mastery) | D-026 | Mejora en santuarios con recursos del tramo + salto al completar cada Mastery | ✅ Resuelta → D-034 |
+| Q-43 | Si volvés a un mundo viejo desde el hub y morís, ¿dónde reaparecés? | R-34 | En el último santuario activado **del mundo en que moriste** | ✅ Resuelta → D-043 |
+| Q-44 | ¿Cómo se recupera una zona tomada por NULL? | R-33, D-040 | Desafío propio: inspeccionar lo que NULL cambió y revertirlo, o purgar con Energy + antivirus; cuesta más que haberla resuelto | ✅ Resuelta → D-042 |
+| Q-45 | Bugs de compilación: ¿qué errores los generan y dónde? | C-19, R-32 | Solo errores de ejecución, en zonas con influencia de NULL, nunca en práctica; sus virus no dan Energy | ✅ Resuelta → D-041 |
+| Q-46 | ¿Qué sumideros de Tokens extra entran? (T4–T9) | D-039 | T4 (memorias de NAVI), T5 (planos), T6 (laboratorio), T7 (pistas de secretos) | ✅ Resuelta → D-044 |
+
+## Ronda 3 — Narrativa y producto (P2)
+
+| ID | Pregunta | Resuelve | Estado |
+|---|---|---|---|
+| Q-19 | ¿Se confirma el origen compartido NAVI/NULL? | navi, null | ✅ Resuelta → D-047 |
+| Q-20 | ¿Quién es el protagonista? ¿Qué causó la fragmentación? ¿Final(es)? | G-15 | ✅ Resuelta → D-046, D-047, D-049 (detalles → Q-48, Q-49, Q-52) |
+| Q-21 | Público objetivo (edad, conocimiento previo), idioma(s) del juego (UI/diálogos; el código siempre en inglés), duración objetivo. | G-14 | ✅ Resuelta → D-060 |
+| Q-22 | ¿Persisten los scripts del jugador entre salas/sesiones? | G-05, R-07 | ✅ Resuelta → D-075 |
+| Q-23 | ¿Qué es Root Access y cuándo se obtiene? | G-12, R-15 | ✅ Resuelta → D-074, D-076 |
+| Q-24 | ¿Qué significan `:hover` y media queries en el mundo? | C-15 | ✅ Resuelta → D-077 |
+| Q-25 | ¿Separamos "Vertical Slice" (prueba de sistemas) y "MVP" (prueba de progresión)? | C-08, C-10 | ✅ Resuelta → D-078, D-081 |
+| Q-26 | ¿Cómo se mide mastery y para qué se usa? | G-13 | ✅ Resuelta → D-083 |
+| Q-27 | Estados de resultado: ¿agregar `SyntaxError` y `Denied`? ¿Qué significa "esperado" en `UnexpectedBehavior`? ¿Niveles de verbosidad del feedback? | R-16 | ✅ Resuelta → D-084 (→ Q-68) |
+
+### Derivadas de la ronda 3
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-47 | El nombre **NAVI** coincide con un personaje compañero muy conocido de otra saga (un hada guía). ¿Lo mantenemos o buscamos variante? | D-045 | Evaluar: riesgo de comparación y posible conflicto de marca; alternativas que mantienen la idea de "navegar/guiar": **NAVA, NAVIS, NEVI, VEIA** | ✅ Resuelta → D-052 |
+| Q-48 | ¿Qué pasó con el Modelo tras el split? ¿Lo fragmentó el split? ¿Es el objetivo final? | story | El split fragmentó al Modelo; sus pedazos son los Fragmentos de memoria; recomponerlo es el final "Equilibrio" | ✅ Resuelta → D-053 |
+| Q-49 | ¿Cómo se conectan mundo real y digital? ¿El jugador vuelve al mundo real? | story, endings | Las computadoras reales murieron por la corrupción digital; según el final, reviven (libres o controladas por NULL) | ✅ Resuelta → D-054 |
+| Q-50 | Niveles donde NAVI retiene a NULL: ¿cuántos y cómo se anuncian? | R-39 | 1–2 por mundo, anunciados por NAVI al entrar, nunca en Mastery | ✅ Resuelta → D-070 |
+| Q-51 | Reglas de la suplantación de NULL | C-20, R-36, R-37 | Las de [null](../01-narrative/null.md#null-se-hace-pasar-por-navi) | ✅ Resuelta → D-055 |
+| Q-52 | ¿Qué factores deciden el final y cuántos finales hay? | endings, R-38 | Los de [endings](../01-narrative/endings.md); uso de NAVI no penaliza | ✅ Resuelta → D-072 |
+| Q-53 | ¿NAVIGATION era el nombre del **Modelo** o solo el de la pareja NAVI + GATION? ¿El final bueno reúne a NAVI y NULL? | story | NAVIGATION = el Modelo; al recomponerlo, NULL recupera su nombre (GATION) en el final Equilibrio | ✅ Resuelta → D-061 |
+| Q-54 | ¿Qué acciones habilitan los Fragmentos de memoria? | D-053 | Restaurar memorias de NAVI, abrir puertas del Modelo, mejoras permanentes chicas; cuántos se juntan decide el final | ✅ Resuelta → D-062 |
+| Q-55 | ¿Qué intensidad de terror tiene el bestiario? | R-42 | Inquietante, no gore; depende de Q-21 | ✅ Resuelta → D-073 |
+| Q-56 | ¿Cuánto se adapta NULL al jugador (aprende tus rutas)? | R-40 | Solo elige variantes validadas, con tope, nunca en Mastery | ✅ Resuelta → D-071 |
+| Q-57 | ¿Qué criaturas y situaciones del bestiario entran al MVP? | bestiary | Zombie, Gólem y Mímico (World 1, conceptos simples) | ✅ Resuelta → D-063 |
+| Q-58 | ¿Cómo consigue el jugador las letras del nombre de NAVI? | D-058 | Una letra por Mastery de W0 a W3; recuerda su nombre al entrar a W4 | ✅ Resuelta → D-069 |
+| Q-59 | ¿Qué hace exactamente la infección del zombie y cómo se cura? | R-45 | Estado temporal: NULL toma un poco de tu código; se cura en santuario, con antídoto o al morir | ✅ Resuelta → D-065 |
+| Q-60 | ¿Cuántas veces se rearman el esqueleto y el zombie, y cómo se los termina para siempre? | R-44 | 3 rearmados; esqueleto: llevarse el cráneo; zombie: terminar su proceso | ✅ Resuelta → D-064 |
+| Q-61 | ¿Naranjoso se llama igual en inglés? | R-46 | Sí: nombre propio, no se traduce (le da identidad) | ✅ Resuelta → D-067 |
+| Q-62 | ¿Qué pasa con NULL cuando NAVI recuerda su nombre? | D-058 | Para explorar más adelante | ⏸️ En ideas (I-02) |
+| Q-63 | ¿Qué es Root Access en definitiva? Opciones A–G en [hacker-mode](../03-systems/hacker-mode.md#root-access) | D-074, R-15 | D + C + B | ✅ Resuelta → D-076 (F → Q-65) |
+| Q-64 | ¿Se pueden pegar recetas del Codex en un Mastery? | R-48 | No: el Mastery evalúa que lo escribas vos | ✅ Resuelta → D-080 |
+| Q-65 | ¿Cuándo y cómo se puede crear tipos nuevos de entidad (Root F)? | D-076 | En la sala laboratorio del hub (T6) después de terminar el juego (sin límites), y una versión limitada en World 4 (combinar capacidades existentes) | ⏸️ En ideas → D-079 (I-01) |
+| Q-66 | ¿El primer prototipo a construir es una vertical slice (una sala completa)? | D-078, C-08, C-10 | Sí: la sala del "Unbreakable Floor" con Naranjoso de invitado | ✅ Resuelta → D-081 (→ Q-67) |
+| Q-67 | ¿Qué 2 pantallas forman la vertical slice? | C-21, D-081 | Final de World 0 + primera sala de World 1 (ver [mvp-and-vertical-slice](../06-production/mvp-and-vertical-slice.md#decisión-d-081)) | ✅ Resuelta → D-082 |
+| Q-68 | ¿Estado propio `Overloaded` cuando el código excede el presupuesto (loop infinito, demasiadas operaciones)? | D-084, R-14 | Sí: es frecuente, se arregla distinto que un `RuntimeError`, y encaja con el "sobrecalentamiento" diegético y el Loop Worm | ✅ Resuelta → D-085 |
+
+## Ronda 4 — Exploits y sistemas pendientes
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-69 | ¿El código puede tocar los **objetivos de una quest** o **al propio jugador**? | R-02, R-03 | No: objetivos y jugador son `Protected` (solo lectura). El jugador se mejora con objetos y progreso, nunca con `setProperty` | ✅ Resuelta → D-086 |
+| Q-70 | ¿Qué límite tienen las **reacciones en cadena** (fuego, explosiones, inundaciones)? | R-08 | Se detienen en los bordes de la sala, pierden fuerza con la distancia y tienen tope de entidades afectadas por segundo | ✅ Resuelta → D-087 |
+| Q-71 | ¿Clonar un elemento (HTML) **duplica lo que tiene adentro**? | R-05, R-21 | Copia estructura y estilo, nunca recursos ni contenido de cofres; clonar cuesta Energy según el tamaño | ✅ Resuelta → D-088 |
+| Q-72 | ¿Qué pasa con la simulación en salas donde **no está el jugador**? | C-11, R-13 | Solo simula la sala actual (y bordes de las vecinas); al salir, la sala se **congela** tal cual y sigue al volver | ✅ Resuelta → D-089 |
+| Q-73 | ¿Todo se puede **inspeccionar** aunque no se pueda modificar? | C-03 | Sí: inspeccionar siempre ([D-005](decision-log.md)); modificar depende de permisos. Lo que requiere una herramienta futura se ve como `???` | ✅ Resuelta → D-090 |
+| Q-74 | ¿El jugador tiene **habilidades de movimiento** (dash, doble salto)? ¿Se pagan con Energy? | R-29 | Habilidades permanentes ganadas por progreso (no por Energy); las salas generadas se validan con el set de habilidades que el jugador tiene en ese punto | ✅ Resuelta → D-091 |
+| Q-75 | ¿Hay **modo asistido** para el plataformeo y otras opciones de accesibilidad? | G-17, R-41 | Sí: dificultad de plataformas separada de la de programación (tiempo más lento, más vida), paleta para daltonismo, tamaño de fuente del editor, desactivar flashes | ✅ Resuelta → D-092 |
+| Q-76 | En la primera sala de World 1 (vertical slice) el jugador solo sabe HTML: ¿la pared se resuelve solo con HTML, materiales y física? | C-10 | Sí: CSS y JS llegan en mundos siguientes; *Unbreakable Floor* pasa a ser una quest de World 3, cuando ya se sabe todo | ✅ Resuelta → D-093 |
+| Q-77 | ¿Los ganchos de retorno (elementos dormidos, puertas del Modelo, secretos) son nodos fijos que aparecen en todas las generaciones? | R-49, D-094 | Sí: varía el camino, no su existencia | ✅ Resuelta → D-095 |
+| Q-78 | ¿Estado del mundo en CSS con `prefers-color-scheme` para la noche y **clases en la raíz** para lo demás? | C-22 | Sí: todo CSS real | ✅ Resuelta → D-097 |
+| Q-79 | ¿`world.spawn` usa material de un contenedor (y sin contenedor, Energy alta con tope)? | R-50 | Sí | ✅ Resuelta → D-098 |
+| Q-80 | ¿Los elementos HTML que crea el jugador heredan la solidez de su contenedor (no son plataformas por sí solos)? | R-51 | Sí, con tope de 40 nodos por sala | ✅ Resuelta → D-100 |
+| Q-81 | ¿Qué features extra de CSS real entran y en qué mundo? | D-097 | Las de [editor-grammar](../05-technical/editor-grammar.md#más-css-real-integrable-al-mundo-propuesta-q-81) | ✅ Resuelta → D-101 |
+| Q-82 | ¿Crear HTML puramente informativo (texto, etiquetas, enlaces, botones que completan un mecanismo) también cuesta? | D-099 | No: solo cuesta lo que existe físicamente (sólido o de material). Cobrar el HTML básico castigaría aprender | ✅ Resuelta → D-102 |
+| Q-83 | ¿Regla de conservación: descomponer devuelve como máximo los materiales usados, nunca Energy ni Tokens? | R-52 | Sí | ✅ Resuelta → D-103 |
+| Q-84 | ¿Cómo recupera Energy un jugador sin Energy para construir lo obligatorio? A: el santuario recarga hasta la base · B: nodos de recarga lenta en algunas salas · C: el validador garantiza costo ≤ base y camino de vuelta al santuario | R-53 | A + C, con B ocasional | ✅ Resuelta → D-104 |
+
+## Vertical slice
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-85 | ¿Te sirven los controles propuestos (teclado + mouse y joystick)? | G-02 | Los de [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles-propuesta-q-85) | Abierta |
+| Q-86 | ¿Te gusta el tono y las líneas de NAVI? | — | Ajustar a tu gusto; son borrador | Abierta |
+| Q-87 | ¿Qué estilo de arte y resolución usa la slice? | Q-16, art-direction | Pixel art con la paleta de [art-direction](../00-overview/art-direction.md); resolución base a definir en el spike S1 | Abierta |
+| Q-88 | ¿La amnesia de NAVI es solo de identidad e historia (sigue sabiendo programar)? | C-23 | Sí | Abierta |
+
+## Equipo
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-89 | ¿Quién toma cada frente (A Mundo / B Código) y quién tiene la última palabra en diseño? | team-plan | Según la experiencia de cada uno; Horacio decide diseño (viene respondiendo las rondas) | ✅ Resuelta → D-105, D-107 |
+| Q-90 | ¿Cuántas horas por semana puede cada uno? | team-plan | Define el calendario real | ✅ Resuelta → D-105 |
+| Q-91 | ¿Alguno dibuja, o usamos packs de arte para la slice? | Q-87 | Packs o placeholders para la slice; arte propio después de validar | ✅ Resuelta → D-105 |
+| Q-92 | ¿Armamos ya el repositorio git (y GitHub privado)? | team-plan | Sí, antes de empezar S0 | ✅ Resuelta → D-106 |
+| Q-93 | ¿Reparto: Arturo frente A (Mundo) + dueño de personajes, lore y arte; Horacio frente B (Código) + última palabra en reglas y pedagogía? | Q-89 | Sí | ✅ Resuelta → D-107 |

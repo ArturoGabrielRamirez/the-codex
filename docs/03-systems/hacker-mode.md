@@ -1,0 +1,61 @@
+# Hacker Mode y niveles de acceso
+
+> Estado: `PROPUESTA` · Fuentes: [00 §11], [03 §9, §10], [05 §8]
+
+Hacker Mode convierte el mundo en un **sistema observable y modificable**. **No es una pantalla de trucos**: es la **interfaz de investigación** que enseña a leer el estado del mundo y construir hipótesis.
+
+El jugador selecciona un objeto y consulta su **ID, propiedades, capacidades, conexiones, scripts y estado**.
+
+## Niveles de acceso
+
+| Nivel | Revela / permite | Mundo en que se desbloquea (inferido) |
+|---|---|---|
+| **Scanner** | Inspección básica: ID, tipo, propiedades básicas y estado. | World 0 |
+| **HTML Access** | Lectura y modificación de estructura: nodos, jerarquía y conexiones. | World 1 |
+| **CSS Override** | Reglas de presentación y layout. | World 2 |
+| **JS Injection** | Lógica, eventos, automatización y llamadas a APIs. | World 3 |
+| **Root Access** | Sistemas protegidos o de alto impacto, con riesgos y límites narrativos; vinculado a NULL. Ver [abajo](#root-access). | `PROPUESTA` ([D-074](../07-audit/decision-log.md)) |
+
+Algunas propiedades no se revelan de entrada: pueden requerir una **herramienta de inspección más avanzada** [03 §10].
+
+## Conexión código ↔ mundo [05 §8]
+
+- Al seleccionar una **línea de código**, resaltar el objeto afectado.
+- Al seleccionar un **objeto**, mostrar las reglas que lo modifican.
+- Al aplicar un cambio, mostrar una **comparación antes/después**.
+- Ofrecer **vistas simplificadas** para evitar sobrecarga cognitiva [03 §12].
+- Incluir **historial de eventos** y mensajes de diagnóstico para evitar resultados opacos [03 §12].
+
+## Root Access
+
+> `FIRME` [D-076](../07-audit/decision-log.md): **B + C + D**, con **F** en algún momento ([Q-65](../07-audit/open-questions.md))
+
+| Parte | Cómo funciona |
+|---|---|
+| **D — Llega con NAVI** | Se desbloquea cuando NAVI recupera su nombre (al entrar a World 4, [D-069](../07-audit/decision-log.md)). Root es trabajo en equipo |
+| **C — `sudo`** | Ventanas cortas y caras (Energy alta + enfriamiento) que ignoran los permisos de **una** propiedad. Por acá se tocan reglas del mundo (gravedad, tiempo de una sala) |
+| **B — El código de NULL** | En el final, Root permite entrar al código de NULL y **depurarlo**: el jefe final es un examen de todo lo aprendido |
+| **F — Crear tipos** | En pausa: guardada en [ideas](../07-audit/ideas.md) (I-01, [D-079](../07-audit/decision-log.md)) |
+
+### Opciones para explorar
+
+| # | Opción | Qué hace | A favor | En contra |
+|---|---|---|---|---|
+| A | **Reglas del mundo** (provisional) | Editar constantes de una sala: gravedad, velocidad del tiempo, viscosidad | Poderoso y vistoso | Riesgo de "modo dios" ([R-15](../07-audit/game-breaking-risks.md#r-15)) |
+| B | **El código de NULL** | Leer y modificar los scripts de NULL: el enfrentamiento final es **depurar a NULL** | Cierre narrativo perfecto; el jefe final es un examen de todo lo aprendido | Solo sirve al final |
+| C | **`sudo` temporal** | Una ventana corta (unos segundos de juego o una sola operación) donde se ignoran los permisos de una propiedad; luego enfriamiento | Fácil de balancear; momento épico | Puede usarse como atajo si es frecuente |
+| D | **NAVI completa** | Cuando NAVI recupera su nombre ([D-069](../07-audit/decision-log.md)), juntos tienen permisos de administrador: Root es un **trabajo en equipo** | Une la historia de NAVI con la progresión | Depende de NAVI, que a veces no está |
+| E | **El generador** | Elegir qué variantes de sala aparecen en el próximo tramo (el mismo poder que usa NULL, [D-071](../07-audit/decision-log.md)) | Pelear con las mismas armas que NULL; muy de roguelike | Abstracto; menos visual |
+| F | **Crear tipos nuevos** | Definir una entidad nueva con sus capacidades (como crear una clase o un componente propio) | Lo más "programador" de todo; creatividad pura | Difícil de implementar y de balancear |
+| G | **Privilegios por partes** | Root no llega de golpe: cada Mastery da un privilegio (gravedad, tiempo, generador, NULL) | Progresión gradual | Ya existen las letras de NAVI como progresión por Mastery |
+
+**Elegido**: D + C + B ([D-076](../07-audit/decision-log.md)); F más adelante.
+
+Cualquier opción respeta: nunca en Mastery, nunca sobre The Codex ni sobre el jugador mismo, siempre con costo, y todo lo que hace es reversible al regenerarse el tramo.
+
+## Pendiente
+
+- **Root Access F**: en pausa, ver [ideas](../07-audit/ideas.md)
+- ¿Alcance de selección? ¿Puedo inspeccionar/modificar un objeto fuera de pantalla, detrás de una pared, en otra sala? — [R-04](../07-audit/game-breaking-risks.md#r-04)
+- ¿Hacker Mode pausa el tiempo? — [Q-05](../07-audit/open-questions.md)
+- ¿Los niveles de acceso son **del jugador** (skills globales) o **del objeto** (cada objeto tiene un nivel de protección)? Probablemente ambos: el jugador tiene un nivel, el objeto requiere un nivel.

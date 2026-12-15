@@ -1,0 +1,99 @@
+# Bestiario de NULL: miedos humanos hechos código
+
+> Estado: `FIRME` como idea ([D-057](../07-audit/decision-log.md), [D-059](../07-audit/decision-log.md)) · Primera versión `FIRME` ([D-063](../07-audit/decision-log.md)) · Resto del catálogo `PROPUESTA`
+
+Público: resoluble desde 15 años, apunta a 20–40 ([D-060](../07-audit/decision-log.md)). Tono: inquietante, terror moderado, sin gore.
+
+NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**. Sus creaciones toman la forma de criaturas del folclore y de situaciones angustiantes, pero **cada una está construida con un concepto de programación**: para vencerla hay que entender ese concepto.
+
+> Regla de diseño: cada criatura es un **arquetipo genérico** del folclore (zombie, fantasma, hidra…), nunca la versión concreta de una película, libro o juego.
+
+## Criaturas
+
+| Criatura | Miedo humano | Concepto de programación | Qué hace | Cómo se vence | Mundo |
+|---|---|---|---|---|---|
+| **Zombie** | Los muertos que vuelven; el contagio | **Código muerto** / procesos zombie (término real) | Te persigue; se levanta de nuevo si nadie lo "termina"; **te puede infectar** | Terminar el proceso que lo mantiene vivo | W1+ |
+| **Esqueleto** | Los huesos que se rearman | **Objeto reconstruido desde sus partes** (un array de huesos) | Al golpearlo se desarma y quedan los huesos en el suelo; cada cierto tiempo **se rearma** y te vuelve a seguir. Solo daña | Llevarte un hueso clave (el cráneo) para que no pueda rearmarse | W1+ |
+| **Fantasma** | Lo invisible que está ahí | `visibility: hidden` / `opacity: 0` | Elemento invisible pero **sólido o dañino**; se ve solo en Hacker Mode | Revelarlo con CSS o esquivarlo usando la inspección | W2 |
+| **Poltergeist** | Objetos que se mueven solos | **Listeners huérfanos** / eventos inesperados | Puertas que se cierran, plataformas que se mueven sin causa visible | Encontrar y quitar el listener que nadie registró | W3 |
+| **Vampiro** | Lo que te chupa la vida | **Fuga de memoria** (memory leak) | Te drena **Energy** o **Memory** mientras está cerca | Liberar las referencias / cerrar lo que dejó abierto | W3 |
+| **Hidra** | Cortás una cabeza y salen dos | **Recursión** sin caso base / fork bomb | Cada golpe la duplica | Agregar el **caso base**: cortar la recursión, no las cabezas | W3 |
+| **Gólem** | La criatura animada por una palabra | Una **propiedad/cadena** que la activa | Bloque gigante que avanza; en la frente tiene escrita una palabra (`"alive"`) | **Borrar o cambiar un carácter** de esa palabra (como en el mito: quitar una letra lo desactiva). Conecta con el tema de los typos | W1–W3 |
+| **Medusa** | Quedar petrificado | `Object.freeze` / estado congelado | Si te mira, **congela** objetos (o te inmoviliza un instante) | Romper la línea de visión, trabajar con copias, "descongelar" | W3 |
+| **Licántropo** | El que cambia al cumplirse algo | **Condicionales** | Inofensivo hasta que se cumple una condición (`if (luz < 10)`); ahí se transforma | Leer su condición y evitar que se cumpla (o aprovecharla) | W3 |
+| **Momia** | Lo antiguo envuelto | **Código legado** / anidamiento excesivo | Criatura envuelta en capas (`div` dentro de `div` dentro de `div`) | **Desenvolver** la estructura: quitar capas hasta el núcleo | W1 |
+| **Doppelgänger** | Tu doble | **Clonación de nodos** / suplantación | Copia exacta de un objeto (o de vos) que hace lo contrario | Inspeccionar el `id`: los dos se ven igual, pero no son lo mismo | W1–W4 |
+| **Sombra** | Algo que te imita | **Arrays / historial** | Repite tus movimientos de hace unos segundos (lee tu historial de inputs) | Usar su retraso: llevarla a una trampa | W3 |
+| **Enjambre** | Insectos, plaga | **Loop que genera bugs** (literalmente "bugs") | Cientos de bichitos que salen de un nodo sin parar | Cortar el loop que los genera, no matarlos uno por uno | W3 |
+| **Minotauro / laberinto** | Perderse sin salida | **Enlaces circulares** / redirecciones infinitas | Pasillos que vuelven al mismo lugar | Leer los `href` y romper el ciclo | W1 |
+| **Mímico** | Lo seguro que no es seguro | Objeto con **`type` falso** | Un cofre o santuario falso que muerde | Inspeccionar antes de tocar | W1+ |
+| **Kraken** | Lo que acecha en lo profundo | **Eventos asíncronos** / timers | Tentáculos que aparecen con retraso desde el agua | Predecir el `setTimeout`: anticipar cuándo sale | W3 |
+
+## Criaturas disfrazadas
+
+> [D-059](../07-audit/decision-log.md): seres que **no dan miedo** a la vista, pero se transforman. Concepto común: **la presentación no es el comportamiento** ([D-004](../07-audit/decision-log.md)). Se ven tiernos (CSS), pero su script dice otra cosa (JS).
+
+| Criatura | A la vista | Qué hace | Concepto | Cómo se vence | Mundo |
+|---|---|---|---|---|---|
+| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te muerde** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero su script dice `bite` | W1+ |
+
+> ⭐ **Naranjoso es uno de los personajes originales del juego.** Es obligatorio y su nombre no se cambia ([D-059](../07-audit/decision-log.md)).
+
+Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si lo tocás (`transform: scale`), una **nube** que llueve ácido cuando estás debajo, una **mascota** que te sigue y le avisa a NULL dónde estás, una **flor** que se abre y dispara.
+
+## Primera versión jugable
+
+> [D-063](../07-audit/decision-log.md)
+
+| Criatura | Se regenera | Daño especial | Notas |
+|---|---|---|---|
+| **Mímico** | No | Mordida al tocarlo | Enseña: **inspeccioná antes de tocar** |
+| **Esqueleto** | Sí, hasta cierto punto | Solo ataque | Se desarma al golpearlo y se rearma cada cierto tiempo |
+| **Zombie** | Sí, hasta cierto punto | **Infección** | Distinto del esqueleto |
+| **Naranjoso** | No | Mordida | Tierna hasta que te ve. Se llama **Naranjoso** también en inglés ([D-067](../07-audit/decision-log.md)) |
+
+### Reglas de los regeneradores ([D-064](../07-audit/decision-log.md))
+
+- Cada individuo se rearma **entre 0 y 3 veces, al azar**: nunca sabés cuántas le quedan.
+- Se los puede terminar antes: esqueleto → **llevarse el cráneo**; zombie → **terminar su proceso**.
+- Solo la **primera muerte** da Energy ([R-44](../07-audit/game-breaking-risks.md#r-44)).
+- Al rearmarse avisan (los huesos tiemblan) para que no sea injusto.
+
+### Infecciones ([D-065](../07-audit/decision-log.md))
+
+| Regla | Detalle |
+|---|---|
+| Tipos | Hay varias. Algunas son **temporales** (se van solas) |
+| Curables | **Todas** se curan de alguna forma: santuario, antídoto u otra cura propia de cada tipo |
+| Mortales | Si **no se tratan, matan**: unas rápido, otras muy lento |
+| Zombie | Efecto base: NULL toma de a ratos un poco de tu código (tus `world.*` cuestan más Energy, o un control falla) |
+| Morir | Reaparecés **sin infección** |
+
+Salvaguardas (decididas, [D-068](../07-audit/decision-log.md)): la infección se ve siempre (ícono + etapa), avisa antes de la etapa mortal, y entre el contagio y la muerte siempre hay **una cura alcanzable** (el santuario anterior o un antídoto en el tramo).
+
+## Situaciones de miedo
+
+| Situación | Miedo humano | Concepto / mecánica |
+|---|---|---|
+| **Oscuridad** | Lo que no se ve | Salas sin luz; Energy para linterna; propiedades que solo se revelan inspeccionando |
+| **Las paredes se cierran** | Claustrofobia | Un contenedor que **se achica** por CSS (`width` bajando): arreglar la regla antes de quedar aplastado (el mundo se pausa al editar, [D-007](../07-audit/decision-log.md)) |
+| **El agua sube** | Ahogarse | Simulación de fluidos + reloj: abrir un desagüe, construir hacia arriba |
+| **Persecución** | Ser perseguido | Un enemigo que no se puede vencer, solo **escapar** usando el entorno |
+| **Te observan** | Ser vigilado | Ojos/cámaras que leen presentación ([D-011](../07-audit/decision-log.md)): cambiar tu color o esconderte detrás de capas (`z-index`) |
+| **Perder el control** | Que tu cuerpo no responda | NULL **invierte o retrasa tus controles** un rato: lo arreglás inspeccionando el "script de input" |
+| **La gravedad se da vuelta** | Realidad rota | NULL cambia reglas físicas de una sala; hay que restaurarlas |
+| **Estar solo** | Aislamiento | Niveles de contención: NAVI no puede ayudar ([D-048](../07-audit/decision-log.md)) |
+| **Una voz conocida que no es** | Lo inquietante (uncanny) | Suplantación de NAVI ([D-050](../07-audit/decision-log.md)) |
+| **Olvidar** | Perder la memoria | NULL **deforma a la vista y por un rato** entradas de The Codex hasta que repares un nodo cercano; nunca las borra ni lo hace en un Mastery ([D-096](../07-audit/decision-log.md)) |
+| **Cuenta regresiva** | Presión de tiempo | Un `setTimeout` visible que hay que cancelar (`clearTimeout`) |
+| **Espejos** | El reflejo que no coincide | Salas espejadas donde la copia tiene una diferencia: encontrarla inspeccionando |
+
+## Cómo NULL elige qué usar
+
+- Por **mundo**: cada criatura aparece cuando el jugador ya tiene el concepto para vencerla (o justo para introducirlo).
+- Por **miedo del jugador** ([D-056](../07-audit/decision-log.md)): si el jugador muere mucho por algo (ahogarse, persecuciones), NULL lo usa algo más, **con tope**, y nunca en un Mastery ([R-40](../07-audit/game-breaking-risks.md#r-40)).
+
+## Pendiente
+
+- Intensidad exacta del terror — [Q-55](../07-audit/open-questions.md)
+- Relación con [viruses](../03-systems/viruses.md): ¿las criaturas son un tipo de virus de NULL o una familia aparte?

@@ -1,0 +1,21 @@
+# THE CODEX
+
+Videojuego educativo 2D (aventura/exploración/plataformas) que enseña HTML, CSS y JavaScript interviniendo un mundo digital con simulación de materiales tipo Noita.
+
+## Estado del proyecto
+
+Fase de **diseño**. Todavía no hay código. Motor decidido: **Rust** (Bevy candidato, D-013), a validar con spikes S0–S3. La documentación en `docs/` es la fuente de verdad; los PDFs en `THE_CODEX_Paquete_Documentacion/` son la fuente original (solo lectura).
+
+## Equipo
+
+Dos personas: **Horacio Gutierrez** (diseño y programación) y **Arturo Gabriel Ramirez** (programación). Al planificar implementación, separar el trabajo en frentes paralelos con contratos compartidos: ver [docs/06-production/team-plan.md](docs/06-production/team-plan.md).
+
+## Reglas de trabajo
+
+- Empezar por [docs/README.md](docs/README.md) (índice, leyenda de estados, convenciones).
+- Documentos en español; identificadores técnicos en inglés.
+- Toda afirmación trazable: citar fuente `[00 §7]` o decisión `D-xxx`.
+- No inventar reglas como si fueran firmes: lo nuevo entra como `PROPUESTA` o como pregunta `Q-xx` en `docs/07-audit/open-questions.md`.
+- Al resolver una pregunta: registrar `D-xxx` en `docs/07-audit/decision-log.md`, actualizar documentos afectados y marcar `C/R/G` como resueltos.
+- Al proponer mecánicas nuevas, revisarlas contra `docs/07-audit/game-breaking-risks.md`.
+- Principio técnico firme (D-004): HTML = estructura, CSS = presentación/layout, JS = comportamiento vía API; la física/material solo cambia por simulación o World API.

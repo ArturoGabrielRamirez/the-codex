@@ -1,0 +1,56 @@
+# Finales
+
+> Estado: `FIRME` que hay varios ([D-049](../07-audit/decision-log.md)) · Factores y finales concretos `PROPUESTA` ([Q-52](../07-audit/open-questions.md))
+
+## Factores que deciden el final
+
+| Factor | Qué mide | Ya existe en el diseño |
+|---|---|---|
+| **Confianza en NULL** | Medidor de corrupción: ofertas aceptadas, zonas no recuperadas, marca residual de las recuperadas | ✅ [D-040](../07-audit/decision-log.md), [D-042](../07-audit/decision-log.md) |
+| **Progreso** | Mundos completados, Mastery superados | ✅ |
+| **Dominio de conceptos** | Lo aprendido al terminar (estado, no camino) | ✅ [D-083](../07-audit/decision-log.md) |
+| Memorias de NAVI restauradas | Cuánto del pasado de NAVI/NULL se conoce (Tokens, T4) | ✅ [D-044](../07-audit/decision-log.md) — propuesta |
+| Elementos dormidos despertados / Fragmentos | Exploración y backtracking | ✅ [D-008](../07-audit/decision-log.md) — propuesta |
+| Veces que NULL te engañó haciéndose pasar por NAVI | Criterio para verificar fuentes | ✅ [D-050](../07-audit/decision-log.md) — propuesta |
+| ~~Uso de NAVI~~ | Descartado: pedir ayuda no pesa en el final ([R-38](../07-audit/game-breaking-risks.md#r-38), [D-083](../07-audit/decision-log.md)) | ❌ |
+
+## Regreso al mundo real ([D-054](../07-audit/decision-log.md))
+
+Todo final termina con el programador **volviendo a su mundo físico**:
+
+- **Bien**: las computadoras **vuelven a funcionar**; la humanidad recupera computadoras e internet.
+- **Mal** (NULL con el control): vuelve **triste**; los humanos **siguen en agonía**.
+
+## Finales semilla (propuesta)
+
+| Final | Condición aproximada | Qué pasa |
+|---|---|---|
+| **Equilibrio** | Corrupción baja + Fragmentos suficientes + memorias de NAVI | El Modelo **se recompone**: NAVIGATION vuelve a existir y NULL **recupera su nombre, GATION** ([D-061](../07-audit/decision-log.md)). Las computadoras reales funcionan |
+| **Autonomía** | Corrupción baja, pocas memorias | NULL es derrotado; NAVI reconoce al jugador como creador; el mundo funciona, pero sin el Modelo: queda en manos humanas |
+| **Optimización** | Corrupción alta | NULL gana. El programador vuelve triste; las computadoras siguen muertas (o funcionan solo para NULL) y los humanos siguen en agonía |
+| **Secreto** | Todos los Fragmentos + todas las memorias | Revela qué es realmente el Modelo y por qué el jugador es el último usuario |
+
+## Subfinales
+
+> [D-072](../07-audit/decision-log.md): la **categoría** la decide el mérito; el **subfinal** varía según lo que hiciste, con algo de azar.
+
+El epílogo se arma con piezas, como una run de roguelike:
+
+| Pieza | Depende de | Ejemplos |
+|---|---|---|
+| **Escena del regreso** | Categoría + azar | En Equilibrio: el programador ve prenderse una pantalla, luego una ciudad entera, o un chico conectándose por primera vez |
+| **Mundos restaurados** | Qué mundos dejaste sin corrupción | Viñetas de cada mundo: limpio y vivo, o todavía marcado por NULL |
+| **Criaturas** | Qué criaturas dejaste vivas o "convertiste" | Naranjoso aparece en el epílogo (tierno o mordiendo, según cómo terminó tu relación con ellos) |
+| **NAVI** | Memorias restauradas | Qué le dice al despedirse; si te pide volver |
+| **NULL / GATION** | Ofertas aceptadas, veces que te engañó | Su última frase: rencor, respeto o agradecimiento |
+| **Mundo real** | Categoría | Computadoras vivas, a medias o muertas |
+| **Detalle secreto** | Azar + Fragmentos | Un plano extra o una línea oculta distinta en cada partida |
+
+Así dos jugadores con el mismo final ven epílogos distintos, y repetir el juego da algo nuevo. El azar **nunca** cambia la categoría: un final malo no puede salir bueno por suerte ([R-47](../07-audit/game-breaking-risks.md#r-47)).
+
+## Reglas
+
+- Se puede **terminar el juego sin todos los Fragmentos**; tenerlos todos da el mejor resultado ([D-062](../07-audit/decision-log.md)).
+
+- Pedir ayuda a NAVI **no debe castigarse** en el final (contradiría [D-002](../07-audit/decision-log.md) y el tema "usar IA no es malo"). Lo que pesa es **confiar en NULL**, no usar asistencia.
+- El jugador debe poder **intuir** qué decisiones importan (NAVI comenta la corrupción) sin ver números.

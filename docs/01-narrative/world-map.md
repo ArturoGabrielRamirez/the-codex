@@ -1,0 +1,78 @@
+# Mapa del mundo y "el mundo como documento"
+
+> Estado: `PROPUESTA` — pendiente de confirmar ([Q-04](../07-audit/open-questions.md), [Q-09](../07-audit/open-questions.md)) · Base: [D-008](../07-audit/decision-log.md)
+
+## Idea central: el jugador nunca "ve un documento"
+
+El jugador ve siempre un **mundo 2D de pixel art**: plataformas, ruinas, agua, máquinas. El "documento" es la **estructura oculta** debajo de ese mundo, igual que una página web real tiene código detrás de lo que se ve.
+
+Analogía directa: **Hacker Mode es el "Inspeccionar elemento" del navegador**, pero dentro del juego. Lo apretás y el mismo escenario se superpone con nodos, líneas de conexión y etiquetas (paleta menta/violeta/magenta de [art-direction](../00-overview/art-direction.md)).
+
+```
+ VISTA NORMAL                         HACKER MODE (misma sala)
+ ┌─────────────────────────────┐      ┌─────────────────────────────┐
+ │      ▓▓▓▓      ░░ cartel    │      │  <section#atrio>            │
+ │  ☺   ▓▓▓▓  ═══════   ▓▓▓    │  ─►  │   ├─ <div.wall#STONE_042>   │
+ │ ▀▀▀▀▀▀▀▀▀▀     ▀▀▀▀▀▀▀▀▀    │      │   ├─ <div.bridge> ←width?   │
+ └─────────────────────────────┘      │   ├─ <p.sign> "…"           │
+                                      │   └─ <a href="#cripta"> ──► │
+                                      └─────────────────────────────┘
+```
+
+## Escalas: sitio, página, elemento
+
+| Escala del juego | Equivalente web | Qué ve el jugador |
+|---|---|---|
+| **El mundo completo** | Un **sitio web** | El mapa general |
+| **Una región** (World 1, 2…) | Una sección del sitio | Una zona del mapa con su estética |
+| **Una sala** | Una **página / documento** (`<body>` propio) | Una pantalla o cámara del plataformero |
+| **Un objeto** | Un **elemento** (`<div>`, `<button>`…) | Una plataforma, puerta, cartel, máquina |
+| **Una conexión entre salas** | Un **enlace** (`<a href>`) | Una puerta, pasaje o portal |
+
+## El mapa que se desbloquea = el mapa del sitio que se reconstruye
+
+El mundo está fragmentado: muchos **enlaces están rotos**. El mapa del juego es literalmente el **mapa del sitio** (sitemap):
+
+- Una sala **sin descubrir** no aparece en el mapa.
+- Una sala **descubierta pero desconectada** aparece en gris, con el enlace roto marcado (esto es la quest *Broken Connection*).
+- Reparar un `<a>` conecta dos salas y las une en el mapa: el mapa crece **porque el jugador reconstruye el mundo**, no solo porque camina.
+- Al volver con herramientas nuevas ([D-008](../07-audit/decision-log.md)), el mapa marca salas con **elementos dormidos** ya legibles (por ejemplo, un ícono de "algo cambió acá" después de aprender CSS).
+
+```
+  MAPA (sitemap)
+  [Despertar]──[Atrio]──[Puente]   [Cripta]   ← "Cripta" descubierta pero sin enlace
+                  │                    ┆
+               [Archivo]           (link roto)
+```
+
+## Hub y viaje
+
+[D-035](../07-audit/decision-log.md): el **hub** es el nodo raíz del sitio, donde vive NAVI.
+
+```
+                 [HUB — NAVI]
+          ┌──────────┼──────────┐
+   [W1: Santuario 1] [W2: Santuario 1] [W3: Santuario 1] ...   ← únicos destinos de viaje
+          │
+   tramo ── S2 ── tramo ── S3 ── ...                           ← hay que recorrerlo
+```
+
+- Desde el hub solo se viaja al **primer santuario** de cada mundo desbloqueado (y de vuelta).
+- Para llegar más adentro de un mundo hay que **recorrerlo**: llegar a un lugar tiene que costar.
+- Volver a un mundo viejo para despertar elementos dormidos implica recorrer sus tramos (regenerados) desde el santuario 1.
+
+## Generación por run
+
+Con [D-023](../07-audit/decision-log.md) las salas de cada tramo se generan a partir de plantillas, respetando el orden de mundos. El mapa (sitemap) se arma de nuevo en cada tramo regenerado; los santuarios y las salas de Mastery quedan fijos. Ver [runs-and-death](../03-systems/runs-and-death.md).
+
+## Ventajas para el código
+
+- Cada sala se puede cargar y guardar como un archivo (`room_atrio.html` + `.css` + `.js` + datos de materiales), lo que resuelve en parte el guardado ([G-05](../07-audit/gaps.md#g-05)).
+- El alcance de los selectores y de la World API es **la sala actual**, de forma natural (mitiga [R-04](../07-audit/game-breaking-risks.md#r-04)).
+- La simulación de materiales se activa por sala (ver [C-11](../07-audit/contradictions.md#c-11)).
+
+## Pendiente
+
+- ¿Las salas son pantallas fijas, o salas grandes con cámara que sigue al jugador?
+- ¿Hay un **hub** central desde donde se accede a cada región?
+- ¿Las regiones (mundos) tienen límites duros (no se entra a World 2 sin terminar World 1) o se pueden explorar antes con capacidades limitadas?

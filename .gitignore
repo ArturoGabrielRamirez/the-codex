@@ -1,0 +1,22 @@
+# Rust / Cargo
+/target/
+**/target/
+*.pdb
+
+# Editores y sistema
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Configuración local de Claude Code (puede tener permisos personales)
+.claude/settings.local.json
+
+# Copia comprimida de los PDFs originales (los PDFs ya están en THE_CODEX_Paquete_Documentacion/)
+THE_CODEX_Paquete_Documentacion.zip
+
+# Secretos
+.env
+.env.*

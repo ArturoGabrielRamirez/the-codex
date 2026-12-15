@@ -1,0 +1,119 @@
+# THE CODEX — Documentación de diseño
+
+Fuente de verdad del diseño del juego. Todo lo que el código implemente debe poder rastrearse a un documento de esta carpeta.
+
+## Cómo está organizada
+
+| Carpeta | Contenido | Para qué sirve al programar |
+|---|---|---|
+| [00-overview](00-overview/) | Visión, pilares, bucle principal, glosario, dirección visual | Vocabulario común y criterios de decisión |
+| [01-narrative](01-narrative/) | Premisa, estructura de mundos, NAVI, NULL, jefes, tono | Contenido narrativo, diálogos, progresión |
+| [02-pedagogy](02-pedagogy/) | Filosofía, ciclo de quest, currículo HTML/CSS/JS, evaluación, The Codex | Qué se enseña, en qué orden, cómo se verifica |
+| [03-systems](03-systems/) | Interacción universal, modelo de entidad, simulación, Hacker Mode, Tokens | Reglas del motor (sistemas de juego) |
+| [04-content](04-content/) | Catálogo de quests y quests desarrolladas | Diseño de niveles y misiones |
+| [05-technical](05-technical/) | Arquitectura, World API, runtime, editor | Implementación |
+| [06-production](06-production/) | MVP, vertical slice, roadmap, métricas | Planificación |
+| [07-audit](07-audit/) | Contradicciones, riesgos que rompen el juego, huecos, preguntas abiertas, registro de decisiones | Qué falta decidir antes de construir |
+
+## Leyenda de estados
+
+Cada documento (y a veces cada sección) indica su estado:
+
+- **`FIRME`** — principio definido en la fuente o decisión tomada y registrada en el [decision log](07-audit/decision-log.md). No se cambia sin registrar una nueva decisión.
+- **`PROPUESTA`** — idea de diseño ya explorada, pero que es semilla de contenido, no cerrada.
+- **`PENDIENTE`** — decisión abierta. Debe tener una pregunta asociada en [open-questions](07-audit/open-questions.md).
+
+## Referencias cruzadas
+
+- **Fuentes**: `[00 §7]` = PDF `00_THE_CODEX_Documento_Maestro.pdf`, sección 7. Los PDFs originales están en `THE_CODEX_Paquete_Documentacion/`.
+
+  | Código | PDF |
+  |---|---|
+  | `00` | Documento Maestro (volumen general) |
+  | `01` | Visión y Narrativa |
+  | `02` | Diseño Pedagógico |
+  | `03` | Simulación y Hacking |
+  | `04` | NAVI, NULL y Tokens |
+  | `05` | Arquitectura y MVP |
+
+- **Auditoría**: `C-xx` contradicción · `R-xx` riesgo que rompe el juego · `G-xx` hueco (sistema no definido) · `Q-xx` pregunta abierta · `D-xxx` decisión tomada. Ver [07-audit](07-audit/README.md).
+
+## Convenciones
+
+- Documentos en español; **identificadores técnicos en inglés** (`Renderable`, `setProperty`, `STONE_WALL_042`) tal como irán al código.
+- Nombres propios del juego en inglés tal como aparecen en la fuente (`World 1 — HTML: The Structure`, `Missing Button`).
+- Un tema = un archivo. Si un archivo pasa de ~300 líneas, dividirlo.
+- Cuando se responde una pregunta `Q-xx`: registrar `D-xxx` en el decision log, actualizar el documento afectado (cambiar estado) y marcar la pregunta como resuelta.
+
+## Índice completo
+
+### 00 — Overview
+- [vision.md](00-overview/vision.md) — Visión, fantasía del jugador, pilares, frase de diseño
+- [core-loop.md](00-overview/core-loop.md) — Bucle principal de juego
+- [art-direction.md](00-overview/art-direction.md) — Dirección visual
+- [glossary.md](00-overview/glossary.md) — Glosario canónico
+
+### 01 — Narrativa
+- [premise-and-world.md](01-narrative/premise-and-world.md) — Premisa y estado del mundo
+- [story.md](01-narrative/story.md) — Protagonista, el Modelo, NAVI y NULL
+- [endings.md](01-narrative/endings.md) — Finales múltiples
+- [bestiary.md](01-narrative/bestiary.md) — Bestiario de NULL: miedos humanos hechos código
+- [world-structure.md](01-narrative/world-structure.md) — World 0–4 y arcos
+- [world-map.md](01-narrative/world-map.md) — Mapa del mundo como sitio web reconstruible
+- [navi.md](01-narrative/navi.md) — NAVI
+- [null.md](01-narrative/null.md) — NULL
+- [bosses.md](01-narrative/bosses.md) — Jefes
+- [themes-and-tone.md](01-narrative/themes-and-tone.md) — Temas, tono, experiencia emocional
+
+### 02 — Pedagogía
+- [philosophy.md](02-pedagogy/philosophy.md) — Filosofía y escalera de interacción con código
+- [quest-cycle.md](02-pedagogy/quest-cycle.md) — Ciclo de quest
+- [curriculum-html.md](02-pedagogy/curriculum-html.md)
+- [curriculum-css.md](02-pedagogy/curriculum-css.md)
+- [curriculum-js.md](02-pedagogy/curriculum-js.md)
+- [challenges-and-evaluation.md](02-pedagogy/challenges-and-evaluation.md) — Tipos de desafío, evaluación, mastery
+- [codex.md](02-pedagogy/codex.md) — The Codex (memoria de aprendizaje)
+
+### 03 — Sistemas
+- [universal-interaction.md](03-systems/universal-interaction.md) — Interacción universal y estados de resultado
+- [entity-model.md](03-systems/entity-model.md) — Entidades, propiedades, capacidades, componentes
+- [simulation-and-materials.md](03-systems/simulation-and-materials.md) — Simulación física/digital y materiales
+- [materials-matrix.md](03-systems/materials-matrix.md) — Tabla de materiales, unidades e interacciones (borrador)
+- [css-world-effects.md](03-systems/css-world-effects.md) — Qué puede afectar CSS en el mundo
+- [property-permissions.md](03-systems/property-permissions.md) — Qué se puede cambiar por código
+- [player.md](03-systems/player.md) — Vida, verbos, patadita, inventario
+- [resources.md](03-systems/resources.md) — Tokens, Energy, Electricity, Data y conversiones
+- [recovery.md](03-systems/recovery.md) — Restaurar backup y objetos protegidos
+- [runs-and-death.md](03-systems/runs-and-death.md) — Estructura roguelite, santuarios y generación
+- [viruses.md](03-systems/viruses.md) — Virus físicos y de red
+- [hacker-mode.md](03-systems/hacker-mode.md) — Hacker Mode y niveles de acceso
+- [tokens-and-assistance.md](03-systems/tokens-and-assistance.md) — Economía de Tokens y asistencia de NAVI
+
+### 04 — Contenido
+- [quest-catalog.md](04-content/quest-catalog.md) — Catálogo de quests semilla
+- [level-design.md](04-content/level-design.md) — Reglas de diseño de niveles (N-1 a N-3)
+- [quests/unbreakable-floor.md](04-content/quests/unbreakable-floor.md) — Quest desarrollada
+
+### 05 — Técnico
+- [engine-evaluation.md](05-technical/engine-evaluation.md) — Evaluación de motor (Rust y alternativas)
+- [architecture.md](05-technical/architecture.md) — Capas y flujo de ejecución
+- [world-api.md](05-technical/world-api.md) — API del mundo expuesta a JavaScript
+- [editor-grammar.md](05-technical/editor-grammar.md) — Gramática del editor por mundo (borrador)
+- [runtime-security.md](05-technical/runtime-security.md) — Sandbox y límites
+- [editor.md](05-technical/editor.md) — Editor y experiencia de autoría
+
+### 06 — Producción
+- [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md)
+- [vertical-slice-spec.md](06-production/vertical-slice-spec.md) — Especificación de la vertical slice (2 pantallas)
+- [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo (dos frentes en paralelo)
+- [prototype-roadmap.md](06-production/prototype-roadmap.md)
+- [validation-metrics.md](06-production/validation-metrics.md)
+
+### 07 — Auditoría
+- [README.md](07-audit/README.md) — Cómo funciona la auditoría
+- [contradictions.md](07-audit/contradictions.md)
+- [game-breaking-risks.md](07-audit/game-breaking-risks.md)
+- [gaps.md](07-audit/gaps.md)
+- [open-questions.md](07-audit/open-questions.md)
+- [decision-log.md](07-audit/decision-log.md)
+- [ideas.md](07-audit/ideas.md) — Ideas guardadas para re-explorar
