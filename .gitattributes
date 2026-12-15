@@ -1,0 +1,14 @@
+# Texto: se guarda con LF en el repositorio
+* text=auto
+*.md text eol=lf
+*.rs text eol=lf
+*.toml text eol=lf
+
+# Binarios: nunca convertir finales de línea
+*.pdf binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.ttf binary
