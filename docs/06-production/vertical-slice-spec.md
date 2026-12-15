@@ -182,4 +182,4 @@ CSS, JavaScript del jugador, generación procedural, hub, NULL (aparece solo com
 - Controles — [Q-85](../07-audit/open-questions.md)
 - Diálogos y tono de NAVI — [Q-86](../07-audit/open-questions.md)
 - Arte: estilo y resolución para la slice — [Q-87](../07-audit/open-questions.md) (referencias: las da **Arturo**), [Q-16](../07-audit/open-questions.md)
-- NAVI "sabe mucho más" vs. amnesia — [Q-88](../07-audit/open-questions.md)
+- ✅ Amnesia de NAVI: solo de identidad — [D-108](../07-audit/decision-log.md)

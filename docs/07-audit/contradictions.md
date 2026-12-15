@@ -174,7 +174,7 @@
 - **Resolución sugerida**: tamaño de sala → `@media (max-width)`; noche → `@media (prefers-color-scheme: dark)`; otros estados → **clases** que el juego pone en la raíz (`.low-energy .puente { … }`). Todo es CSS real. → [Q-78](open-questions.md), [editor-grammar](../05-technical/editor-grammar.md#estado-del-mundo-en-css-sin-inventar-sintaxis)
 
 <a id="c-23"></a>
-## C-23 🟡 NAVI "sabe mucho más que el jugador" vs. NAVI con amnesia
+## C-23 ✅ Resuelta → [D-108](decision-log.md). Texto original: 🟡 NAVI "sabe mucho más que el jugador" vs. NAVI con amnesia
 
 - **A** [04 §3] / [navi](../01-narrative/navi.md#arco): al inicio NAVI sabe mucho más que el jugador.
 - **B** [D-058](decision-log.md): NAVI no recuerda ni su nombre.

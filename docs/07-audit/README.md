@@ -28,9 +28,9 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 
 | Tipo | Total | Abiertos (incluye parciales y borradores) |
 |---|---|---|
-| Contradicciones | 23 | 2 |
+| Contradicciones | 23 | 1 |
 | Riesgos | 53 | 3 |
 | Huecos | 20 | 10 |
-| Preguntas | 93 | 4 (+ 2 en ideas, Q-16 parcial) |
-| Decisiones | 107 | — |
+| Preguntas | 93 | 3 (+ 2 en ideas, Q-16 parcial) |
+| Decisiones | 108 | — |
 | Ideas guardadas | 4 | — |

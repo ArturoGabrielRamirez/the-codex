@@ -6,7 +6,8 @@
 
 > `FIRME` ([D-058](../07-audit/decision-log.md), [D-069](../07-audit/decision-log.md))
 
-- Al principio **no sabe su nombre**: la corrupción le borró la memoria. Se presenta como **una IA con un problema** y le pide al programador que entre a su mundo a ayudarla.
+- Al principio **no sabe su nombre**: la corrupción le borró la memoria.
+- La amnesia es de **identidad e historia**, no técnica ([D-108](../07-audit/decision-log.md)): olvidó quién es, qué pasó con NULL y el Modelo, pero **sigue sabiendo cómo funciona el mundo y el código**. Puede enseñar desde el principio, pero no puede explicar por qué todo está roto. Se presenta como **una IA con un problema** y le pide al programador que entre a su mundo a ayudarla.
 - El jugador le **consigue las letras** de su nombre de a poco hasta que recuerda: **NAVI**.
 - En la interfaz su nombre se ve como `_ _ _ _` y se completa: `N _ _ _` → `N A _ _` → … → `NAVI`.
 
@@ -40,7 +41,7 @@ Curiosa, amistosa, ingeniosa y ocasionalmente sarcástica.
 
 ## Arco
 
-- **Al inicio**: señal fragmentada (World 0); sabe mucho más que el jugador.
+- **Al inicio**: señal fragmentada (World 0); sabe mucho más que el jugador sobre **cómo funciona** el mundo, pero no recuerda **quién es** ([D-108](../07-audit/decision-log.md)).
 - **Con el tiempo**: aprende a confiar en el criterio del jugador y reconoce que no siempre tiene la respuesta correcta.
 - **Al final**: compañera que reconoce la capacidad del jugador para decidir.
 - **Duda interna** (si se adopta el origen compartido): se pregunta si está enseñando a pensar o, sin darse cuenta, generando dependencia.

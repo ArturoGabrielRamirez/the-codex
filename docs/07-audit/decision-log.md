@@ -659,3 +659,9 @@
 - Responde: Q-93 (cierra Q-89)
 - Decisión: **Arturo Gabriel Ramirez** toma el **frente A — Mundo** (jugador, simulación, materiales, criaturas) y es dueño de **personajes, lore y arte**. **Horacio Gutierrez** toma el **frente B — Código** (Hacker Mode, editor, HTML → mundo, feedback, NAVI como sistema) y tiene la **última palabra en reglas y pedagogía**. Historia y personajes se deciden juntos; en desacuerdo, Arturo decide personajes y lore, Horacio reglas y pedagogía.
 - Documentos: [team-plan](../06-production/team-plan.md)
+
+## D-108 — La amnesia de NAVI es de identidad, no técnica
+- Fecha: 2026-12-15
+- Responde: Q-88 (resuelve C-23)
+- Decisión: NAVI **olvidó quién es y qué pasó** (su nombre, NULL, el Modelo, el split), pero **sigue sabiendo cómo funciona el mundo y el código**. Por eso puede enseñar desde el principio, aunque no pueda explicar por qué el mundo está roto.
+- Documentos: [navi](../01-narrative/navi.md#amnesia-y-nombre)
