@@ -1,0 +1,12 @@
+[package]
+name = "codex_game"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+bevy.workspace = true
+codex_core.workspace = true
+codex_world.workspace = true
+codex_hack.workspace = true
