@@ -104,3 +104,5 @@ Salvaguardas (decididas, [D-068](../07-audit/decision-log.md)): la infección se
 Solo las criaturas que exponen un comportamiento reparable admiten esta ruta. La colaboración se limita a la sala y a acciones autorizadas. No sigue al jugador, no completa un Mastery ni permite cobrar por reparar y derrotar al mismo individuo (R-55). El recuerdo de la decisión puede aparecer en el epílogo; la criatura activa no persiste al regenerar el tramo.
 
 `PROPUESTA` para Naranjoso: en W1 se descubre la diferencia entre su clase y su mordida. En W2 se aprende a evitar su mirada. En W3 se interpreta su respuesta al ver al jugador. Como alternativa a la hipótesis del guía, en W4 podría recuperar una antigua tarea de transporte de datos. La slice muestra solo W1.
+
+`PROPUESTA` para [The Way Home](../04-content/quests/the-way-home.md): comparar cómo responde NULL al eliminar mediante una corriente, devolver la reacción de guía o evadir por cobertura. Solo la salida consolidada aporta evidencia según las [reglas de observación](null.md#observaciones-del-archivo). No se aplica a la primera compuerta ni decide el destino definitivo de Naranjoso.

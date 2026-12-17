@@ -15,7 +15,7 @@ Analogía directa: **Hacker Mode es el "Inspeccionar elemento" del navegador**, 
  │  ☺   ▓▓▓▓  ═══════   ▓▓▓    │  ─►  │   ├─ <div.wall#STONE_042>   │
  │ ▀▀▀▀▀▀▀▀▀▀     ▀▀▀▀▀▀▀▀▀    │      │   ├─ <div.bridge> ←width?   │
  └─────────────────────────────┘      │   ├─ <p.sign> "…"           │
-                                      │   └─ <a href="#cripta"> ──► │
+                                      │   └─ <a href="crypt.html"> ──► │
                                       └─────────────────────────────┘
 ```
 
@@ -44,6 +44,20 @@ El mundo está fragmentado: muchos **enlaces están rotos**. El mapa del juego e
                   │                    ┆
                [Archivo]           (link roto)
 ```
+
+## Archivo de rutas
+
+`PROPUESTA` para [Broken Connection](../04-content/quests/broken-connection.md), no para la slice. Las flechas representan las dos puertas rotuladas «Archivo» antes y después de reparar **G**. El corredor de servicio siempre permite llegar a Galería. La pasarela oculta se agrega al descubrirla.
+
+```text
+Antes:    Atrio ──A──→ Galería ──G──→ Atrio       Archivo (gris)
+Después:  Atrio ──A──→ Galería ──G──→ Archivo ──regreso──→ Atrio
+Otra vía: Atrio ──A reparada──→ Archivo ──regreso──→ Atrio
+```
+
+El texto entre `<a>` y `</a>` rotula la puerta; `href` determina adónde apunta. `#archive` busca un `id` en el documento actual; si falta, no lleva al Archivo. `archive.html` señala otro documento desde el Atrio, y `archive.html#upper` apunta a una sección de ese documento. En el juego se cruza el umbral para navegar: HTML no crea teletransportes.
+
+La plantilla autoriza origen y destino, sin saltar santuarios ni Mastery. La edición solo toca la sala actual; al salir, su simulación queda congelada según D-089. Al regenerar, conservar el recuerdo del Archivo y comprobar otra vez qué flechas funcionan. Una corrección local no es un atajo permanente (D-075, D-095, D-113).
 
 ## Hub y viaje
 
