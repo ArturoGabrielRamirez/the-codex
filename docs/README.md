@@ -100,6 +100,10 @@ Cada documento (y a veces cada sección) indica su estado:
 ### 04 — Contenido
 - [quest-catalog.md](04-content/quest-catalog.md) — Catálogo de quests semilla
 - [level-design.md](04-content/level-design.md) — Reglas de diseño de niveles (N-1 a N-3)
+- Archivo de rutas: [protocolo de mesa](04-content/quest-catalog.md#archivo-de-rutas-prueba-en-papel), fuera de la slice.
+  - [Broken Connection](04-content/quests/broken-connection.md) — W1, destinos y regreso.
+  - [Growing Bridge](04-content/quests/growing-bridge.md) — W2, selectores y reintentos.
+  - [The Way Home](04-content/quests/the-way-home.md) — W3, regreso al Archivo y eventos.
 - [quests/unbreakable-floor.md](04-content/quests/unbreakable-floor.md) — Quest desarrollada
 
 ### 05 — Técnico

@@ -117,3 +117,15 @@ Lección: **verificar la fuente antes de ejecutar código ajeno**. Es una habili
 ### Límites de la intervención (D-071, D-115, D-123)
 
 Las variantes adaptativas tienen tope por tramo, se validan con las herramientas actuales y dejan siempre una salida. No hay adaptación, ofertas de resolución ni suplantaciones en Mastery. El diagnóstico de una zona tomada identifica qué cambió. La vía de reversión permite corregir solo esos cambios antes de devolver la edición ordinaria. Restaurar el backup no anula el pacto ni la marca residual.
+
+## Observaciones del Archivo
+
+`PROPUESTA` [Q-119](../07-audit/open-questions.md#q-119) para [The Way Home](../04-content/quests/the-way-home.md), fuera de la slice. Al consolidar la salida registrar como máximo una observación por encuentro. Antes de salir, restaurar o morir descarta la candidata. Golpes, rearmados, revisitas y reintentos no multiplican el registro. Un éxito aporta evidencia, no garantiza un contraataque inmediato.
+
+| Acción confirmada | Qué podría aprender NULL | Huella en un tramo posterior |
+|---|---|---|
+| Eliminar mediante la corriente | El jugador usa el canal para aislar criaturas. | Una pasarela elevada con la firma de NULL pone al próximo individuo fuera de la corriente. Sigue habiendo cobertura. |
+| Reparar la reacción | El jugador identifica la señal de visión. | Dos mecanismos parecidos llevan la firma de NULL. Inspeccionarlos revela cuál recibe visión y cuál solo proximidad. No se deshace la reparación anterior. |
+| Evadir | Conservar solo la preferencia de ruta, sin contar muerte ni reparación. | Si se repite el recorrido, una marca de NULL anticipa un cambio de cobertura. Sigue habiendo paso manual. |
+
+Solo elegir variantes posteriores validadas, dentro del mismo tope de D-071 y ante estrategias exitosas repetidas (D-115). Nunca intervenir en Mastery. Las tres rutas suman **cero corrupción por sí mismas**: aceptar una oferta es un hecho distinto. La incidencia en el epílogo y la persistencia de la reparación quedan abiertas.

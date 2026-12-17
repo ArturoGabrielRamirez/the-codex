@@ -59,6 +59,20 @@ Narrativa sugerida: el mundo es un sistema digital; morir es un **reinicio** del
 
 > Estás en World 3, santuario 6 activo. Volvés al hub y viajás a World 1 para despertar un elemento dormido. Llegás al santuario 1 de World 1 (activo de W1 = S1; W3 sigue guardando S6). Cruzás hasta S3 de W1 y morís en el tramo S3→S4. Reaparecés en **S3 de World 1**, pierdes consumibles y materiales, y el tramo S3→S4 se regenera. Cuando vuelvas a World 3 desde el hub, empezás en su S1 (por RP-5), y al cruzar S2…S6 ya activados no hay que repararlos (RP-3).
 
+<a id="comparacion-de-mesa"></a>
+
+## Comparación de mesa: distancia al reintento
+
+`PROPUESTA` [Q-118](../07-audit/open-questions.md#q-118). No reemplaza RP-1/4/7/8 ni introduce un selector en la slice. «Hardcore» etiqueta únicamente el control con las reglas actuales. Comparar [la misma caída](../04-content/quests/growing-bridge.md#misma-muerte-dos-reintentos) manteniendo peligros, daño, herramientas, accesibilidad, ayudas y condición de victoria.
+
+| Al morir | Normal hipotético | Hardcore hipotético (control) |
+|---|---|---|
+| Reintento | Entrada segura de la sala, disposición inicial del intento. No repetir las salas superadas. | Santuario activo del mundo, regenerar el tramo siguiente. |
+| Pérdidas en ambos | Consumibles, componentes y materiales transportados. Energy vuelve a la base. | Las mismas pérdidas y Energy base. |
+| Conservación en ambos | Codex, herramientas, llaves, Fragmentos, Tokens, habilidades, caja segura, hitos y deuda con NULL. | La misma persistencia, sin borrar la campaña. |
+
+En Normal, descartar el backup previo, aplicar las pérdidas, recomponer la sala con los hechos confirmados y recién entonces crear el nuevo backup. No repetir ofertas aceptadas ni premios únicos. Asegurar salida sin los materiales perdidos. Entrar desde el hub sigue llevando a S1. Restaurar en vida no es morir. Si se aprueba una variante, registrar primero qué RP reemplaza y actualizar [recuperación](recovery.md).
+
 ## Santuarios
 
 > `FIRME` — [D-030](../07-audit/decision-log.md)
