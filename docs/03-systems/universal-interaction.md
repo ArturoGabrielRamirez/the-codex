@@ -58,7 +58,7 @@ La ficción traduce conceptos a acciones del mundo, pero **no debe enseñar una 
 - `display: flex` sobre una roca: la sintaxis es válida, pero **no** la convierte en contenedor de layout si no tiene capacidad `LayoutContainer`. Tampoco la convierte "mágicamente" en un contenedor físico.
 - CSS puede cambiar la presentación; **no** reduce por sí mismo la dureza. JavaScript puede cambiar la dureza **si el juego expone una API** que lo permita.
 
-⚠️ Choca con las quests Growing Bridge / Alignment Problem / Grid Temple — [C-01](../07-audit/contradictions.md#c-01).
+D-011: las plataformas `LayoutBound` siguen la geometría de layout y no los cambios puramente visuales. Ver [efectos de CSS](css-world-effects.md).
 
 ## Estados de resultado
 

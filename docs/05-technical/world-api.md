@@ -18,7 +18,7 @@ Ambas usan **los mismos `id`**: el elemento `#wall-042` del DOM y `world.getObje
 | **Alcance** | Solo objetos de la **sala actual** ([R-04](../07-audit/game-breaking-risks.md#r-04)). Un `id` de otra sala → `RuntimeError` ("no existe en este documento") |
 | **Protegidos** | Objetivos de quest y jugador: solo lectura ([D-086](../07-audit/decision-log.md)) |
 | **Permisos** | Cada propiedad tiene ver/cambiar/rango/herramienta/costo ([property-permissions](../03-systems/property-permissions.md)) |
-| **Costo** | Lo físico cuesta Energy; lo estructural y visual (DOM) es gratis, salvo clonar ([D-029](../07-audit/decision-log.md), [D-088](../07-audit/decision-log.md)) |
+| **Costo** | Editar y previsualizar es gratis. Materializar interactivos, construir sólidos, clonar y cambiar la física usa [recursos](../03-systems/resources.md) según D-088, D-100, D-102 y D-125. El DOM y el editor aplican la misma regla. |
 | **Resultado** | Toda llamada de `world.*` devuelve un `ResultState` ([D-084](../07-audit/decision-log.md)) |
 | **Misma API para NAVI** | NAVI y NULL usan exactamente esta API ([05 §7]) |
 

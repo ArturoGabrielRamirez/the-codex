@@ -9,11 +9,18 @@
 - Vuelve la sala al estado en que estaba **cuando el jugador entró**.
 - No hay deshacer granular (línea por línea): las consecuencias importan.
 
-### Regla anti-duplicación (crítica)
+### Qué se restaura (D-016, D-110, D-117)
 
-Restaurar la sala restaura **también el inventario y los Tokens** al momento de entrada. Si no, se puede: entrar → agarrar un objeto/ganar Tokens → restaurar → volver a agarrarlo, infinitas veces ([R-05](../07-audit/game-breaking-risks.md#r-05), [R-06](../07-audit/game-breaking-risks.md#r-06)).
+Restaurar es gratuito. El punto de partida es la sala al entrar, con el inventario y la Energy de entonces. Si se confirma un hito permanente dentro de la sala, se conserva también su costo: el backup no devuelve los materiales comprometidos ni habilita cobrar la recompensa de nuevo.
 
-Excepción: el conocimiento (entradas de The Codex, Discoveries) **nunca** se pierde. Lo aprendido queda.
+| Estado | Al restaurar |
+|---|---|
+| Posiciones, peligros, construcciones temporales y existencias locales | Vuelven juntas al estado de entrada. No se conserva un objeto recogido si vuelve a aparecer en su origen. |
+| Codex, conocimientos, marcas de retorno, memorias, santuarios, hitos regionales y atajos | Se conservan. Los elementos restaurados reflejan el estado confirmado. |
+| Tokens y premios únicos | Se conservan el saldo y los cobros, gastos y reintegros confirmados. Ninguna transacción se aplica dos veces. |
+| Pacto con NULL, zona tomada, recuperación y marca residual | Se conserva el último estado confirmado, incluso si el pacto fue posterior al ingreso (RP-9). |
+
+Ejemplo: entrar con 3 Tokens, pagar 1 por una pista y restaurar deja 2. Si NAVI reconoce un error de esa misma intervención, el reintegro deja 3. Volver a restaurar o revisar la respuesta no entrega un cuarto Token (R-54).
 
 ## Objetos `Protected`
 
@@ -23,8 +30,3 @@ Excepción: el conocimiento (entradas de The Codex, Discoveries) **nunca** se pi
 ### Interacción con la muerte
 
 Con [D-023](../07-audit/decision-log.md) la muerte devuelve al último santuario y regenera el tramo, así que restaurar el backup de una sala no puede deshacer la penalidad de morir ([R-23](../07-audit/game-breaking-risks.md#r-23) resuelto por diseño). Ver [runs-and-death](runs-and-death.md).
-
-## Pendiente
-
-- ¿Restaurar tiene costo? Propuesta: gratis (equivocarse no debe castigarse, [D-002](../07-audit/decision-log.md)).
-- ¿El backup se actualiza en checkpoints internos en salas grandes?

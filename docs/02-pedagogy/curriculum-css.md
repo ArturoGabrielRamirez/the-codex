@@ -22,10 +22,8 @@
 | `transform` | Transformaciones visuales. | Rotar, escalar o trasladar elementos renderizados. | — |
 | media queries | Reglas condicionales según características del viewport. | Adaptar paneles o estructuras a espacios variables. | — |
 
-## Notas de auditoría
+## Aplicación al diseño
 
-- 🔴 **Contradicción central**: Growing Bridge, Alignment Problem y Grid Temple solo tienen sentido si el layout CSS afecta dónde puede pararse el jugador. Eso choca con la regla técnica de arriba y con la lección de Unbreakable Floor ("un cambio visual no necesariamente altera colisiones"). Ver [C-01](../07-audit/contradictions.md#c-01) y [Q-06](../07-audit/open-questions.md).
-- ⚠️ Nota técnica a favor de una resolución intermedia: en la web real, CSS **sí** cambia geometría (layout: tamaño y posición de cajas), lo que no cambia es el **material**. `transform` en cambio no afecta el layout (es puramente visual). Esa distinción real puede ser la regla del juego.
-- ⚠️ `:hover` y media queries presuponen un **puntero** y un **viewport**. En un plataformero hay que definir sus equivalentes ("el jugador está encima", "tamaño de la sala/contenedor"). Ver [C-15](../07-audit/contradictions.md#c-15).
-- ⚠️ Riesgos de bypass si CSS afecta colisión: `width: 9999px`, `display: none` sobre muros, `position` para mover obstáculos — [R-12](../07-audit/game-breaking-risks.md#r-12).
-- Faltan conceptos clave: **cascada/especificidad**, `visibility` vs `display: none`, `opacity`, `z-index`, unidades (`px`, `%`, `em`), `box-sizing`. Especialmente `display: none` vs `visibility: hidden` es un excelente puzzle (uno libera espacio de layout, el otro no).
+El layout cambia la colisión solo de `LayoutBound`. La materia no cambia y `transform` es visual en el juego (D-011). La posición del avatar como `:hover` y el tema oscuro como noche son convenciones de THE CODEX, no propiedades físicas de CSS (D-077, D-097).
+
+Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos (D-118).

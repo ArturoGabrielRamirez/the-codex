@@ -1,6 +1,6 @@
 # Finales
 
-> Estado: `FIRME` que hay varios ([D-049](../07-audit/decision-log.md)) · Factores y finales concretos `PROPUESTA` ([Q-52](../07-audit/open-questions.md))
+> `FIRME` cuatro categorías y subfinales (D-072), memoria y ayuda (D-116), regreso (D-054, D-120). Umbrales y escenas: `PROPUESTA`.
 
 ## Factores que deciden el final
 
@@ -9,7 +9,7 @@
 | **Confianza en NULL** | Medidor de corrupción: ofertas aceptadas, zonas no recuperadas, marca residual de las recuperadas | ✅ [D-040](../07-audit/decision-log.md), [D-042](../07-audit/decision-log.md) |
 | **Progreso** | Mundos completados, Mastery superados | ✅ |
 | **Dominio de conceptos** | Lo aprendido al terminar (estado, no camino) | ✅ [D-083](../07-audit/decision-log.md) |
-| Memorias de NAVI restauradas | Cuánto del pasado de NAVI/NULL se conoce (Tokens, T4) | ✅ [D-044](../07-audit/decision-log.md) — propuesta |
+| Memorias de NAVI restauradas | Conocimiento recuperado mediante progreso y Fragmentos. Ninguna memoria exige Tokens. | D-116 |
 | Elementos dormidos despertados / Fragmentos | Exploración y backtracking | ✅ [D-008](../07-audit/decision-log.md) — propuesta |
 | Veces que NULL te engañó haciéndose pasar por NAVI | Criterio para verificar fuentes | ✅ [D-050](../07-audit/decision-log.md) — propuesta |
 | ~~Uso de NAVI~~ | Descartado: pedir ayuda no pesa en el final ([R-38](../07-audit/game-breaking-risks.md#r-38), [D-083](../07-audit/decision-log.md)) | ❌ |
@@ -29,6 +29,8 @@ Todo final termina con el programador **volviendo a su mundo físico**:
 | **Autonomía** | Corrupción baja, pocas memorias | NULL es derrotado; NAVI reconoce al jugador como creador; el mundo funciona, pero sin el Modelo: queda en manos humanas |
 | **Optimización** | Corrupción alta | NULL gana. El programador vuelve triste; las computadoras siguen muertas (o funcionan solo para NULL) y los humanos siguen en agonía |
 | **Secreto** | Todos los Fragmentos + todas las memorias | Revela qué es realmente el Modelo y por qué el jugador es el último usuario |
+
+La resolución surge de lo que el jugador puede reconstruir y decide hacer durante el [encuentro con NULL](bosses.md), no de una elección de final en un menú. Las escenas previas del exterior no fijan la categoría (D-120). Si dos partidas acaban con el mismo dominio, progreso, corrupción, memorias y Fragmentos, gastar Tokens en pistas no cambia el final (D-083, D-116). Ayudar a una criatura puede cambiar una viñeta, no sustituir esos requisitos (D-112).
 
 ## Subfinales
 

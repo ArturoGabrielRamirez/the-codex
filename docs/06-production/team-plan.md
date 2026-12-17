@@ -80,9 +80,9 @@ Con esto congelado, cada frente puede avanzar solo. Cambiar el contrato después
 |---|---|---|---|---|
 | **0. Aprender (S0)** | 2–3 semanas | Rust + Bevy: un personaje que se mueve, salta y patea; tiles | Rust + Bevy: UI con egui, texto en pantalla, input de teclado | Mismo tutorial base la primera semana; contrato `codex_core` |
 | **1. Spikes (S1 ‖ S3)** | 2–4 semanas | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS en 512×288 | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
-| **2. Sistemas de la slice** | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
+| **2. Sistemas de la slice** | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
 | **3. Armado de la slice** | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |
-| **4. Playtest** | 1–2 semanas | — | — | 5+ jugadores, medir V-1 a V-7 |
+| **4. Playtest** | 1–2 semanas | — | — | 5+ jugadores, medir [V-1 a V-10](validation-metrics.md) |
 
 Total aproximado: **11–18 semanas** con 4–6 h por día cada uno ([D-105](../07-audit/decision-log.md)). Como ninguno sabe Rust todavía, la fase 0 es la más incierta: si se estira, se acorta la fase 2 recortando sistemas, no la fase de pruebas.
 

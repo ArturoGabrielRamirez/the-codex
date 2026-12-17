@@ -665,3 +665,183 @@
 - Responde: Q-88 (resuelve C-23)
 - Decisión: NAVI **olvidó quién es y qué pasó** (su nombre, NULL, el Modelo, el split), pero **sigue sabiendo cómo funciona el mundo y el código**. Por eso puede enseñar desde el principio, aunque no pueda explicar por qué el mundo está roto.
 - Documentos: [navi](../01-narrative/navi.md#amnesia-y-nombre)
+
+<a id="d-109"></a>
+
+## D-109 — Aventura y experimentación
+- Fecha: 2026-12-17
+- Responde: Q-94
+- Decisión: La aventura 2D se sostiene por exploración, experimentación y consecuencias. La programación amplía las acciones; la pedagogía explícita acompaña sin interrumpir. Inspeccionar siempre, modificar según permisos (D-090).
+- Motivo: Evitar que el mundo sea un menú de ejercicios.
+- Documentos: [vision](../00-overview/vision.md), [core-loop](../00-overview/core-loop.md)
+
+<a id="d-110"></a>
+
+## D-110 — Restauración regional
+- Fecha: 2026-12-17
+- Responde: Q-95
+- Decisión: Los hitos regionales recuperan imagen, sonido y actividad de forma persistente. El backup solo restaura estado local; no revierte hitos, cobros confirmados ni deuda con NULL. Se mantiene la regeneración local de D-075.
+- Motivo: Que reconstruir tenga efecto sin duplicar premios ni borrar consecuencias (R-35).
+- Documentos: [world-map](../01-narrative/world-map.md), [recovery](../03-systems/recovery.md)
+
+<a id="d-111"></a>
+
+## D-111 — El hub como hogar
+- Fecha: 2026-12-17
+- Responde: Q-96
+- Decisión: El hub seguro evoluciona con HTML, CSS, JS y síntesis. Se conserva la personalización, no los recursos generados en prácticas. Laboratorio básico gratuito; T6 solo amplía opciones (reemplaza en parte D-044).
+- Motivo: Poder crear sin peligro ni obtener suministros infinitos.
+- Documentos: [world-map](../01-narrative/world-map.md), [tokens-and-assistance](../03-systems/tokens-and-assistance.md)
+
+<a id="d-112"></a>
+
+## D-112 — Restaurar criaturas
+- Fecha: 2026-12-17
+- Responde: Q-97
+- Decisión: Determinadas criaturas admiten reparación y colaboración local mediante comportamientos autorizados. Sin aliados universales, premios dobles ni resolución automática de Mastery.
+- Motivo: Recompensar la comprensión sin una estrategia dominante (R-10).
+- Documentos: [bestiary](../01-narrative/bestiary.md), [endings](../01-narrative/endings.md)
+
+<a id="d-113"></a>
+
+## D-113 — Atajos reconstruibles
+- Fecha: 2026-12-17
+- Responde: Q-98
+- Decisión: Se añaden enlaces persistentes entre puntos fijos ya alcanzados. No habilitan destinos inéditos, evitan pruebas pendientes ni cambian la entrada del hub por S1. Amplía D-035 y D-043.
+- Motivo: Premiar el regreso con conocimiento nuevo (R-17, R-49).
+- Documentos: [world-map](../01-narrative/world-map.md), [runs-and-death](../03-systems/runs-and-death.md)
+
+<a id="d-114"></a>
+
+## D-114 — Riesgo y distancia entre santuarios
+- Fecha: 2026-12-17
+- Responde: Q-99
+- Decisión: Se acortan los tramos iniciales y se protege la práctica con restauración libre. Se reemplazan las distancias y cantidades objetivo de D-030; se conserva la penalidad de D-026 fuera de práctica. Los minutos son hipótesis de playtest.
+- Motivo: No enseñar al jugador a dejar de experimentar (R-28).
+- Documentos: [runs-and-death](../03-systems/runs-and-death.md), [level-design](../04-content/level-design.md)
+
+<a id="d-115"></a>
+
+## D-115 — NULL responde al dominio
+- Fecha: 2026-12-17
+- Responde: Q-100
+- Decisión: NULL contrarresta éxitos repetidos, no aumenta los peligros por muertes. Mantiene los límites de D-071. En zonas tomadas permite inspección y diagnóstico; impide la edición ordinaria hasta recuperarlas (reemplaza en parte D-040).
+- Motivo: Preservar tensión y recuperación manual sin espiral de dificultad (R-40).
+- Documentos: [null](../01-narrative/null.md), [bestiary](../01-narrative/bestiary.md)
+
+<a id="d-116"></a>
+
+## D-116 — Memorias sin peaje
+- Fecha: 2026-12-17
+- Responde: Q-101
+- Decisión: Los Fragmentos y el progreso permiten recuperar todas las memorias sin Tokens. T4 solo ofrece una vía opcional a recuerdos secundarios, sin ventaja exclusiva. Reemplaza en parte D-044.
+- Motivo: Pedir ayuda nunca debe cerrar un desenlace (R-38).
+- Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md), [endings](../01-narrative/endings.md)
+
+<a id="d-117"></a>
+
+## D-117 — Asistencia justa
+- Fecha: 2026-12-17
+- Responde: Q-102
+- Decisión: Primera pista, repaso y diagnóstico básico gratuitos. Si se reconoce un error autorado de NAVI, se reintegra una sola vez el importe cobrado. Se mantienen las restricciones de Mastery y contención. Completa Q-13 y C-06.
+- Motivo: Revisar una sugerencia no es apostar Tokens (R-06, R-36).
+- Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md), [navi](../01-narrative/navi.md), [recovery](../03-systems/recovery.md)
+
+<a id="d-118"></a>
+
+## D-118 — Tres niveles de currículo
+- Fecha: 2026-12-17
+- Responde: Q-103
+- Decisión: La campaña y sus Mastery exigen solo conceptos esenciales. Los avanzados abren alternativas y los secretos, desafíos opcionales. El editor conserva su progresión por mundo.
+- Motivo: Separar qué se puede usar de qué se exige.
+- Documentos: [philosophy](../02-pedagogy/philosophy.md), [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
+
+<a id="d-119"></a>
+
+## D-119 — Repaso en el mundo
+- Fecha: 2026-12-17
+- Responde: Q-104
+- Decisión: Priorizar mecanismos, predicción y transferencia. Los quizzes tradicionales son opcionales y nunca la única fuente de Energy ni condición de avance. Matiza D-019 y D-083.
+- Motivo: Evaluar decisiones en contexto, no memoria de sintaxis.
+- Documentos: [quest-cycle](../02-pedagogy/quest-cycle.md), [level-design](../04-content/level-design.md), [resources](../03-systems/resources.md)
+
+<a id="d-120"></a>
+
+## D-120 — El exterior responde
+- Fecha: 2026-12-17
+- Responde: Q-105
+- Decisión: Entre mundos se muestra una recuperación parcial del mundo físico, sin anticipar qué final se obtuvo. El regreso definitivo sigue D-054.
+- Motivo: Dar consecuencias humanas a cada etapa.
+- Documentos: [story](../01-narrative/story.md), [endings](../01-narrative/endings.md)
+
+<a id="d-121"></a>
+
+## D-121 — El último usuario
+- Fecha: 2026-12-17
+- Responde: Q-106
+- Decisión: NAVI intentó comunicarse con muchos usuarios. Solo respondió quien siguió intentando entender el fallo. No hay destino ni poderes innatos.
+- Motivo: Hacer de la curiosidad la causa del encuentro.
+- Documentos: [story](../01-narrative/story.md)
+
+<a id="d-122"></a>
+
+## D-122 — NAVI recuerda su responsabilidad
+- Fecha: 2026-12-17
+- Responde: Q-107
+- Decisión: Al completar W3, NAVI reconoce que confundió ayuda con control. NULL la confronta por la separación; no recupera su nombre todavía. Resuelve Q-62 e I-02, conserva D-061 y D-108.
+- Motivo: Que ambos tengan razones comprensibles antes del desenlace.
+- Documentos: [story](../01-narrative/story.md), [navi](../01-narrative/navi.md), [null](../01-narrative/null.md)
+
+<a id="d-123"></a>
+
+## D-123 — Mastery jugable
+- Fecha: 2026-12-17
+- Responde: Q-108
+- Decisión: W0 integra el Mastery en la reparación del primer santuario, con reintento local. En W1–W3 el jefe es el Mastery. En W4 la síntesis precede al encuentro con NULL y solo este último permite Root en el cierre. Precisa D-017, D-043, D-069 y D-076.
+- Motivo: Una demostración por mundo, sin duplicar examen ni recompensa.
+- Documentos: [bosses](../01-narrative/bosses.md), [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
+
+<a id="d-124"></a>
+
+## D-124 — Acceso temprano al editor
+- Fecha: 2026-12-17
+- Responde: Q-109
+- Decisión: Acortar el camino principal de W0. Objetivo experimental: primera intervención de HTML a los 10–15 minutos desde el inicio. Sustituye el objetivo de prólogo obligatorio de D-031, no la duración orientativa de campaña.
+- Motivo: Mostrar pronto el valor de intervenir el escenario.
+- Documentos: [world-structure](../01-narrative/world-structure.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md)
+
+<a id="d-125"></a>
+
+## D-125 — Primero crear, después elegir
+- Fecha: 2026-12-17
+- Responde: Q-110
+- Decisión: Al comienzo de W1 se crea y pulsa un botón de luz guiado antes de la compuerta abierta. Las cuatro rutas permanecen válidas, incluida la patada sobre un punto débil descubierto. Editar y previsualizar es gratis; materializar sigue D-100 y D-102. Precisa D-015 y D-029.
+- Motivo: Todos ven una creación; la solución de la pared sigue siendo propia.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [resources](../03-systems/resources.md), [player](../03-systems/player.md)
+
+<a id="d-126"></a>
+
+## D-126 — Primer secreto dormido
+- Fecha: 2026-12-17
+- Responde: Q-111
+- Decisión: Un elemento opcional inspeccionable muestra `???` y deja una marca persistente para volver con otra herramienta. No exige implementar el mundo futuro.
+- Motivo: Hacer visible D-008 sin bloquear la salida (R-49).
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [level-design](../04-content/level-design.md)
+
+<a id="d-127"></a>
+
+## D-127 — Variedad sin cuota
+- Fecha: 2026-12-17
+- Responde: Q-112
+- Decisión: Reemplaza el objetivo de no repetición de D-027. Se favorecen combinaciones menos vistas y nuevas soluciones en sitios conocidos, sin cuota de partidas distintas.
+- Motivo: Reducir costo de autoría y medir variedad percibida (R-30).
+- Documentos: [runs-and-death](../03-systems/runs-and-death.md), [validation-metrics](../06-production/validation-metrics.md)
+
+<a id="d-128"></a>
+
+## D-128 — Congelamiento hasta el playtest
+- Fecha: 2026-12-17
+- Responde: Q-113
+- Decisión: Solo dos pantallas (D-082, D-093). Se aprueban los controles iniciales reasignables y el tono de NAVI, con humor y silencios (Q-85, Q-86); textos y valores se iteran. Hasta evaluar la slice, no se suman sistemas grandes ni se inicia el MVP. Q-87 sigue con Arturo.
+- Motivo: Probar el núcleo antes de producir la campaña.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [validation-metrics](../06-production/validation-metrics.md)

@@ -53,9 +53,8 @@ Cada concepto tiene un **nivel de dominio interno** (el jugador no ve números).
 - **Para el final** cuenta el dominio **alcanzado al terminar**, no los intentos ni las pistas usadas: quien aprendió despacio y con ayuda llega igual ([R-38](../07-audit/game-breaking-risks.md#r-38)).
 - Nunca bloquea el avance.
 
-## Notas de auditoría
+## Cómo separar progreso y dominio (D-017, D-083, D-118, D-123)
 
-- ✅ **Resuelto por [D-017](../07-audit/decision-log.md)**: quests abiertas en general; el Mastery de fin de mundo tiene un estado objetivo que solo el concepto del mundo puede producir.
-- ~~Tensión resultado vs. demostración~~ — si cualquier ruta es válida, un jugador puede completar todo World 3 usando ácido y nunca escribir un `if`. Pero la fuente también exige que la ayuda "no regale conocimientos críticos que el jugador necesita demostrar para progresar". Ver [C-04](../07-audit/contradictions.md#c-04), [R-10](../07-audit/game-breaking-risks.md#r-10), [Q-12](../07-audit/open-questions.md).
-- ⚠️ "¿Respeta las reglas del escenario?" no está definido operativamente. Si el motor permite algo, ¿no lo respeta por definición? Debe aclararse qué solución sería "inválida" aunque el motor la haya permitido.
-- ⚠️ El modelo de datos de mastery (qué se mide, dónde se guarda) no existe — [G-13](../07-audit/gaps.md#g-13).
+Una solución física válida completa la quest abierta sin acreditar automáticamente HTML. El dominio interno orienta el repaso; no hay puntaje mínimo para avanzar. La prueba de fin de mundo sí exige producir un estado observable mediante conceptos esenciales, sin cotejar texto, sin premiar dos veces la misma prueba y sin exigir extras. Ver [jefes y Mastery](../01-narrative/bosses.md).
+
+Ejemplo: cruzar por debajo de la pared cuenta como exploración e inspección. Si antes se creó el botón guiado de luz, se registra esa práctica aparte; no se interpreta que el jugador ya sabe conectar otro botón por su cuenta.

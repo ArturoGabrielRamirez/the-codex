@@ -1,6 +1,6 @@
 # Mapa del mundo y "el mundo como documento"
 
-> Estado: `PROPUESTA` — pendiente de confirmar ([Q-04](../07-audit/open-questions.md), [Q-09](../07-audit/open-questions.md)) · Base: [D-008](../07-audit/decision-log.md)
+> `FIRME` D-010, D-035, D-095, D-110, D-111 y D-113. Diagramas y ejemplos de ambientación: `PROPUESTA`.
 
 ## Idea central: el jugador nunca "ve un documento"
 
@@ -58,8 +58,31 @@ El mundo está fragmentado: muchos **enlaces están rotos**. El mapa del juego e
 ```
 
 - Desde el hub solo se viaja al **primer santuario** de cada mundo desbloqueado (y de vuelta).
-- Para llegar más adentro de un mundo hay que **recorrerlo**: llegar a un lugar tiene que costar.
-- Volver a un mundo viejo para despertar elementos dormidos implica recorrer sus tramos (regenerados) desde el santuario 1.
+- En la primera visita hay que recorrer el mundo y reparar sus santuarios en orden. En visitas posteriores se puede acortar el camino restaurando enlaces.
+
+### Atajos persistentes (D-113)
+
+Un atajo une dos nodos fijos ya alcanzados en el mismo mundo. Al reparar el enlace y al usarlo, comprobar que los santuarios y las pruebas del recorrido ya estén completados. El mapa distingue estos enlaces de los accesos temporales. El hub sigue conectado solo con S1; no hay teletransporte libre ni destinos arbitrarios.
+
+Ejemplo: tras alcanzar S5, el jugador repara un enlace S1 ↔ S5. Al regresar desde el hub puede usarlo aunque cambien las salas intermedias. Llegar a S5 lo vuelve el santuario activo, sin pagar de nuevo las recompensas. El atajo no limpia la corrupción de lo que se deja atrás (RP-9).
+
+### Restauración regional (D-110)
+
+Los hitos confirmados se conservan por región y se representan en cada generación. La restauración cambia imagen, sonido y actividad; la corrupción pendiente sigue siendo visible. Una caja desplazada, un puente improvisado o una criatura derrotada pertenecen a la run. Ver [recuperación](../03-systems/recovery.md).
+
+`PROPUESTA`: cuando se recupera el núcleo del Atrio vuelve a circular el agua, se enciende la maquinaria y se suma una melodía. La versión que controla NULL también funciona, pero es uniforme y silenciosa. Una reparación estética no sustituye la validación de rutas.
+
+### El hub como hogar (D-111)
+
+| Etapa | Qué puede hacer el jugador |
+|---|---|
+| W0 | Descubrir una terminal dañada y un espacio seguro con NAVI. |
+| W1 | Reconstruir espacios y carteles con HTML. |
+| W2 | Personalizar distribución, color e iluminación mediante CSS. |
+| W3 | Programar mecanismos locales. |
+| W4 | Combinar las tres capas en instalaciones propias. |
+
+La personalización del hogar se guarda. El laboratorio básico es gratuito, ofrece las herramientas aprendidas y separa la práctica de la partida: se conservan conocimientos y recetas, nunca recursos, recompensas ni automatizaciones exportables. Las ampliaciones T6 son opcionales. No se implementa el hub en la slice.
 
 ## Generación por run
 
@@ -70,9 +93,3 @@ Con [D-023](../07-audit/decision-log.md) las salas de cada tramo se generan a pa
 - Cada sala se puede cargar y guardar como un archivo (`room_atrio.html` + `.css` + `.js` + datos de materiales), lo que resuelve en parte el guardado ([G-05](../07-audit/gaps.md#g-05)).
 - El alcance de los selectores y de la World API es **la sala actual**, de forma natural (mitiga [R-04](../07-audit/game-breaking-risks.md#r-04)).
 - La simulación de materiales se activa por sala (ver [C-11](../07-audit/contradictions.md#c-11)).
-
-## Pendiente
-
-- ¿Las salas son pantallas fijas, o salas grandes con cámara que sigue al jugador?
-- ¿Hay un **hub** central desde donde se accede a cada región?
-- ¿Las regiones (mundos) tienen límites duros (no se entra a World 2 sin terminar World 1) o se pueden explorar antes con capacidades limitadas?

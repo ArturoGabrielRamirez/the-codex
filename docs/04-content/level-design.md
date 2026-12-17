@@ -29,16 +29,20 @@ Mezcla de salas por tramo (propuesta):
 | Plataformas puras | Movimiento, salto, ritmo | No |
 | Plataformas con monstruos | Criaturas del [bestiario](../01-narrative/bestiary.md) | Solo si se resuelve con el concepto |
 | Mecanismo | Puertas, compuertas, terminales | Sí, poco |
-| Quiz / desafío chico | Preguntas paramétricas, mini retos | Sí, poco |
+| Repaso | Predicciones y mecanismos; quizzes solo opcionales (D-119) | Sí, poco |
 | Material | Agua, calor, ácido, fuego | Si interviene código |
 | Challenge | Concepto en contexto nuevo | Sí, medio |
 | Santuario | Descanso (recarga Energy hasta la base), guardar, caja segura | — |
 | Nodo de recarga (ocasional) | Fuente de Energy que se rellena despacio hasta un tope chico ([D-104](../07-audit/decision-log.md)) | — |
 | Mastery | Prueba final del mundo | Sí, mucho |
 
+## Riesgo según la situación (D-114)
+
+Introducir una herramienta en un entorno seguro con reintento libre. Avisar antes de volver al riesgo normal de exploración. Reservar la presión alta para problemas conocidos o zonas corruptas señalizadas. Antes de una prueba, permitir reintentar sin repetir el tramo ([santuarios](../03-systems/runs-and-death.md)).
+
 ## Progresión de quests por mundo
 
-- La primera sala de **World 1** se resuelve con **HTML, materiales o física** ([D-093](../07-audit/decision-log.md)).
+- Tras el panel de práctica obligatorio, la pared de la primera sala de World 1 se resuelve con HTML, materiales o física (D-093, D-125).
 - **Unbreakable Floor** (HTML + CSS + JS + materiales) es una quest de **World 3**.
 
 ## Choque con la regeneración ([R-49](../07-audit/game-breaking-risks.md#r-49))
@@ -48,3 +52,5 @@ Como cada visita **regenera** el mundo ([RP-5](../03-systems/runs-and-death.md#r
 - Los ganchos de retorno importantes (elementos dormidos que dan Fragmentos, puertas del Modelo, secretos) son **nodos fijos** de la plantilla del mundo: aparecen en **todas** las generaciones, en el mismo lugar del sitemap.
 - Lo que varía es el camino hasta ellos, no su existencia.
 - El mapa marca los ganchos ya vistos (y T7, las pistas de NAVI, marca los no vistos).
+
+La primera marca `???` se registra en W1 (D-126); no forma parte de la validación de salida. Los atajos requieren ambos extremos descubiertos y las pruebas intermedias superadas (D-113).

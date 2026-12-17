@@ -2,6 +2,14 @@
 
 Fuente de verdad del diseño del juego. Todo lo que el código implemente debe poder rastrearse a un documento de esta carpeta.
 
+## Concepto cerrado · 17 de diciembre de 2026
+
+[THE CODEX](00-overview/vision.md) es una aventura de exploración 2D. El jugador aprende a leer las reglas de un mundo digital y a intervenirlo con código. La campaña está definida en las [20 decisiones de cierre](07-audit/decision-log.md#d-109) (D-109–D-128). Si una propuesta anterior difiere de una decisión posterior, prevalece esta última.
+
+**Construir ahora:** [dos pantallas](06-production/vertical-slice-spec.md) del final de W0 y el inicio de W1. El [plan de prototipado](06-production/prototype-roadmap.md) termina en una [prueba con jugadores](06-production/validation-metrics.md). Hasta revisarla, no ampliar sistemas ni iniciar el MVP (D-128). Los tiempos y costos de prueba no son resultados medidos.
+
+**Campaña posterior:** [regiones y hub](01-narrative/world-map.md), [riesgo y santuarios](03-systems/runs-and-death.md), [aprendizaje](02-pedagogy/philosophy.md), [jefes](01-narrative/bosses.md) e [historia](01-narrative/story.md). Las cuestiones de arte, balance y viabilidad técnica siguen en la [auditoría](07-audit/README.md).
+
 ## Cómo está organizada
 
 | Carpeta | Contenido | Para qué sirve al programar |

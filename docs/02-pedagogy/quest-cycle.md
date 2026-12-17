@@ -20,9 +20,8 @@ Discovery ─► Introduction ─► Experimentation ─► Challenge ─► Mas
 - Las quests evalúan **estado o resultado alcanzado**, no una implementación única ([D-003](../07-audit/decision-log.md)).
 - Debe existir siempre una **ruta manual** sin Tokens.
 
-## Pendiente
+## Transferencia sin examen adicional (D-119, D-123)
 
-- ¿Todas las quests recorren las 6 fases o solo las quests "de concepto"? (Las quests de exploración o de síntesis probablemente no.) — [Q-12](../07-audit/open-questions.md)
-- ¿Las fases son pantallas/salas distintas o momentos dentro de una misma sala?
-- ¿Mastery es una quest separada, posterior y en otra zona? (Parece lo más coherente con "contexto distinto".)
-- Tensión con la evaluación por resultado — [C-04](../07-audit/contradictions.md#c-04)
+Las fases pueden repartirse entre varias salas. El Mastery formal cierra el mundo y no se repite después de cada quest. Los mecanismos y sus consecuencias son la forma habitual de repaso; las preguntas tradicionales se reservan para terminales opcionales o el Codex. Nunca son la única vía para avanzar o recuperar Energy.
+
+Ejemplo: ante dos plataformas `LayoutBound` que no se ven, inspeccionar cuál conserva su caja antes de saltar. El resultado comprueba la predicción. El Codex separa la regla web de visibilidad y layout de la regla de colisión propia del juego (D-004, D-011).

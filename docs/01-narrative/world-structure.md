@@ -1,6 +1,6 @@
 # Estructura de mundos y progresión
 
-> Estado: `PROPUESTA` · Fuentes: [00 §3], [01 §3, §4]
+> `FIRME` estructura de campaña (D-008, D-010, D-123, D-124). Ambientación y encuentros concretos: `PROPUESTA`.
 
 Cinco grandes etapas. **No es obligatorio** que cada etapa sea un mundo lineal y aislado: puede haber zonas de transición, regresos a lugares anteriores y desafíos que combinen conocimientos. Al desbloquear una herramienta, el jugador debería poder volver a zonas anteriores y descubrir nuevas aplicaciones.
 
@@ -39,9 +39,8 @@ Ver [bosses.md](bosses.md): The Broken Architect (HTML), The Shapeshifter (CSS),
 
 Propuesta de mapa: [world-map.md](world-map.md).
 
-## Pendiente
+## Ritmo y regreso
 
-- Forma del mapa: ¿niveles lineales, hub central, mundo interconectado tipo metroidvania? — [Q-09](../07-audit/open-questions.md)
-- Si hay backtracking, qué recompensas existen en zonas viejas y cómo evitar que herramientas nuevas rompan su contenido — [R-17](../07-audit/game-breaking-risks.md#r-17)
-- Duración objetivo por mundo y del juego completo.
-- Contradicción con el roadmap de prototipos (CSS antes que HTML) — [C-09](../07-audit/contradictions.md#c-09)
+D-124: W0 es breve y de solo lectura. Objetivos de prueba desde el inicio: Scanner antes de 5 min, HTML visible antes de 10 min y primer cambio en W1 a los 10–15 min. No hay límite de tiempo ni penalidad por explorar. La reparación del santuario cierra W0 y entrega la N (D-123).
+
+D-095, D-113 y D-126: la primera marca `???` apunta a un nodo fijo; los [atajos](world-map.md) permiten volver sin repetir tramos completos. Ver [duraciones de prueba](../03-systems/runs-and-death.md).

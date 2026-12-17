@@ -21,9 +21,8 @@ Para modificar el mundo físico, el juego ofrece **APIs explícitas** ([world-ap
 | DOM | Consultar y modificar la estructura del documento. | Manipular elementos del entorno representado. | — |
 | Timers / async | Coordinar acciones diferidas o asíncronas. | Procesos que tardan, señales o máquinas remotas. | — |
 
-## Notas de auditoría
+## Aplicación al diseño
 
-- ⚠️ **Dos APIs para lo mismo**: "DOM" (`document.getElementById`, estándar real) y "World API" (`world.getObject`, ficticia). Hay que decidir si son la misma cosa con dos caras o dos sistemas distintos, y cuál se enseña primero. Enseñar el DOM real es más transferible al mundo real. Ver [G-01](../07-audit/gaps.md#g-01) y [Q-04](../07-audit/open-questions.md).
-- ⚠️ Loops + timers = automatización persistente: riesgo de bots que farmean o resuelven todo — [R-07](../07-audit/game-breaking-risks.md#r-07).
-- ⚠️ Loops infinitos (`while(true)`) — [R-14](../07-audit/game-breaking-risks.md#r-14).
-- Faltan conceptos: `addEventListener` explícito, `return`, scope, `null`/`undefined` (¡gran oportunidad narrativa con **NULL**!), errores/excepciones y depuración (`console.log` como herramienta de inspección), comparación `==` vs `===`.
+El DOM controla estructura y presentación. Las operaciones físicas se exponen por `world.*` y se marcan como propias del juego (D-004, D-009). Los eventos se escuchan con `addEventListener`. Timers y scripts quedan sujetos al presupuesto y la sala (D-075, D-085).
+
+Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos (D-118).

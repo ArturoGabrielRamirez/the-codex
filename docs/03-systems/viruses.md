@@ -34,4 +34,4 @@ Los virus son la principal amenaza "viva" del mundo digital, ligada a NULL y a l
 
 - **Energy**: los virus físicos dan Energy al derrotarlos ([D-019](../07-audit/decision-log.md)), excepto los generados por bugs ([R-32](../07-audit/game-breaking-risks.md#r-32)).
 - **Corrupción**: los virus de red suben el nivel de corrupción de la zona.
-- **Bugs de compilación**: posible fuente de virus físicos — propuesta en [null](../01-narrative/null.md#bugs-de-compilación-propuesta).
+- **Bugs de compilación**: posible fuente de virus físicos — propuesta en [null](../01-narrative/null.md#bugs-de-compilación).

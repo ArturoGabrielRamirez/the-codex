@@ -25,7 +25,7 @@ Ventajas:
 - La progresión del nombre es una **barra de progreso narrativa**.
 - Refuerza la amnesia del mundo: hasta NAVI está rota.
 - Da una **señal extra contra la suplantación**: un falso NAVI firma con letras que ella **todavía no recuperó** ([null](null.md#null-se-hace-pasar-por-navi)).
-- Pendiente: qué pasa con NULL cuando NAVI recuerda (D-058 lo deja abierto).
+- Al recuperar la I se produce la [confrontación](story.md) con NULL (D-122). El recuerdo forma parte del progreso, sin coste en Tokens (D-116).
 
 > Estado: `PROPUESTA` · Fuentes: [00 §8], [01 §5], [04 §1, §2, §3, §5, §9]
 
@@ -37,7 +37,7 @@ NAVI y NULL **no son solo personajes**: representan dos formas opuestas de relac
 
 ## Personalidad
 
-Curiosa, amistosa, ingeniosa y ocasionalmente sarcástica.
+Curiosa, amistosa, ingeniosa y ocasionalmente sarcástica. D-128: dejar silencios y evitar repetir explicaciones. Un descubrimiento propio puede sorprenderla: «Eso no estaba en mis registros. ¿Cómo se te ocurrió?».
 
 ## Arco
 
@@ -75,14 +75,11 @@ Una de las ideas más importantes. Ejemplos de error:
 
 El error **no debe sentirse como una trampa injusta**: es una oportunidad para enseñar revisión, depuración y criterio. El jugador necesita herramientas para inspeccionar lo generado, preguntar cómo funciona, corregirlo o rechazarlo.
 
-⚠️ Tensiones abiertas:
-- ¿Qué pasa si el jugador pagó Tokens y NAVI se equivocó? — [C-06](../07-audit/contradictions.md#c-06)
-- ~~¿NAVI es un LLM real o un sistema autorado?~~ ✅ **Guionada/autorada** ([D-006](../07-audit/decision-log.md)): sus errores son deliberados y escritos por diseño.
-- NAVI puede construir y hackear: riesgo de que resuelva todo — [C-05](../07-audit/contradictions.md#c-05), [R-11](../07-audit/game-breaking-risks.md#r-11)
+D-006 y D-117: los errores son guionados. Se diagnostican gratis y, si NAVI reconoce uno propio en una intervención paga, se reintegra una vez su costo. Ver [asistencia](../03-systems/tokens-and-assistance.md). NULL no suplanta respuestas pagadas (D-055).
 
 ## NAVI durante el Mastery ([D-036](../07-audit/decision-log.md))
 
-En la prueba final de cada mundo NAVI **solo puede dar pistas**: no genera ni ejecuta código. Razón narrativa: NULL detecta la prueba y **le drena la energía** justo en ese momento. Es la única situación en que NAVI no puede ayudar del todo, y refuerza el tema: en el momento clave, el jugador tiene que poder solo.
+En la prueba final de cada mundo NAVI **solo puede dar pistas**: no genera ni ejecuta código. Razón narrativa: NULL detecta la prueba y **le drena la energía** justo en ese momento. En W0 puede orientar sobre el Scanner, nunca elegir el cristal. En W1–W3 esta restricción se aplica al jefe y en W4 a la prueba anterior a NULL (D-123).
 
 ## Cuando NAVI no puede ayudar ([D-048](../07-audit/decision-log.md))
 
@@ -97,14 +94,7 @@ Reglas de los niveles de contención ([D-070](../07-audit/decision-log.md)): **1
 
 NAVI y NULL son **dos agentes del mismo Modelo**, creados para sostener juntos el equilibrio del mundo digital. NULL se separó porque NAVI controlaba demasiado. Historia completa en [story](story.md).
 
-## Hipótesis original de la fuente (reemplazada) [04 §5]
 
-NAVI y NULL habrían sido **módulos de una misma inteligencia original**. Se separaron por una diferencia de objetivos:
-
-- **NAVI** se orientó a asistir a quienes crean.
-- **NULL** concluyó que la mejor forma de evitar errores era eliminar la necesidad de creadores.
-
-Permite un conflicto emocional y filosófico, no solo bueno vs. malo. Estado: `PENDIENTE` de confirmar ([Q-19](../07-audit/open-questions.md)).
 
 ## Tema [04 §9]
 

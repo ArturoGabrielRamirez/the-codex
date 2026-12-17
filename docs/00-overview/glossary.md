@@ -41,8 +41,8 @@
 | **Hacker Mode** | Interfaz para inspeccionar y modificar el mundo como sistema. |
 | **Access Level** | Nivel de Hacker Mode: Scanner, HTML Access, CSS Override, JS Injection, Root Access. |
 | **World API** | Interfaz ficticia que el juego expone a JavaScript (`world.getObject(...)`). No es API nativa de JS. |
-| **Token** | Moneda/recurso de "energía computacional" para pagar asistencia de NAVI. ⚠️ Ver [C-07](../07-audit/contradictions.md#c-07). |
-| **Energy** | Material/sistema que alimenta máquinas. ⚠️ Solapa con Token y Electricity ([C-07](../07-audit/contradictions.md#c-07)). |
+| **Token** | Moneda finita que paga asistencia y extras opcionales (D-039, D-116, D-117). |
+| **Energy** | Recurso del jugador para acciones físicas y materialización de objetos (D-102, D-125). Ver [recursos](../03-systems/resources.md). |
 | **Mastery** | Capacidad demostrada de reutilizar un concepto en un contexto nuevo con menos asistencia. |
 
 ## Pedagogía

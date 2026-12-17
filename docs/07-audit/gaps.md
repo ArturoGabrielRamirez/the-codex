@@ -8,7 +8,7 @@
 ¿Cómo se mapean las entidades a un árbol tipo DOM? ¿Cada entidad tiene `tagName`, `class`, padre/hijos? ¿Qué selecciona `.platform` o `#STONE_WALL_042` en CSS? ¿Qué es `document` en el JS del jugador? ¿Hay un documento por sala? Es la pieza que une HTML, CSS y JS con el mundo. → [Q-04](open-questions.md)
 
 <a id="g-02"></a>
-## G-02 🟡 Parcial → D-014 (falta input/controles) — 🔴 Plataforma, input y controles
+## G-02 ✅ Resuelto para la slice → D-014, D-128 — 🔴 Plataforma, input y controles
 
 Teclado+mouse, gamepad, táctil. Escribir código requiere teclado; un plataformero suele jugarse con gamepad. → [Q-01](open-questions.md)
 

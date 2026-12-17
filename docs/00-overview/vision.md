@@ -12,9 +12,11 @@ El mundo está compuesto por estructuras, objetos, máquinas, criaturas y fenóm
 
 ## Frase de diseño
 
-> **"Everything can be inspected. Everything can be modified. Not everything will react."**
+> **El mundo no te da poderes. Te enseña cómo funciona.**
 
-⚠️ La frase promete más de lo que el sistema permite (objetos no accesibles, Root Access, propiedades ocultas). Ver [C-03](../07-audit/contradictions.md#c-03).
+[D-109](../07-audit/decision-log.md#d-109): diseñar primero una aventura que también quiera jugar alguien que ya programa. La exploración plantea preguntas, el código amplía las acciones y la simulación muestra consecuencias. La historia les da sentido. Las plataformas y la regeneración aportan tensión sin desplazar la experimentación.
+
+Todo se puede inspeccionar. Solo se modifica lo que permiten las herramientas, las capacidades y los permisos del objeto (D-090). El Scanner indica lo que todavía no se entiende.
 
 ## Objetivo pedagógico
 
@@ -74,6 +76,6 @@ THE CODEX funciona mejor como un **sandbox sistémico con progresión pedagógic
 | El hacking | Da agencia |
 | NAVI y NULL | Convierten la relación con la automatización en parte del conflicto |
 
-## Decisiones pendientes declaradas en la fuente [00 §0]
+## Alcance
 
-Plataforma final · motor · alcance de la simulación · gramática exacta del editor · estructura narrativa completa · balance económico de Tokens. Ver [open-questions](../07-audit/open-questions.md).
+Cinco mundos, PC primero, español e inglés, desafíos accesibles desde los 15 años y público principal de 20–40 (D-014, D-060). El objetivo de campaña sigue en 16–23 h, sujeto a pruebas (D-031, D-124). El primer hito es únicamente la [vertical slice](../06-production/vertical-slice-spec.md), no la campaña ni el MVP (D-128).

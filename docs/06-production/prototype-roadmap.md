@@ -1,23 +1,15 @@
 # Roadmap de prototipado
 
-> Estado: `PROPUESTA` · Fuentes: [05 §13], [00 §17]
+> Alcance `FIRME` (D-078, D-082, D-093, D-128). Secuencia técnica `PROPUESTA`. Sustituye el orden histórico de [05 §13] para esta prueba.
 
-| # | Prototipo | Qué prueba |
+Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificación](vertical-slice-spec.md). Los identificadores S0–S3 en este plan nombran pruebas técnicas, no las rutas de la pared.
+
+| Paso | Qué construir | Cómo saber si se puede pasar al siguiente |
 |---|---|---|
-| P1 | **Movimiento y mundo** | Explorar una zona y reconocer objetos. |
-| P2 | **Inspección** | Seleccionar entidades y ver propiedades/capacidades. |
-| P3 | **CSS-like** | Modificar presentación con resultados visibles. |
-| P4 | **JavaScript API** | Cambiar un comportamiento o propiedad del mundo. |
-| P5 | **Materiales** | Añadir unas pocas interacciones físicas composables. |
-| P6 | **Quest abierta** | Una misión con soluciones alternativas y evaluación por resultado. |
-| P7 | **Codex + NAVI** | Documentar aprendizaje y asistencia con revisión. |
-| P8 | **Vertical slice** | Integrar todo en una experiencia breve. |
+| S0, juntos | Plataforma 2D mínima en Rust con Bevy candidato, entrada, pausa y contrato común. Arte provisional. | Seleccionar un objeto pausa la escena. Cerrar el editor devuelve el control sin ejecutar acciones accidentales. |
+| S1, Arturo | Movimiento, objetos rígidos y grilla de agua, fuego y humo. Medir escala y rendimiento (Q-16). | El agua impide que la madera arda; al secarse puede arder. El humo cambia la visibilidad. Registrar FPS y resolución. |
+| S3, Horacio, en paralelo a S1 | Scanner, HTML mínimo, `button` y `div` con y sin material. Solo la parte HTML de S3. | Crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo. |
+| Integración | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Las cuatro rutas funcionan; reintentar no duplica premios, no borra la N y no exige Tokens. |
+| Playtest | Observar al menos cinco partidas sin guiar la ruta. | Revisar [V-1 a V-10](validation-metrics.md) y decidir qué ajustar. |
 
-Siguientes pasos recomendados por la fuente [00 §17]: diseñar un prototipo de **una quest con al menos tres soluciones distintas** y construir **una vertical slice pequeña antes de producir muchos mundos**.
-
-## Notas de auditoría
-
-- ⚠️ **No hay prototipo HTML-like**, aunque el MVP incluye un subconjunto de HTML y World 1 es HTML — [C-09](../07-audit/contradictions.md#c-09). Propuesta: insertar "P2.5 — HTML-like: crear/agrupar nodos" o fusionarlo con P3 como "Document-like".
-- ⚠️ P1 depende de decidir motor/plataforma — [Q-01](../07-audit/open-questions.md).
-- ⚠️ P3 depende de resolver CSS vs. colisión — [Q-06](../07-audit/open-questions.md).
-- ⚠️ P4 depende de la matriz de permisos — [Q-08](../07-audit/open-questions.md).
+Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación completa, hub ni MVP. Registrar cambios de alcance en el [decision log](../07-audit/decision-log.md).

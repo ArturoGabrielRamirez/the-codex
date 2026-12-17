@@ -1,6 +1,6 @@
 # Especificación de la vertical slice
 
-> Estado: `PROPUESTA` para revisar · Base: [D-081](../07-audit/decision-log.md), [D-082](../07-audit/decision-log.md), [D-093](../07-audit/decision-log.md) · Preguntas: [Q-85](../07-audit/open-questions.md)–[Q-88](../07-audit/open-questions.md)
+> `FIRME` alcance de dos pantallas (D-082, D-093, D-114, D-119, D-123–D-128). `PROPUESTA` tiempos, valores de balance, disposición exacta y líneas de diálogo. Validar con el [protocolo de juego](validation-metrics.md).
 
 Dos pantallas: **el final de World 0** y **la primera sala de World 1**. Objetivo: responder **"¿esto es divertido y se entiende?"** antes de construir mundos completos ([mvp-and-vertical-slice](mvp-and-vertical-slice.md)).
 
@@ -12,15 +12,20 @@ Este documento junta todo lo necesario para construirla: controles, mapa, soluci
 |---|---|---|
 | V-1 | ¿Moverse, saltar y patear se siente bien? | El jugador explora sin frustrarse en la pantalla 1 |
 | V-2 | ¿Se entiende que el mundo tiene **capas ocultas**? | Usa el Scanner por su cuenta antes de que NAVI se lo pida dos veces |
-| V-3 | ¿Escribir HTML **cambia el mundo** de forma visible? | Reacción del jugador al aparecer su primer botón |
+| V-3 | ¿Se entiende qué creó el jugador? | Todos crean y pulsan el botón de luz antes de la pared. Distinguen lo que apareció al escribir de lo que pasó al pulsar. |
 | V-4 | ¿Hay **varias soluciones** reales? | De cada 5 jugadores, aparecen al menos 3 rutas distintas para la pared |
 | V-5 | ¿El feedback explica **por qué** algo no funcionó? | Con el botón de `id` equivocado, el jugador entiende el error sin ayuda externa |
 | V-6 | ¿Distingue **estructura** de **cosa física**? | Entiende por qué un `<div>` suelto no es plataforma y uno de madera sí ([D-100](../07-audit/decision-log.md)) |
-| V-7 | ¿El tono funciona? | NAVI cae simpática; Naranjoso da risa y después nervios |
+| V-7 | ¿El tono funciona? | NAVI acompaña sin tapar el descubrimiento; Naranjoso sorprende sin resultar injusto. |
+| V-8 | ¿Cuándo ocurre la primera intervención? | Registrar Scanner, lectura de HTML y primera creación. Objetivos: antes de 5, antes de 10 y hacia los 10–15 min respectivamente, sin reloj obligatorio. |
+| V-9 | ¿El secreto invita a volver? | Quien inspecciona `???` entiende que puede seguir y recuerda dónde quedó la marca. |
+| V-10 | ¿Morir inhibe la exploración? | Tras reintentar, comprobar si sigue probando variantes y si entiende qué perdió y qué conservó. |
 
 > La fuente pedía que la slice pruebe "apariencia vs. comportamiento físico" [05 §10]. Sin CSS (llega en World 2) eso no se puede probar acá: V-6 lo reemplaza con "estructura vs. cosa física", la misma lección en versión HTML.
 
-## Controles (propuesta, [Q-85](../07-audit/open-questions.md))
+## Controles
+
+Configuración inicial reasignable (D-128, Q-85).
 
 PC primero ([D-014](../07-audit/decision-log.md)): teclado + mouse y joystick.
 
@@ -51,13 +56,13 @@ Reglas:
 |---|---|---|
 | Vida | Arriba a la izquierda | Corazones |
 | Energy | Debajo de la vida | Barra con marca del **valor base** |
-| NAVI | Abajo, globo de diálogo | Nombre `_ _ _ _` ([D-058](../07-audit/decision-log.md)) |
+| NAVI | Abajo, globo breve | `_ _ _ _` al llegar, `N _ _ _` al reparar el santuario. |
 | Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md)) |
 | Inventario | Panel al apretar `I` | Slots por categoría ([D-020](../07-audit/decision-log.md)) |
 
 ## Pantalla 1 — Final de World 0: "El despertar"
 
-Duración objetivo: 8–12 minutos.
+Objetivo orientativo: 5–10 minutos de camino directo al santuario (D-114).
 
 ```
  [inicio]──► zona de salto ──► sala del cofre ──► pasillo oscuro ──► SANTUARIO ──► (a pantalla 2)
@@ -73,16 +78,29 @@ Duración objetivo: 8–12 minutos.
 | **Pasillo oscuro** | Un panel apagado: al inspeccionarlo, aparece su HTML (solo lectura) y una luz se enciende al tocarlo | Primer objeto que responde; primer vistazo a la sintaxis |
 | **Santuario** | Roto. Para repararlo hay que **inspeccionar 3 cristales** y empujar a su lugar el que tiene `role: "core"` | Mini-desafío de activación ([D-030](../07-audit/decision-log.md)) usando solo el Scanner |
 
-Al activar el santuario: se guarda, recarga Energy hasta la base ([D-104](../07-audit/decision-log.md)), y NAVI dice que "puede darte un poco más de acceso": se desbloquea **HTML Access**.
+Los cristales son el **Mastery de W0** (D-123). Un intento fallido se repite ahí mismo. Al encajar el núcleo se activa el santuario, se guarda, se recarga Energy hasta la base y se entrega la N una sola vez. La IA recuerda que hubo un equilibrio. Se habilita HTML Access para W1. No hay una segunda prueba.
 
 ## Pantalla 2 — Primera sala de World 1: "La compuerta"
 
-Duración objetivo: 10–20 minutos.
+Objetivo orientativo: 10–20 minutos, incluidos los desvíos. La práctica y la pared son dos momentos de **una misma pantalla**, no dos salas adicionales.
 
 ```
- SANTUARIO ──► terminal (quiz opcional) ──► Naranjoso ──► estanque ──► PARED + COMPUERTA ──► salida
-                                              patrulla      agua         4 soluciones
+SANTUARIO → panel de luz → Naranjoso → estanque → PARED + COMPUERTA → salida
+                  └── inscripción ??? (opcional)       └── andamio
 ```
+
+### La primera creación (D-114, D-125)
+
+1. En la zona segura, el Scanner revela un panel que espera un control con `id="light-btn"`. Su comportamiento ya existe (D-008). NAVI invita a completar un bloque, sin pedir que el jugador entienda JavaScript.
+2. Con bloques o teclado, crear `<button id="light-btn">Luz</button>`. La previsualización es gratis. Aplicar cuesta 1 Energy y el botón aparece (`Applied`); la sala **sigue oscura**.
+3. Pulsarlo en el mundo activa la luz y revela la habitación. Si el `id` no coincide, el botón existe pero la luz no reacciona (`NoEffect`). Corregir el identificador no vuelve a cobrar. Siempre se puede reiniciar la práctica o descansar en el santuario. No hay daño, límite de tiempo ni costo en Tokens.
+4. Al encenderse el panel se registra la primera creación en el Codex. Antes de salir del área segura se señala el regreso al riesgo normal. La práctica completada se conserva al reintentar, sin otra recompensa. El jugador elige cómo cruzar la pared; no se exige otro botón.
+
+### Una pista para volver (D-126)
+
+La luz revela una inscripción lateral `SIGN_01` casi ilegible. El Scanner muestra su identidad y `???` en la propiedad que requiere CSS. Inspeccionarla deja una marca única en el esquema local de la sala y en el Codex. Se conserva tras backup o muerte; no bloquea el paso, otorga recursos ni habilita CSS. La prueba termina sin resolverla. No hace falta un mapa global.
+
+**Objetivo de la pared:** alcanzar la zona de salida después de encender la luz. El motor evalúa la posición, no qué ruta o código usó el jugador (D-003).
 
 ### Elementos
 
@@ -94,9 +112,9 @@ Duración objetivo: 10–20 minutos.
 | **Brasero** | Fuente de calor `Movable` (se empuja) |
 | **Andamio** | Contenedor junto a la pared: lo que se construye adentro es sólido ([D-100](../07-audit/decision-log.md)) |
 | **Estanque** | Agua profunda (barra de aire) |
-| **Terminal** | Quiz opcional sobre `button`: +2 Energy, una vez ([D-019](../07-audit/decision-log.md)) |
+| **Reserva de madera** | Si faltan tablones al comenzar el intento, un estante junto al andamio ofrece solo la diferencia hasta 3. Cantidad fijada al entrar, no se rellena al gastar. |
 | **Bayas de datos** | Comida: +1 Energy cada una, 3 en total ([D-025](../07-audit/decision-log.md)) |
-| **Naranjoso** | Patrulla entre la terminal y el estanque ([bestiary](../01-narrative/bestiary.md#criaturas-disfrazadas)) |
+| **Naranjoso** | Tras la zona segura intenta alcanzar una baya. Cuando ve al jugador se detiene, inclina la cabeza y lo persigue. Se puede inspeccionar antes de acercarse. |
 
 ### Las 4 soluciones de la pared (V-4)
 
@@ -104,12 +122,14 @@ Duración objetivo: 10–20 minutos.
 |---|---|---|---|---|
 | S1 | **HTML: el botón que falta** | Inspeccionar la compuerta, leer su listener, escribir `<button id="gate-btn">Abrir</button>`, apretarlo | `button`, `id` | 1 Energy ([D-102](../07-audit/decision-log.md)) |
 | S2 | **Materiales: fuego** | Cortar la gotera (taparla con un tablón o empujar algo encima), esperar que la madera se seque, empujar el brasero hasta la barrera: arde (y el humo tapa la vista de Naranjoso) | Agua apaga / madera arde | 0 |
-| S3 | **Física: patadas** | Encontrar con el Scanner el bloque débil de la base y romperlo con varias patadas (o una cargada) para pasar por abajo | Inspección + patada | 0–1 Energy |
-| S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con los tablones del cofre y saltar la pared | `div`, anidar, material | Los 3 tablones |
+| S3 | **Física: patadas** | Descubrir en la base el bloque débil, romperlo con varias patadas o una cargada y cruzar por un paso bajo junto al agua. La piedra sigue intacta. | Inspección + patada | 0–1 Energy |
+| S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con los tablones disponibles y saltar la pared desde una cornisa elevada | `div`, anidar, material | Los 3 tablones |
 
 Error didáctico (V-5): si el jugador escribe `<button id="gatebtn">`, el botón **aparece** (`Applied`), pero al apretarlo no pasa nada (`NoEffect`). NAVI: *"Lindo botón. La compuerta igual está esperando a alguien que se llame distinto. ¿Leíste lo que espera?"*.
 
 Lección estructural (V-6): un `<div>` escrito **fuera** del andamio aparece como un contorno sin cuerpo: el jugador lo atraviesa. NAVI: *"Eso es estructura. Para pararte arriba necesita estar hecho de algo… o apoyado en algo."*
+
+La ruta del botón evita riesgos; el fuego produce humo útil, pero exige controlar el entorno; el paso bajo requiere movimiento preciso y la escalera llega también a la cornisa. El andamio da solidez, no madera: un `div` sin material en su interior consume Energy y no necesariamente tiene la geometría de un tablón. Aceptar otras combinaciones que alcancen la salida.
 
 ### Naranjoso
 
@@ -120,12 +140,13 @@ Lección estructural (V-6): un `<div>` escrito **fuera** del andamio aparece com
 
 ### Muerte en la slice
 
-- Pantalla 1, antes del santuario: reaparece en el inicio. Después: en el santuario ([D-043](../07-audit/decision-log.md)).
-- Pierde lo que no sea conocimiento ni llaves ([D-026](../07-audit/decision-log.md)); la pantalla 2 se regenera **solo en la posición de Naranjoso, bayas y gotera** (la slice usa una plantilla fija: la generación procedural queda fuera).
+- En W0, si se muere antes del santuario se vuelve al inicio. Equivocar el cristal no mata. En W1 se reaparece en el santuario con Energy base. Se pierden consumibles, materiales y componentes; se conservan el Codex, la N, las herramientas, las llaves, los Tokens y los hitos ya confirmados (D-026, D-110).
+- La plantilla de W1 reinicia los objetos locales. Solo varían las posiciones de Naranjoso, bayas y gotera, manteniendo las cuatro rutas. La reserva de madera se calcula al inicio del nuevo intento, sin duplicar el cofre de W0. El [backup](../03-systems/recovery.md) recupera el intento sin recalcular la reserva ni anular transacciones confirmadas.
+- El panel se conserva encendido tras completar la práctica; el secreto conserva su marca solo si fue inspeccionado. La muerte no sustituye el ensayo seguro ni exige repetir el tutorial.
 
 ## Diálogos de NAVI (borrador)
 
-Tono: curiosa, amistosa, ingeniosa, a veces sarcástica. Todavía **sin nombre** y con la señal entrecortada.
+Tono aprobado (D-128): curiosa, amistosa, ingeniosa y a veces sarcástica. Señal entrecortada al inicio. No repetir comentarios en cada intento. La amnesia afecta su identidad, no su saber técnico (D-108).
 
 | Momento | Línea |
 |---|---|
@@ -134,13 +155,14 @@ Tono: curiosa, amistosa, ingeniosa, a veces sarcástica. Todavía **sin nombre**
 | Da el Scanner | *"Probá mirar las cosas… por dentro. Todo acá tiene una forma de estar hecho."* |
 | Junto a los cofres | *"Dos cofres iguales. En este mundo, 'igual' casi nunca significa igual."* |
 | Si el Mímico muerde | *"Ok. Lección aprendida: mirar antes de tocar. La aprendimos los dos."* |
-| Santuario reparado | *"Puedo darte un poco más de acceso. No preguntes cómo; yo tampoco me acuerdo."* |
+| Santuario reparado | *«N… Me acuerdo de una N. Y de que antes había un equilibrio. Ahora puedo darte acceso a la estructura.»* |
 | Ve la compuerta | *"Alguien escribió lo que esta compuerta necesita. Está ahí, a la vista. ¿Lo leemos?"* |
-| Primer botón creado | *"¡Escribiste algo y el mundo te hizo caso! …Me emocioné un poco, perdón."* |
-| Ve a Naranjoso | *"Ay, qué tiernita. …¿Por qué me mira así?"* |
+| Primer botón creado | *«Eso no estaba ahí hasta que vos lo escribiste.»* Dejar que el jugador lo pulse. |
+| Ve a Naranjoso | *«Creo que le caíste bien.»* Si muerde: *«Retiro lo dicho.»* |
 | Pista nivel 1 (gratis) | *"No todo tiene que pasar por la puerta."* |
 | Pista nivel 2 (1 Token) | *"La madera arde. Salvo cuando está mojada."* |
-| Al salir | *"Eso fue… increíble. Creo que me acordé de algo. Una letra, quizás. Sigamos."* |
+| Inspecciona la inscripción | *«Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.»* La marca es automática. |
+| Al salir | Dejar unos segundos de silencio y mostrar la interferencia de NULL. |
 
 Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gratis y la nivel 2 cuesta 1 ([tokens-and-assistance](../03-systems/tokens-and-assistance.md)).
 
@@ -165,7 +187,7 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 | Objetos rígidos con propiedades y capacidades | S1 |
 | Hacker Mode + Scanner + pausa | S0 / S3 |
 | Parser HTML (subconjunto) → objetos del mundo; `div` con/sin material | **S3** |
-| Listener pre-escrito de la compuerta | S3 |
+| Panel de luz, listener de compuerta, marca local del secreto y registro mínimo del Codex | S3 |
 | Energy, vida, inventario mínimo (tablones, frasco) | S0 |
 | Mímico y Naranjoso (cono de visión, seguir, morder, flotar) | S0 |
 | Santuario, muerte y reaparición, backup de sala | S0 |
@@ -175,11 +197,8 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 
 ### Fuera de la slice
 
-CSS, JavaScript del jugador, generación procedural, hub, NULL (aparece solo como un glitch al final de la pantalla 2), virus, esqueleto y zombie, Tokens más allá de las pistas, Memory, Fragmentos, letras de NAVI (solo se insinúan), inglés.
+CSS, JavaScript del jugador, generación procedural, hub, restauración regional, atajos de campaña, escenas exteriores, aliados, NULL salvo la interferencia final, virus, esqueleto, zombie, Tokens más allá de las pistas, Memory, Fragmentos, letras posteriores a la N e inglés. No se implementa ningún sistema de campaña para simular una de estas funciones (D-128).
 
-## Preguntas abiertas
+## Arte pendiente
 
-- Controles — [Q-85](../07-audit/open-questions.md)
-- Diálogos y tono de NAVI — [Q-86](../07-audit/open-questions.md)
-- Arte: estilo y resolución para la slice — [Q-87](../07-audit/open-questions.md) (referencias: las da **Arturo**), [Q-16](../07-audit/open-questions.md)
-- ✅ Amnesia de NAVI: solo de identidad — [D-108](../07-audit/decision-log.md)
+Q-87: Arturo aporta las referencias visuales. Validar la resolución y escala de la simulación en S1 (Q-16). Usar formas provisorias hasta entonces. Los controles iniciales y el tono se prueban sin reabrir el alcance (D-128).

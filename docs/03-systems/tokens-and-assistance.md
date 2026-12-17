@@ -1,6 +1,6 @@
 # Economía de Tokens y asistencia de NAVI
 
-> Estado: `PROPUESTA` (balance numérico `PENDIENTE`) · Fuentes: [00 §9], [04 §6, §7, §8], [05 §12]
+> `FIRME` D-028, D-036, D-039, D-044 con ajustes de D-111, D-116 y D-117. Balance de costos: `PROPUESTA` (G-09).
 
 ## Tokens
 
@@ -23,9 +23,9 @@ Moneda o recurso de **energía computacional / capacidad de procesamiento dispon
 | T1 | Asistencia de NAVI (tabla de abajo) | ✅ |
 | T2 | Entradas extra del Codex (curiosidades, historia de conceptos, ejemplos avanzados) | ✅ |
 | T3 | Cosméticos (personaje, The Codex, santuarios, temas de colores del editor) | ✅ |
-| T4 | **Restaurar memorias de NAVI**: desbloquea fragmentos de su pasado y del origen NAVI/NULL | ✅ [D-044](../07-audit/decision-log.md) |
+| T4 | Vía opcional para recuerdos secundarios. Todos se pueden obtener también con progreso y Fragmentos. | D-116 |
 | T5 | **Planos de compilación**: recetas nuevas para X1 (Energy + componentes) | ✅ |
-| T6 | **Sala laboratorio** en el hub: sandbox libre para experimentar con todo lo aprendido, sin consecuencias | ✅ |
+| T6 | Ampliaciones opcionales del laboratorio del hub. La práctica básica es gratuita y no exporta recursos. | D-111 |
 | T7 | **Pistas de secretos**: NAVI marca en el mapa dónde hay elementos dormidos | ✅ |
 | T8 | **Desafíos opcionales difíciles** (variantes "hard" de quests, con recompensas cosméticas o de Codex) | Propuesta |
 | T9 | **Sitemap del tramo**: revelar el mapa del tramo actual al entrar | Propuesta |
@@ -34,8 +34,8 @@ Moneda o recurso de **energía computacional / capacidad de procesamiento dispon
 
 | Acción | Costo relativo sugerido | Intención |
 |---|---|---|
-| Pista contextual | **Bajo** | Desbloquear el siguiente paso sin quitar la resolución. |
-| Explicación de concepto | **Bajo / variable** | Aclarar una idea cuando el jugador la necesita. |
+| Pista contextual | Primera gratis por desafío, siguientes de costo bajo | Orientar sin resolver. |
+| Repaso y diagnóstico básico | Gratis | Aclarar conceptos conocidos y entender errores. |
 | Revisión de código | **Medio** | Detectar errores y explicar por qué ocurren. |
 | Generar fragmento de código | **Medio / alto** | Delegar una parte de la implementación. |
 | Construir un elemento completo | **Alto** | Resolver una tarea concreta con ayuda de NAVI. |
@@ -81,13 +81,9 @@ El jugador puede:
 
 NAVI opera **dentro de la misma API** que el jugador y recibe **feedback real del motor**; una IA podría generar soluciones que el runtime no soporta [05 §12].
 
-## Notas de auditoría / pendientes
+## Garantías de asistencia (D-116, D-117)
 
-- 🔴 **Números**: no hay valores, ni ingresos esperados por zona, ni cap — [G-09](../07-audit/gaps.md#g-09)
-- 🔴 **Token farming**: si algún puzzle/zona es repetible, o si los Tokens se ganan resolviendo puzzles que NAVI resolvió con Tokens, hay bucles — [R-06](../07-audit/game-breaking-risks.md#r-06)
-- ✅ En Mastery NAVI solo da pistas ([D-036](../07-audit/decision-log.md)).
-- ⚠️ NAVI se equivoca **después de cobrar** — ¿reembolso? — [C-06](../07-audit/contradictions.md#c-06)
-- ⚠️ ¿Tokens con dinero real? (sería incompatible con el diseño pedagógico) — [Q-17](../07-audit/open-questions.md)
-- ✅ Taxonomía resuelta ([D-018](../07-audit/decision-log.md), [resources](resources.md)): Tokens solo pagan a NAVI y **nunca** se fabrican ni se convierten.
-- ⚠️ "Deshacer si el mundo lo permite" no está definido — [C-12](../07-audit/contradictions.md#c-12)
-- ⚠️ Si nunca hace falta gastar (ruta manual siempre existe) y no hay otro uso, los Tokens se acumulan sin sentido para jugadores hábiles. ¿Hay otros sumideros (cosméticos, Codex, mejoras)? — [Q-17](../07-audit/open-questions.md)
+- Las memorias esenciales se obtienen por progreso y Fragmentos, nunca por compra. Los Fragmentos no se consumen. Se puede alcanzar cualquier final con cero Tokens disponibles si se cumplen sus demás requisitos.
+- El diagnóstico gratuito explica por qué una operación falló. Una revisión avanzada puede proponer una estrategia y sí tiene costo. En Mastery solo se ofrecen pistas; en contención rigen las [limitaciones narrativas](../01-narrative/navi.md).
+- Si NAVI reconoce un error escrito por diseño en su respuesta, la intervención pagada se reembolsa **una sola vez**, por el valor efectivamente cobrado. No cuentan cambios del jugador, resultados indeseados de código válido ni mensajes no solicitados de NULL. El [backup](recovery.md) conserva la transacción.
+- La slice prueba solo pistas, no generación paga ni recuerdos comprables. Los costos generales se ajustan tras las pruebas (G-09).
