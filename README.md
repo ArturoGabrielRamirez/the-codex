@@ -1,0 +1,31 @@
+# THE CODEX · S0
+
+Primer ensayo de Rust y Bevy para PC ([D-013](docs/07-audit/decision-log.md#d-013), [entrega C](docs/06-production/team-plan.md)). La escena prueba que mundo e inspección comparten una sola caja. Todavía no incluye al protagonista ni al editor.
+
+## Arranque desde una copia limpia
+
+1. Instalá [rustup](https://rustup.rs/). En Windows elegí el entorno MSVC e instalá las herramientas de compilación de Visual Studio con **Desarrollo para el escritorio con C++** y el SDK de Windows. Reiniciá la terminal.
+2. En Debian/Ubuntu, instalá `build-essential pkg-config libx11-dev libxkbcommon-dev libxkbcommon-x11-0 libxi6 libxrandr2 libxcursor1 libvulkan1 mesa-vulkan-drivers` con `sudo apt install`. Usá una sesión gráfica con X11 o XWayland y un controlador compatible con Vulkan.
+3. Abrí una terminal en la carpeta que contiene `Cargo.lock`. La primera compilación necesita Internet y tarda varios minutos. Rustup usa Rust 1.93.1; Cargo toma Bevy 0.17.3 y las dependencias fijadas en el repositorio.
+
+```sh
+cargo fmt --all -- --check
+cargo check --workspace --locked
+cargo test --workspace --locked
+cargo run --locked -p codex_game
+```
+
+Las pruebas automáticas no necesitan ventana. Para comprobar la entrada y el renderizado, Horacio y Arturo deben repetir el último comando en sus propias máquinas y comparar:
+
+- Una ventana de 960 × 540 muestra una caja sobre una plataforma y puntos de luz que ascienden.
+- Pulsá **Tab**. Las luces se detienen y la lectura muestra `WOOD_BOX_001`, `Madera` y `Dureza: 25`.
+- Pulsá **Tab** otra vez. Las luces siguen desde su posición anterior. Cerrá la ventana para salir.
+
+## Dónde trabajar
+
+- [`codex_core`](crates/codex_core/src/lib.rs): `Inspectable` y `Simulation` son el contrato compartido. Acordar sus cambios entre ambos.
+- [`codex_world`](crates/codex_world/src/lib.rs): Arturo crea los objetos y decide qué sistemas corren en `Simulation::Running`.
+- [`codex_hack`](crates/codex_hack/src/lib.rs): Horacio lee el único objeto de esta prueba y controla la pausa. El panel con selección y foco queda para D.
+- [`codex_game`](crates/codex_game/src/main.rs): montaje de los plugins, cámara y pruebas de integración. Mundo e inspección no se importan entre sí.
+
+El arte y la resolución son provisionales. Ver [diseño del juego](docs/README.md) y [plan de prototipado](docs/06-production/prototype-roadmap.md).
