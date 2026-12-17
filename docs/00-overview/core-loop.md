@@ -4,6 +4,8 @@
 
 ## Bucle
 
+`FIRME` [D-129](../07-audit/decision-log.md#d-129): una persona controla al protagonista y puede resolver cada ruta por su cuenta. Primero necesita sobrevivir, explorar o recuperar algo. La programación le permite probar otra manera de hacerlo.
+
 ```
  Explorar ──► Detectar anomalía/obstáculo/mecanismo
     ▲                     │
@@ -27,6 +29,16 @@
 5. **Observar la respuesta del motor**: éxito, ausencia de efecto, incompatibilidad, error o consecuencia inesperada (ver [estados de resultado](../03-systems/universal-interaction.md#estados-de-resultado)).
 6. **Resolver** el objetivo de la quest de una o varias maneras.
 7. **Registrar** conocimiento, descubrimientos y nuevas capacidades en [The Codex](../02-pedagogy/codex.md).
+
+## Qué significa poder volver a intentar
+
+`FIRME` [D-130](../07-audit/decision-log.md#d-130): D-002 garantiza que se pueda entender el fallo y volver a intentar. No concede inmunidad.
+
+- **Error de sintaxis:** el editor lo señala antes de ejecutar. No cambia el mundo ni genera un bug.
+- **Error de ejecución:** NULL solo puede aprovecharlo en zonas bajo su influencia, nunca durante Experimentation ni en salas de práctica (D-041).
+- **Intervención válida:** fuera de la práctica segura, el mundo vuelve a moverse al salir del editor. Por ejemplo, el humo puede ocultarte y luego disiparse. Si Naranjoso vuelve a verte, una mordida puede costarte la última unidad de vida. No falló el código.
+
+Mientras siga con vida, el jugador puede [restaurar la sala](../03-systems/recovery.md). Tras morir rigen las [reglas de reaparición](../03-systems/runs-and-death.md); el backup anterior queda invalidado.
 
 ## Ritmo
 

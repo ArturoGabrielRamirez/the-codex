@@ -40,45 +40,55 @@ El juego se parte naturalmente en dos mitades que se tocan en un solo punto: **e
 
 Los spikes S1 y S3 caen uno en cada frente: **se pueden hacer en paralelo**. El S2 (sandbox de JS) no hace falta para la slice y queda para después.
 
-## Estructura del código (propuesta)
+## Secuencia de entregas
 
-Un workspace de Rust con crates separados, así cada uno trabaja en su carpeta:
+Las letras de las entregas indican orden y dependencias, no responsables. Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop` ni PR encadenados sobre una base no integrada.
 
+| Entrega | Rama | Requisito para empezar | Qué revisar |
+|---|---|---|---|
+| A · Cierre documental | `docs/cierre-conceptual-the-codex` | Revisar el diff contra `origin/main` y comprobar si existe un PR | Solo documentación. Horacio revisa reglas y aprendizaje; Arturo, personajes y pistas. Ambos revisan la compuerta. |
+| B · Pruebas de mesa | `docs/misiones-y-pruebas-de-mesa` | A integrada y verificada en `main` | Primero *Broken Connection* sin recursos, luego *Growing Bridge* con la misma muerte en dos variantes y por último *The Way Home* con las respuestas de NULL. Propuestas fuera de la slice. |
+| C · Base común de S0 | `feat/s0-foundation` | A integrada y verificada en `main`, sin esperar B | Una persona prepara el cambio y la otra lo reproduce desde cero. Integrar la base en cuanto ambos la validen, sin esperar el final de S0. |
+| D · Movimiento e inspector | Dos ramas desde `main` con C integrada | C reproducible por ambos | Una pantalla jugable con pausa y lectura del mismo objeto. |
+
+A se puede integrar tras la aprobación cruzada sin esperar las misiones. Confirmar que `main` contiene el cierre antes de empezar B y C en paralelo. No reutilizar la rama de A para código; considerar retirarla solo tras comprobar que no quedan cambios exclusivos.
+
+### C · Contrato mínimo y reproducción
+
+Horacio y Arturo acuerdan primero qué datos del objeto de prueba se pueden leer y cómo representar la pausa. La base es el primer paso de S0. Rust está decidido; Bevy sigue en evaluación (D-013).
+
+| Parte del workspace Cargo | Responsabilidad en la base |
+|---|---|
+| `codex_core` | Identidad estable del objeto, datos mínimos de inspección y estado de pausa compartido. |
+| `codex_world` | Plugin mínimo que crea el objeto de prueba en el mundo. |
+| `codex_hack` | Plugin mínimo que puede leer ese mismo objeto mediante el contrato, sin copiar sus datos. |
+| `codex_game` | Abrir la ventana, montar la escena y registrar ambos plugins. |
+
+Fijar versiones compatibles de Rust y Bevy, incluir `Cargo.lock` e instrucciones de arranque. Verificar que los plugins no dependan uno del otro. Diferir narrativa, simulación de materiales, parser, editor y tipos que la escena aún no usa.
+
+Cada integrante debe poder ejecutar desde una copia limpia, en su propia máquina:
+
+```sh
+cargo fmt --all -- --check
+cargo check --workspace --locked
+cargo test --workspace --locked
+cargo run --locked -p codex_game
 ```
-the-codex/
-├── crates/
-│   ├── codex_core/    ← CONTRATO (los dos): Entity, Property, Capability, WorldEvent, ResultState
-│   ├── codex_world/   ← Frente A: jugador, grilla de celdas, materiales, criaturas, santuario
-│   ├── codex_hack/    ← Frente B: Hacker Mode, Scanner, editor, parser HTML, listeners, feedback
-│   ├── codex_narrative/ ← Frente B: NAVI, diálogos, pistas
-│   └── codex_game/    ← App Bevy que junta todo (los dos, con cuidado)
-├── assets/
-└── docs/
-```
 
-Cada crate expone un **plugin de Bevy**. La regla: `codex_world` y `codex_hack` **no se importan entre sí**; solo hablan a través de `codex_core` (eventos y componentes). Así uno puede trabajar con un "mock" del otro lado.
+Antes de integrar C, comparar la escena y la identidad del objeto en ambas máquinas. Estos comandos son criterios para la entrega futura, no validaciones del cierre documental.
 
-## El contrato (semana 1, juntos)
+### D · Dos tareas en paralelo
 
-Lo primero que hacen los dos juntos, en uno o dos días, es escribir `codex_core`:
+- **Arturo** · `feat/s0-player-movement`, en `codex_world`: caminar, saltar, detectar el suelo y colisionar con formas simples.
+- **Horacio** · `feat/s0-inspector-ui`, en `codex_hack`: abrir y cerrar el panel, capturar el teclado, mostrar el objeto compartido y activar la pausa.
 
-| Tipo | Contenido | Fuente |
-|---|---|---|
-| `EntityId`, `EntityType` | Identidad | [entity-model](../03-systems/entity-model.md) |
-| `Property` + valor tipado | `hardness`, `temperature`, `material`… | [materials-matrix](../03-systems/materials-matrix.md) |
-| `Capability` | `Solid`, `Destructible`, `Interactable`… | [entity-model](../03-systems/entity-model.md) |
-| `PropertyRule` | ver / cambiar / rango / herramienta / costo | [property-permissions](../03-systems/property-permissions.md) |
-| `WorldEvent` | `click`, `heat`, `wet`, `burn`, `break`… | [world-api](../05-technical/world-api.md) |
-| `ResultState`, `WorldResult` | 10 estados | [universal-interaction](../03-systems/universal-interaction.md) |
-| `Command` | Lo que el frente B le pide al A: crear entidad, cambiar propiedad, activar | — |
-
-Con esto congelado, cada frente puede avanzar solo. Cambiar el contrato después se hace **de a dos** (un PR que revisan ambos).
+Si hace falta modificar `codex_core` o el montaje en `codex_game`, acordar e integrar primero un cambio común pequeño. Cada uno revisa el PR del otro. Actualizar la segunda rama tras integrar la primera y repetir juntos la prueba en ambas máquinas: saltar, abrir el inspector en el aire, comprobar que el movimiento se detiene y el panel lee el objeto real, pulsar teclas con el foco en el panel y cerrarlo. El salto debe continuar sin arrastrar acciones del panel. Solo entonces se cierra S0 y se separan S1 y S3.
 
 ## Fases
 
 | Fase | Duración aprox. | Frente A — Mundo | Frente B — Código | Juntos |
 |---|---|---|---|---|
-| **0. Aprender (S0)** | 2–3 semanas | Rust + Bevy: un personaje que se mueve, salta y patea; tiles | Rust + Bevy: UI con egui, texto en pantalla, input de teclado | Mismo tutorial base la primera semana; contrato `codex_core` |
+| **0. Aprender (S0)** | 2–3 semanas | Movimiento y colisiones simples | Inspector, pausa y foco | Integrar C y luego D; probar la pantalla en ambas máquinas |
 | **1. Spikes (S1 ‖ S3)** | 2–4 semanas | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS en 512×288 | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
 | **2. Sistemas de la slice** | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
 | **3. Armado de la slice** | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |
@@ -97,7 +107,7 @@ Total aproximado: **11–18 semanas** con 4–6 h por día cada uno ([D-105](../
 
 | Tema | Propuesta |
 |---|---|
-| **Repositorio** | Git local inicializado ([D-106](../07-audit/decision-log.md)); remoto privado cuando decidan de quién es. `main` siempre compila |
+| **Repositorio** | `main` es la base estable; separar cambios documentales y técnicos. |
 | **Ramas** | Una rama por tarea (`world/fire-spread`, `hack/html-parser`); PR chico |
 | **Revisión** | Cada PR lo revisa **el otro**: así los dos conocen todo el código |
 | **Sincronización** | Una charla corta por semana: qué hice, qué sigue, qué me bloquea; demo cruzada |
@@ -105,7 +115,3 @@ Total aproximado: **11–18 semanas** con 4–6 h por día cada uno ([D-105](../
 | **Diseño** | `docs/` sigue siendo la fuente de verdad. Cambios de reglas → `D-xxx` en el decision log, como hasta ahora |
 | **Decisiones de diseño** | Horacio reglas y pedagogía; Arturo personajes y lore; historia juntos ([D-107](../07-audit/decision-log.md)) |
 | **Rotación** | Después de la slice, conviene rotar frentes un tiempo para que ninguno sea el único que entiende una mitad |
-
-## Preguntas abiertas
-
-Ninguna por ahora.

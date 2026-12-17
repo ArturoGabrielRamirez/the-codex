@@ -316,3 +316,13 @@ Validar ambos extremos del enlace, santuarios intermedios y pruebas ya superadas
 <a id="r-56"></a>
 ### R-56 ✅ Terminar sin crear o perder una ruta al morir (D-125, D-126)
 El panel inicial garantiza una creación, sin imponerla como solución de la pared. Reponer la posibilidad de construir tras morir sin duplicar el cofre ni exigir Tokens. El secreto no forma parte de la salida.
+
+## Criterios para revisar las propuestas en papel
+
+Estos controles no cambian las reglas actuales ni dan por validadas las propuestas [Q-118 a Q-120](open-questions.md#propuestas-para-la-revisión-en-papel).
+
+| Riesgo | Qué debe comprobarse antes de aceptar una variante |
+|---|---|
+| Bucle o salto de progresión (R-01, R-09, R-27, R-49) | Un enlace mal dirigido deja una salida manual. Solo se habilitan destinos previstos, sin saltar santuarios ni Mastery. Al regenerar, el lugar persiste, no necesariamente la ruta. |
+| Duplicación al reintentar (R-23, R-25, R-26, R-35, R-44) | Tras morir, restaurar no debe devolver la mochila perdida, duplicar premios ni borrar deuda. Reparar, rearmar o eliminar al mismo individuo no permite cobrar dos veces. |
+| Adaptación excesiva (R-40, R-55) | Reintentar no multiplica las observaciones. Una variante posterior deja salida manual, respeta el tope de D-071, no deshace una reparación ni interviene en Mastery. No confundir adaptación con aceptar una oferta. |

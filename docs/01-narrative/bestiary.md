@@ -41,6 +41,12 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 
 Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si lo tocás (`transform: scale`), una **nube** que llueve ácido cuando estás debajo, una **mascota** que te sigue y le avisa a NULL dónde estás, una **flor** que se abre y dispara.
 
+### Antes de la corrupción
+
+`FIRME` [D-132](../07-audit/decision-log.md#d-132): Naranjoso era bueno antes de corromperse. Hoy se acerca, persigue y muerde al jugador que ve. Conserva `class="friendly"`, pero su comportamiento dice `bite`. En la slice una patada solo lo aparta.
+
+`PROPUESTA`: antes se acercaba a quienes se perdían para guiarlos. Una imagen antigua podría mostrar ese mismo gesto y cambiar la lectura del primer encuentro. Su oficio y su destino siguen abiertos ([Q-120](../07-audit/open-questions.md#q-120)).
+
 ## Primera versión jugable
 
 > [D-063](../07-audit/decision-log.md)
@@ -97,4 +103,4 @@ Salvaguardas (decididas, [D-068](../07-audit/decision-log.md)): la infección se
 
 Solo las criaturas que exponen un comportamiento reparable admiten esta ruta. La colaboración se limita a la sala y a acciones autorizadas. No sigue al jugador, no completa un Mastery ni permite cobrar por reparar y derrotar al mismo individuo (R-55). El recuerdo de la decisión puede aparecer en el epílogo; la criatura activa no persiste al regenerar el tramo.
 
-`PROPUESTA` para Naranjoso: en W1 se descubre la diferencia entre su clase y su mordida. En W2 se aprende a evitar su mirada. En W3 se interpreta su respuesta al ver al jugador. En W4 se descubre su antiguo trabajo transportando datos y se le puede devolver esa tarea en una sala. La slice muestra solo W1.
+`PROPUESTA` para Naranjoso: en W1 se descubre la diferencia entre su clase y su mordida. En W2 se aprende a evitar su mirada. En W3 se interpreta su respuesta al ver al jugador. Como alternativa a la hipótesis del guía, en W4 podría recuperar una antigua tarea de transporte de datos. La slice muestra solo W1.

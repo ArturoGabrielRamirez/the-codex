@@ -1,10 +1,12 @@
 # Visión del juego
 
-> Estado: `FIRME` (pilares) / `PROPUESTA` (resto) · Fuentes: [00 §0, §1, §2], [01 §1], cierre de [00]
+> Estado: `FIRME` (pilares y modalidad, D-129) / `PROPUESTA` (resto) · Fuentes: [00 §0, §1, §2], [01 §1], cierre de [00]
 
 ## Qué es THE CODEX
 
 Videojuego de **aventura, exploración y plataformas 2D** que enseña **HTML, CSS y JavaScript** mediante la intervención directa sobre un mundo digital vivo, fragmentado, corrupto e incompleto.
+
+**Un solo jugador controla al protagonista.** Todas las rutas se pueden resolver en solitario. NAVI es una compañera guionada, no un segundo jugador (D-006). La motivación inmediata es sobrevivir, explorar o recuperar algo. Aprender cómo funciona el entorno cambia las opciones disponibles ([D-129](../07-audit/decision-log.md#d-129)).
 
 La programación **no** aparece como ejercicios externos al juego: es la forma de comprender, alterar y reconstruir el entorno. El jugador no recibe poderes arbitrarios: descubre cómo está construido el entorno y aprende a usar sus propias reglas.
 

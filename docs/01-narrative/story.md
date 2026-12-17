@@ -2,6 +2,10 @@
 
 > `FIRME` D-046, D-047, D-051, D-053, D-054 y D-120–D-122. Puesta en escena y diálogos: `PROPUESTA`.
 
+## Antes del apagón
+
+`FIRME` [D-131](../07-audit/decision-log.md#d-131): los humanos ya temían a las IA antes del colapso. Ese temor da contexto a los mensajes que dejaron. No provocó la separación de NAVI y GATION ni explica quién respondió al llamado.
+
 ## El protagonista
 
 - Un **humano, programador**: el **último usuario** de un sistema abandonado.

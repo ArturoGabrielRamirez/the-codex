@@ -845,3 +845,39 @@
 - Decisión: Solo dos pantallas (D-082, D-093). Se aprueban los controles iniciales reasignables y el tono de NAVI, con humor y silencios (Q-85, Q-86); textos y valores se iteran. Hasta evaluar la slice, no se suman sistemas grandes ni se inicia el MVP. Q-87 sigue con Arturo.
 - Motivo: Probar el núcleo antes de producir la campaña.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [validation-metrics](../06-production/validation-metrics.md)
+
+<a id="d-129"></a>
+
+## D-129 — Una aventura para un jugador
+- Fecha: 2026-12-17
+- Responde: Q-114
+- Decisión: una persona controla al protagonista y puede resolver todas las rutas en solitario. Sobrevivir, explorar o recuperar algo motiva la intervención; programar amplía las opciones.
+- Motivo: distinguir la experiencia de juego de la división del trabajo entre dos desarrolladores (D-107). NAVI sigue siendo guionada (D-006).
+- Documentos: [visión](../00-overview/vision.md), [bucle](../00-overview/core-loop.md).
+
+<a id="d-130"></a>
+
+## D-130 — Experimentar no da inmunidad
+- Fecha: 2026-12-17
+- Responde: Q-115
+- Decisión: fuera de la práctica segura, una intervención válida puede exponer al protagonista a peligro mortal al reanudar. D-002 garantiza diagnóstico y reintento, no invulnerabilidad. Se conservan la pausa, las restricciones de D-041 y la penalidad vigente (D-043).
+- Motivo: separar errores de código de consecuencias del mundo sin penalizar la sintaxis.
+- Documentos: [bucle](../00-overview/core-loop.md), [reaparición](../03-systems/runs-and-death.md).
+
+<a id="d-131"></a>
+
+## D-131 — El temor humano precede al colapso
+- Fecha: 2026-12-17
+- Responde: Q-116
+- Decisión: los humanos ya temían a las IA antes del apagón. No cambia el origen del split ni el del último usuario (D-047, D-121).
+- Motivo: dar contexto a las pistas humanas sin fijar sus textos.
+- Documentos: [historia](../01-narrative/story.md), [premisa](../01-narrative/premise-and-world.md).
+
+<a id="d-132"></a>
+
+## D-132 — Naranjoso antes de corromperse
+- Fecha: 2026-12-17
+- Responde: Q-117
+- Decisión: Naranjoso era una criatura buena. Mantiene nombre, persecución y mordida actuales (D-059, D-067). Una posible viñeta no condiciona el mejor final. Su tarea previa y su destino no quedan fijados.
+- Motivo: permitir que una pista cambie la interpretación del encuentro sin exigir salvar a un individuo concreto.
+- Documentos: [bestiario](../01-narrative/bestiary.md), [finales](../01-narrative/endings.md).

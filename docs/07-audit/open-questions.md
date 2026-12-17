@@ -161,3 +161,20 @@
 | Q-111 | ¿Cómo anticipar el regreso en dos pantallas? | ✅ Resuelta → [D-126](decision-log.md#d-126) |
 | Q-112 | ¿Hay que garantizar seis partidas diferentes? | ✅ Resuelta → [D-127](decision-log.md#d-127) |
 | Q-113 | ¿Qué se construye ahora? | ✅ Resuelta → [D-128](decision-log.md#d-128) |
+
+## Aclaraciones del cierre
+
+| ID | Pregunta | Estado |
+|---|---|---|
+| Q-114 | ¿Cuántas personas controlan al protagonista y qué motiva cada intervención? | ✅ Resuelta → [D-129](decision-log.md#d-129) |
+| Q-115 | ¿Puede una intervención válida acabar en muerte? | ✅ Resuelta → [D-130](decision-log.md#d-130) |
+| Q-116 | ¿Cuándo empezó el temor humano a las IA? | ✅ Resuelta → [D-131](decision-log.md#d-131) |
+| Q-117 | ¿Naranjoso ya era hostil antes de corromperse? | ✅ Resuelta → [D-132](decision-log.md#d-132) |
+
+## Propuestas para la revisión en papel
+
+| ID | Pregunta y límites | Estado |
+|---|---|---|
+| Q-118 | <a id="q-118"></a>¿conviene comparar Normal y Hardcore variando solo cuánto camino se repite tras morir? Sigue vigente una sola regla de muerte (RP-1/4/7/8). No cambiar el backup ni implementar modos en la slice. | Abierta |
+| Q-119 | <a id="q-119"></a>¿qué información recibe NULL al matar, reparar o evadir, cuándo se consolida y qué repercusión tendría en el epílogo? Separar adaptación táctica, pactos y corrupción; mantener los límites de D-071 y D-115. | Abierta |
+| Q-120 | <a id="q-120"></a>¿Naranjoso guiaba a quienes se perdían o transportaba datos? ¿Qué destinos admite un encuentro posterior y qué huella conserva una reparación entre visitas? La viñeta es opcional; la patada de la slice sigue sin matarlo. | Abierta |

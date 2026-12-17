@@ -42,7 +42,7 @@ El epílogo se arma con piezas, como una run de roguelike:
 |---|---|---|
 | **Escena del regreso** | Categoría + azar | En Equilibrio: el programador ve prenderse una pantalla, luego una ciudad entera, o un chico conectándose por primera vez |
 | **Mundos restaurados** | Qué mundos dejaste sin corrupción | Viñetas de cada mundo: limpio y vivo, o todavía marcado por NULL |
-| **Criaturas** | Qué criaturas dejaste vivas o "convertiste" | Naranjoso aparece en el epílogo (tierno o mordiendo, según cómo terminó tu relación con ellos) |
+| **Criaturas** | Viñeta opcional, nunca un requisito para el mejor final (D-072, D-132) | `PROPUESTA`: Naranjoso se acerca a una figura perdida y le muestra el camino. Su destino queda abierto ([Q-120](../07-audit/open-questions.md#q-120)). |
 | **NAVI** | Memorias restauradas | Qué le dice al despedirse; si te pide volver |
 | **NULL / GATION** | Ofertas aceptadas, veces que te engañó | Su última frase: rencor, respeto o agradecimiento |
 | **Mundo real** | Categoría | Computadoras vivas, a medias o muertas |
