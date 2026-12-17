@@ -7,7 +7,7 @@
 - El jugador tiene **vida** y puede **morir**.
 - Fuentes de daño (a confirmar con la matriz de materiales): fuego, ácido, electricidad (sobre todo en agua), caídas, enemigos, trampas.
 - Al morir **vuelve al último santuario** y el tramo se regenera ([D-023](../07-audit/decision-log.md), reemplaza parcialmente a [D-021](../07-audit/decision-log.md)). Detalle completo en [runs-and-death](runs-and-death.md).
-- Pierde todo excepto Codex, herramientas, llaves, Fragmentos y Tokens; lo perdido no queda tirado. Reglas completas: [reglas globales de reaparición](runs-and-death.md#reglas-globales-de-reaparición).
+- Pierde consumibles, materiales y componentes transportados. Para el progreso persistente, el depósito local, los Tokens y la Energy ver [reglas de reaparición](runs-and-death.md).
 - La vida del jugador está **sellada**: no se modifica por código ([property-permissions](property-permissions.md)).
 
 ## Verbos
@@ -26,7 +26,7 @@
 
 - Baja un **mínimo** de vida a enemigos.
 - Rompe solo objetos **muy débiles** (capacidad `Destructible` + `hardness` muy baja) y con **varias** patadas.
-- "Es y no es inútil": sirve para tareas menores, nunca reemplaza la solución principal de una quest.
+- No abre cualquier paso. Una ruta alternativa puede consistir en encontrar con el Scanner un punto débil y romperlo; las patadas contra superficies resistentes no acumulan daño (D-125, R-20).
 - **Combinación interesante** (emergente, no prometida): bajar `hardness` con JS hasta el mínimo permitido **y después** romper con patadas. La pared de *Unbreakable Floor* gana una ruta híbrida (código + cuerpo).
 - Nunca rompe objetos `Protected`.
 

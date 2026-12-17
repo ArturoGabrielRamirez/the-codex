@@ -30,8 +30,17 @@ La interfaz comienza con **selección y ensamblado** de elementos, avanza hacia 
 | **E** | Construir | Escribir una solución con documentación y pistas opcionales. |
 | **F** | Transferir | Aplicar conceptos conocidos en un contexto nuevo, sin pasos guiados. |
 
-## Pendiente
+## Tres niveles de currículo (D-118)
 
-- ¿La escalera se recorre **por concepto** (cada concepto nuevo arranca en A) o **por mundo** (World 1 es todo A–B, World 3 es E–F)? — [Q-02](../07-audit/open-questions.md)
-- ¿El jugador puede elegir saltar a escritura libre si ya sabe programar? (Público objetivo: [Q-21](../07-audit/open-questions.md))
-- ¿Cómo se representa la etapa A–B con un input de plataformero (gamepad)? — [G-02](../07-audit/gaps.md#g-02)
+`FIRME`: la campaña siempre ofrece un camino con conceptos esenciales. Los avanzados habilitan otras estrategias. Los secretos recompensan la exploración. Descubrirlos no es requisito para los Mastery. La [gramática disponible](../05-technical/editor-grammar.md) no es una lista de exámenes. La escalera A–F se aplica por concepto.
+
+`PROPUESTA` de distribución para diseñar las misiones:
+
+| Mundo | Esenciales | Avanzados | Ejemplo de secreto |
+|---|---|---|---|
+| HTML | Árbol, atributos, `id`, `class`, botones y enlaces | Listas, formularios y semántica | Reconstruir una imagen a partir de un recurso descubierto. |
+| CSS | Selectores, cascada, dimensiones, visibilidad y flex | Grid, variables y animación | Revelar un mensaje al combinar capas y filtros. |
+| JS | Variables, condiciones, eventos, funciones, bucles, arrays y objetos | Métodos de colecciones, temporizadores y excepciones | Reactivar la estatua de un mundo previo. |
+| Síntesis | Integración de estructura, presentación y comportamiento | Automatización asíncrona y `:has()` | Coordinar sensores de un archivo oculto. |
+
+Para cada plantilla registrar el mínimo requerido y una salida manual. Un concepto opcional puede mejorar una solución, nunca convertirse en el único camino de campaña.

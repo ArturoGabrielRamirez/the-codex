@@ -75,7 +75,7 @@ Materiales implícitos mencionados en ejemplos pero no listados: **Stone/Rock** 
 
 ## Alcance MVP
 
-3 a 5 materiales con reglas simples [05 §9]. Para la vertical slice: agua, una fuente de calor y (para la ruta de corrosión) ácido [05 §10].
+La slice emplea piedra, madera, bloque débil, agua, fuego y humo. El ácido queda para W3 con *Unbreakable Floor* (D-093). El MVP está postergado (D-128).
 
 ## Notas de auditoría / pendientes
 

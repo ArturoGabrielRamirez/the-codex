@@ -47,11 +47,13 @@ Narrativa sugerida: el mundo es un sistema digital; morir es un **reinicio** del
 | RP-3 | Pasar por un santuario **ya activado** antes (al volver a un mundo) no requiere repararlo de nuevo: solo actualiza el santuario activo. |
 | RP-4 | Al morir se regenera **el tramo que sigue** al santuario de reaparición (salas, monstruos, comida). Los tramos anteriores no cambian hasta la próxima visita. |
 | RP-5 | Viajar desde el hub lleva siempre al **santuario 1** del mundo elegido, y el santuario activo de ese mundo pasa a ser el 1. Los tramos de ese mundo **se regeneran** al entrar (visita nueva = mundo nuevo). |
-| RP-6 | Hay un santuario **inmediatamente antes de cada jefe y de cada Mastery**: fallar una prueba no cuesta un tramo entero. |
+| RP-6 | Santuario justo antes de la prueba de cada mundo y de NULL. En W1–W3 jefe y Mastery son el mismo encuentro. Excepción: en W0 se reintenta localmente la reparación del primer santuario (D-123). |
 | RP-7 | La penalidad de muerte es siempre la misma ([D-026](../07-audit/decision-log.md)): se conservan Codex, herramientas, llaves, Fragmentos y Tokens; se pierde el resto; la Energy vuelve a su valor base. |
 | RP-8 | Lo perdido al morir **no queda tirado** (el tramo se regenera): se pierde. Lo que esté en la **caja segura** de cualquier santuario queda intacto. |
 | RP-9 | **La deuda con NULL persiste**: si un tramo tenía una zona tomada por NULL sin recuperar, al regenerarse el tramo se genera de nuevo **una zona de NULL** en él, hasta que se recupere. El medidor de corrupción es global y no se reinicia al morir ([R-35](../07-audit/game-breaking-risks.md#r-35)). |
 | RP-10 | **Restaurar backup** de sala no es morir: no mueve al jugador fuera de la sala ni aplica la penalidad ([recovery](recovery.md)). |
+| RP-11 | Al usar un [atajo reparado](../01-narrative/world-map.md), el santuario de destino, si lo hay, se vuelve activo según RP-3. No se reinician los tramos, premios ni deudas. Solo se conectan puntos ya alcanzados con todos los requisitos intermedios cumplidos (D-113). |
+| RP-12 | Los hitos de restauración, atajos y descubrimientos confirmados sobreviven a muerte y regeneración. El mapa recompone los tramos conservando estos nodos y la marca de los secretos vistos (D-095, D-110, D-126). |
 
 ### Ejemplo
 
@@ -61,7 +63,7 @@ Narrativa sugerida: el mundo es un sistema digital; morir es un **reinicio** del
 
 > `FIRME` — [D-030](../07-audit/decision-log.md)
 
-Un **santuario** es una sala **fija, diseñada a mano y segura** (sin monstruos ni peligros) que marca el fin de un tramo. Es el único lugar del juego que no se genera ni se regenera.
+Un **santuario** es una sala **fija, diseñada a mano y segura** (sin monstruos ni peligros) que marca el fin de un tramo. Su identidad no cambia al regenerar el tramo, igual que los nodos de retorno importantes (D-095).
 
 ### Qué es y qué hace
 
@@ -78,20 +80,20 @@ Un **santuario** es una sala **fija, diseñada a mano y segura** (sin monstruos 
 
 Narrativa: puntos de restauración / "commits" del sistema.
 
-### Cuántos por mundo
+### Ritmo de prueba (D-114, D-124)
 
-Regla: **un tramo (de santuario a santuario) debería durar ~20–40 minutos** la primera vez. Menos, y morir no pesa; más, y repetir aburre ([R-28](../07-audit/game-breaking-risks.md#r-28)). La cantidad sale de la duración del mundo:
+`FIRME`: acercar los primeros reintentos y ajustar la cantidad de santuarios a los tiempos observados. `PROPUESTA`: tiempos de primer recorrido en campaña, sin contar desvíos ni pausas voluntarias. Sustituyen los valores de D-030. W0 mide el camino al primer santuario, no el tiempo de explorar todo el prólogo.
 
-| Mundo | Duración estimada (1ª vez) | Santuarios | Comentario |
-|---|---|---|---|
-| World 0 — The Awakening | 30–60 min | 1 (al final) | Tutorial; el más chico |
-| World 1 — HTML | 3–4 h | 5–6 | |
-| World 2 — CSS | 4–6 h | 7–9 | Muchos conceptos visuales |
-| World 3 — JavaScript | 5–7 h | 8–10 | El más largo y denso |
-| World 4 — Synthesis | 3–5 h | 5–7 | Combinación + NULL |
-| **Total** | **~16–23 h** | **~26–33** | Más backtracking y secretos |
+| Zona | Minutos |
+|---|---:|
+| W0 | 5–10 |
+| W1 | 10–15 |
+| W2 | 15–20 |
+| W3 | 15–25 |
+| W4 | 20–30 |
+| Desvío difícil opcional | 30–40 |
 
-Duraciones decididas como objetivo ([D-031](../07-audit/decision-log.md)); a validar en playtests.
+La campaña mantiene un objetivo orientativo de 16–23 h (D-031). No se fija una cantidad de santuarios antes de medir. En introducción y práctica se puede recomenzar el ejercicio localmente, sin gastar Tokens ni perder un tramo. Una vez fuera de la práctica se aplican RP-1 a RP-12. Señalizar ese cambio antes de exponer al jugador a daño.
 
 ## Generación de niveles
 
@@ -115,7 +117,7 @@ La variación de parámetros es **práctica de transferencia gratis**: el *Growi
 
 ## Variedad y anti-repetición
 
-Objetivo ([D-027](../07-audit/decision-log.md)): que al jugar por sexta vez **no te toque** nada de las cinco anteriores. Se logra con cinco capas que se multiplican entre sí:
+D-127 reemplaza la cuota de D-027: priorizar lo menos visto y permitir revisitar lugares conocidos con nuevas herramientas. Las cinco capas son opciones de diseño, no requisitos para cada sala:
 
 | Capa | Qué varía | Ejemplo con *Growing Bridge* |
 |---|---|---|
@@ -125,11 +127,7 @@ Objetivo ([D-027](../07-audit/decision-log.md)): que al jugar por sexta vez **no
 | 4. **Contexto** | Materiales, decorado, monstruos, entradas/salidas | Puente sobre ácido vs. sobre un pozo |
 | 5. **Historial** | El generador recuerda lo visto (por partida guardada) y prioriza lo **menos visto** | No repetir plantilla+parámetros de las últimas N runs |
 
-Cuentas de ejemplo: 6 plantillas × 5 rangos de parámetros × 4 composiciones × 4 contextos ≈ **480 variantes por concepto** que el jugador percibe como distintas. Con el historial, tarda mucho en ver una repetida.
-
-**Preguntas de quizzes**: misma idea. Banco de preguntas por concepto + **preguntas paramétricas** (el valor, el selector o el código cambian cada vez: "¿qué ancho final tiene esta caja?" con números nuevos) + historial.
-
-**Costo real**: esto es **contenido**. "Lo más al azar posible" depende de cuántas plantillas y preguntas se escriban por concepto ([R-30](../07-audit/game-breaking-risks.md#r-30)). Recomendación: empezar con 3 plantillas por concepto en el MVP y medir.
+La cantidad de combinaciones no demuestra variedad percibida. Registrar si un reintento provoca otra decisión o solo cambia cifras. Los quizzes paramétricos son opcionales (D-119). La generación completa queda fuera de la slice (D-128).
 
 **Validación** ([R-27](../07-audit/game-breaking-risks.md#r-27)): cada sala generada pasa por un chequeo automático de que tiene solución antes de mostrarse.
 
@@ -139,7 +137,7 @@ Cuentas de ejemplo: 6 plantillas × 5 rangos de parámetros × 4 composiciones �
 
 ## Restaurar backup de sala dentro de una run
 
-Sigue existiendo para los softlocks ([D-016](../07-audit/decision-log.md)): devuelve **la sala actual** (y el inventario) al estado con que entraste a esa sala. La muerte, en cambio, te saca de la sala y regenera el tramo, por lo que ya no se pueden combinar para esquivar la penalidad ([R-23](../07-audit/game-breaking-risks.md#r-23) queda resuelto por diseño).
+El [backup](recovery.md) restaura solo el intento local. Morir invalida ese backup y genera otro al entrar de nuevo, sin recuperar la mochila anterior (R-23).
 
 ## Pendiente
 

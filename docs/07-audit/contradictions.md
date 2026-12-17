@@ -42,12 +42,12 @@
 - → [Q-13](open-questions.md)
 
 <a id="c-06"></a>
-## C-06 🟡 Parcial → D-006, D-036, D-055 — 🟡 NAVI falible vs. NAVI con feedback real del motor vs. "no debe sentirse injusto"
+## C-06 ✅ Resuelta → D-117 — 🟡 NAVI falible vs. NAVI con feedback real del motor vs. "no debe sentirse injusto"
 
 - **A** [04 §3]: NAVI comete errores (`<buttonn>`).
 - **B** [05 §12]: NAVI opera con la misma API y **recibe feedback real del motor** (por lo tanto podría autocorregirse antes de entregar).
 - **C** [04 §3]: el error no debe sentirse una trampa injusta — pero el jugador **pagó Tokens**.
-- **Resolución sugerida**: los errores de NAVI son **deliberados y autorados** (no fallos reales), con probabilidad que depende del costo pagado (ayuda barata = más propensa a error) o del arco narrativo. Si NAVI falla, el diagnóstico es gratis.
+- **Resolución:** diagnóstico gratuito y reintegro único ante error reconocido de NAVI. Ver [asistencia](../03-systems/tokens-and-assistance.md).
 - → [Q-03](open-questions.md), [Q-13](open-questions.md)
 
 <a id="c-07"></a>
@@ -66,7 +66,7 @@
 
 - [00 §14]: 8–12 quests, 5 conocimientos, quest final de síntesis, zona HTML o híbrida.
 - [05 §9]: 1 quest abierta, 1 entrada del Codex, subconjuntos de HTML+CSS+JS, 3–5 materiales.
-- Ver propuesta de reconciliación en [mvp-and-vertical-slice](../06-production/mvp-and-vertical-slice.md#propuesta-de-reconciliación-a-confirmar). → [Q-25](open-questions.md)
+- Ver propuesta de reconciliación en [mvp-and-vertical-slice](../06-production/mvp-and-vertical-slice.md). → [Q-25](open-questions.md)
 
 <a id="c-09"></a>
 ## C-09 ✅ Resuelta → D-082 (la vertical slice incluye HTML) — 🟡 El roadmap de prototipos omite HTML
@@ -147,7 +147,7 @@
 - **A** [D-002](decision-log.md), [02 §3]: equivocarse produce feedback y no castigo desproporcionado.
 - **B** Propuesta del diseñador: un error al compilar crea bugs (virus que atacan, caos en el mundo).
 - **Problema**: los principiantes son los que más se equivocan; si cada error los ataca, dejan de probar. Además, morir por un bug lleva al santuario y regenera el tramo: un error de tipeo podría costar 30 minutos.
-- **Resolución sugerida**: solo errores de ejecución, solo en zonas con influencia de NULL, nunca en fases de práctica, gravedad escalable. Ver [null](../01-narrative/null.md#bugs-de-compilación-propuesta). → [Q-45](open-questions.md)
+- **Resolución sugerida**: solo errores de ejecución, solo en zonas con influencia de NULL, nunca en fases de práctica, gravedad escalable. Ver [null](../01-narrative/null.md#bugs-de-compilación). → [Q-45](open-questions.md)
 
 <a id="c-20"></a>
 ## C-20 ✅ Resuelta → [D-055](decision-log.md) (canales separados: errores de NAVI en el código, señales de NULL en la voz). Texto original: 🟠 Errores honestos de NAVI vs. señales de NULL suplantándola

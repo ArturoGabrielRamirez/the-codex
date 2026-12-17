@@ -22,15 +22,12 @@
 | `div` | Contenedor genérico sin semántica propia. | Agrupar objetos y comprender la jerarquía. | Container |
 | `input` | Control para introducir datos. | Ingresar un código en una terminal. | — |
 | `label` | Etiqueta asociada a un control. | Mostrar qué dato espera un terminal. | — |
-| `ul` / `li` | Lista no ordenada y sus ítems. | Ordenar componentes de un mecanismo. | — |
+| `ul` / `ol` / `li` | Colecciones sin orden o con orden significativo. | Agrupar piezas o indicar una secuencia. | — |
 | `form` | Agrupa controles para enviar datos. | Completar y enviar un protocolo. | — |
 | `section` | Agrupa contenido temáticamente. | Organizar zonas o módulos de una estructura. | — |
 
-## Notas de auditoría
+## Aplicación al diseño
 
-- ✅ `button` y comportamiento ([D-008](../07-audit/decision-log.md)): el mecanismo **ya tiene un listener** esperando un botón con cierto `id`/`class`; el jugador aporta solo la estructura. En World 3 puede volver y **reescribir ese listener**.
-- ✅ Elementos **dormidos** ([D-008](../07-audit/decision-log.md)): World 1 debe sembrar objetos aparentemente decorativos que se despiertan con CSS/JS más adelante. Pendiente: catálogo por zona.
-- ⚠️ `ul` "ordenar componentes": `ul` es lista **no ordenada**; para orden semántico corresponde `ol`. Mejor usar `ol` para "secuencias" y `ul` para "conjuntos".
-- ⚠️ "Duplicar estructuras" es un vector de duplicación de recursos — [R-05](../07-audit/game-breaking-risks.md#r-05).
-- ⚠️ ¿Un `div` creado por el jugador es sólido? Ver [C-02](../07-audit/contradictions.md#c-02).
-- Faltan atributos explícitos en el currículo (`id`, `class`, `href`, `src`, `alt`, `type`, `for`) aunque son prerrequisito de CSS (selectores) y JS (`getElementById`). Propuesta: incluir `id`/`class` en World 1.
+El mecanismo aporta la lógica preexistente (D-008). El texto es gratuito; el objeto interactivo cuesta Energy al crearlo. Los sólidos heredan del contenedor o consumen el material indicado (D-100, D-102, D-125). `id` y `class` se presentan antes de los selectores. Usar `ol` para secuencias y `ul` para conjuntos.
+
+Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos (D-118).

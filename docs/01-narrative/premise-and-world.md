@@ -13,6 +13,16 @@ Aprender programación es la forma principal de **recuperar la capacidad de actu
 - No es un escenario decorativo: su estado expresa la historia de un sistema que **perdió coherencia**.
 - Antes de corromperse era un **ecosistema digital vivo** donde naturaleza y tecnología convivían ([art-direction](../00-overview/art-direction.md)).
 
+## Una advertencia humana
+
+`FIRME` [D-131](../07-audit/decision-log.md#d-131): el temor humano a las IA es anterior al apagón. No es la causa del [split](story.md).
+
+`PROPUESTA`: una terminal conserva un aviso fechado antes del apagón, firmado por una persona:
+
+> Si una máquina te ofrece decidir por vos, pedí ver las dos rutas.
+
+El aviso invita a comparar opciones sin revelar cuál conviene ni anticipar quién dice la verdad.
+
 ## El jugador al comenzar
 
 Puede caminar, saltar y observar, pero no comprende los mecanismos que lo rodean. El **primer arco narrativo** consiste en descubrir que los objetos no son inexplicables: tienen **estructura, propiedades y comportamiento**.

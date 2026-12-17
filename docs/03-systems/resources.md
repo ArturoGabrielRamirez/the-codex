@@ -7,7 +7,7 @@
 
 | Recurso | Capa | Qué es | Quién lo usa |
 |---|---|---|---|
-| **Tokens** | Meta | Moneda para pagarle a NAVI | Solo el sistema de asistencia |
+| **Tokens** | Meta | Moneda finita no fabricable | Asistencia y [extras opcionales](tokens-and-assistance.md), nunca memorias esenciales (D-116) |
 | **Energy** | Jugador | Lo que gasta el jugador al ejecutar código y escribir propiedades | El jugador |
 | **Electricity** | Física | Fenómeno físico: se propaga por conductores, daña, activa máquinas | El mundo |
 | **Data** | Digital | Lo que circula por las conexiones entre nodos | Máquinas, terminales, sistemas |
@@ -19,7 +19,7 @@
 | Fuente | Notas | Riesgo |
 |---|---|---|
 | Comer (consumibles) | Comida **finita**; solo reaparece cuando el tramo se regenera ([D-025](../07-audit/decision-log.md)) | — |
-| Quizzes / desafíos chicos | Recompensa **única** por desafío | Si se repiten → farming |
+| Mecanismos y desafíos chicos; quizzes opcionales | Recompensa única por desafío | Siempre hay otra vía de recarga (D-104, D-119) |
 | Derrotar monstruitos | No reaparecen dentro de una run ([D-024](../07-audit/decision-log.md)); excepción: monstruos especiales regenerables | Morir a propósito para regenerarlos → [R-25](../07-audit/game-breaking-risks.md#r-25) |
 | Regeneración lenta | Hasta un umbral | — |
 | Cargadores | Recarga rápida, tope por visita | [R-21](../07-audit/game-breaking-risks.md#r-21) |
@@ -30,7 +30,8 @@
 |---|---|
 | Inspeccionar, leer código, abrir The Codex | ❌ Gratis |
 | Escribir/editar código y ver el resultado previsto | ❌ Gratis |
-| Cambios de **presentación/estructura** (CSS, HTML) | ❌ Gratis (ya están limitados por permisos y layout) |
+| CSS y HTML informativo; corregir el `id` de un objeto ya creado | Gratis (D-125) |
+| Materializar un interactivo o una estructura sólida | Energy según D-100 y D-102; si se construye con material, se paga ese material. Se cobra al crear, nunca al previsualizar ni por una operación rechazada (D-125). |
 | Cambios **físicos** vía `world.*` (dureza, generar materiales) | ✅ Cuesta |
 | Mantener scripts activos | No cuesta Energy: lo limita **Memory** |
 
@@ -105,8 +106,6 @@ Memory y Fragmentos **aceptados provisoriamente** ([D-022](../07-audit/decision-
 | **Corruption** como medidor | Nivel de corrupción de una sala o del jugador (al aceptar ofertas de NULL) | Consecuencias de NULL ([G-11](../07-audit/gaps.md#g-11)) | Esperar a la ronda de NULL |
 | Más monedas | Cualquier otra moneda gastable | — | ❌ No: cada moneda nueva multiplica los exploits posibles |
 
-## Pendiente
+## Balance pendiente (Q-28)
 
-- Qué acciones consumen Energy — [Q-33](../07-audit/open-questions.md)
-- ¿La Energy se conserva al morir? — [Q-35](../07-audit/open-questions.md)
-- Números (máximo inicial, ampliaciones, valor de cada fuente). El valor base sube con mejoras de santuario y con cada Mastery ([D-034](../07-audit/decision-log.md)).
+Medir el máximo inicial, sus ampliaciones y el valor de cada fuente. La base sube al mejorar santuarios y completar Mastery (D-034); la recarga segura se rige por D-104.

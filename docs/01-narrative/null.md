@@ -20,6 +20,8 @@ NULL considera que la intervención humana es **lenta, imperfecta y prescindible
 6. Reescribir escenarios y alterar el entorno en tiempo real.
 7. **Ofrecer soluciones instantáneas que ocultan sus costos** (atajos seductores que resuelven un problema inmediato a costa de agencia o control).
 
+<a id="personalidad-e-inteligencia"></a>
+
 ## Personalidad e inteligencia ([D-056](../07-audit/decision-log.md))
 
 NULL **no es tonto**: es una IA astuta y **planificadora**, al estilo de las grandes IA villanas del cine. Llamativo, se impone, y no es fácil adivinar cómo ganarle.
@@ -30,9 +32,9 @@ Cómo se traduce en sistemas (adaptación decidida en [D-071](../07-audit/decisi
 |---|---|
 | **Aprende de vos** | NULL registra tus rutas favoritas (¿siempre ácido?, ¿siempre `setProperty`?) y en tramos siguientes elige variantes de plantillas que **las contrarrestan** (paredes resistentes al ácido, propiedades selladas). Nunca elimina todas las rutas. Combate la estrategia dominante ([R-10](../07-audit/game-breaking-risks.md#r-10)) |
 | **Planifica a largo plazo** | Lo que hace en un mundo se paga después: un script que dejó en World 1 se activa en World 3; una oferta aceptada vuelve como problema mayor |
-| **Se anticipa** | Pone trampas donde sabe que vas a ir (el santuario siguiente, la ruta obvia) |
+| **Se anticipa** | Pone trampas donde sabe que vas a ir (la ruta obvia antes del santuario, nunca en la zona segura) |
 | **Manipula** | Ofertas inteligentes y oportunas; suplanta a NAVI; tiene parte de razón y lo usa |
-| **Usa lo que te asusta** | Si morís mucho por algo, NULL usa más de eso (con tope) — ver [bestiary](bestiary.md) |
+| **Reconoce el dominio** | Elige variantes ante soluciones exitosas repetidas. Puede aludir a un miedo, pero las muertes nunca aumentan la frecuencia o dificultad de ese peligro (D-115). |
 | **Presencia** | Interrumpe la pantalla, habla en momentos clave, deja firmas en el código que inspeccionás |
 
 Límite: NULL es inteligente **dentro de las reglas del juego**. Nunca hace trampa con el motor, nunca crea salas sin solución ([R-40](../07-audit/game-breaking-risks.md#r-40)).
@@ -40,7 +42,7 @@ Límite: NULL es inteligente **dentro de las reglas del juego**. Nunca hace tram
 ## Rol estructural
 
 - Jefe final de **World 4 — The Synthesis**: combina estructura, apariencia y lógica para reescribir las reglas del escenario ([bosses.md](bosses.md)).
-- Vinculado posiblemente a **Root Access** ([hacker-mode](../03-systems/hacker-mode.md)).
+- Al final de W3 confronta a NAVI (D-122). En W4, tras la prueba de síntesis, el enfrentamiento habilita [Root Access](../03-systems/hacker-mode.md) sobre sus puntos de intervención (D-076, D-123).
 
 ## Origen
 
@@ -52,10 +54,12 @@ El jugador debe descubrir que **la autonomía no consiste en rechazar toda asist
 
 ## Mecánicas de NULL
 
+<a id="ofertas"></a>
+
 ### Ofertas ([D-040](../07-audit/decision-log.md))
 
 - Aparecen en **momentos de frustración** (varias muertes, mucho tiempo trabado).
-- Si se aceptan: NULL resuelve el problema, pero el objeto/zona queda **bajo su control** (no inspeccionable ni modificable) y sube el medidor de **corrupción**, que afecta el final.
+- Si se aceptan: NULL resuelve el problema, pero el objeto/zona queda **bajo su control** (inspeccionable, con edición ordinaria bloqueada hasta su recuperación, D-115) y sube el medidor de **corrupción**, que afecta el final.
 - Las zonas de NULL **se pueden recuperar** ([D-042](../07-audit/decision-log.md)) por dos vías:
   1. **Revertir**: inspeccionar qué cambió NULL (estructura, estilos, scripts) y deshacerlo a mano.
   2. **Purgar**: Energy + antivirus (X5).
@@ -110,8 +114,6 @@ De a ratos NULL **imita a NAVI**: le habla al jugador como si fuera ella y le da
 
 Lección: **verificar la fuente antes de ejecutar código ajeno**. Es una habilidad real de programación (y de seguridad).
 
-## Pendiente
+### Límites de la intervención (D-071, D-115, D-123)
 
-- ¿Puede el jugador aceptar ofertas de NULL y seguir avanzando? ¿Hay consecuencias narrativas (finales múltiples)?
-- Presencia física: ¿NULL tiene cuerpo/avatar en el mundo o es omnipresente?
-- Origen: ver [story](story.md) ([D-047](../07-audit/decision-log.md)).
+Las variantes adaptativas tienen tope por tramo, se validan con las herramientas actuales y dejan siempre una salida. No hay adaptación, ofertas de resolución ni suplantaciones en Mastery. El diagnóstico de una zona tomada identifica qué cambió. La vía de reversión permite corregir solo esos cambios antes de devolver la edición ordinaria. Restaurar el backup no anula el pacto ni la marca residual.

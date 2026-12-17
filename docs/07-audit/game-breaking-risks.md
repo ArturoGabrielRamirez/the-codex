@@ -173,7 +173,7 @@ Repetir tramos ya dominados puede frustrar más que enseñar. **Mitigación**: s
 Un dash o doble salto pagado con Energy permite saltear plataformas y salas pensadas para resolverse con código (*sequence breaking*), y en un juego generado al azar es difícil garantizar que no rompa ninguna sala. **Mitigación**: si se incluye, solo como mejora fija que el generador **conoce** (las plantillas declaran qué distancia es saltable con y sin la habilidad).
 
 <a id="r-30"></a>
-### R-30 🟠 Costo de contenido de la anti-repetición
+### R-30 ✅ Mitigado → D-127 — 🟠 Costo de contenido de la anti-repetición
 
 "No repetir nunca en 6 partidas" multiplica las plantillas y preguntas necesarias por concepto. Es un riesgo de **producción**, no de juego: si no se escribe suficiente contenido, la promesa no se cumple. **Mitigación**: composición de mecánicas y parámetros (multiplican sin escribir más), medir cuánta variedad hace falta en playtests.
 
@@ -302,3 +302,27 @@ Si crear un `button` o un `a` cuesta Energy ([D-102](decision-log.md)) y la úni
 - **B.** Algunas salas tienen **nodos de recarga lenta** que se rellenan con el tiempo hasta un tope chico. Es lo de "en algunos niveles se regeneran cosas", sin habilitar farmeo.
 - **C.** El validador garantiza que lo obligatorio cueste ≤ Energy base y que siempre haya camino de vuelta al santuario (sin caídas de un solo sentido que lo impidan).
 - Recomendación: **A + C**, y B como condimento ocasional.
+
+## Cierre conceptual (mitigaciones de diseño, a validar)
+
+<a id="r-54"></a>
+### R-54 ✅ Persistencia y duplicación (D-110, D-111, D-117)
+Una restauración local no puede reembolsar una compra ya consumida, reabrir una recompensa ni duplicar componentes gastados en una reparación permanente. Reaplicar los hechos confirmados al restaurar; el laboratorio no exporta objetos. Probar también muerte y regreso desde el hub.
+
+<a id="r-55"></a>
+### R-55 ✅ Atajos y aliados que saltan pruebas (D-112, D-113, D-123)
+Validar ambos extremos del enlace, santuarios intermedios y pruebas ya superadas. Ningún aliado viaja entre salas ni sustituye al jugador en Mastery. Restaurar y derrotar a la misma criatura no paga dos veces.
+
+<a id="r-56"></a>
+### R-56 ✅ Terminar sin crear o perder una ruta al morir (D-125, D-126)
+El panel inicial garantiza una creación, sin imponerla como solución de la pared. Reponer la posibilidad de construir tras morir sin duplicar el cofre ni exigir Tokens. El secreto no forma parte de la salida.
+
+## Criterios para revisar las propuestas en papel
+
+Estos controles no cambian las reglas actuales ni dan por validadas las propuestas [Q-118 a Q-120](open-questions.md#propuestas-para-la-revisión-en-papel).
+
+| Riesgo | Qué debe comprobarse antes de aceptar una variante |
+|---|---|
+| Bucle o salto de progresión (R-01, R-09, R-27, R-49) | Un enlace mal dirigido deja una salida manual. Solo se habilitan destinos previstos, sin saltar santuarios ni Mastery. Al regenerar, el lugar persiste, no necesariamente la ruta. |
+| Duplicación al reintentar (R-23, R-25, R-26, R-35, R-44) | Tras morir, restaurar no debe devolver la mochila perdida, duplicar premios ni borrar deuda. Reparar, rearmar o eliminar al mismo individuo no permite cobrar dos veces. |
+| Adaptación excesiva (R-40, R-55) | Reintentar no multiplica las observaciones. Una variante posterior deja salida manual, respeta el tope de D-071, no deshace una reparación ni interviene en Mastery. No confundir adaptación con aceptar una oferta. |

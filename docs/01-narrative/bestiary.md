@@ -26,7 +26,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 | **Sombra** | Algo que te imita | **Arrays / historial** | Repite tus movimientos de hace unos segundos (lee tu historial de inputs) | Usar su retraso: llevarla a una trampa | W3 |
 | **Enjambre** | Insectos, plaga | **Loop que genera bugs** (literalmente "bugs") | Cientos de bichitos que salen de un nodo sin parar | Cortar el loop que los genera, no matarlos uno por uno | W3 |
 | **Minotauro / laberinto** | Perderse sin salida | **Enlaces circulares** / redirecciones infinitas | Pasillos que vuelven al mismo lugar | Leer los `href` y romper el ciclo | W1 |
-| **Mímico** | Lo seguro que no es seguro | Objeto con **`type` falso** | Un cofre o santuario falso que muerde | Inspeccionar antes de tocar | W1+ |
+| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `type: mimic` verificable | Imita un cofre, pero muerde | Inspeccionar antes de tocar | W0+ |
 | **Kraken** | Lo que acecha en lo profundo | **Eventos asíncronos** / timers | Tentáculos que aparecen con retraso desde el agua | Predecir el `setTimeout`: anticipar cuándo sale | W3 |
 
 ## Criaturas disfrazadas
@@ -40,6 +40,12 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 > ⭐ **Naranjoso es uno de los personajes originales del juego.** Es obligatorio y su nombre no se cambia ([D-059](../07-audit/decision-log.md)).
 
 Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si lo tocás (`transform: scale`), una **nube** que llueve ácido cuando estás debajo, una **mascota** que te sigue y le avisa a NULL dónde estás, una **flor** que se abre y dispara.
+
+### Antes de la corrupción
+
+`FIRME` [D-132](../07-audit/decision-log.md#d-132): Naranjoso era bueno antes de corromperse. Hoy se acerca, persigue y muerde al jugador que ve. Conserva `class="friendly"`, pero su comportamiento dice `bite`. En la slice una patada solo lo aparta.
+
+`PROPUESTA`: antes se acercaba a quienes se perdían para guiarlos. Una imagen antigua podría mostrar ese mismo gesto y cambiar la lectura del primer encuentro. Su oficio y su destino siguen abiertos ([Q-120](../07-audit/open-questions.md#q-120)).
 
 ## Primera versión jugable
 
@@ -91,9 +97,10 @@ Salvaguardas (decididas, [D-068](../07-audit/decision-log.md)): la infección se
 ## Cómo NULL elige qué usar
 
 - Por **mundo**: cada criatura aparece cuando el jugador ya tiene el concepto para vencerla (o justo para introducirlo).
-- Por **miedo del jugador** ([D-056](../07-audit/decision-log.md)): si el jugador muere mucho por algo (ahogarse, persecuciones), NULL lo usa algo más, **con tope**, y nunca en un Mastery ([R-40](../07-audit/game-breaking-risks.md#r-40)).
+- Por estrategias exitosas repetidas, nunca por la frecuencia con que el jugador muere. Tope por tramo y sin adaptación en Mastery (D-071, D-115).
 
-## Pendiente
+## Reparación y colaboración (D-112)
 
-- Intensidad exacta del terror — [Q-55](../07-audit/open-questions.md)
-- Relación con [viruses](../03-systems/viruses.md): ¿las criaturas son un tipo de virus de NULL o una familia aparte?
+Solo las criaturas que exponen un comportamiento reparable admiten esta ruta. La colaboración se limita a la sala y a acciones autorizadas. No sigue al jugador, no completa un Mastery ni permite cobrar por reparar y derrotar al mismo individuo (R-55). El recuerdo de la decisión puede aparecer en el epílogo; la criatura activa no persiste al regenerar el tramo.
+
+`PROPUESTA` para Naranjoso: en W1 se descubre la diferencia entre su clase y su mordida. En W2 se aprende a evitar su mirada. En W3 se interpreta su respuesta al ver al jugador. Como alternativa a la hipótesis del guía, en W4 podría recuperar una antigua tarea de transporte de datos. La slice muestra solo W1.

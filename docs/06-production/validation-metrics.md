@@ -23,6 +23,20 @@
 | La ficción enseña conceptos incorrectos | Separar estructura, presentación, lógica y física. |
 | MVP que simula demasiado | Priorizar un sistema pequeño pero composable. |
 
-## Pendiente
+## Protocolo de la primera prueba (D-124–D-128)
 
-- Telemetría a registrar para medir estas preguntas (intentos por quest, estados de resultado recibidos, uso de NAVI por fase, rutas de solución elegidas).
+`PROPUESTA` para la [slice](vertical-slice-spec.md). No extrapolar resultados de HTML a CSS o JS. Las preguntas generales anteriores también sirven para futuras etapas.
+
+**Antes de invitar jugadores:** probar cada ruta de la pared sin Tokens, con y sin tablones del cofre, y tras morir. Verificar que un `id` incorrecto se puede corregir sin nuevo cobro, que el backup no duplica tablones ni pistas pagas y que el santuario recupera Energy desde cero. La N, la práctica completada y cualquier marca vista deben sobrevivir al reintento. Probar teclado y mando.
+
+**Sesión:** al menos cinco personas con distintos conocimientos previos. Consigna: «Encontrá cómo llegar al otro lado». No sugerir rutas ni señalar `???`. Observar el primer recorrido. Solo después, si faltó observar V-5 o V-6, ofrecer un botón mal conectado o contrastar dos `div`. Anotar por separado cualquier prueba inducida.
+
+| Registro por sesión | Evidencia |
+|---|---|
+| V-1, V-2, V-8 | Dispositivo, dificultades de movimiento, primera inspección autónoma y minutos hasta Scanner, lectura, creación y luz. |
+| V-3, V-5, V-6 | Qué esperaba que ocurriera, qué cambió al crear y al pulsar, cómo explicó el error y la solidez. |
+| V-4 | Primer intento, ruta de salida, variantes propias, intervención de NAVI. No contar la práctica como ruta. |
+| V-7, V-9 | Qué recuerda de NAVI y Naranjoso, si vio la inscripción, si entendió que puede volver. |
+| V-10 | Muertes, restauraciones, pérdidas percibidas y estrategia tras reintentar. Distinguir una decisión nueva de un simple cambio de cifras (D-127). |
+
+**Revisión:** ninguna salida puede omitir la primera creación ni quedar bloqueada. Buscar al menos tres rutas espontáneas distintas entre cinco jugadores (V-4). Si una domina, revisar costos y legibilidad antes de añadir contenido. Si crear y pulsar se confunden o morir desalienta probar, ajustar el panel o los reintentos y repetir. Registrar también qué no se pudo observar. No iniciar el MVP automáticamente.
