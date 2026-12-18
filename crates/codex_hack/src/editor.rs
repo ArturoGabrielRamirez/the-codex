@@ -611,8 +611,14 @@ mod tests {
     #[test]
     fn ctrl_enter_does_nothing_while_closed() {
         let mut app = app();
-        write_line(&mut app, SPEC_EXAMPLE);
+        // Con el modo cerrado, `capture_input` vacía la línea en `PreUpdate`. Se la vuelve a
+        // escribir justo antes de `apply_code`, así lo único que lo frena es que el modo esté cerrado.
+        app.add_systems(
+            Update,
+            (|mut line: ResMut<InputLine>| line.0 = SPEC_EXAMPLE.to_string()).before(apply_code),
+        );
         ctrl_enter(&mut app);
+        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
         assert!(buttons(&mut app).is_empty());
         assert_eq!(energy(&app), 10);
         assert_eq!(last(&app), None);
