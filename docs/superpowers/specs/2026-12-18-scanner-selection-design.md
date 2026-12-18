@@ -13,7 +13,7 @@ Esta es **la primera pieza de S3**. La segunda (parser de `button` y `div`, emis
 - **Jugando (modo cerrado):** el `Inspectable` más cercano al jugador dentro de `SCAN_RADIUS` lleva la marca `Inspected` y se dibuja con contorno menta. Si no hay ninguno, nadie la lleva.
 - **`Tab` con objeto en el radio:** abre el Hacker Mode sobre ese objeto, como hoy.
 - **`Tab` sin objeto en el radio:** ~~no abre nada~~ — **sustituido por [D-140](../../07-audit/decision-log.md#d-140): abre igual**, para poder escribir con el editor. La pista de pantalla dice "nada que inspeccionar aquí    [TAB] Escribir" en lugar de `<id> [TAB] Inspeccionar`.
-- **Con el panel abierto:** `↓` y `↑` pasan al objeto siguiente o anterior (D-141; `←`/`→` mueven el cursor de la línea) de los que estaban en el radio al abrir, ordenados por distancia (empate: por `id`). Al llegar al final se da la vuelta. El contorno sigue a la selección. El jugador no se mueve porque el mundo está pausado, así que la lista no cambia mientras el panel está abierto.
+- **Con el panel abierto:** `↓` y `↑` pasan al objeto siguiente o anterior (D-141; `←`/`→` mueven el cursor de la línea) de los que estaban en el radio al abrir, ordenados por distancia (empate: por `id`). Al llegar al final se da la vuelta. El contorno sigue a la selección. El jugador no se mueve porque el mundo está pausado, así que la lista solo cambia cuando el jugador crea un elemento: ese pasa a ser el seleccionado y queda primero (D-145).
 - **`Esc`** cierra, como hoy.
 
 ```

@@ -1,6 +1,10 @@
 //! Scanner: elige qué objeto inspecciona el Hacker Mode y lo dibuja con contorno.
 
-use crate::{HackMode, editor::Hollow, panel::BORDER};
+use crate::{
+    HackMode,
+    editor::{Created, Hollow, apply_code},
+    panel::BORDER,
+};
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Player};
 
@@ -59,6 +63,9 @@ impl Plugin for ScannerPlugin {
                 (
                     scan.run_if(|mode: Res<HackMode>| *mode == HackMode::Closed),
                     cycle.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                    select_created
+                        .after(apply_code)
+                        .run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     sync_outline,
                 )
                     .chain(),
@@ -124,6 +131,23 @@ fn cycle(
     }
     selection.cursor = next;
     mark(&mut commands, Some(target), &current);
+}
+
+/// Con el modo abierto, un elemento recién creado pasa a ser el seleccionado y queda primero
+/// de la lista, así se puede seguir con `↑`/`↓` desde él.
+fn select_created(
+    mut commands: Commands,
+    mut selection: ResMut<Selection>,
+    new: Query<Entity, (Added<Created>, With<Inspectable>)>,
+    current: Query<Entity, With<Inspected>>,
+) {
+    let Some(newest) = new.iter().last() else {
+        return;
+    };
+    selection.ranked.retain(|e| *e != newest);
+    selection.ranked.insert(0, newest);
+    selection.cursor = 0;
+    mark(&mut commands, Some(newest), &current);
 }
 
 /// Objetos marcados que llevan el contorno de relleno del Scanner.
@@ -334,6 +358,8 @@ mod tests {
         use crate::{HackMode, HackPlugin};
         use codex_core::{Inspectable, Inspected, Player, Simulation};
 
+        use crate::editor::Kind;
+
         fn app() -> App {
             let mut app = App::new();
             app.add_plugins(MinimalPlugins)
@@ -512,6 +538,53 @@ mod tests {
             tap(&mut app, &[KeyCode::ArrowLeft]);
             assert_eq!(marked(&mut app), vec!["A"]);
             tap(&mut app, &[KeyCode::ArrowRight]);
+            assert_eq!(marked(&mut app), vec!["A"]);
+        }
+
+        /// Crea un elemento como lo haría el editor, con el panel ya abierto.
+        fn create_while_open(app: &mut App, id: &'static str) -> Entity {
+            let entity = app
+                .world_mut()
+                .spawn((
+                    Created {
+                        kind: Kind::Div,
+                        serial: 0,
+                    },
+                    Inspectable {
+                        id: id.into(),
+                        material: "-",
+                        hardness: 0,
+                    },
+                    Transform::from_xyz(40., 0., 0.),
+                ))
+                .id();
+            app.update();
+            entity
+        }
+
+        #[test]
+        fn an_element_created_with_the_panel_open_becomes_the_selected_one() {
+            let mut app = open_with_three();
+            let new = create_while_open(&mut app, "NEW");
+            assert_eq!(marked(&mut app), vec!["NEW"]);
+            assert!(app.world().entity(new).contains::<Inspected>());
+        }
+
+        #[test]
+        fn a_created_element_can_be_left_and_reached_again_with_the_arrows() {
+            let mut app = open_with_three();
+            create_while_open(&mut app, "NEW");
+            tap(&mut app, &[KeyCode::ArrowDown]);
+            assert_eq!(marked(&mut app), vec!["A"]);
+            tap(&mut app, &[KeyCode::ArrowUp]);
+            assert_eq!(marked(&mut app), vec!["NEW"]);
+        }
+
+        #[test]
+        fn an_element_not_created_in_the_editor_does_not_steal_the_mark() {
+            let mut app = open_with_three();
+            object(&mut app, "LATE", 40.);
+            app.update();
             assert_eq!(marked(&mut app), vec!["A"]);
         }
 

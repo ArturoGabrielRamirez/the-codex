@@ -252,7 +252,7 @@ pub(crate) struct Created {
 
 /// Número de orden que le toca al próximo elemento creado.
 #[derive(Resource, Default)]
-struct NextSerial(u32);
+pub(crate) struct NextSerial(u32);
 
 /// Distancia horizontal del centro del jugador al centro del botón. Valor provisional.
 pub(crate) const BUTTON_DISTANCE: f32 = 48.;
@@ -449,7 +449,7 @@ type WorldSolids = (With<Solid>, Without<Player>);
 /// jugador no hace nada.
 /// La línea no se vacía, así se puede corregir y volver a aplicar.
 #[allow(clippy::too_many_arguments)]
-fn apply_code(
+pub(crate) fn apply_code(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
     mut line: ResMut<InputLine>,
@@ -749,11 +749,15 @@ mod tests {
         app.world().resource::<LastResult>().0
     }
 
+    /// Los tipos de componente de la entidad, sin la marca de selección ni el contorno del
+    /// Scanner (lo recién creado queda seleccionado con el panel abierto).
     fn component_types(world: &World, entity: Entity) -> HashSet<TypeId> {
+        let scanner = [TypeId::of::<Inspected>(), TypeId::of::<Children>()];
         world
             .inspect_entity(entity)
             .unwrap()
             .filter_map(|info| info.type_id())
+            .filter(|id| !scanner.contains(id))
             .collect()
     }
 
@@ -978,7 +982,14 @@ mod tests {
         apply(&mut app, SPEC_EXAMPLE);
         let (button, _, _) = buttons(&mut app)[0].clone();
         assert!(app.world().get::<Hollow>(button).is_none());
-        assert!(app.world().get::<Children>(button).is_none());
+        // Recién creado queda seleccionado y lleva el contorno del Scanner, pero ningún borde.
+        let world = app.world_mut();
+        let edges = world
+            .query_filtered::<&ChildOf, With<Edge>>()
+            .iter(world)
+            .filter(|c| c.parent() == button)
+            .count();
+        assert_eq!(edges, 0);
     }
 
     #[test]

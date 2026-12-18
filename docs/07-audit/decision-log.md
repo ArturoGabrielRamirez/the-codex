@@ -998,3 +998,12 @@
 - Motivo: se quieren elementos "infinitos" mientras haya recursos ([D-138](decision-log.md#d-138)). Decisión de Horacio.
 - Documentos: [open-questions](open-questions.md#q-123), [prototype-roadmap](../06-production/prototype-roadmap.md).
 
+<a id="d-145"></a>
+
+## D-145 — Lo recién creado queda seleccionado con el panel abierto
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio. La lista del Scanner se calcula al abrir ([D-136](decision-log.md#d-136)), así que un elemento creado con `Ctrl+Enter` no se podía marcar con `↓`/`↑` hasta cerrar y reabrir.
+- Decisión: **modifica D-136**. Al crear un elemento con el panel abierto, ese elemento pasa a ser el seleccionado (el panel y el contorno lo muestran) y entra primero en la lista de objetos; `↓` lleva al siguiente (el que estaba marcado antes) y `↑` vuelve a él. Un objeto que aparezca por otra vía con el panel abierto no roba la selección.
+- Motivo: se escribe, se crea y se quiere ver el resultado enseguida. Decisión de Horacio.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
+
