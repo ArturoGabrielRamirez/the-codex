@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.13.0] - 2026-12-18
+
+S3: el Scanner y el editor de HTML del Hacker Mode, con botones, `div` y `div` de agua o arena que se derraman en la simulación.
+
 ### Agregado
 - `div` con material ([D-147](docs/07-audit/decision-log.md#d-147), I-23, Q-126): `<div data-material="water">` o `"sand"` derrama agua o arena en una caja de 48×48 px delante del jugador (solo en celdas libres) y el `div` se disuelve; desde ahí manda la simulación. Cuesta 3 de Energy, provisional; otro material da `Unsupported`. El editor emite `SpawnMaterial` (`codex_core`) y `codex_world` lo atiende (`pour.rs`).
 - Scanner de S3, primera pieza ([D-137](docs/07-audit/decision-log.md#d-137)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `↓`/`↑` ([D-142](docs/07-audit/decision-log.md#d-142), [D-144](docs/07-audit/decision-log.md#d-144)). Vive en `codex_hack` (`scanner.rs`). Para leer `Player` usa `codex_core`, no `codex_world`.
