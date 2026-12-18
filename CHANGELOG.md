@@ -7,13 +7,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
-- Comando `/scan` en el Hacker Mode ([D-148](docs/07-audit/decision-log.md#d-148), I-24): una línea que empieza con `/` no es HTML. `/scan` (con `Ctrl+Enter`, gratis) revela lo oculto en el radio del Scanner (280 px): el objeto queda visible, su contorno hace un destello de 1,5 s que se apaga, y un anillo menta crece y se desvanece. Un comando desconocido da `Unsupported` («Por ahora: /scan») sin costo. La ayuda del panel suma `[/scan] Escanear`. Vive en `codex_hack` (`scan_command.rs`).
+- Comando `/scan` en el Hacker Mode ([D-148](docs/07-audit/decision-log.md#d-148), I-24): una línea que empieza con `/` no es HTML. `/scan` (con `Ctrl+Enter`, gratis) **ubica** lo oculto en el radio del Scanner (280 px): un anillo menta crece y se desvanece, y sobre lo ubicado hace un destello de contorno de 1,5 s que se apaga. Se puede volver a escanear. Un comando desconocido da `Unsupported` («Por ahora: /scan») sin costo. La ayuda del panel suma `[/scan] Escanear`. Vive en `codex_hack` (`scan_command.rs`).
+- Revelar con `E` (`reveal.rs`): `E` a 80 px o menos de un objeto ubicado lo **revela** con una materialización digital (el cuerpo parpadea 0,48 s hasta quedar firme y su contorno hace un destello de 0,5 s). Si hay un botón creado al alcance, `E` es del botón. Recién revelado, el Scanner lo marca y el Hacker Mode lo lee.
 - Contrato nuevo en `codex_core` (no modifica nada existente): `Unscanned`, objeto oculto que el Scanner no elige hasta revelarlo. Reutilizable para `SIGN_01`.
 - I-24 en ideas, Q-127 en preguntas abiertas (un botón creado junto a la arena queda enterrado) y una nota en I-22.
 
 ### Cambiado
-- El panel de luz nace oculto: no se ve ni se puede leer con el Scanner hasta revelarlo con `/scan`. Crear `light-btn` sin escanear enciende la luz igual, y la luz también lo hace visible.
-- Cuando `/scan` revela algo con el panel abierto, el Scanner lo marca solo si es el más cercano, sin cerrar y reabrir.
+- El panel de luz nace oculto: no se ve ni se puede leer con el Scanner hasta escanearlo con `/scan` y accionarlo con `E`. Crear `light-btn` sin escanear enciende la luz igual, pero el panel sigue oculto.
 
 ## [0.13.0] - 2026-12-18
 
