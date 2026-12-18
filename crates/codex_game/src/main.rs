@@ -228,14 +228,14 @@ mod tests {
     #[test]
     fn inspection_reads_the_live_object() {
         let mut app = scene();
-        // El jugador nace junto al panel de luz, que está oculto hasta que lo ubica con `/scan`
-        // (D-148). Acá importa leer el objeto en vivo, así que ya viene ubicado.
+        // El jugador nace junto al panel de luz, que está oculto hasta que lo revela con `/scan`
+        // (D-148). Acá importa leer el objeto en vivo, así que ya viene revelado.
         let world = app.world_mut();
         let panel = world
             .query_filtered::<Entity, With<codex_core::LightPanelState>>()
             .single(world)
             .unwrap();
-        world.entity_mut(panel).insert(codex_core::Located);
+        world.entity_mut(panel).remove::<codex_core::Unscanned>();
         // El Scanner lo marca en el primer fotograma y la interfaz lo muestra en el siguiente.
         app.update();
         app.update();
@@ -549,15 +549,6 @@ mod tests {
                 .unwrap()
         }
 
-        fn panel_is_located(app: &mut App) -> bool {
-            let world = app.world_mut();
-            world
-                .query_filtered::<(), (With<LightPanelState>, With<codex_core::Located>)>()
-                .iter(world)
-                .count()
-                == 1
-        }
-
         /// Abre el Hacker Mode, escribe `/scan` y lo ejecuta. Deja el panel abierto y devuelve
         /// el texto de la interfaz.
         fn scan_with_the_panel_open(app: &mut App) -> String {
@@ -582,15 +573,15 @@ mod tests {
         }
 
         #[test]
-        fn scan_shows_the_panel_outline_and_lets_the_hacker_mode_read_it() {
+        fn scan_reveals_the_panel_and_lets_the_hacker_mode_read_it() {
             let mut app = scene();
             for _ in 0..3 {
                 app.update();
             }
             let shown = scan_with_the_panel_open(&mut app);
-            assert!(panel_is_located(&mut app));
-            // El cuerpo sigue oculto: solo se ve el contorno tenue.
-            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+            // El panel ya se ve (y su contorno hace un destello), aunque la luz siga apagada.
+            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
+            assert_eq!(light(&mut app), LightPanelState::Off);
             assert!(shown.contains("light-panel"), "{shown}");
             assert!(shown.contains("light-btn"), "{shown}");
             assert!(shown.contains("energy: 10"), "{shown}");
@@ -615,7 +606,6 @@ mod tests {
             write_and_apply(&mut app, RIGHT_ID);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
-            // La luz es lo que revela el cuerpo del panel.
             assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
             assert_eq!(veils(&mut app), 0);
         }
@@ -625,9 +615,10 @@ mod tests {
             let mut app = scene();
             app.update();
             write_and_apply(&mut app, RIGHT_ID);
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
-            assert!(!panel_is_located(&mut app));
+            // Sin escanear, la luz igual hace visible el panel.
             assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
         }
     }

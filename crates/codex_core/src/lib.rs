@@ -52,15 +52,10 @@ pub struct Solid;
 pub struct Inspected;
 
 /// Objeto oculto: no se ve y el Scanner no lo elige (D-148). Quien lo crea le pone también
-/// `Visibility::Hidden`; cuando su causa lo revela (la luz, para el panel) se quitan los dos.
-/// Mientras tanto el jugador lo ubica con `/scan`, que le agrega [`Located`].
+/// `Visibility::Hidden`. El comando `/scan` lo revela si está al alcance del Scanner; el mundo
+/// puede revelarlo antes por su causa (la luz, para el panel). Al revelarse se quitan los dos.
 #[derive(Component)]
 pub struct Unscanned;
-
-/// Un [`Unscanned`] que el jugador ubicó con `/scan`: se ve su contorno tenue y el Scanner ya lo
-/// puede marcar, pero su cuerpo sigue oculto. No se quita: lo descubierto queda descubierto.
-#[derive(Component)]
-pub struct Located;
 
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub enum Simulation {

@@ -1,16 +1,17 @@
 //! Comandos del Hacker Mode: una línea que empieza con `/` no es HTML (I-24, D-148).
 //!
-//! Hoy hay uno, `/scan`: ubica lo oculto que hay al alcance del Scanner y muestra su contorno
-//! tenue. Es gratis y no revela el cuerpo del objeto. Se aplica con `Ctrl+Enter`, como el HTML.
+//! Hoy hay uno, `/scan`: revela lo oculto que hay al alcance del Scanner. El objeto queda
+//! visible y su contorno hace un destello que se apaga. Es gratis. Se aplica con `Ctrl+Enter`,
+//! como el HTML.
 
 use crate::{
     HackMode,
     editor::{CodeResult, LastCost, LastMessage, LastResult, frame_edges},
     panel::{Caret, InputLine},
-    scanner::SCAN_RADIUS,
+    scanner::{SCAN_RADIUS, ScanFlash},
 };
 use bevy::prelude::*;
-use codex_core::{Located, Player, Unscanned};
+use codex_core::{Player, Unscanned};
 
 /// Lo que dura el anillo del escaneo, en segundos.
 const RING_SECONDS: f32 = 0.6;
@@ -40,9 +41,6 @@ pub(crate) fn parse_command(line: &str) -> Result<Command, String> {
         _ => Err(format!("comando desconocido: {text}. Por ahora: /scan")),
     }
 }
-
-/// Lo oculto que todavía no se ubicó con `/scan`.
-type NotLocated = (With<Unscanned>, Without<Located>);
 
 /// Anillo que se expande desde donde estaba el jugador al escanear.
 #[derive(Component)]
@@ -81,7 +79,7 @@ fn run_command(
     mut last_cost: ResMut<LastCost>,
     mut message: ResMut<LastMessage>,
     player: Query<&Transform, With<Player>>,
-    hidden: Query<(Entity, &Transform), NotLocated>,
+    hidden: Query<(Entity, &Transform), With<Unscanned>>,
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if !(ctrl && keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])) {
@@ -99,7 +97,10 @@ fn run_command(
             let origin = player.translation.truncate();
             for (entity, transform) in &hidden {
                 if origin.distance(transform.translation.truncate()) <= SCAN_RADIUS {
-                    commands.entity(entity).insert(Located);
+                    commands
+                        .entity(entity)
+                        .remove::<Unscanned>()
+                        .insert((Visibility::Inherited, ScanFlash));
                 }
             }
             spawn_ring(&mut commands, origin);
@@ -189,6 +190,7 @@ mod tests {
 
     mod running {
         use super::*;
+        use crate::scanner::Ghost;
         use crate::{HackPlugin, editor::Energy};
         use bevy::time::TimeUpdateStrategy;
         use codex_core::{Inspectable, Inspected, Simulation};
@@ -252,8 +254,9 @@ mod tests {
             keys.clear();
         }
 
-        fn located(app: &App, entity: Entity) -> bool {
-            app.world().get::<Located>(entity).is_some()
+        fn revealed(app: &App, entity: Entity) -> bool {
+            app.world().get::<Unscanned>(entity).is_none()
+                && app.world().get::<Visibility>(entity) == Some(&Visibility::Inherited)
         }
 
         fn rings(app: &mut App) -> usize {
@@ -261,28 +264,38 @@ mod tests {
             world.query::<&ScanRing>().iter(world).count()
         }
 
+        fn outlines(app: &mut App) -> usize {
+            let world = app.world_mut();
+            world.query::<&Ghost>().iter(world).count()
+        }
+
         #[test]
-        fn scan_locates_what_is_hidden_within_range_and_nothing_beyond() {
+        fn scan_reveals_what_is_hidden_within_range_and_nothing_beyond() {
             let mut app = app();
             let near = hidden(&mut app, 100.);
             let far = hidden(&mut app, 500.);
             run_line(&mut app, "/scan");
             app.update();
-            assert!(located(&app, near));
-            assert!(!located(&app, far));
+            assert!(revealed(&app, near));
+            assert!(!revealed(&app, far));
         }
 
         #[test]
-        fn scan_only_shows_the_outline_the_body_stays_hidden() {
+        fn scan_flashes_the_outline_and_it_goes_out_but_the_body_stays() {
             let mut app = app();
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
-            app.update();
-            assert_eq!(
-                *app.world().get::<Visibility>(near).unwrap(),
-                Visibility::Hidden
-            );
-            assert!(app.world().get::<Unscanned>(near).is_some());
+            for _ in 0..3 {
+                app.update();
+            }
+            assert_eq!(outlines(&mut app), 1);
+            // 100 ms por fotograma: 1,5 s de destello son 15 fotogramas.
+            for _ in 0..20 {
+                app.update();
+            }
+            assert_eq!(outlines(&mut app), 0);
+            assert!(app.world().get::<ScanFlash>(near).is_none());
+            assert!(revealed(&app, near));
         }
 
         #[test]
@@ -312,7 +325,7 @@ mod tests {
             let message = app.world().resource::<LastMessage>().0.clone().unwrap();
             assert!(message.contains("/scan"), "{message}");
             assert_eq!(app.world().resource::<InputLine>().0, "/scna");
-            assert!(!located(&app, near));
+            assert!(!revealed(&app, near));
         }
 
         #[test]
@@ -336,7 +349,7 @@ mod tests {
                 .unwrap();
             world.entity_mut(player).despawn();
             run_line(&mut app, "/scan");
-            assert!(!located(&app, near));
+            assert!(!revealed(&app, near));
             assert_eq!(app.world().resource::<InputLine>().0, "/scan");
         }
 
@@ -346,7 +359,11 @@ mod tests {
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
             run_line(&mut app, "/scan");
-            assert!(located(&app, near));
+            for _ in 0..3 {
+                app.update();
+            }
+            assert!(revealed(&app, near));
+            assert_eq!(outlines(&mut app), 1);
         }
 
         #[test]
