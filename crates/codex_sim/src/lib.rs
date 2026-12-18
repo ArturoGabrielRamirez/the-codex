@@ -39,6 +39,9 @@ pub struct Grid {
     width: usize,
     height: usize,
     cells: Vec<Cell>,
+    /// Celdas ocupadas por cuerpos que no son parte de la grilla (jugador, caja): para el material
+    /// cuentan como pared. Se vuelven a marcar en cada paso con [`Grid::add_solid`].
+    solid: Vec<bool>,
     /// Celdas que ya se movieron en este paso, para que ninguna se mueva dos veces.
     moved: Vec<bool>,
     /// Cuántos pasos se dieron; con la posición decide hacia qué lado se corre cada celda.
@@ -69,6 +72,7 @@ impl Grid {
             width,
             height,
             cells: vec![Cell::Empty; width * height],
+            solid: vec![false; width * height],
             moved: vec![false; width * height],
             tick: 0,
         }
@@ -86,9 +90,9 @@ impl Grid {
         &self.cells
     }
 
-    /// Celda en `(x, y)`. Fuera de la grilla cuenta como pared, para que nada se escape.
+    /// Celda en `(x, y)`. Fuera de la grilla, o dentro de un sólido marcado, cuenta como pared, para que nada se escape.
     pub fn get(&self, x: usize, y: usize) -> Cell {
-        if x < self.width && y < self.height {
+        if x < self.width && y < self.height && !self.solid[y * self.width + x] {
             self.cells[y * self.width + x]
         } else {
             Cell::Wall
@@ -215,6 +219,52 @@ impl Grid {
             }
         }
         moved
+    }
+
+    /// Suelta todos los sólidos marcados con [`Grid::add_solid`].
+    pub fn clear_solids(&mut self) {
+        self.solid.fill(false);
+    }
+
+    /// Marca el rectángulo `[x0, x1) × [y0, y1)` como sólido (recortado a la grilla): el material
+    /// ya no entra. Lo que había adentro se desplaza hacia arriba, o a la celda libre más cercana,
+    /// para no perderse. Devuelve cuántas celdas se desplazaron.
+    pub fn add_solid(&mut self, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
+        let (x1, y1) = (x1.min(self.width), y1.min(self.height));
+        for y in y0..y1 {
+            for x in x0..x1 {
+                self.solid[y * self.width + x] = true;
+            }
+        }
+        let mut displaced = 0;
+        for y in y0..y1 {
+            for x in x0..x1 {
+                let cell = self.cells[y * self.width + x];
+                if matches!(cell, Cell::Sand | Cell::Water) {
+                    self.cells[y * self.width + x] = Cell::Empty;
+                    if let Some(i) = self.free_spot_near(x, y) {
+                        self.cells[i] = cell;
+                    }
+                    displaced += 1;
+                }
+            }
+        }
+        displaced
+    }
+
+    /// Una celda libre cerca de `(x, y)`: la primera hacia arriba en su columna o, si esa está
+    /// llena, la más cercana de toda la grilla.
+    fn free_spot_near(&self, x: usize, y: usize) -> Option<usize> {
+        let free = |i: usize| self.cells[i] == Cell::Empty && !self.solid[i];
+        (0..y)
+            .rev()
+            .map(|yy| yy * self.width + x)
+            .find(|i| free(*i))
+            .or_else(|| {
+                (0..self.cells.len())
+                    .filter(|i| free(*i))
+                    .min_by_key(|i| (i % self.width).abs_diff(x) + (i / self.width).abs_diff(y))
+            })
     }
 
     /// Cuántas celdas no están vacías.
@@ -451,6 +501,43 @@ mod tests {
             peak * 3 <= half_width * 2 + 3,
             "montículo muy empinado: {peak} de alto y {half_width} de medio ancho"
         );
+    }
+
+    #[test]
+    fn water_rests_on_a_marked_solid_and_flows_when_it_is_released() {
+        let mut grid = grid_from(&[".w.", "...", "...", "..."]);
+        grid.add_solid(0, 2, 3, 4);
+        settle(&mut grid);
+        assert_eq!(grid.get(1, 1), Cell::Water, "queda apoyada sobre el sólido");
+        grid.clear_solids();
+        settle(&mut grid);
+        assert_eq!(grid.get(1, 3), Cell::Water, "al soltarlo, baja");
+    }
+
+    #[test]
+    fn a_solid_moving_into_material_pushes_it_out_without_losing_any() {
+        let mut grid = grid_from(&["......", "......", ".sww..", ".sww..", "######"]);
+        let before = (count(&grid, Cell::Sand), count(&grid, Cell::Water));
+        let displaced = grid.add_solid(1, 2, 4, 4);
+        assert_eq!(displaced, 6);
+        for y in 2..4 {
+            for x in 1..4 {
+                assert_eq!(grid.get(x, y), Cell::Wall, "el sólido ocupa ({x}, {y})");
+            }
+        }
+        assert_eq!(
+            (count(&grid, Cell::Sand), count(&grid, Cell::Water)),
+            before,
+            "no se pierde material"
+        );
+    }
+
+    #[test]
+    fn material_cannot_move_into_a_marked_solid() {
+        let mut grid = grid_from(&["s", ".", ".", "#"]);
+        grid.add_solid(0, 2, 1, 3);
+        settle(&mut grid);
+        assert_eq!(grid.get(0, 1), Cell::Sand);
     }
 
     #[test]

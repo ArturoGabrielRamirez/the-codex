@@ -3,6 +3,7 @@
 //! La grilla (`codex_sim::Grid`) es la fuente de verdad; la textura es solo su dibujo. No hay una
 //! entidad por celda: una textura y un sprite, sin importar cuántas celdas haya.
 
+use crate::Collider;
 use bevy::{
     asset::RenderAssetUsages,
     image::ImageSampler,
@@ -47,7 +48,9 @@ impl Plugin for SimViewPlugin {
             .add_systems(Startup, spawn_view)
             .add_systems(
                 FixedUpdate,
-                step_grid.run_if(resource_equals(Simulation::Running)),
+                (sync_solids, step_grid)
+                    .chain()
+                    .run_if(resource_equals(Simulation::Running)),
             )
             .add_systems(
                 Update,
@@ -68,18 +71,6 @@ fn demo_grid(width: usize, height: usize) -> Grid {
     let floor = (FLOOR_FROM_TOP / SCENE.y * height as f32) as usize;
     let col = |screen_x: f32| ((screen_x + SCENE.x / 2.) / SCENE.x * width as f32) as usize;
     let rows = |screen_px: f32| (screen_px / SCENE.y * height as f32) as usize;
-
-    // Escenario fijo, invisible (lo dibuja el fondo): el piso y el pedestal central.
-    // La caja y el jugador todavía no cuentan (paso 3).
-    grid.fill_rect(0, floor, width, height, Cell::Wall);
-    let pedestal_top = (SCENE.y / 2. - crate::PEDESTAL_TOP) / SCENE.y * height as f32;
-    grid.fill_rect(
-        col(crate::PEDESTAL_SPAN.0),
-        pedestal_top as usize,
-        col(crate::PEDESTAL_SPAN.1),
-        floor,
-        Cell::Wall,
-    );
 
     // Montículo de arena a la izquierda: un triángulo de 160 px de ancho y 70 de alto.
     let (center, half, tall) = (col(-200.), col(-120.) - col(-200.), rows(70.));
@@ -121,6 +112,30 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
         },
         Transform::from_xyz(0., 0., VIEW_Z),
     ));
+}
+
+/// Marca en la grilla todos los cuerpos con `Collider` (piso, pedestal, caja y jugador) para que el
+/// material no los atraviese. Se rehace en cada tick: si un cuerpo se mueve, empuja el material.
+fn sync_solids(mut sim: ResMut<SimGrid>, bodies: Query<(&Transform, &Collider)>) {
+    let grid = &mut sim.bypass_change_detection().0;
+    let (w, h) = (grid.width() as f32, grid.height() as f32);
+    grid.clear_solids();
+    let col = |x: f32| ((x + SCENE.x / 2.) / SCENE.x * w).round().clamp(0., w) as usize;
+    let row = |y: f32| ((SCENE.y / 2. - y) / SCENE.y * h).round().clamp(0., h) as usize;
+    let mut displaced = 0;
+    for (transform, collider) in &bodies {
+        let (center, half) = (transform.translation.truncate(), collider.half);
+        displaced += grid.add_solid(
+            col(center.x - half.x),
+            row(center.y + half.y),
+            col(center.x + half.x),
+            row(center.y - half.y),
+        );
+    }
+    // Lo que se desplazó cambió en pantalla; el resto de los cambios los avisa `step_grid`.
+    if displaced > 0 {
+        sim.set_changed();
+    }
 }
 
 /// Da un paso de simulación por cada tick fijo. Solo marca la grilla como cambiada si algo se movió,
@@ -260,17 +275,70 @@ mod tests {
     }
 
     #[test]
-    fn the_demo_stands_on_an_invisible_floor_and_pedestal() {
-        let grid = demo_grid(320, 180);
-        let floor = (FLOOR_FROM_TOP / SCENE.y * 180.) as usize;
-        assert_eq!(grid.get(0, floor), Cell::Wall);
-        assert_eq!(grid.get(319, 179), Cell::Wall);
+    fn bodies_with_a_collider_block_the_material_and_push_it_when_they_move() {
+        use std::time::Duration;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Simulation>()
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_millis(100),
+            ))
+            .add_plugins(SimViewPlugin {
+                width: 96,
+                height: 54,
+                redraw_every_frame: false,
+            });
+        // Cada celda mide 10 px: un piso de 960 × 100 px debajo del centro de la escena.
+        app.world_mut().spawn((
+            Transform::from_xyz(0., -170., 0.),
+            Collider {
+                half: Vec2::new(480., 50.),
+            },
+        ));
+        let body = app
+            .world_mut()
+            .spawn((
+                Transform::from_xyz(0., -100., 0.),
+                Collider {
+                    half: Vec2::new(480., 20.),
+                },
+            ))
+            .id();
+        app.update();
+        {
+            let mut sim = app.world_mut().resource_mut::<SimGrid>();
+            sim.0 = Grid::new(96, 54);
+            sim.0.set(48, 0, Cell::Water);
+        }
+        for _ in 0..80 {
+            app.update();
+        }
+        let grid = &app.world().resource::<SimGrid>().0;
+        // El piso empieza en y = -120: fila (270 + 120) / 10 = 39. El cuerpo, de -120 a -80 en la
+        // fila 35 a 39, está sobre él: el agua queda encima del cuerpo, fila 34.
         assert_eq!(
-            grid.get(160, floor - 1),
-            Cell::Wall,
-            "el pedestal está en el medio"
+            grid.get(48, 34),
+            Cell::Water,
+            "el agua se apoya en el cuerpo"
         );
-        assert_eq!(grid.get(10, floor - 1), Cell::Empty);
+        // El cuerpo sube 10 px (una fila) y pasa por donde está el agua: la empuja hacia arriba.
+        app.world_mut()
+            .get_mut::<Transform>(body)
+            .unwrap()
+            .translation
+            .y = -90.;
+        for _ in 0..40 {
+            app.update();
+        }
+        let grid = &app.world().resource::<SimGrid>().0;
+        let water = grid.cells().iter().filter(|c| **c == Cell::Water).count();
+        assert_eq!(water, 1, "no se pierde agua");
+        assert_eq!(
+            grid.get(48, 33),
+            Cell::Water,
+            "queda sobre el cuerpo, ya subido"
+        );
     }
 
     #[test]
