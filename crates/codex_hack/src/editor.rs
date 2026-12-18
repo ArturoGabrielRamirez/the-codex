@@ -14,8 +14,7 @@ use codex_html::{CodeError, parse};
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum CodeResult {
     Applied,
-    // Lo produce la pulsación del botón (`button.rs`), que llega después.
-    #[allow(dead_code)]
+    /// Lo produce la pulsación del botón (`button.rs`) cuando nadie la escucha.
     NoEffect,
     Unsupported,
     SyntaxError,

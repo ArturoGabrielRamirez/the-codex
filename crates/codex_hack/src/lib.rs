@@ -1,4 +1,5 @@
 use bevy::{input::InputSystems, prelude::*};
+mod button;
 mod editor;
 mod panel;
 mod scanner;
@@ -14,6 +15,7 @@ impl Plugin for HackPlugin {
                 panel::PanelPlugin,
                 scanner::ScannerPlugin,
                 editor::EditorPlugin,
+                button::ButtonPlugin,
             ))
             .add_systems(
                 PreUpdate,

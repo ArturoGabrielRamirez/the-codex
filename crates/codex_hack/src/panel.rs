@@ -1,6 +1,7 @@
 //! Interfaz del Hacker Mode: una pista con el modo cerrado y un panel con el modo abierto.
 
 use crate::HackMode;
+use crate::button::Notice;
 use crate::editor::{Energy, LastResult};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
@@ -254,27 +255,36 @@ fn show_for_mode(
     hint.display = if open { Display::None } else { Display::Flex };
 }
 
-/// Escribe los textos con los datos del objeto. Solo cuando el objeto o el modo cambian.
+/// Escribe los textos con los datos del objeto. Solo cuando el objeto, el modo o el aviso
+/// cambian. Mientras haya un aviso activo, la pista muestra el aviso.
 fn fill_ui(
     mode: Res<HackMode>,
+    notice: Res<Notice>,
     object: Query<(Entity, Ref<Inspectable>), With<Inspected>>,
     mut shown: Local<Option<Entity>>,
     mut hint: Single<&mut Text, (With<Hint>, Without<Field>)>,
     mut fields: Query<(&Field, &mut Text), Without<Hint>>,
 ) {
     let Ok((entity, object)) = object.single() else {
-        if shown.take().is_some() {
-            hint.0 = "nada que inspeccionar aquí".to_string();
+        let lost = shown.take().is_some();
+        if lost || notice.is_changed() {
+            hint.0 = match &notice.0 {
+                Some((text, _)) => text.clone(),
+                None => "nada que inspeccionar aquí".to_string(),
+            };
         }
         return;
     };
     // Mover la marca a otro objeto no cambia su `Inspectable`: se detecta por la entidad.
     let moved = *shown != Some(entity);
     *shown = Some(entity);
-    if !moved && !object.is_changed() && !mode.is_changed() {
+    if !moved && !object.is_changed() && !mode.is_changed() && !notice.is_changed() {
         return;
     }
-    hint.0 = format!("{}    [TAB] Inspeccionar", object.id);
+    hint.0 = match &notice.0 {
+        Some((text, _)) => text.clone(),
+        None => format!("{}    [TAB] Inspeccionar", object.id),
+    };
     for (field, mut text) in &mut fields {
         text.0 = match field {
             Field::Id => object.id.to_string(),
