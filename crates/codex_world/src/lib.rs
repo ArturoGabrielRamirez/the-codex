@@ -9,11 +9,13 @@ use codex_core::{
 };
 
 mod movement;
+mod sim_view;
 
 pub use movement::{
     Collider, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Player, Solid, Velocity,
     WALK_SPEED,
 };
+pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
 /// Alto de la cara superior del piso de la sala, en píxeles del mundo (medido sobre `chamber.png`).
 pub const FLOOR_TOP: f32 = -93.;

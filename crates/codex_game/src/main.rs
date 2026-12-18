@@ -1,26 +1,48 @@
 use bevy::prelude::*;
 use codex_core::Simulation;
 use codex_hack::HackPlugin;
-use codex_world::WorldPlugin;
+use codex_world::{SimViewPlugin, WorldPlugin};
+
+mod measure;
 
 fn main() {
+    let grid = measure::grid_size_from_env();
+    let bench = measure::bench_seconds_from_env();
     let mut app = App::new();
     app.add_plugins(DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
-            title: "THE CODEX | S0".into(),
+            title: "THE CODEX | S1".into(),
             resolution: (960, 540).into(),
             resizable: false,
+            // Al medir no se limita a los FPS del monitor.
+            present_mode: if bench.is_some() {
+                bevy::window::PresentMode::AutoNoVsync
+            } else {
+                bevy::window::PresentMode::AutoVsync
+            },
             ..default()
         }),
         ..default()
     }));
-    mount_scene(&mut app);
+    mount_scene(&mut app, grid, bench.is_some());
+    app.add_plugins(measure::MeasurePlugin {
+        grid,
+        bench_seconds: bench,
+    });
     app.run();
 }
 
-fn mount_scene(app: &mut App) {
+fn mount_scene(app: &mut App, grid: (usize, usize), redraw_every_frame: bool) {
     app.init_resource::<Simulation>()
-        .add_plugins((WorldPlugin, HackPlugin))
+        .add_plugins((
+            WorldPlugin,
+            SimViewPlugin {
+                width: grid.0,
+                height: grid.1,
+                redraw_every_frame,
+            },
+            HackPlugin,
+        ))
         .add_systems(Startup, |mut commands: Commands| {
             commands.spawn(Camera2d);
         });
@@ -42,7 +64,7 @@ mod tests {
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
                 50,
             )));
-        mount_scene(&mut app);
+        mount_scene(&mut app, measure::DEFAULT_GRID, false);
         app.update();
         app
     }
