@@ -10,6 +10,12 @@ pub struct Inspectable {
     pub hardness: u8,
 }
 
+/// El elemento HTML que forma el objeto, tal como se escribiría. El panel del Hacker Mode lo
+/// muestra en la fila `html:`. Es opcional: sin él la fila no aparece. Todo objeto del mundo es
+/// un elemento (D-010); este texto es lo que el jugador aprende a leer y a escribir.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct HtmlSource(pub Cow<'static, str>);
+
 /// Marca al personaje controlado por el teclado.
 #[derive(Component)]
 pub struct Player;

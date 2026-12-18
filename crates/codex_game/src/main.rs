@@ -77,6 +77,32 @@ mod tests {
     }
 
     #[test]
+    fn world_objects_show_the_html_that_forms_them() {
+        let mut app = scene();
+        let world = app.world_mut();
+        let html_of = |world: &mut World, id: &str| -> String {
+            world
+                .query::<(&Inspectable, &codex_core::HtmlSource)>()
+                .iter(world)
+                .find(|(inspectable, _)| inspectable.id == id)
+                .map(|(_, html)| html.0.to_string())
+                .unwrap_or_else(|| panic!("{id} sin HtmlSource"))
+        };
+        assert_eq!(
+            html_of(world, "WOOD_BOX_001"),
+            r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#
+        );
+        // El panel revela el botón que escucha (D-008).
+        assert_eq!(
+            html_of(world, "light-panel"),
+            format!(
+                r#"<div id="light-panel"><button id="{}"></button></div>"#,
+                codex_core::LIGHT_BUTTON_ID
+            )
+        );
+    }
+
+    #[test]
     fn inspection_reads_the_live_object() {
         let mut app = scene();
         // El jugador nace junto al panel de luz: el Scanner lo marca al final del primer fotograma.

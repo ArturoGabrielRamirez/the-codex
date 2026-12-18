@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use crate::{HackMode, panel::InputLine};
 use bevy::prelude::*;
-use codex_core::{Collider, Inspectable, Inspected, Player, Solid};
+use codex_core::{Collider, HtmlSource, Inspectable, Inspected, Player, Solid};
 use codex_html::{CodeError, parse};
 
 /// Resultado de aplicar código o de pulsar un control creado con código.
@@ -134,6 +134,10 @@ impl Kind {
     }
 }
 
+/// Energy que costó el último intento de aplicar. Solo se muestra junto a `Applied`.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct LastCost(pub u32);
+
 /// Último resultado de aplicar o pulsar. `None` hasta el primer intento.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub(crate) struct LastResult(pub Option<CodeResult>);
@@ -161,6 +165,8 @@ pub(crate) struct Decision {
 pub(crate) struct NewElement {
     pub kind: Kind,
     pub id: String,
+    /// El elemento escrito de nuevo como HTML, para la fila `html:` del panel.
+    pub html: String,
     // Todavía no se dibuja en el mundo; queda para cuando el botón muestre su texto.
     #[allow(dead_code)]
     pub text: String,
@@ -220,6 +226,7 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
         element: Some(NewElement {
             kind,
             id: element.attr("id").unwrap_or_default().to_string(),
+            html: element.to_html(),
             text: element.text.clone(),
         }),
         cost,
@@ -327,6 +334,7 @@ impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Energy>()
             .init_resource::<LastResult>()
+            .init_resource::<LastCost>()
             .init_resource::<LastMessage>()
             .init_resource::<Facing>()
             .init_resource::<NextSerial>()
@@ -421,6 +429,7 @@ fn apply_code(
     facing: Res<Facing>,
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
+    mut last_cost: ResMut<LastCost>,
     mut message: ResMut<LastMessage>,
     mut next_serial: ResMut<NextSerial>,
     player: Query<(&Transform, &Sprite), With<Player>>,
@@ -441,6 +450,7 @@ fn apply_code(
     // Cobrar.
     energy.0 = energy.0.saturating_sub(decision.cost);
     last.0 = Some(result);
+    last_cost.0 = decision.cost;
     message.0 = decision.message;
     // Crear.
     let Some(new) = decision.element else {
@@ -482,6 +492,7 @@ fn apply_code(
             material: kind.material(),
             hardness: 0,
         },
+        HtmlSource(Cow::Owned(new.html)),
         Sprite::from_color(kind.color(), kind.size()),
         Transform::from_translation(position.extend(CREATED_Z)),
     ));
@@ -739,6 +750,7 @@ mod tests {
                     kind: Kind::Button,
                     serial: 0,
                 },
+                HtmlSource("".into()),
                 Inspectable {
                     id: "ref".into(),
                     material: "Interfaz",
@@ -766,6 +778,35 @@ mod tests {
         assert!(buttons(&mut app).is_empty());
         assert_eq!(energy(&app), 10);
         assert_eq!(last(&app), None);
+    }
+
+    #[test]
+    fn a_created_element_carries_its_html() {
+        let mut app = app();
+        apply(&mut app, "<button  id='light-btn' >Luz</button>");
+        apply(&mut app, "<div></div>");
+        let world = app.world_mut();
+        let mut found: Vec<String> = world
+            .query::<&HtmlSource>()
+            .iter(world)
+            .map(|html| html.0.to_string())
+            .collect();
+        found.sort();
+        assert_eq!(
+            found,
+            ["<button id=\"light-btn\">Luz</button>", "<div></div>"]
+        );
+    }
+
+    #[test]
+    fn the_last_cost_follows_every_attempt() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<LastCost>().0, 1);
+        apply(&mut app, "<div></div>");
+        assert_eq!(app.world().resource::<LastCost>().0, 0);
+        apply(&mut app, "<p></p>");
+        assert_eq!(app.world().resource::<LastCost>().0, 0);
     }
 
     #[test]

@@ -939,3 +939,13 @@
 - Alternativas descartadas: un tipo por etiqueta (duplica apilado y colocación); dejar el `div` para después (repite las reglas de apilado); mantener un solo botón con reemplazo gratis (D-137, no deja construir).
 - Motivo: la creación debe sentirse como construir y equivocarse debe costar algo. Decisión de Horacio.
 - Documentos: [diseño](../superpowers/specs/2026-12-18-multi-element-design.md), [plan](../superpowers/plans/2026-12-18-multi-element.md).
+
+<a id="d-139"></a>
+
+## D-139 — El panel del Hacker Mode muestra el HTML de cada objeto; la línea se libera al crear
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio sobre el prototipo de S3 (el panel no decía qué elemento HTML forma cada objeto; la línea y el resultado quedaban de la creación anterior)
+- Decisión: el panel suma la fila `html:` con el elemento que forma el objeto marcado, tal como se escribiría. Es opcional (componente `HtmlSource` en `codex_core`): sin él la fila no aparece. Lo que crea el editor muestra lo escrito, normalizado; la caja de madera es `<div id="WOOD_BOX_001" data-material="wood"></div>` y el panel de luz `<div id="light-panel"><button id="light-btn"></button></div>`, que revela el botón que el panel escucha ([D-008](decision-log.md)). Una creación válida deja la línea libre; un error, `Denied` o `Unsupported` la conservan. Al cerrar el panel se olvidan el último resultado y su mensaje. `resultado:` suma el costo: `Applied (-1 energy)` o `Applied (sin costo)`; `energy:` sigue mostrando la reserva. El `div` sin material se dibuja como un borde menta brillante y translúcido con el cuerpo casi invisible.
+- Alternativas descartadas: derivar la etiqueta del material (no sirve para un panel); dejar la fila solo para lo creado (la caja y el panel son parte de lo que se aprende a leer); `section` para el panel (introduce una etiqueta que el jugador no aprende todavía).
+- Motivo: conocer el código que forma lo que se ve es el objetivo pedagógico ([D-004](decision-log.md)); y la línea del último elemento estorbaba al inspeccionar otra cosa. Las etiquetas de la caja y del panel son llamadas de diseño provisionales: Arturo las revisa porque se asignan en `codex_world`.
+- Documentos: [CHANGELOG](../../CHANGELOG.md).

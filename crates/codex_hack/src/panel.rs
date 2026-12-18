@@ -2,12 +2,12 @@
 
 use crate::HackMode;
 use crate::button::Notice;
-use crate::editor::{Energy, LastMessage, LastResult, shown_id};
+use crate::editor::{CodeResult, Energy, LastCost, LastMessage, LastResult, shown_id};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::{Inspectable, Inspected};
+use codex_core::{HtmlSource, Inspectable, Inspected};
 
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 80;
@@ -68,6 +68,14 @@ pub(crate) struct ResultText;
 #[derive(Component)]
 pub(crate) struct ErrorText;
 
+/// La fila `html:` completa (etiqueta y valor); se oculta si el objeto no tiene `HtmlSource`.
+#[derive(Component)]
+pub(crate) struct HtmlRow;
+
+/// El valor de la fila `html:`: el elemento tal como se escribiría.
+#[derive(Component)]
+pub(crate) struct HtmlText;
+
 /// Texto de la fila `energy: n`.
 #[derive(Component)]
 pub(crate) struct EnergyText;
@@ -87,7 +95,10 @@ impl Plugin for PanelPlugin {
                     show_for_mode.run_if(resource_changed::<HackMode>),
                     fill_ui,
                     show_line.run_if(resource_changed::<InputLine>),
-                    show_result.run_if(resource_changed::<LastResult>),
+                    show_result.run_if(
+                        resource_changed::<LastResult>.or(resource_changed::<LastCost>),
+                    ),
+                    show_html,
                     show_error.run_if(resource_changed::<LastMessage>),
                     show_energy.run_if(resource_changed::<Energy>),
                 ),
@@ -191,6 +202,26 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                             });
                         }
                         body.spawn((
+                            HtmlRow,
+                            Node {
+                                flex_direction: FlexDirection::Column,
+                                display: Display::None,
+                                ..default()
+                            },
+                        ))
+                        .with_children(|row| {
+                            row.spawn((RowLabel, label("html:", 18., LABEL, font)));
+                            row.spawn((
+                                HtmlText,
+                                label("", 18., VALUE, font),
+                                TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                Node {
+                                    max_width: Val::Percent(100.),
+                                    ..default()
+                                },
+                            ));
+                        });
+                        body.spawn((
                             InputText,
                             label("> _", 18., VALUE, font),
                             TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
@@ -258,8 +289,41 @@ fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>)
     text.0 = format!("> {}_", line.0);
 }
 
-fn show_result(last: Res<LastResult>, mut text: Single<&mut Text, With<ResultText>>) {
-    text.0 = format!("resultado: {}", last.0.map_or("-", |result| result.label()));
+fn show_result(
+    last: Res<LastResult>,
+    cost: Res<LastCost>,
+    mut text: Single<&mut Text, With<ResultText>>,
+) {
+    let label = last.0.map_or("-", |result| result.label());
+    // Solo lo aplicado cobra o no cobra: un error, `Denied` o `NoEffect` no tienen costo.
+    text.0 = match last.0 {
+        Some(CodeResult::Applied) if cost.0 > 0 => {
+            format!("resultado: {label} (-{} energy)", cost.0)
+        }
+        Some(CodeResult::Applied) => format!("resultado: {label} (sin costo)"),
+        _ => format!("resultado: {label}"),
+    };
+}
+
+/// Muestra el elemento HTML del objeto marcado, o esconde la fila si no tiene.
+fn show_html(
+    selected: Query<&HtmlSource, With<Inspected>>,
+    mut row: Single<&mut Node, With<HtmlRow>>,
+    mut text: Single<&mut Text, With<HtmlText>>,
+) {
+    let html = selected.single().ok();
+    let display = if html.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if row.display != display {
+        row.display = display;
+    }
+    let content = html.map_or("", |html| &html.0);
+    if text.0 != content {
+        text.0 = content.to_string();
+    }
 }
 
 fn show_error(
@@ -552,7 +616,7 @@ mod tests {
             .map(|t| t.0.clone())
             .collect();
         labels.sort();
-        assert_eq!(labels, ["dureza:", "id:", "material:"]);
+        assert_eq!(labels, ["dureza:", "html:", "id:", "material:"]);
     }
 
     #[test]
@@ -769,6 +833,63 @@ mod tests {
         ));
     }
 
+    fn display_of<M: Component>(app: &mut App) -> Display {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Node, With<M>>()
+            .single(world)
+            .unwrap()
+            .display
+    }
+
+    #[test]
+    fn html_row_shows_the_html_of_the_marked_object_and_hides_without_it() {
+        let mut app = app();
+        app.update();
+        // El objeto de prueba no trae `HtmlSource`: la fila está oculta.
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
+        let world = app.world_mut();
+        let marked = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        app.world_mut()
+            .entity_mut(marked)
+            .insert(HtmlSource("<div id=\"x\"></div>".into()));
+        app.update();
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::Flex);
+        assert_eq!(text::<HtmlText>(&mut app), "<div id=\"x\"></div>");
+        app.world_mut().entity_mut(marked).remove::<HtmlSource>();
+        app.update();
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
+        assert_eq!(text::<HtmlText>(&mut app), "");
+    }
+
+    #[test]
+    fn html_row_wraps_inside_the_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let layout = world
+            .query_filtered::<&TextLayout, With<HtmlText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
+    }
+
+    #[test]
+    fn a_free_creation_says_sin_costo() {
+        let mut app = app();
+        spawn_player(&mut app);
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(
+            text::<ResultText>(&mut app),
+            "resultado: Applied (sin costo)"
+        );
+    }
+
     #[test]
     fn result_row_starts_empty_and_shows_the_last_result() {
         let mut app = app();
@@ -780,7 +901,10 @@ mod tests {
             "<button id=\"light-btn\">Luz</button>".to_string();
         ctrl_enter(&mut app);
         app.update();
-        assert_eq!(text::<ResultText>(&mut app), "resultado: Applied");
+        assert_eq!(
+            text::<ResultText>(&mut app),
+            "resultado: Applied (-1 energy)"
+        );
         app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
         ctrl_enter(&mut app);
         app.update();

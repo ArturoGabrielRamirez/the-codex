@@ -45,6 +45,23 @@ pub struct Element {
 }
 
 impl Element {
+    /// El elemento como HTML: `<tag a="v">texto</tag>`, con los atributos en el orden en que se
+    /// escribieron y el texto y los valores escapados.
+    pub fn to_html(&self) -> String {
+        let mut html = format!("<{}", self.tag);
+        for (name, value) in &self.attrs {
+            let value = value.replace('&', "&amp;").replace('"', "&quot;");
+            html.push_str(&format!(" {name}=\"{value}\""));
+        }
+        let text = self
+            .text
+            .replace('&', "&amp;")
+            .replace('<', "&lt;")
+            .replace('>', "&gt;");
+        html.push_str(&format!(">{text}</{}>", self.tag));
+        html
+    }
+
     /// Valor del atributo `name`, si está.
     pub fn attr(&self, name: &str) -> Option<&str> {
         self.attrs
@@ -380,6 +397,30 @@ mod tests {
             Some("1")
         );
         assert!(is_unsupported("<button disabled>x</button>"));
+    }
+
+    #[test]
+    fn to_html_writes_the_element_back() {
+        assert_eq!(
+            one(r#"<button id="light-btn">Luz</button>"#).to_html(),
+            r#"<button id="light-btn">Luz</button>"#
+        );
+        assert_eq!(one("<div></div>").to_html(), "<div></div>");
+        assert_eq!(
+            one(r#"<div  id=a   class='b' data-x="1">hola</div>"#).to_html(),
+            r#"<div id="a" class="b" data-x="1">hola</div>"#
+        );
+    }
+
+    #[test]
+    fn to_html_escapes_values_and_text() {
+        let element = one(r#"<button id="a&amp;b" class="x&quot;y">1 &lt; 2 &amp; 3</button>"#);
+        assert_eq!(
+            element.to_html(),
+            r#"<button id="a&amp;b" class="x&quot;y">1 &lt; 2 &amp; 3</button>"#
+        );
+        // Lo que sale se vuelve a leer igual.
+        assert_eq!(one(&element.to_html()), element);
     }
 
     #[test]

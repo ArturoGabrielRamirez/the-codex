@@ -4,8 +4,8 @@ use bevy::{
     prelude::*,
 };
 use codex_core::{
-    ControlHandled, ControlPressed, Inspectable, Inspected, LIGHT_BUTTON_ID, LightPanelState,
-    Simulation,
+    ControlHandled, ControlPressed, HtmlSource, Inspectable, Inspected, LIGHT_BUTTON_ID,
+    LightPanelState, Simulation,
 };
 
 mod movement;
@@ -64,6 +64,8 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             material: "Madera",
             hardness: 25,
         },
+        // Un `div` con material: es lo que escribiría el jugador para construir una caja igual.
+        HtmlSource(r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#.into()),
         Inspected,
         sprite(include_bytes!("../assets/crate.png")),
         Transform::from_xyz(0., -12., 0.).with_scale(scale),
@@ -127,6 +129,11 @@ fn spawn_light_panel(mut commands: Commands) {
             material: "Circuito",
             hardness: 10,
         },
+        // Revela el botón que el panel escucha (D-008): al inspeccionarlo se ve el `id`.
+        HtmlSource(
+            format!(r#"<div id="light-panel"><button id="{LIGHT_BUTTON_ID}"></button></div>"#)
+                .into(),
+        ),
         LightPanelState::Off,
         Sprite::from_color(PANEL_OFF, Vec2::new(36., 54.)),
         Transform::from_xyz(-340., FLOOR_TOP + 27., 3.),
