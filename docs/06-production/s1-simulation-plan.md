@@ -28,7 +28,7 @@ Cada paso es una rama corta desde `dev` con su PR, como en S0. Primero el paso 1
 | Paso | Qué se construye | Cómo se sabe que está |
 |---|---|---|
 | **1 · Grilla y render** (hecho, ver Mediciones) | Crate nuevo `codex_sim` con la grilla (un vector plano) y reglas puras, sin Bevy, para poder probarlas y medirlas. En `codex_world`, una capa que dibuja la grilla en una sola textura con filtro `nearest` | Se ve una grilla con arena y agua puestas a mano; hay un contador de FPS y la resolución se cambia con una constante |
-| **2 · Caer y fluir** (hecho; el agua queda en escalones suaves, no perfectamente plana) | Reglas de arena y agua: caer, apilar y desparramarse; el paso se detiene con `Simulation::Paused` | Tests de las reglas, resultado repetible con la misma semilla y el agua llena un hueco |
+| **2 · Caer y fluir** (hecho; el agua se nivela en superficies parejas y el montículo de arena tiene ~34°) | Reglas de arena y agua: caer, apilar y desparramarse; el paso se detiene con `Simulation::Paused` | Tests de las reglas, resultado repetible con la misma semilla y el agua llena un hueco |
 | **3 · Sólidos y jugador** | Las celdas respetan el piso, el pedestal, la caja y las paredes; el jugador y la caja no atraviesan el agua sin más | El agua se acumula contra la caja y el piso, y no los traspasa |
 | **4 · Fuego, madera y humo** | Fuego que se propaga, calienta y consume lo combustible; la caja de madera arde a 300°; el agua apaga y moja; el fuego produce humo que sube | Criterio 1 de S1: con agua alrededor la caja no arde; seca, sí |
 | **5 · Humo y visibilidad** | El humo oscurece la zona según su densidad, de forma parecida al velo del panel de luz | Criterio 2 de S1 |

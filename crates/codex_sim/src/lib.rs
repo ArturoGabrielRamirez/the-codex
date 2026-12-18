@@ -48,6 +48,10 @@ pub struct Grid {
 /// Hasta dónde busca el agua un hueco hacia un costado, en celdas.
 const WATER_SPREAD: isize = 24;
 
+/// Cuántas celdas puede deslizarse un grano de arena apoyado hacia un hueco, con un paso de 2.
+/// Con 2 y la moneda de abajo, la pendiente de un montículo queda cerca de 34°, como la arena real.
+const SAND_SLIDE: isize = 2;
+
 /// Decide un lado de forma repetible: depende solo de la posición y del paso.
 fn coin(x: usize, y: usize, tick: u64) -> bool {
     let mut v = (x as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
@@ -135,6 +139,20 @@ impl Grid {
                 return true;
             }
         }
+        // Apoyado en diagonal también: a veces resbala dos celdas hacia un hueco, para que el
+        // montículo no quede tan empinado. Solo en la mitad de los pasos, según la moneda.
+        if coin(y, x, tick) {
+            for dx in [side, -side] {
+                let (mid, end) = (xi + dx, xi + dx * SAND_SLIDE);
+                if self.at(mid, yi) == Cell::Empty
+                    && self.at(end, yi) == Cell::Empty
+                    && sinks(self.at(end, yi + 1))
+                {
+                    self.swap_cells((x, y), (end, yi));
+                    return true;
+                }
+            }
+        }
         false
     }
 
@@ -153,12 +171,16 @@ impl Grid {
         // no queda ninguno, el agua se aquieta en vez de temblar de un lado a otro.
         for dx in [side, -side] {
             for run in 1..=WATER_SPREAD {
-                if self.at(xi + dx * run, yi) != Cell::Empty {
+                let (tx, below) = (xi + dx * run, yi + 1);
+                if self.at(tx, yi) == Cell::Empty {
+                    if self.at(tx, below) == Cell::Empty {
+                        self.swap_cells((x, y), (tx, yi));
+                        return true;
+                    }
+                } else if self.at(tx, yi) != Cell::Water || self.at(tx, yi - 1) != Cell::Empty {
+                    // Una pared, la arena o una masa de agua más alta le cortan el camino; el agua
+                    // a su misma altura (un escalón) no: pasa por encima.
                     break;
-                }
-                if self.at(xi + dx * run, yi + 1) == Cell::Empty {
-                    self.swap_cells((x, y), (xi + dx * run, yi));
-                    return true;
                 }
             }
         }
@@ -294,13 +316,16 @@ mod tests {
         grid.cells().iter().filter(|c| **c == cell).count()
     }
 
+    /// Avanza hasta que 8 pasos seguidos no muevan nada (la arena decide con una moneda).
     fn settle(grid: &mut Grid) {
-        for _ in 0..300 {
-            if grid.step() == 0 {
+        let mut quiet = 0;
+        for _ in 0..2000 {
+            quiet = if grid.step() == 0 { quiet + 1 } else { 0 };
+            if quiet >= 8 {
                 return;
             }
         }
-        panic!("la grilla no se aquietó en 300 pasos");
+        panic!("la grilla no se aquietó en 2000 pasos");
     }
 
     #[test]
@@ -380,8 +405,58 @@ mod tests {
             );
         }
         assert!(
-            heights.iter().max() <= Some(&3),
-            "el bloque de 8 de alto debía bajar a 3 o menos: {heights:?}"
+            heights.iter().max() <= Some(&2),
+            "el bloque de 8 de alto debía bajar a 2 o menos: {heights:?}"
+        );
+    }
+
+    #[test]
+    fn water_runs_down_a_sand_slope_to_the_floor() {
+        let mut grid = Grid::new(40, 12);
+        grid.fill_rect(0, 11, 40, 12, Cell::Wall);
+        for dx in 0..6 {
+            grid.fill_rect(20 - dx, 5 + dx, 21 + dx, 11, Cell::Sand);
+        }
+        for x in 18..23 {
+            grid.set(x, 3, Cell::Water);
+            grid.set(x, 2, Cell::Water);
+        }
+        settle(&mut grid);
+        assert_eq!(count(&grid, Cell::Water), 10);
+        for x in 0..40 {
+            for y in 0..10 {
+                if grid.get(x, y) == Cell::Water {
+                    assert_eq!(y, 10, "agua que se quedó sobre la arena en ({x}, {y})");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_big_sand_pile_is_not_steeper_than_a_gentle_slope() {
+        let mut grid = Grid::new(120, 40);
+        grid.fill_rect(0, 39, 120, 40, Cell::Wall);
+        for i in 0..400 {
+            grid.set(60 + i % 3, 0, Cell::Sand);
+            for _ in 0..2 {
+                grid.step();
+            }
+            if i % 7 == 0 {
+                grid.step();
+            }
+        }
+        settle(&mut grid);
+        let top = |x: usize| {
+            (0..39)
+                .find(|y| grid.get(x, *y) == Cell::Sand)
+                .unwrap_or(39)
+        };
+        let height = |x: usize| 39 - top(x);
+        let peak = (0..120).map(height).max().unwrap();
+        let half_width = (0..120).filter(|x| height(*x) > 0).count() / 2;
+        assert!(
+            peak * 3 <= half_width * 2 + 3,
+            "montículo muy empinado: {peak} de alto y {half_width} de medio ancho"
         );
     }
 
