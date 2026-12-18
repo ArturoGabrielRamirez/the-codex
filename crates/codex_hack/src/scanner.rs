@@ -2,11 +2,11 @@
 
 use crate::{
     HackMode,
-    editor::{Created, Hollow, apply_code},
+    editor::{Created, Hollow, apply_code, frame_edges},
     panel::BORDER,
 };
 use bevy::prelude::*;
-use codex_core::{Inspectable, Inspected, Player};
+use codex_core::{Inspectable, Inspected, Player, Unscanned};
 
 /// Distancia máxima, en píxeles de mundo, a la que el Scanner alcanza un objeto (R-04, D-012).
 /// Valor provisional: se afina jugando.
@@ -66,6 +66,8 @@ impl Plugin for ScannerPlugin {
                     select_created
                         .after(apply_code)
                         .run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                    sync_flash,
+                    fade_flash,
                     sync_outline,
                 )
                     .chain(),
@@ -87,25 +89,43 @@ fn mark(commands: &mut Commands, target: Option<Entity>, current: &Query<Entity,
     }
 }
 
-/// Con el modo cerrado, marca el objeto más cercano al jugador. Sin jugador no toca nada.
-fn scan(
-    mut commands: Commands,
-    mut selection: ResMut<Selection>,
-    player: Query<&Transform, With<Player>>,
-    objects: Query<(Entity, &Transform, &Inspectable)>,
-    current: Query<Entity, With<Inspected>>,
+/// Lo que el Scanner puede elegir: los objetos con `Inspectable`, menos los ocultos que todavía
+/// no se revelaron con `/scan` (D-153).
+type Pickable<'a> = (Entity, &'a Transform, &'a Inspectable, Has<Unscanned>);
+
+/// Ordena los objetos al alcance del jugador y marca el más cercano. Sin jugador no toca nada.
+fn refresh(
+    commands: &mut Commands,
+    selection: &mut Selection,
+    player: &Query<&Transform, With<Player>>,
+    objects: &Query<Pickable>,
+    current: &Query<Entity, With<Inspected>>,
 ) {
     let Ok(player) = player.single() else {
         return;
     };
     let items: Vec<_> = objects
         .iter()
-        .map(|(entity, transform, object)| (entity, transform.translation.truncate(), &*object.id))
+        .filter(|(.., hidden)| !hidden)
+        .map(|(entity, transform, object, _)| {
+            (entity, transform.translation.truncate(), &*object.id)
+        })
         .collect();
     let ranked = rank(player.translation.truncate(), SCAN_RADIUS, &items);
-    mark(&mut commands, ranked.first().copied(), &current);
+    mark(commands, ranked.first().copied(), current);
     selection.ranked = ranked;
     selection.cursor = 0;
+}
+
+/// Con el modo cerrado, marca el objeto más cercano al jugador. Sin jugador no toca nada.
+fn scan(
+    mut commands: Commands,
+    mut selection: ResMut<Selection>,
+    player: Query<&Transform, With<Player>>,
+    objects: Query<Pickable>,
+    current: Query<Entity, With<Inspected>>,
+) {
+    refresh(&mut commands, &mut selection, &player, &objects, &current);
 }
 
 /// Con el modo abierto, `↑` y `↓` pasan al objeto anterior o siguiente de los que había al abrir.
@@ -148,6 +168,91 @@ fn select_created(
     selection.ranked.insert(0, newest);
     selection.cursor = 0;
     mark(&mut commands, Some(newest), &current);
+}
+
+/// Objeto que `/scan` ubicó: el jugador sabe que hay algo ahí, pero sigue oculto y el Scanner
+/// no lo elige hasta que lo revele con `E` (D-153). No se apaga: si el jugador se olvida de
+/// dónde estaba, vuelve a escanear.
+#[derive(Component)]
+pub(crate) struct Located;
+
+/// Destello de contorno sobre un objeto, de tantos segundos. Lo pone `/scan` (sobre lo
+/// ubicado, que sigue oculto) y la revelación (sobre lo que acaba de aparecer). Lo quita
+/// `fade_flash` al apagarse.
+#[derive(Component)]
+pub(crate) struct Flash(pub f32);
+
+/// Contorno del destello: hijo del objeto, con sus cuatro lados como hijos.
+#[derive(Component)]
+pub(crate) struct Ghost {
+    age: f32,
+    seconds: f32,
+}
+
+/// Menta, como el contorno del Scanner; se desvanece hasta apagarse.
+const GHOST_COLOR: Color = Color::srgba_u8(60, 200, 140, 200);
+
+/// Un solo contorno de destello por objeto marcado con `Flash`.
+fn sync_flash(
+    mut commands: Commands,
+    images: Res<Assets<Image>>,
+    flashing: Query<(Entity, &Flash, &Sprite, &Transform)>,
+    ghosts: Query<&ChildOf, With<Ghost>>,
+) {
+    let outlined: Vec<Entity> = ghosts.iter().map(ChildOf::parent).collect();
+    for (entity, flash, sprite, transform) in &flashing {
+        if outlined.contains(&entity) {
+            continue;
+        }
+        let Some(base) = sprite
+            .custom_size
+            .or_else(|| images.get(&sprite.image).map(Image::size_f32))
+        else {
+            continue;
+        };
+        commands
+            .spawn((
+                Ghost {
+                    age: 0.,
+                    seconds: flash.0,
+                },
+                Transform::from_xyz(0., 0., -0.5),
+                // Siempre visible: el objeto ubicado todavía está oculto.
+                Visibility::Visible,
+                ChildOf(entity),
+            ))
+            .with_children(|ghost| {
+                for (size, offset) in frame_edges(outline_size(base, transform.scale.x)) {
+                    ghost.spawn((
+                        Sprite::from_color(GHOST_COLOR, size),
+                        Transform::from_translation(offset.extend(0.)),
+                    ));
+                }
+            });
+    }
+}
+
+/// Apaga el destello poco a poco; al terminar quita el contorno y la marca del objeto.
+fn fade_flash(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut ghosts: Query<(Entity, &mut Ghost, &ChildOf, &Children)>,
+    mut sides: Query<&mut Sprite>,
+) {
+    for (entity, mut ghost, parent, children) in &mut ghosts {
+        ghost.age += time.delta_secs();
+        let progress = (ghost.age / ghost.seconds).min(1.);
+        if progress >= 1. {
+            commands.entity(entity).despawn();
+            commands.entity(parent.parent()).remove::<Flash>();
+            continue;
+        }
+        for child in children.iter() {
+            if let Ok(mut side) = sides.get_mut(child) {
+                side.color = GHOST_COLOR.with_alpha(GHOST_COLOR.alpha() * (1. - progress));
+            }
+        }
+    }
 }
 
 /// Objetos marcados que llevan el contorno de relleno del Scanner.
@@ -237,6 +342,103 @@ mod tests {
     fn outline_size_compensates_the_parent_scale() {
         assert_eq!(outline_size(Vec2::splat(32.), 3.), Vec2::splat(34.));
         assert_eq!(outline_size(Vec2::new(36., 54.), 1.), Vec2::new(42., 60.));
+    }
+
+    mod flash {
+        use super::*;
+        use crate::HackPlugin;
+        use bevy::time::TimeUpdateStrategy;
+        use codex_core::Simulation;
+        use std::time::Duration;
+
+        fn app() -> App {
+            let mut app = App::new();
+            app.add_plugins(MinimalPlugins)
+                .init_resource::<ButtonInput<KeyCode>>()
+                .init_resource::<Simulation>()
+                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    100,
+                )))
+                .add_plugins(HackPlugin);
+            app
+        }
+
+        fn object(app: &mut App, flashing: bool) -> Entity {
+            let entity = app
+                .world_mut()
+                .spawn((
+                    Inspectable {
+                        id: "H".into(),
+                        material: "Circuito",
+                        hardness: 1,
+                    },
+                    Sprite::from_color(Color::WHITE, Vec2::new(20., 20.)),
+                    Transform::default(),
+                ))
+                .id();
+            if flashing {
+                app.world_mut().entity_mut(entity).insert(Flash(1.5));
+            }
+            entity
+        }
+
+        fn ghosts_of(app: &mut App, parent: Entity) -> usize {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&ChildOf, With<Ghost>>()
+                .iter(world)
+                .filter(|c| c.parent() == parent)
+                .count()
+        }
+
+        #[test]
+        fn an_object_that_was_not_scanned_has_no_flash() {
+            let mut app = app();
+            let e = object(&mut app, false);
+            for _ in 0..3 {
+                app.update();
+            }
+            assert_eq!(ghosts_of(&mut app, e), 0);
+        }
+
+        #[test]
+        fn a_revealed_object_gets_exactly_one_flash_with_four_sides() {
+            let mut app = app();
+            let e = object(&mut app, true);
+            for _ in 0..5 {
+                app.update();
+            }
+            assert_eq!(ghosts_of(&mut app, e), 1);
+            let world = app.world_mut();
+            let ghost = world
+                .query_filtered::<Entity, With<Ghost>>()
+                .single(world)
+                .unwrap();
+            assert_eq!(world.get::<Children>(ghost).unwrap().len(), 4);
+        }
+
+        #[test]
+        fn the_flash_fades_and_leaves_no_trace() {
+            let mut app = app();
+            let e = object(&mut app, true);
+            for _ in 0..3 {
+                app.update();
+            }
+            let world = app.world_mut();
+            let side = world
+                .query_filtered::<&Sprite, Without<Inspectable>>()
+                .iter(world)
+                .next()
+                .unwrap()
+                .color
+                .alpha();
+            assert!(side < GHOST_COLOR.alpha(), "{side}");
+            for _ in 0..20 {
+                app.update();
+            }
+            assert_eq!(ghosts_of(&mut app, e), 0);
+            assert!(app.world().get::<Flash>(e).is_none());
+        }
     }
 
     mod outline {

@@ -332,6 +332,7 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                         ))
                         .with_children(|help| {
                             help.spawn(label("[CTRL+ENTER] Aplicar", 14., LABEL, font));
+                            help.spawn(label("[/scan] Escanear", 14., LABEL, font));
                             help.spawn(label("[ESC] Reanudar", 14., LABEL, font));
                             help.spawn(label("[↑/↓] Objeto", 14., LABEL, font));
                         });
@@ -1091,6 +1092,18 @@ mod tests {
         type_text(&mut app, "zz");
         tap(&mut app, KeyCode::Tab);
         assert_eq!(line(&app), "ls");
+    }
+
+    #[test]
+    fn help_row_names_the_scan_command() {
+        let mut app = app();
+        let world = app.world_mut();
+        assert!(
+            world
+                .query::<&Text>()
+                .iter(world)
+                .any(|t| t.0 == "[/scan] Escanear")
+        );
     }
 
     #[test]

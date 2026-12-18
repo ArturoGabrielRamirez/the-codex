@@ -51,6 +51,12 @@ pub struct Solid;
 #[derive(Component)]
 pub struct Inspected;
 
+/// Objeto oculto: no se ve y el Scanner no lo elige (D-153). Quien lo crea le pone también
+/// `Visibility::Hidden`. El comando `/scan` lo revela si está al alcance del Scanner; el mundo
+/// puede revelarlo antes por su causa (la luz, para el panel). Al revelarse se quitan los dos.
+#[derive(Component)]
+pub struct Unscanned;
+
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub enum Simulation {
     #[default]
