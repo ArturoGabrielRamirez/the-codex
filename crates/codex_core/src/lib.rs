@@ -70,6 +70,12 @@ pub enum Simulation {
     Paused,
 }
 
+/// La sala se reinició porque el jugador murió (D-151): `codex_world` ya devolvió al jugador a su
+/// lugar, rehízo la grilla de materiales y la caja de madera. Quien tenga estado propio de la sala
+/// (los elementos que el jugador creó, la Energy) lo reinicia al leer este mensaje.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct RoomReset;
+
 /// Id del control que el panel de luz espera (spec de la slice, D-114 y D-125).
 pub const LIGHT_BUTTON_ID: &str = "light-btn";
 

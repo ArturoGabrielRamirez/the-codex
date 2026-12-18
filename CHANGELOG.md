@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- H2, muerte y reaparición ([health-plan](docs/06-production/health-plan.md), [D-149](docs/07-audit/decision-log.md#d-149), [D-151](docs/07-audit/decision-log.md#d-151)): al quedarse sin vida el jugador no se controla, la pantalla se funde a negro y la sala se reinicia: el jugador vuelve al inicio con la vida llena, la grilla vuelve a la demo y la caja de madera se rearma. Mensaje `RoomReset` en `codex_core`; `codex_hack` lo usa para borrar los elementos creados y devolver la Energy a su base. El panel de luz conserva su estado (Q-134).
+
 ## [0.14.0] - 2026-12-18
 
 S3: el Scanner gana el comando `/scan` y el panel de luz se descubre en dos pasos del jugador: escanearlo y accionarlo con `E`.

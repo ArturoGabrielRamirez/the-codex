@@ -14,12 +14,13 @@ mod contact;
 mod health;
 mod movement;
 mod pour;
+mod respawn;
 mod sim_view;
 
 pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
 pub use movement::{
-    Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Velocity, WALK_SPEED,
+    Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, PLAYER_START, Velocity, WALK_SPEED,
 };
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
@@ -37,7 +38,7 @@ pub struct WorldPlugin;
 
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((MovementPlugin, health::HealthPlugin))
+        app.add_plugins((MovementPlugin, health::HealthPlugin, respawn::RespawnPlugin))
             .add_message::<ControlPressed>()
             .add_message::<ControlHandled>()
             .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
@@ -76,15 +77,14 @@ fn pixel_image(bytes: &[u8]) -> Image {
     .expect("PNG de prueba inválido")
 }
 
-fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
-    // Los PNG viajan con el ejecutable, también fuera de la carpeta de Cargo.
-    let mut sprite = |bytes: &[u8]| Sprite::from_image(images.add(pixel_image(bytes)));
-    let scale = Vec3::splat(3.0);
+/// Marca lo que es de la sala y se rehace al morir ([D-151](../../../docs/07-audit/decision-log.md)).
+#[derive(Component)]
+pub(crate) struct RoomObject;
+
+/// La caja de madera `WOOD_BOX_001`, sobre el pedestal. Se usa al armar la sala y al reiniciarla.
+pub(crate) fn spawn_crate(commands: &mut Commands, images: &mut Assets<Image>) {
     commands.spawn((
-        sprite(include_bytes!("../assets/chamber.png")),
-        Transform::from_xyz(0., 0., -2.).with_scale(scale),
-    ));
-    commands.spawn((
+        RoomObject,
         Inspectable {
             id: "WOOD_BOX_001".into(),
             material: "Madera",
@@ -94,14 +94,25 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         HtmlSource(r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#.into()),
         Inspected,
         Burnable::wood(),
-        sprite(include_bytes!("../assets/crate.png")),
-        Transform::from_xyz(0., -12., 0.).with_scale(scale),
+        Sprite::from_image(images.add(pixel_image(include_bytes!("../assets/crate.png")))),
+        Transform::from_xyz(0., -12., 0.).with_scale(Vec3::splat(3.0)),
         // 32 px de sprite × 3 de escala = 96 px de lado.
         Solid,
         Collider {
             half: Vec2::splat(48.),
         },
     ));
+}
+
+fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
+    // Los PNG viajan con el ejecutable, también fuera de la carpeta de Cargo.
+    let mut sprite = |bytes: &[u8]| Sprite::from_image(images.add(pixel_image(bytes)));
+    let scale = Vec3::splat(3.0);
+    commands.spawn((
+        sprite(include_bytes!("../assets/chamber.png")),
+        Transform::from_xyz(0., 0., -2.).with_scale(scale),
+    ));
+    spawn_crate(&mut commands, &mut images);
     for (x, y) in [
         (-310., -62.),
         (-208., 47.),

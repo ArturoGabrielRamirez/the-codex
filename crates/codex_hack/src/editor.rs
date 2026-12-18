@@ -295,6 +295,23 @@ pub(crate) struct Created {
     pub serial: u32,
 }
 
+/// Al reiniciarse la sala (el jugador murió, D-151) los elementos que creó desaparecen y la Energy
+/// vuelve a su valor base.
+pub(crate) fn clear_on_room_reset(
+    mut commands: Commands,
+    mut reset: MessageReader<codex_core::RoomReset>,
+    created: Query<Entity, With<Created>>,
+    mut energy: ResMut<Energy>,
+) {
+    if reset.read().count() == 0 {
+        return;
+    }
+    for entity in &created {
+        commands.entity(entity).despawn();
+    }
+    *energy = Energy::default();
+}
+
 /// Número de orden que le toca al próximo elemento creado.
 #[derive(Resource, Default)]
 pub(crate) struct NextSerial(u32);
@@ -385,6 +402,7 @@ impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
         // `add_message` no duplica nada si el mundo ya lo registró.
         app.add_message::<SpawnMaterial>()
+            .add_message::<codex_core::RoomReset>()
             .init_resource::<Energy>()
             .init_resource::<LastResult>()
             .init_resource::<LastCost>()
@@ -399,6 +417,7 @@ impl Plugin for EditorPlugin {
                     track_facing,
                     apply_code.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     reveal_html,
+                    clear_on_room_reset,
                 )
                     .chain(),
             );

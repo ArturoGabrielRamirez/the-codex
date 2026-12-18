@@ -26,7 +26,7 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 | Paso | Qué construir | Cómo saber que anda |
 |---|---|---|
 | **H1 · Vida y corazones** (hecho) | Componente `Health` (3 corazones máximos) en el jugador, evento de daño y curación, corazones arriba a la izquierda. Una tecla de prueba que hace daño. | Perder un corazón se ve en pantalla y la vida no baja de 0 ni pasa del máximo. |
-| **H2 · Muerte y reaparición** | Al llegar a 0: se reinicia al punto inicial con la vida llena y la escena como al empezar. Breve pausa o fundido para que se entienda. | Morir no deja el juego en un estado raro (ni material suelto ni el jugador atrapado). |
+| **H2 · Muerte y reaparición** (hecho) | Al llegar a 0: se reinicia al punto inicial con la vida llena y la escena como al empezar. Breve pausa o fundido para que se entienda. | Morir no deja el juego en un estado raro (ni material suelto ni el jugador atrapado). |
 | **H3 · Daño del entorno** | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
 
 ## Cómo quedó H1
@@ -36,6 +36,14 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 - **Herramienta de prueba:** `F5` quita medio corazón al jugador y `F6` le devuelve uno.
 - **Todavía no:** morir no hace nada más que anunciar `Died` (H2), y nada daña al jugador salvo la tecla (H3). La vida no es editable por código del jugador: solo la cambian los mensajes del mundo.
 - **Verificado:** tests de la lógica (`codex_core`) y del mundo (daño, período sin daño, pausa, parpadeo, curación con tope, muerte anunciada una vez, corazones por cuartos); y en el juego, con `F5` tres veces quedaron un corazón entero, medio y uno vacío, y con `F6`, dos y medio.
+
+## Cómo quedó H2
+
+- **Al llegar a 0** el jugador queda sin control (no camina ni salta, solo cae), la pantalla se funde a negro en 0,7 s ([D-149](../07-audit/decision-log.md#d-149)) y, ya en negro, se reinicia la sala ([D-151](../07-audit/decision-log.md#d-151)): el jugador vuelve a `PLAYER_START` con la vida llena y sin período de gracia, la grilla de materiales vuelve a la demo (sin el agua, el fuego ni el humo que hubiera) y la caja de madera se vuelve a armar (si se había quemado, vuelve). Después la pantalla se aclara en 0,5 s.
+- **Contrato para el frente de código:** `codex_core::RoomReset` se emite una vez en el momento del reinicio. `codex_hack` lo lee (`clear_on_room_reset`, en `editor.rs`) para borrar los elementos que el jugador creó y devolver la Energy a su base.
+- **Lo que no se toca:** el panel de luz queda como estaba (si estaba revelado o encendido, sigue así). Si debería volver a ocultarse es la [Q-134](../07-audit/open-questions.md); hasta decidirlo, conserva su estado, que es lo que pide la especificación de la slice ("el panel se conserva encendido tras completar la práctica").
+- **Todavía no:** el santuario y el último punto de reaparición (hoy se vuelve siempre al inicio, como en W0 antes del santuario); la animación de muerte (llega con el arte); y nada daña al jugador salvo la tecla `F5` (H3).
+- **Verificado:** tests del flujo (fundido, bloqueo de teclado, vuelta al inicio con vida llena, sala reconstruida con una sola caja marcada, mensaje `RoomReset` una sola vez) y, en el juego, seis `F5` seguidos: la pantalla se funde, el jugador reaparece en el inicio con los tres corazones llenos.
 
 ## Decisiones propuestas
 
