@@ -133,6 +133,7 @@ fn toggle_fullscreen(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use codex_world::{Footing, SimGrid};
 
     #[test]
     fn the_scene_scales_by_whole_numbers_and_stays_centered() {
@@ -298,6 +299,83 @@ mod tests {
                 .translation = to.extend(1.);
         }
 
+        /// El montículo de arena de la demo: su cima está a unos 70 px sobre el piso, en x = -200.
+        #[test]
+        fn stands_on_top_of_the_sand_instead_of_sinking_into_it() {
+            let mut app = scene();
+            teleport(&mut app, Vec2::new(-200., STANDING_Y + 150.));
+            run(&mut app, 30);
+            assert!(grounded(&mut app));
+            let y = pos(&mut app).y;
+            assert!(y > STANDING_Y + 40., "tiene que quedar sobre la arena: {y}");
+            let on_sand = app
+                .world_mut()
+                .query::<&Footing>()
+                .single(app.world())
+                .unwrap()
+                .on_sand;
+            assert!(on_sand);
+        }
+
+        #[test]
+        fn walks_up_the_sand_slope_without_pushing_it_away() {
+            let mut app = scene();
+            let before =
+                app.world()
+                    .resource::<SimGrid>()
+                    .0
+                    .count_in(0, 0, 320, 122, codex_sim::Cell::Sand);
+            hold(&mut app, KeyCode::KeyD);
+            run(&mut app, 90);
+            let at = pos(&mut app);
+            assert!(at.y > STANDING_Y + 20., "tendría que haber subido: {at}");
+            let after =
+                app.world()
+                    .resource::<SimGrid>()
+                    .0
+                    .count_in(0, 0, 320, 122, codex_sim::Cell::Sand);
+            assert_eq!(after, before, "el jugador ya no aparta ni come arena");
+        }
+
+        #[test]
+        fn a_wall_of_sand_taller_than_a_step_blocks_the_way() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                // Pared de arena de 20 celdas (60 px) con el mismo piso: no se sube caminando.
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                sim.0.fill_rect(140, 102, 146, 122, codex_sim::Cell::Sand);
+            }
+            teleport(&mut app, Vec2::new(-180., STANDING_Y));
+            hold(&mut app, KeyCode::KeyD);
+            run(&mut app, 60);
+            // Antes de la pared (x = -60 ... el borde izquierdo está en la columna 140: x = -60).
+            assert!(
+                pos(&mut app).x < -60.,
+                "frenado por la pared: {}",
+                pos(&mut app).x
+            );
+        }
+
+        #[test]
+        fn falling_into_water_ends_up_submerged_on_the_bottom() {
+            let mut app = scene();
+            // Charco de la demo: x entre 200 y 440, 36 px de alto.
+            teleport(&mut app, Vec2::new(300., STANDING_Y + 120.));
+            run(&mut app, 120);
+            let footing = *app
+                .world_mut()
+                .query::<&Footing>()
+                .single(app.world())
+                .unwrap();
+            assert!(
+                footing.water > 0.3,
+                "tendría que estar metido en el agua: {}",
+                footing.water
+            );
+            assert!(pos(&mut app).y <= STANDING_Y + 1.);
+        }
+
         #[test]
         fn starts_standing_on_the_floor() {
             let mut app = scene();
@@ -369,6 +447,14 @@ mod tests {
         #[test]
         fn jumps_onto_the_pedestal_and_stops_at_the_crate() {
             let mut app = scene();
+            // Este test es del salto, no de la arena: se limpia el montículo de la demo.
+            app.world_mut().resource_mut::<SimGrid>().0.fill_rect(
+                0,
+                0,
+                320,
+                120,
+                codex_sim::Cell::Empty,
+            );
             teleport(&mut app, Vec2::new(-140., STANDING_Y));
             run(&mut app, 3);
             hold(&mut app, KeyCode::KeyD);

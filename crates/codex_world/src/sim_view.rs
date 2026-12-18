@@ -3,7 +3,7 @@
 //! La grilla (`codex_sim::Grid`) es la fuente de verdad; la textura es solo su dibujo. No hay una
 //! entidad por celda: una textura y un sprite, sin importar cuántas celdas haya.
 
-use crate::{Collider, combustion};
+use crate::{Collider, Player, combustion};
 use bevy::{
     asset::RenderAssetUsages,
     image::ImageSampler,
@@ -15,7 +15,7 @@ use codex_core::Simulation;
 use codex_sim::{Cell, Grid};
 
 /// Tamaño de la escena en píxeles de pantalla; la grilla se estira para cubrirlo.
-const SCENE: Vec2 = Vec2::new(960., 540.);
+pub(crate) const SCENE: Vec2 = Vec2::new(960., 540.);
 /// Alto del piso medido desde arriba de la escena, en píxeles de pantalla.
 const FLOOR_FROM_TOP: f32 = SCENE.y / 2. - crate::FLOOR_TOP;
 /// Profundidad del sprite: delante del fondo y detrás de la caja y el jugador.
@@ -151,9 +151,10 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
     ));
 }
 
-/// Marca en la grilla todos los cuerpos con `Collider` (piso, pedestal, caja y jugador) para que el
-/// material no los atraviese. Se rehace en cada tick: si un cuerpo se mueve, empuja el material.
-fn sync_solids(mut sim: ResMut<SimGrid>, bodies: Query<(&Transform, &Collider)>) {
+/// Marca en la grilla los cuerpos con `Collider` (piso, pedestal y caja) para que el material no los
+/// atraviese. Se rehace en cada tick. El jugador no se marca: no empuja el material, lo pisa y lo
+/// atraviesa según lo que toque (ver `contact`).
+fn sync_solids(mut sim: ResMut<SimGrid>, bodies: Query<(&Transform, &Collider), Without<Player>>) {
     let grid = &mut sim.bypass_change_detection().0;
     grid.clear_solids();
     let mut displaced = 0;

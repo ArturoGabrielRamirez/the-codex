@@ -86,15 +86,17 @@ Las celdas ocupadas incluyen las del piso sólido. La escena "lluvia" tiene un d
 
 La **escala de la ventana** ya está arreglada: la escena se dibuja con el mayor factor entero del lienzo 320×180 que entre en la ventana, centrada y con barras negras, y `F11` alterna pantalla completa (antes: se arreglaba tras el paso 6) ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
 
-## Pendiente: el jugador y el material
+## El jugador y el material (hecho como primera versión)
 
-Observado el 2026-12-18 con el paso 3: el jugador no pisa la arena ni flota en el agua; al caminar **aparta** el material hacia arriba, como si lo atravesara, y arma montículos a su alrededor. Es lo esperado del paso 3 (solo empuja), pero no es lo que se quiere. Ver [I-15](../07-audit/ideas.md).
+Antes (paso 3) el jugador **apartaba** el material al caminar, como si lo atravesara. Ahora el material no lo empuja y él lo pisa o lo atraviesa según lo que toque ([I-15](../07-audit/ideas.md)). Es una primera versión con números a ojo, para probar en el juego y ajustar.
 
-`PROPUESTA` (sin decidir, para un paso aparte después del paso 5 o 6):
-- **Arena:** cuenta como suelo para el jugador, no como aire. Puede subir escalones de pocas celdas (`STEP_UP`) y camina más lento sobre ella.
-- **Agua:** flota si el jugador la toca (empuje hacia arriba y arrastre); si no nada, se hunde de a poco. La barra de aire y el ahogo de la [tabla de materiales](../03-systems/materials-matrix.md) quedan para después.
-- **Cómo:** el movimiento del jugador ([movement.rs](../../crates/codex_world/src/movement.rs)) hoy choca solo con cajas (`Solid`). Habría que consultar la grilla (`SimGrid`) en su colisión, y dejar de marcar al jugador como sólido para el material.
-- **Cuidado:** puede romper saltos y rutas de la slice, y cuesta rendimiento. Revisar contra [game-breaking-risks](../07-audit/game-breaking-risks.md) antes de decidir.
+- **Cómo:** el jugador ya no se marca como sólido en la grilla. [`contact.rs`](../../crates/codex_world/src/contact.rs) mide, desde su caja, cuánta arena hay en sus pies y qué fracción de su cuerpo está en agua; [`movement.rs`](../../crates/codex_world/src/movement.rs) usa esa medición. La grilla sigue siendo la fuente de verdad.
+- **Arena = suelo:** si hay arena dentro de sus pies, se lo sube hasta apoyarlo encima. Sube escalones de hasta `STEP_UP_CELLS` (4 celdas, 12 px); una pared de arena más alta lo frena como una caja. Se busca arena hasta `LIFT_RANGE_CELLS` (8 celdas) sobre los pies: la arena que cae sobre su cabeza no lo levanta. Caminar sobre arena va al `SAND_WALK_FACTOR` (60 %) de la velocidad, y desde ella se puede saltar.
+- **Agua:** con el cuerpo sumergido, el empuje anula `WATER_BUOYANCY` (90 %) de la gravedad y el agua frena (`WATER_DRAG`), así que **se hunde de a poco**; mantener salto **nada hacia arriba** (`SWIM_ACCEL`). Caminar dentro del agua es más lento (hasta `WATER_WALK_SLOW`, 50 %).
+- **Lo que no hace todavía:** barra de aire y ahogo ([I-18](../07-audit/ideas.md)); quemarse ([I-19](../07-audit/ideas.md), depende del HP); el humo no lo afecta; la arena que cae sobre él lo atraviesa (no lo entierra ni lo lastima).
+- **Cambio de la demo:** el jugador nace en x = −400 (antes −250) porque el montículo de arena de la demo está en −280…−120.
+- **Revisión contra [game-breaking-risks](../07-audit/game-breaking-risks.md):** con el montículo de la demo se puede subir al pedestal desde la arena, así que si una sala de la slice lleva arena cerca de un salto clave hay que revisar la ruta. Una pared de arena alta frena el paso, pero el jugador puede quedar en un hueco si la arena lo rodea (hoy puede saltar; con barra de aire habrá que pensar la salida).
+- **Verificado:** tests de la consulta de contacto, de la física en agua y de integración (subir el montículo, no apartar la arena, pared alta, caer al agua); en el juego se vio subir el montículo y quedar parado sobre él. El agua no se miró todavía a ojo.
 
 ## Cuidados
 
