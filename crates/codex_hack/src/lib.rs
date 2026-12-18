@@ -1,12 +1,14 @@
 use bevy::{input::InputSystems, prelude::*};
-use codex_core::{Inspectable, Simulation};
+mod panel;
+
+use codex_core::Simulation;
 
 pub struct HackPlugin;
 
 impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HackMode>()
-            .add_systems(Startup, spawn_readout)
+            .add_plugins(panel::PanelPlugin)
             .add_systems(
                 PreUpdate,
                 (
@@ -15,8 +17,7 @@ impl Plugin for HackPlugin {
                 )
                     .chain()
                     .after(InputSystems),
-            )
-            .add_systems(Update, read_object);
+            );
     }
 }
 
@@ -35,20 +36,6 @@ fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
         HackMode::Open if tab || esc => HackMode::Closed,
         other => other,
     }
-}
-
-#[derive(Component)]
-struct Readout;
-
-fn spawn_readout(mut commands: Commands) {
-    commands.spawn((
-        Readout,
-        Text2d::default(),
-        TextFont::from_font_size(20.),
-        TextLayout::new_with_justify(Justify::Center),
-        TextColor(Color::srgb_u8(166, 255, 224)),
-        Transform::from_xyz(0., -195., 1.),
-    ));
 }
 
 /// Aplica `Tab` y `Esc` al modo. Solo escribe si cambió, para no marcar el recurso sin motivo.
@@ -72,26 +59,10 @@ fn sync_simulation(mode: Res<HackMode>, mut simulation: ResMut<Simulation>) {
     };
 }
 
-fn read_object(
-    object: Single<Ref<Inspectable>>,
-    mode: Res<Simulation>,
-    mut label: Single<&mut Text2d, With<Readout>>,
-) {
-    if !object.is_changed() && !mode.is_changed() {
-        return;
-    }
-    label.0 = match *mode {
-        Simulation::Running => format!("{}    [TAB] Inspeccionar", object.id),
-        Simulation::Paused => format!(
-            "PAUSA  /  {}  /  {}  /  Dureza: {}\n[TAB / ESC] Reanudar",
-            object.id, object.material, object.hardness
-        ),
-    };
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use codex_core::Inspectable;
 
     #[test]
     fn closed_opens_with_tab() {
