@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Plan de vida, daño y muerte del jugador (`docs/06-production/health-plan.md`, `PROPUESTA`): tres pasos (corazones, muerte y reaparición, daño del entorno) y cinco preguntas abiertas (Q-127 a Q-131, más Q-132). D-148 (período sin daño ~1 s), D-149 (fundido al morir), D-150 (vida en cuartos mostrada con corazones), D-151 (se mantiene el roguelite y la sala se reinicia) y D-152 (asfixia con medidor de aire). Ideas I-24 a I-32 (empuje según el ataque, Naranjoso que rueda y muerde, curación escasa, vida en cuartos, Mímico que imita a otros, subespecie del Mímico que escapa, enemigos que huyen según su vida, cuerpos que quedan, IA con memoria y especie) y ampliadas I-18 e I-19.
+
 ## [0.13.0] - 2026-12-18
 
 S3: el Scanner y el editor de HTML del Hacker Mode, con botones, `div` y `div` de agua o arena que se derraman en la simulación.
