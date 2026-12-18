@@ -7,6 +7,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- H3, el fuego quema al jugador ([health-plan](docs/06-production/health-plan.md), [I-19](docs/07-audit/ideas.md)): tocar el fuego 0,3 s lo prende (un roce no), arde con un golpe por segundo que empeora de 1 a 3 cuartos mientras siga en el fuego, y al salir sigue ardiendo 3 s. El agua lo apaga y lo deja mojado 4 s (mojado no prende), la arena que lo cubre también lo apaga. Se ve naranja al arder y azulado al mojarse. El fuego respeta el período sin daño (D-148). Todavía sin asfixia, y el jugador en llamas no prende lo que lo rodea.
+
+### Agregado
 - H2, muerte y reaparición ([health-plan](docs/06-production/health-plan.md), [D-149](docs/07-audit/decision-log.md#d-149), [D-151](docs/07-audit/decision-log.md#d-151)): al quedarse sin vida el jugador no se controla, la pantalla se funde a negro y la sala se reinicia: el jugador vuelve al inicio con la vida llena, la grilla vuelve a la demo y la caja de madera se rearma. Mensaje `RoomReset` en `codex_core`; `codex_hack` lo usa para borrar los elementos creados y devolver la Energy a su base. El panel de luz conserva su estado (Q-134).
 
 ## [0.14.0] - 2026-12-18
