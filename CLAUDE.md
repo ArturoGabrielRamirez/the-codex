@@ -18,6 +18,7 @@ Dos personas: **Horacio Gutierrez** (diseño y programación) y **Arturo Gabriel
 - No inventar reglas como si fueran firmes: lo nuevo entra como `PROPUESTA` o como pregunta `Q-xx` en `docs/07-audit/open-questions.md`.
 - Al resolver una pregunta: registrar `D-xxx` en `docs/07-audit/decision-log.md`, actualizar documentos afectados y marcar `C/R/G` como resueltos.
 - Al proponer mecánicas nuevas, revisarlas contra `docs/07-audit/game-breaking-risks.md`.
+- Cuando alguien cuente una idea de mecánica, anotarla en [docs/07-audit/ideas.md](docs/07-audit/ideas.md) como `I-xx` sin decidirla, con las tensiones que se vean. No se pierden y se revisan de a poco.
 - Principio técnico firme (D-004): HTML = estructura, CSS = presentación/layout, JS = comportamiento vía API; la física/material solo cambia por simulación o World API.
 
 ## Flujo de ramas y versiones
