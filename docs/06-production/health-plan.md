@@ -27,7 +27,7 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 |---|---|---|
 | **H1 · Vida y corazones** (hecho) | Componente `Health` (3 corazones máximos) en el jugador, evento de daño y curación, corazones arriba a la izquierda. Una tecla de prueba que hace daño. | Perder un corazón se ve en pantalla y la vida no baja de 0 ni pasa del máximo. |
 | **H2 · Muerte y reaparición** (hecho) | Al llegar a 0: se reinicia al punto inicial con la vida llena y la escena como al empezar. Breve pausa o fundido para que se entienda. | Morir no deja el juego en un estado raro (ni material suelto ni el jugador atrapado). |
-| **H3 · Daño del entorno** | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
+| **H3 · Daño del entorno** (hecho para el fuego; la asfixia queda aparte) | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
 
 ## Cómo quedó H1
 
@@ -44,6 +44,26 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 - **Lo que no se toca:** el panel de luz queda como estaba (si estaba revelado o encendido, sigue así). Si debería volver a ocultarse es la [Q-134](../07-audit/open-questions.md); hasta decidirlo, conserva su estado, que es lo que pide la especificación de la slice ("el panel se conserva encendido tras completar la práctica").
 - **Todavía no:** el santuario y el último punto de reaparición (hoy se vuelve siempre al inicio, como en W0 antes del santuario); la animación de muerte (llega con el arte); y nada daña al jugador salvo la tecla `F5` (H3).
 - **Verificado:** tests del flujo (fundido, bloqueo de teclado, vuelta al inicio con vida llena, sala reconstruida con una sola caja marcada, mensaje `RoomReset` una sola vez) y, en el juego, seis `F5` seguidos: la pantalla se funde, el jugador reaparece en el inicio con los tres corazones llenos.
+
+## Cómo quedó H3 (solo fuego)
+
+Hecho primero solo con el fuego, para controlarlo con precisión ([I-19](../07-audit/ideas.md)). Todos los números están en constantes de `burning.rs` y son provisorios.
+
+| Regla | Valor |
+|---|---|
+| Para contar como "estar en el fuego" | al menos 2 celdas de fuego tocando el cuerpo (a una celda de distancia) |
+| Un roce no prende | hay que estar en el fuego 0,3 s seguidos; si se sale, ese calor se enfría el doble de rápido |
+| Daño mientras arde | 1 golpe por segundo, que espera a que termine el período sin daño ([D-148](../07-audit/decision-log.md#d-148)) |
+| Empeora si sigue en el fuego | 1, 2 y hasta 3 cuartos por golpe: sube un nivel cada 1,5 s dentro del fuego |
+| Al salir | sigue ardiendo 3 s (con el nivel que tenía) y se apaga solo |
+| El agua lo apaga | cuerpo con un 25 % o más sumergido; queda mojado 4 s |
+| Mojado no prende | igual que la caja de madera; el fuego lo seca 3 veces más rápido, así que si sigue en el fuego termina prendiéndose |
+| La arena lo apaga | arena que cubre el 30 % o más del cuerpo (enterrado), no la que pisa |
+| Se ve | naranja vacilante mientras arde, azulado mientras está mojado |
+
+- **Pausa y reinicio:** no corre con el Hacker Mode abierto, y al morir se limpian el fuego, el calor y la humedad.
+- **Todavía no:** el jugador en llamas no prende fuego a lo que lo rodea (se evitó para no complicar el control), aceite y madera no empeoran el estado, el humo no lo afecta y la asfixia ([D-152](../07-audit/decision-log.md#d-152)) queda para el paso siguiente.
+- **Verificado:** 10 tests nuevos de `burning.rs` (roce, prender, empeorar, seguir ardiendo y apagarse, agua, mojado, secado por fuego, arena, pausa, color) y 2 de la consulta de contacto; y en el juego, con fuego derramado sobre el jugador (botón del medio): se pone naranja, pierde vida a cada segundo, sigue ardiendo al salir y después se apaga.
 
 ## Decisiones propuestas
 

@@ -28,6 +28,10 @@ pub struct Contact {
     pub water: f32,
     /// Hay agua justo bajo los pies: el jugador está sobre la superficie y puede dar una brazada.
     pub water_below: bool,
+    /// Celdas de fuego dentro del cuerpo o tocándolo (a una celda de distancia).
+    pub fire: usize,
+    /// Fracción del cuerpo cubierta por arena, de 0 a 1 (arena que lo envuelve, no la que pisa).
+    pub sand: f32,
 }
 
 /// Las columnas `[x0, x1)` y las filas `[top, feet)` que cubre un cuerpo, más el alto de una celda.
@@ -75,6 +79,18 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
         water_below: grid
             .first_row_with(x0, x1, feet, feet + 1, Cell::Water)
             .is_some(),
+        fire: grid.count_in(
+            x0.saturating_sub(1),
+            top.saturating_sub(1),
+            x1 + 1,
+            feet + 1,
+            Cell::Fire,
+        ),
+        sand: if area == 0 {
+            0.
+        } else {
+            grid.count_in(x0, top, x1, feet, Cell::Sand) as f32 / area as f32
+        },
     }
 }
 
@@ -157,6 +173,27 @@ mod tests {
         let contact = sample(&grid, center, HALF);
         assert_eq!(contact.water, 0.);
         assert!(contact.water_below);
+    }
+
+    #[test]
+    fn fire_touching_the_body_is_counted_but_fire_far_away_is_not() {
+        let mut grid = grid();
+        let center = standing(0.);
+        grid.fill_rect(200, 100, 203, 103, Cell::Fire);
+        assert_eq!(sample(&grid, center, HALF).fire, 0, "lejos");
+        // Justo a un lado del cuerpo (la columna 154 es su borde izquierdo): toca.
+        grid.fill_rect(153, 110, 154, 112, Cell::Fire);
+        assert_eq!(sample(&grid, center, HALF).fire, 2);
+    }
+
+    #[test]
+    fn sand_covering_the_body_is_measured_as_a_fraction() {
+        let mut grid = grid();
+        grid.fill_rect(100, 100, 220, 122, Cell::Sand);
+        let covered = sample(&grid, standing(0.), HALF);
+        assert!(covered.sand > 0.9, "enterrado: {}", covered.sand);
+        let bare = sample(&self::grid(), standing(0.), HALF);
+        assert_eq!(bare.sand, 0.);
     }
 
     #[test]
