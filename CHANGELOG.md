@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- I-18 en ideas: oxígeno y asfixia cuando el humo, la arena, el agua u otro material cubre al jugador.
 - S1, paso 5: el humo cambia la visibilidad. La grilla resume el humo en bloques de 6×6 celdas (`Grid::write_haze`) y una neblina oscura, con filtro suave y delante del jugador y la caja, se vuelve más opaca cuanto más humo hay, hasta casi tapar la escena. Detrás del velo del panel de luz.
 
 ### Agregado
