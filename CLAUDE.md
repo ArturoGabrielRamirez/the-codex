@@ -27,3 +27,13 @@ Al resolverlo, registrar la decisión y borrar el ítem de esta lista.
 - Al resolver una pregunta: registrar `D-xxx` en `docs/07-audit/decision-log.md`, actualizar documentos afectados y marcar `C/R/G` como resueltos.
 - Al proponer mecánicas nuevas, revisarlas contra `docs/07-audit/game-breaking-risks.md`.
 - Principio técnico firme (D-004): HTML = estructura, CSS = presentación/layout, JS = comportamiento vía API; la física/material solo cambia por simulación o World API.
+
+## Flujo de ramas y versiones
+
+- **`dev`** es la rama de integración y la rama por defecto. **Todas las ramas de trabajo salen de `dev`** (`feat/...`, `fix/...`, `docs/...`) y vuelven a `dev` por pull request.
+- **`main`** queda para versiones estables: se actualiza desde `dev` cuando hay algo para publicar.
+- **Versionado:** SemVer con tags `vX.Y.Z`, en `0.x` hasta el lanzamiento (`v1.0.0`). Se versiona **cuando se acepta un PR a `dev`**, no antes:
+  - Algo nuevo (mecánica, escena, sistema): sube el **MENOR** (`v0.1.0` → `v0.2.0`).
+  - Corrección o ajuste chico: sube el **PARCHE** (`v0.2.0` → `v0.2.1`).
+  - Documentación sola no necesita versión; se anota en `[Sin publicar]`.
+- **Al versionar:** pasar lo de `[Sin publicar]` a la nueva versión en [CHANGELOG.md](CHANGELOG.md), subir `version` en `[workspace.package]` de `Cargo.toml` (y `Cargo.lock`), y crear el tag sobre `dev`.

@@ -1,0 +1,29 @@
+# Changelog
+
+Todos los cambios relevantes de THE CODEX se anotan acá. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y las versiones siguen [SemVer](https://semver.org/lang/es/) con tags `vX.Y.Z`.
+
+Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para el lanzamiento oficial. Cómo y cuándo se versiona: ver [Flujo de ramas y versiones](CLAUDE.md#flujo-de-ramas-y-versiones).
+
+## [Sin publicar]
+
+### Agregado
+- `CHANGELOG.md` y la descripción del flujo de ramas y versiones en `CLAUDE.md`.
+
+## [0.1.0] - 2026-12-17
+
+Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la escena S0.
+
+### Agregado
+- Escena S0 con Rust 1.93.1 y Bevy 0.17.3: una caja sobre una plataforma con puntos de luz que ascienden. Con **Tab** se pausa la simulación y se inspecciona la caja (`WOOD_BOX_001`, `Madera`, `Dureza: 25`); con **Tab** otra vez la simulación sigue. Mundo e inspección comparten una sola caja.
+- Workspace de Cargo con cuatro crates: `codex_core` (contrato compartido `Inspectable` y `Simulation`), `codex_world`, `codex_hack` y `codex_game`.
+- Tres misiones del Archivo de rutas propuestas para pruebas de mesa.
+- Cierre conceptual y documental de THE CODEX, con la secuencia acordada para S0 y la primera prueba jugable.
+- D-108: la amnesia de NAVI es de identidad, no técnica.
+- Referencias de arte anotadas como pendiente para Arturo (Q-87).
+- Documentación de diseño inicial en `docs/` y los PDFs originales en `THE_CODEX_Paquete_Documentacion/`.
+
+### Cambiado
+- `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
+
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.1.0...dev
+[0.1.0]: https://github.com/ArturoGabrielRamirez/the-codex/releases/tag/v0.1.0
