@@ -24,6 +24,8 @@ pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 pub const FLOOR_TOP: f32 = -96.;
 /// Alto de la cara superior del pedestal central, donde apoya la caja.
 pub const PEDESTAL_TOP: f32 = -60.;
+/// Extremos izquierdo y derecho del pedestal central (medido sobre `chamber.png`).
+pub const PEDESTAL_SPAN: (f32, f32) = (-108., 114.);
 
 pub struct WorldPlugin;
 
@@ -114,10 +116,16 @@ fn spawn_solids(mut commands: Commands) {
     let solids = [
         // Piso: ancho de sobra para que nada se salga por los costados.
         (Vec2::new(0., FLOOR_TOP - 100.), Vec2::new(600., 100.)),
-        // Pedestal central, de x ≈ -108 a 114 (medido sobre `chamber.png`).
+        // Pedestal central.
         (
-            Vec2::new(3., (FLOOR_TOP + PEDESTAL_TOP) / 2.),
-            Vec2::new(111., (PEDESTAL_TOP - FLOOR_TOP) / 2.),
+            Vec2::new(
+                (PEDESTAL_SPAN.0 + PEDESTAL_SPAN.1) / 2.,
+                (FLOOR_TOP + PEDESTAL_TOP) / 2.,
+            ),
+            Vec2::new(
+                (PEDESTAL_SPAN.1 - PEDESTAL_SPAN.0) / 2.,
+                (PEDESTAL_TOP - FLOOR_TOP) / 2.,
+            ),
         ),
         // Paredes en los bordes de la ventana.
         (Vec2::new(-530., 0.), Vec2::new(50., 400.)),

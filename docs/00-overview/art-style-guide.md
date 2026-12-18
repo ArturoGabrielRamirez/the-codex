@@ -93,6 +93,7 @@ Para generar:
 ## Pendiente
 
 - Confirmar la paleta final. Hay una primera versión en [codex-palette.gpl](codex-palette.gpl), que se carga en LibreSprite o Aseprite.
+- Paleta de personajes para dibujar por capas y partir de una base: [codex-character-palette.gpl](codex-character-palette.gpl). Contorno gris (`#4a4e63`) y no negro, para que no se pierda sobre los fondos oscuros. Propuesta, sin validar a ojo en el juego.
 - Sprite provisional del jugador probado junto a la caja en S0 (20×32 px, 12 colores de la paleta, sombreado de tres tonos como la caja; el pelo colorado lleva el acento cálido): tiene parado y ciclo de caminar (4 cuadros); falta pulirlo y animar saltar, golpe recibido y muerte.
 - Identidad visual de NAVI y NULL ([art-direction](art-direction.md)).
 - Cómo se ve el menú de Hacker Mode si pasa a ser un libro o una tableta ([I-05](../07-audit/ideas.md)). El HUD de Humble Pixel (pergamino crema y verde) sirve de inspiración.

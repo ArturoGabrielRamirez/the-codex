@@ -1,7 +1,8 @@
 //! Grilla de celdas de la simulación de materiales (S1, [D-038]).
 //!
 //! Rust puro, sin Bevy: la grilla es la fuente de verdad y el dibujo es solo una vista de ella.
-//! En el paso 1 solo hay datos y color; las reglas de caer y fluir llegan en el paso 2.
+//! Reglas de S1 paso 2: la arena cae y se apila, el agua cae, resbala en diagonal y se desparrama.
+//! Son locales y deterministas: la misma grilla y los mismos cuadros dan siempre el mismo resultado.
 
 /// Lo que hay en una celda. Un byte por celda.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -9,7 +10,7 @@
 pub enum Cell {
     #[default]
     Empty = 0,
-    /// Sólido fijo: piso, paredes.
+    /// Sólido fijo: piso, paredes, escenario. No se dibuja: lo dibuja el fondo.
     Wall = 1,
     Sand = 2,
     Water = 3,
@@ -23,8 +24,7 @@ impl Cell {
     pub fn color(self, x: usize, y: usize) -> [u8; 4] {
         let alt = (x * 7 + y * 13).is_multiple_of(5);
         match self {
-            Cell::Empty => [0, 0, 0, 0],
-            Cell::Wall => [0x20, 0x34, 0x4a, 0xff],
+            Cell::Empty | Cell::Wall => [0, 0, 0, 0],
             Cell::Sand if alt => [0x71, 0x34, 0x35, 0xff],
             Cell::Sand => [0x9d, 0x48, 0x34, 0xff],
             Cell::Water if alt => [0x58, 0x70, 0x86, 0xff],
@@ -39,6 +39,24 @@ pub struct Grid {
     width: usize,
     height: usize,
     cells: Vec<Cell>,
+    /// Celdas que ya se movieron en este paso, para que ninguna se mueva dos veces.
+    moved: Vec<bool>,
+    /// Cuántos pasos se dieron; con la posición decide hacia qué lado se corre cada celda.
+    tick: u64,
+}
+
+/// Hasta dónde busca el agua un hueco hacia un costado, en celdas.
+const WATER_SPREAD: isize = 6;
+
+/// Decide un lado de forma repetible: depende solo de la posición y del paso.
+fn coin(x: usize, y: usize, tick: u64) -> bool {
+    let mut v = (x as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
+        ^ (y as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F)
+        ^ tick.wrapping_mul(0x1656_67B1_9E37_79F9);
+    v ^= v >> 29;
+    v = v.wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    v ^= v >> 32;
+    v & 1 == 1
 }
 
 impl Grid {
@@ -47,6 +65,8 @@ impl Grid {
             width,
             height,
             cells: vec![Cell::Empty; width * height],
+            moved: vec![false; width * height],
+            tick: 0,
         }
     }
 
@@ -85,6 +105,94 @@ impl Grid {
                 self.set(x, y, cell);
             }
         }
+    }
+
+    /// Celda en `(x, y)` con coordenadas que pueden salirse: fuera cuenta como pared.
+    fn at(&self, x: isize, y: isize) -> Cell {
+        if x < 0 || y < 0 {
+            Cell::Wall
+        } else {
+            self.get(x as usize, y as usize)
+        }
+    }
+
+    /// Intercambia dos celdas y marca ambas como ya movidas en este paso.
+    fn swap_cells(&mut self, (x, y): (usize, usize), (nx, ny): (isize, isize)) {
+        let (a, b) = (y * self.width + x, ny as usize * self.width + nx as usize);
+        self.cells.swap(a, b);
+        self.moved[a] = true;
+        self.moved[b] = true;
+    }
+
+    /// La arena cae sobre vacío o agua (es más densa) y, si está apoyada, resbala en diagonal.
+    fn step_sand(&mut self, x: usize, y: usize, tick: u64) -> bool {
+        let (xi, yi) = (x as isize, y as isize);
+        let sinks = |c: Cell| matches!(c, Cell::Empty | Cell::Water);
+        let side = if coin(x, y, tick) { 1 } else { -1 };
+        for dx in [0, side, -side] {
+            if sinks(self.at(xi + dx, yi + 1)) {
+                self.swap_cells((x, y), (xi + dx, yi + 1));
+                return true;
+            }
+        }
+        false
+    }
+
+    /// El agua cae; si no puede, resbala en diagonal; si tampoco, se corre hacia un costado.
+    fn step_water(&mut self, x: usize, y: usize, tick: u64) -> bool {
+        let (xi, yi) = (x as isize, y as isize);
+        let side = if coin(x, y, tick) { 1 } else { -1 };
+        for dx in [0, side, -side] {
+            if self.at(xi + dx, yi + 1) == Cell::Empty {
+                self.swap_cells((x, y), (xi + dx, yi + 1));
+                return true;
+            }
+        }
+        // Sin caída posible: se corre hacia un hueco (una celda con vacío debajo) que esté a
+        // la vista en su fila. Solo si hay hueco: así cada movimiento baja el agua y, cuando
+        // no queda ninguno, el agua se aquieta en vez de temblar de un lado a otro.
+        for dx in [side, -side] {
+            for run in 1..=WATER_SPREAD {
+                if self.at(xi + dx * run, yi) != Cell::Empty {
+                    break;
+                }
+                if self.at(xi + dx * run, yi + 1) == Cell::Empty {
+                    self.swap_cells((x, y), (xi + dx * run, yi));
+                    return true;
+                }
+            }
+        }
+        false
+    }
+
+    /// Da un paso de simulación. Devuelve cuántas celdas se movieron (0 si todo está quieto).
+    ///
+    /// Recorre de abajo hacia arriba, y alterna el sentido de cada fila en cada paso para que
+    /// el material no tenga un lado preferido.
+    pub fn step(&mut self) -> usize {
+        self.moved.fill(false);
+        let tick = self.tick;
+        self.tick += 1;
+        let mut moved = 0;
+        for y in (0..self.height).rev() {
+            for i in 0..self.width {
+                let x = if (tick + y as u64).is_multiple_of(2) {
+                    i
+                } else {
+                    self.width - 1 - i
+                };
+                if self.moved[y * self.width + x] {
+                    continue;
+                }
+                let did = match self.cells[y * self.width + x] {
+                    Cell::Sand => self.step_sand(x, y, tick),
+                    Cell::Water => self.step_water(x, y, tick),
+                    Cell::Empty | Cell::Wall => false,
+                };
+                moved += did as usize;
+            }
+        }
+        moved
     }
 
     /// Cuántas celdas no están vacías.
@@ -145,19 +253,187 @@ mod tests {
     }
 
     #[test]
-    fn write_rgba_paints_each_cell_and_leaves_empty_transparent() {
-        let mut grid = Grid::new(2, 1);
+    fn write_rgba_paints_material_and_leaves_empty_and_walls_transparent() {
+        let mut grid = Grid::new(3, 1);
         grid.set(1, 0, Cell::Wall);
-        let mut out = [9u8; 8];
+        grid.set(2, 0, Cell::Water);
+        let mut out = [9u8; 12];
         grid.write_rgba(&mut out);
         assert_eq!(out[3], 0, "una celda vacía es transparente");
-        assert_eq!(out[7], 0xff, "una pared es opaca");
-        assert_eq!(&out[4..7], &[0x20, 0x34, 0x4a]);
+        assert_eq!(out[7], 0, "una pared no se dibuja: la dibuja el fondo");
+        assert_eq!(out[11], 0xff, "el agua es opaca");
     }
 
     #[test]
     #[should_panic(expected = "tamaño de salida incorrecto")]
     fn write_rgba_rejects_a_wrong_sized_buffer() {
         Grid::new(2, 2).write_rgba(&mut [0u8; 3]);
+    }
+
+    /// Arma una grilla desde un dibujo: `#` pared, `s` arena, `w` agua, `.` vacío.
+    fn grid_from(rows: &[&str]) -> Grid {
+        let mut grid = Grid::new(rows[0].len(), rows.len());
+        for (y, row) in rows.iter().enumerate() {
+            for (x, c) in row.chars().enumerate() {
+                grid.set(
+                    x,
+                    y,
+                    match c {
+                        '#' => Cell::Wall,
+                        's' => Cell::Sand,
+                        'w' => Cell::Water,
+                        _ => Cell::Empty,
+                    },
+                );
+            }
+        }
+        grid
+    }
+
+    fn count(grid: &Grid, cell: Cell) -> usize {
+        grid.cells().iter().filter(|c| **c == cell).count()
+    }
+
+    fn settle(grid: &mut Grid) {
+        for _ in 0..300 {
+            if grid.step() == 0 {
+                return;
+            }
+        }
+        panic!("la grilla no se aquietó en 300 pasos");
+    }
+
+    #[test]
+    fn sand_falls_to_the_bottom() {
+        let mut grid = grid_from(&[".s.", "...", "...", "..."]);
+        settle(&mut grid);
+        assert_eq!(count(&grid, Cell::Sand), 1);
+        assert_eq!(grid.get(1, 3), Cell::Sand);
+    }
+
+    #[test]
+    fn sand_piles_up_and_every_grain_ends_supported() {
+        let mut grid = Grid::new(9, 8);
+        for y in 0..3 {
+            for x in 3..6 {
+                grid.set(x, y, Cell::Sand);
+            }
+        }
+        settle(&mut grid);
+        assert_eq!(
+            count(&grid, Cell::Sand),
+            9,
+            "la arena no se crea ni se pierde"
+        );
+        for y in 0..8 {
+            for x in 0..9 {
+                if grid.get(x, y) == Cell::Sand {
+                    let blocked =
+                        |dx: isize| grid.at(x as isize + dx, y as isize + 1) != Cell::Empty;
+                    assert!(
+                        blocked(0) && blocked(-1) && blocked(1),
+                        "el grano de ({x}, {y}) podría seguir cayendo"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn water_spreads_into_a_flat_layer_on_the_floor() {
+        let mut grid = grid_from(&["....wwww....", "............", "............"]);
+        settle(&mut grid);
+        assert_eq!(count(&grid, Cell::Water), 4);
+        let bottom = (0..12).filter(|x| grid.get(*x, 2) == Cell::Water).count();
+        assert_eq!(bottom, 4, "toda el agua queda en la fila de abajo");
+    }
+
+    #[test]
+    fn water_that_misses_the_basin_still_settles_and_is_conserved() {
+        let mut grid = grid_from(&[
+            ".........",
+            ".www.....",
+            ".www.....",
+            "..#...#..",
+            "..#...#..",
+            "#########",
+        ]);
+        settle(&mut grid);
+        assert_eq!(count(&grid, Cell::Water), 6);
+    }
+
+    #[test]
+    fn a_block_of_water_levels_out_over_a_wide_floor() {
+        let mut grid = Grid::new(40, 12);
+        grid.fill_rect(15, 4, 25, 12, Cell::Water);
+        settle(&mut grid);
+        assert_eq!(count(&grid, Cell::Water), 80);
+        let heights: Vec<usize> = (0..40)
+            .map(|x| (0..12).filter(|y| grid.get(x, *y) == Cell::Water).count())
+            .collect();
+        // El agua ve un hueco hasta WATER_SPREAD celdas a los costados, así que queda en escalones
+        // suaves y no perfectamente plana: columnas vecinas difieren como mucho en 1.
+        for pair in heights.windows(2) {
+            assert!(
+                pair[0].abs_diff(pair[1]) <= 1,
+                "pendiente brusca: {heights:?}"
+            );
+        }
+        assert!(
+            heights.iter().max() <= Some(&4),
+            "el bloque de 8 de alto debía bajar a la mitad o menos: {heights:?}"
+        );
+    }
+
+    #[test]
+    fn a_basin_below_the_water_ends_full() {
+        let mut grid = grid_from(&[
+            "...www...",
+            "...www...",
+            "..#...#..",
+            "..#...#..",
+            "#########",
+        ]);
+        settle(&mut grid);
+        for y in 2..4 {
+            for x in 3..6 {
+                assert_eq!(grid.get(x, y), Cell::Water, "falta agua en ({x}, {y})");
+            }
+        }
+    }
+
+    #[test]
+    fn sand_sinks_through_water() {
+        let mut grid = grid_from(&["s", "w", "w", "."]);
+        settle(&mut grid);
+        assert_eq!(grid.get(0, 3), Cell::Sand);
+        assert_eq!(grid.get(0, 2), Cell::Water);
+        assert_eq!(grid.get(0, 1), Cell::Water);
+    }
+
+    #[test]
+    fn walls_never_move_and_a_settled_grid_reports_no_movement() {
+        let mut grid = grid_from(&["s.s", "...", "#.#"]);
+        settle(&mut grid);
+        assert_eq!(grid.get(0, 2), Cell::Wall);
+        assert_eq!(grid.get(2, 2), Cell::Wall);
+        assert_eq!(grid.step(), 0);
+    }
+
+    #[test]
+    fn the_same_start_gives_the_same_result() {
+        let start = [
+            "..ss..ww..",
+            "..ss..ww..",
+            "..........",
+            "..........",
+            "..........",
+        ];
+        let (mut a, mut b) = (grid_from(&start), grid_from(&start));
+        for _ in 0..40 {
+            a.step();
+            b.step();
+            assert_eq!(a.cells(), b.cells());
+        }
     }
 }
