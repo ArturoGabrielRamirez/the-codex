@@ -7,10 +7,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
-- El Scanner revela el panel de luz ([D-148](docs/07-audit/decision-log.md#d-148)): el panel nace oculto y aparece al abrir el Hacker Mode (`Tab`) con el panel marcado; queda revelado aunque el jugador se aleje o cierre el modo. Componente marcador `Unscanned` en `codex_core` (contrato nuevo, no modifica nada existente), reutilizable para otros objetos ocultos. Crear `light-btn` sin haberlo escaneado enciende la luz igual.
+- Comando `/scan` en el Hacker Mode ([D-148](docs/07-audit/decision-log.md#d-148), I-24): una línea que empieza con `/` no es HTML. `/scan` (con `Ctrl+Enter`, gratis) ubica lo oculto en el radio del Scanner (280 px), muestra su contorno tenue y corre un anillo menta que crece y se desvanece. Un comando desconocido da `Unsupported` («Por ahora: /scan») sin costo. La ayuda del panel suma `[/scan] Escanear`. Vive en `codex_hack` (`scan_command.rs`).
+- Contrato nuevo en `codex_core` (no modifica nada existente): `Unscanned` (objeto oculto, que el Scanner no elige) y `Located` (ubicado con `/scan`: se ve su contorno y el Scanner ya lo puede marcar, pero el cuerpo sigue oculto). Reutilizable para `SIGN_01`.
+- I-24 en ideas.
 
 ### Cambiado
-- El panel de luz ya no se ve desde el inicio de la sala.
+- El panel de luz nace oculto: no se ve ni se puede leer con el Scanner hasta ubicarlo con `/scan`, y es la luz la que revela su cuerpo. Crear `light-btn` sin escanear enciende la luz igual.
+- Cuando se ubica un objeto con el panel abierto, el Scanner lo marca solo si es el más cercano, sin cerrar y reabrir.
 
 ## [0.13.0] - 2026-12-18
 
