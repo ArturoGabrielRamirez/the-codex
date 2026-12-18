@@ -51,6 +51,16 @@ Sobre cuál elegir, además del rendimiento: 320×180 divide exacto las pantalla
 
 Cuando termine el paso 6, se arregla la **escala de la ventana** ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
 
+## Pendiente: el jugador y el material
+
+Observado el 2026-12-18 con el paso 3: el jugador no pisa la arena ni flota en el agua; al caminar **aparta** el material hacia arriba, como si lo atravesara, y arma montículos a su alrededor. Es lo esperado del paso 3 (solo empuja), pero no es lo que se quiere. Ver [I-15](../07-audit/ideas.md).
+
+`PROPUESTA` (sin decidir, para un paso aparte después del paso 5 o 6):
+- **Arena:** cuenta como suelo para el jugador, no como aire. Puede subir escalones de pocas celdas (`STEP_UP`) y camina más lento sobre ella.
+- **Agua:** flota si el jugador la toca (empuje hacia arriba y arrastre); si no nada, se hunde de a poco. La barra de aire y el ahogo de la [tabla de materiales](../03-systems/materials-matrix.md) quedan para después.
+- **Cómo:** el movimiento del jugador ([movement.rs](../../crates/codex_world/src/movement.rs)) hoy choca solo con cajas (`Solid`). Habría que consultar la grilla (`SimGrid`) en su colisión, y dejar de marcar al jugador como sólido para el material.
+- **Cuidado:** puede romper saltos y rutas de la slice, y cuesta rendimiento. Revisar contra [game-breaking-risks](../07-audit/game-breaking-risks.md) antes de decidir.
+
 ## Cuidados
 
 - **Rendimiento:** no se usa una entidad de Bevy por celda. La grilla es un arreglo plano y se actualiza en un solo sistema; la textura se sube una vez por cuadro.

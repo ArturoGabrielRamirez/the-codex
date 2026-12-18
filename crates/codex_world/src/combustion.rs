@@ -5,7 +5,8 @@
 //! - Cada tick se cuentan las celdas de agua y de fuego que tocan al cuerpo.
 //! - El agua lo moja; seco otra vez poco a poco cuando nada lo toca.
 //! - El fuego lo calienta, pero mientras esté mojado primero evapora la humedad.
-//! - Seco y a 300° o más, arde: suelta llamas a su alrededor y se consume. El agua lo apaga.
+//! - Seco y a 300° o más, arde: suelta llamas a su alrededor y se consume. El agua lo apaga, y la
+//!   arena lo sofoca si lo cubre ([materials-matrix]: la arena sofoca el fuego).
 //! - Sin combustible, se quema del todo y desaparece.
 
 use bevy::prelude::*;
@@ -31,6 +32,9 @@ const DRY_PER_TICK: f32 = 0.1;
 const EVAPORATE_PER_FIRE: f32 = 0.5;
 /// Ticks que arde la madera antes de consumirse (unos 14 s a 64 ticks por segundo).
 const WOOD_FUEL: f32 = 900.;
+/// Fracción de su contorno que la arena tiene que cubrir para sofocar un objeto en llamas.
+/// Propuesta: un tercio.
+const SMOTHER_FRACTION: f32 = 1. / 3.;
 /// Una de cada tantas celdas libres de su contorno se prende por tick mientras arde.
 const FLAME_ODDS: u64 = 5;
 
@@ -73,6 +77,13 @@ pub(crate) fn burn(
         let (x0, y0, x1, y1) = body_cells(grid, transform, collider);
         let fire = grid.count_around(x0, y0, x1, y1, Cell::Fire) as f32;
         let water = grid.count_around(x0, y0, x1, y1, Cell::Water) as f32;
+
+        let sand = grid.count_around(x0, y0, x1, y1, Cell::Sand) as f32;
+        let around = grid.around_len(x0, y0, x1, y1) as f32;
+        if b.burning && around > 0. && sand / around >= SMOTHER_FRACTION {
+            b.burning = false;
+            b.temperature = AMBIENT.max(b.temperature * 0.5);
+        }
 
         if water > 0. {
             b.wetness = (b.wetness + SOAK_PER_WATER * water).min(MAX_WETNESS);
@@ -254,5 +265,28 @@ mod tests {
         let sim = app.world().resource::<SimGrid>();
         let fire = sim.0.cells().iter().filter(|c| **c == Cell::Fire).count();
         assert!(fire > 0, "una caja en llamas suelta fuego");
+    }
+
+    #[test]
+    fn sand_covering_a_burning_crate_smothers_it() {
+        let (mut app, crate_) = world();
+        app.world_mut().get_mut::<Burnable>(crate_).unwrap().burning = true;
+        app.update();
+        assert!(state(&app, crate_).unwrap().burning);
+        {
+            // Arena sobre toda la tapa de la caja (fila 28), un cuarto de su contorno, y un lado.
+            let mut sim = app.world_mut().resource_mut::<SimGrid>();
+            for x in 43..53 {
+                sim.0.set(x, 28, Cell::Sand);
+            }
+            for y in 29..39 {
+                sim.0.set(42, y, Cell::Sand);
+            }
+        }
+        app.update();
+        assert!(
+            !state(&app, crate_).unwrap().burning,
+            "cubierta de arena, se apaga"
+        );
     }
 }

@@ -175,7 +175,22 @@ impl Grid {
         let sinks = |c: Cell| airy(c) || c == Cell::Water;
         let side = if coin(x, y, tick) { 1 } else { -1 };
         for dx in [0, side, -side] {
-            if sinks(self.at(xi + dx, yi + 1)) {
+            let below = self.at(xi + dx, yi + 1);
+            if below == Cell::Fire {
+                // La arena sofoca el fuego ([materials-matrix]): ocupa su lugar y deja un poco de humo.
+                let (here, there) = (
+                    y * self.width + x,
+                    (yi + 1) as usize * self.width + (xi + dx) as usize,
+                );
+                self.cells[there] = Cell::Sand;
+                self.life[there] = 0;
+                self.cells[here] = Cell::Smoke;
+                self.life[here] = SMOKE_LIFE / 3;
+                self.moved[here] = true;
+                self.moved[there] = true;
+                return true;
+            }
+            if sinks(below) {
                 self.swap_cells((x, y), (xi + dx, yi + 1));
                 return true;
             }
@@ -236,7 +251,8 @@ impl Grid {
     /// El fuego se apaga al tocar agua, se gasta con los pasos y sube parpadeando.
     fn step_fire(&mut self, x: usize, y: usize, tick: u64) -> bool {
         let i = y * self.width + x;
-        if self.touches(x, y, Cell::Water) {
+        // El agua lo apaga, y la arena que lo cubre por arriba lo sofoca.
+        if self.touches(x, y, Cell::Water) || self.at(x as isize, y as isize - 1) == Cell::Sand {
             self.cells[i] = Cell::Smoke;
             self.life[i] = SMOKE_LIFE / 3;
             return true;
@@ -378,6 +394,12 @@ impl Grid {
         self.ring(x0, y0, x1, y1)
             .filter(|&(x, y)| self.get(x, y) == cell)
             .count()
+    }
+
+    /// Cuántas celdas de la grilla rodean al rectángulo (las de [`Grid::count_around`], dentro
+    /// de la grilla).
+    pub fn around_len(&self, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
+        self.ring(x0, y0, x1, y1).count()
     }
 
     /// Pone `cell` en algunas de las celdas libres que rodean al rectángulo (una de cada `one_in`,
@@ -798,6 +820,26 @@ mod tests {
         grid.write_rgba(&mut out);
         assert_eq!(&out[..4], &[0xff, 0xcd, 0x80, 0xff]);
         assert!(out[7] > 0 && out[7] < 0xff);
+    }
+
+    #[test]
+    fn sand_falling_on_fire_smothers_it() {
+        let mut grid = grid_from(&["s", "f", "#"]);
+        grid.step();
+        assert_eq!(count(&grid, Cell::Fire), 0);
+        assert_eq!(count(&grid, Cell::Sand), 1);
+        assert_eq!(
+            grid.get(0, 1),
+            Cell::Sand,
+            "la arena ocupa el lugar del fuego"
+        );
+    }
+
+    #[test]
+    fn a_flame_covered_by_sand_goes_out() {
+        let mut grid = grid_from(&["#s#", "#f#", "###"]);
+        grid.step();
+        assert_eq!(count(&grid, Cell::Fire), 0);
     }
 
     #[test]
