@@ -80,15 +80,24 @@ impl Plugin for ButtonPlugin {
     }
 }
 
-/// El botón más cercano al jugador dentro de `PRESS_RADIUS`; con distancias iguales, el de
-/// menor `Entity`. `candidates` son pares (botón, posición).
-pub(crate) fn nearest_pressable(player: Vec2, candidates: &[(Entity, Vec2)]) -> Option<Entity> {
+/// El botón al que apunta el jugador: entre los que están a `PRESS_RADIUS` o menos, el más
+/// cercano en horizontal; con la misma distancia (una pila de botones), el más reciente. No se
+/// mide la altura: los botones apilados quedan a distinta altura y el jugador los atraviesa.
+/// `candidates` son ternas (botón, posición, número de orden de creación).
+pub(crate) fn nearest_pressable(
+    player: Vec2,
+    candidates: &[(Entity, Vec2, u32)],
+) -> Option<Entity> {
     candidates
         .iter()
-        .map(|(entity, position)| (*entity, player.distance(*position)))
-        .filter(|(_, distance)| *distance <= PRESS_RADIUS)
-        .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.index().cmp(&b.0.index())))
-        .map(|(entity, _)| entity)
+        .filter(|(_, position, _)| player.distance(*position) <= PRESS_RADIUS)
+        .min_by(|a, b| {
+            let (dx_a, dx_b) = ((a.1.x - player.x).abs(), (b.1.x - player.x).abs());
+            dx_a.total_cmp(&dx_b)
+                .then(b.2.cmp(&a.2))
+                .then(a.0.index().cmp(&b.0.index()))
+        })
+        .map(|(entity, _, _)| *entity)
 }
 
 /// Con `E` recién pulsada y sin otra pulsación pendiente, emite `ControlPressed` con el `id`
@@ -107,10 +116,12 @@ fn press_button(
     let Ok(player) = player.single() else {
         return;
     };
-    let candidates: Vec<(Entity, Vec2)> = created
+    let candidates: Vec<(Entity, Vec2, u32)> = created
         .iter()
         .filter(|(_, _, _, created)| created.kind.pressable())
-        .map(|(entity, transform, _, _)| (entity, transform.translation.truncate()))
+        .map(|(entity, transform, _, created)| {
+            (entity, transform.translation.truncate(), created.serial)
+        })
         .collect();
     let Some(entity) = nearest_pressable(player.translation.truncate(), &candidates) else {
         return;
@@ -290,7 +301,10 @@ mod tests {
             app.add_systems(Update, listen.after(collect_handled).before(press_button));
         }
         app.world_mut().spawn((
-            Created { kind: Kind::Button },
+            Created {
+                kind: Kind::Button,
+                serial: 0,
+            },
             Inspectable {
                 id: id.to_string().into(),
                 material: "Interfaz",
@@ -365,9 +379,10 @@ mod tests {
 
     fn spawn_created(app: &mut App, kind: Kind, id: &str, position: Vec2) -> Entity {
         let size = kind.size();
+        let serial = app.world().entities().len();
         app.world_mut()
             .spawn((
-                Created { kind },
+                Created { kind, serial },
                 Inspectable {
                     id: id.to_string().into(),
                     material: "Interfaz",
@@ -394,10 +409,13 @@ mod tests {
     }
 
     #[test]
-    fn nearest_pressable_picks_the_closest() {
+    fn nearest_pressable_picks_the_closest_horizontally() {
         let near = Entity::from_raw_u32(1).unwrap();
         let far = Entity::from_raw_u32(2).unwrap();
-        let candidates = [(far, Vec2::new(60., 0.)), (near, Vec2::new(10., 0.))];
+        let candidates = [
+            (far, Vec2::new(60., 0.), 5),
+            (near, Vec2::new(10., 0.), 1),
+        ];
         assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(near));
     }
 
@@ -405,20 +423,38 @@ mod tests {
     fn nearest_pressable_ignores_out_of_range() {
         let e = Entity::from_raw_u32(1).unwrap();
         assert_eq!(
-            nearest_pressable(Vec2::ZERO, &[(e, Vec2::new(PRESS_RADIUS + 1., 0.))]),
+            nearest_pressable(Vec2::ZERO, &[(e, Vec2::new(PRESS_RADIUS + 1., 0.), 0)]),
             None
         );
         assert_eq!(
-            nearest_pressable(Vec2::ZERO, &[(e, Vec2::new(PRESS_RADIUS, 0.))]),
+            nearest_pressable(Vec2::ZERO, &[(e, Vec2::new(PRESS_RADIUS, 0.), 0)]),
             Some(e)
         );
     }
 
     #[test]
-    fn nearest_pressable_ties_pick_the_lowest_entity() {
+    fn nearest_pressable_a_stack_picks_the_newest_not_the_closest_in_height() {
+        // Tres botones en la misma x, a distinta altura; el jugador queda más cerca del
+        // del medio. Gana el más reciente.
+        let a = Entity::from_raw_u32(1).unwrap();
+        let b = Entity::from_raw_u32(2).unwrap();
+        let c = Entity::from_raw_u32(3).unwrap();
+        let candidates = [
+            (a, Vec2::new(48., -23.), 0),
+            (b, Vec2::new(48., -3.), 1),
+            (c, Vec2::new(48., 17.), 2),
+        ];
+        assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(c));
+    }
+
+    #[test]
+    fn nearest_pressable_equal_serials_pick_the_lowest_entity() {
         let low = Entity::from_raw_u32(1).unwrap();
         let high = Entity::from_raw_u32(2).unwrap();
-        let candidates = [(high, Vec2::new(0., 20.)), (low, Vec2::new(0., -20.))];
+        let candidates = [
+            (high, Vec2::new(0., 20.), 3),
+            (low, Vec2::new(0., -20.), 3),
+        ];
         assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(low));
     }
 

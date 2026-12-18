@@ -207,7 +207,13 @@ pub(crate) fn shown_id(id: &str) -> &str {
 #[derive(Component)]
 pub(crate) struct Created {
     pub kind: Kind,
+    /// Orden de creación: el elemento más nuevo tiene el número más alto.
+    pub serial: u32,
 }
+
+/// Número de orden que le toca al próximo elemento creado.
+#[derive(Resource, Default)]
+struct NextSerial(u32);
 
 /// Distancia horizontal del centro del jugador al centro del botón. Valor provisional.
 pub(crate) const BUTTON_DISTANCE: f32 = 48.;
@@ -294,6 +300,7 @@ impl Plugin for EditorPlugin {
             .init_resource::<LastResult>()
             .init_resource::<LastMessage>()
             .init_resource::<Facing>()
+            .init_resource::<NextSerial>()
             .add_systems(
                 Update,
                 (
@@ -344,6 +351,7 @@ fn apply_code(
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
     mut message: ResMut<LastMessage>,
+    mut next_serial: ResMut<NextSerial>,
     player: Query<(&Transform, &Sprite), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
     existing: Query<(&Transform, &Created), Without<Player>>,
@@ -389,8 +397,12 @@ fn apply_code(
         &solids,
         &created,
     );
+    next_serial.0 += 1;
     commands.spawn((
-        Created { kind },
+        Created {
+            kind,
+            serial: next_serial.0,
+        },
         Inspectable {
             id: Cow::Owned(new.id),
             material: kind.material(),
@@ -638,7 +650,10 @@ mod tests {
         let world = app.world_mut();
         let reference = world
             .spawn((
-                Created { kind: Kind::Button },
+                Created {
+                    kind: Kind::Button,
+                    serial: 0,
+                },
                 Inspectable {
                     id: "ref".into(),
                     material: "Interfaz",

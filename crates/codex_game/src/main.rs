@@ -256,6 +256,20 @@ mod tests {
         }
 
         #[test]
+        fn two_wrong_ids_and_then_the_right_one_still_lights_the_room() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, WRONG_ID);
+            write_and_apply(&mut app, "<button id=\"lightbutton\">Luz</button>");
+            let shown = write_and_apply(&mut app, RIGHT_ID);
+            assert!(shown.contains("energy: 7"), "{shown}");
+            // Los tres botones quedan apilados en el mismo lugar; `E` pulsa el último escrito.
+            assert_eq!(created_count(&mut app), 3);
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+        }
+
+        #[test]
         fn a_div_costs_nothing_and_does_not_block_the_player() {
             let mut app = scene();
             app.update();
