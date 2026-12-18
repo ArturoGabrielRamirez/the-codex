@@ -2,7 +2,7 @@ use bevy::{input::InputSystems, prelude::*};
 mod panel;
 mod scanner;
 
-use codex_core::Simulation;
+use codex_core::{Inspected, Simulation};
 
 pub struct HackPlugin;
 
@@ -31,21 +31,26 @@ pub enum HackMode {
 }
 
 /// `Tab` solo abre y `Esc` solo cierra: con el panel abierto, `Tab` es una tecla más del teclado.
-/// Con ambas a la vez, gana cerrar si estaba abierto.
-fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
+/// Con ambas a la vez, gana cerrar si estaba abierto. Sin objeto que inspeccionar no se abre.
+fn next_mode(mode: HackMode, tab: bool, esc: bool, has_target: bool) -> HackMode {
     match mode {
-        HackMode::Closed if tab => HackMode::Open,
+        HackMode::Closed if tab && has_target => HackMode::Open,
         HackMode::Open if esc => HackMode::Closed,
         other => other,
     }
 }
 
 /// Aplica `Tab` y `Esc` al modo. Solo escribe si cambió, para no marcar el recurso sin motivo.
-pub(crate) fn update_mode(keys: Res<ButtonInput<KeyCode>>, mut mode: ResMut<HackMode>) {
+pub(crate) fn update_mode(
+    keys: Res<ButtonInput<KeyCode>>,
+    target: Query<(), With<Inspected>>,
+    mut mode: ResMut<HackMode>,
+) {
     let next = next_mode(
         *mode,
         keys.just_pressed(KeyCode::Tab),
         keys.just_pressed(KeyCode::Escape),
+        !target.is_empty(),
     );
     if next != *mode {
         *mode = next;
@@ -68,38 +73,51 @@ mod tests {
 
     #[test]
     fn closed_opens_with_tab() {
-        assert_eq!(next_mode(HackMode::Closed, true, false), HackMode::Open);
+        assert_eq!(next_mode(HackMode::Closed, true, false, true), HackMode::Open);
     }
 
     #[test]
     fn tab_does_nothing_when_open() {
-        assert_eq!(next_mode(HackMode::Open, true, false), HackMode::Open);
+        assert_eq!(next_mode(HackMode::Open, true, false, true), HackMode::Open);
     }
 
     #[test]
     fn open_closes_with_esc() {
-        assert_eq!(next_mode(HackMode::Open, false, true), HackMode::Closed);
+        assert_eq!(next_mode(HackMode::Open, false, true, true), HackMode::Closed);
     }
 
     #[test]
     fn esc_does_nothing_when_closed() {
-        assert_eq!(next_mode(HackMode::Closed, false, true), HackMode::Closed);
+        assert_eq!(next_mode(HackMode::Closed, false, true, true), HackMode::Closed);
     }
 
     #[test]
     fn tab_and_esc_together_close_when_open() {
-        assert_eq!(next_mode(HackMode::Open, true, true), HackMode::Closed);
+        assert_eq!(next_mode(HackMode::Open, true, true, true), HackMode::Closed);
     }
 
     #[test]
     fn tab_and_esc_together_open_when_closed() {
-        assert_eq!(next_mode(HackMode::Closed, true, true), HackMode::Open);
+        assert_eq!(next_mode(HackMode::Closed, true, true, true), HackMode::Open);
+    }
+
+    #[test]
+    fn tab_without_target_does_not_open() {
+        assert_eq!(
+            next_mode(HackMode::Closed, true, false, false),
+            HackMode::Closed
+        );
+    }
+
+    #[test]
+    fn esc_closes_even_without_target() {
+        assert_eq!(next_mode(HackMode::Open, false, true, false), HackMode::Closed);
     }
 
     #[test]
     fn no_keys_keep_the_mode() {
         for mode in [HackMode::Closed, HackMode::Open] {
-            assert_eq!(next_mode(mode, false, false), mode);
+            assert_eq!(next_mode(mode, false, false, true), mode);
         }
     }
 
@@ -129,6 +147,19 @@ mod tests {
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         keys.release(key);
         keys.clear();
+    }
+
+    #[test]
+    fn tab_with_nothing_marked_keeps_the_world_running() {
+        let mut app = app();
+        let world = app.world_mut();
+        let object = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(object).remove::<Inspected>();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(state(&app), (HackMode::Closed, &Simulation::Running));
     }
 
     fn state(app: &App) -> (HackMode, &Simulation) {

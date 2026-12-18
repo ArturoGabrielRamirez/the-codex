@@ -236,14 +236,21 @@ fn show_for_mode(
 /// Escribe los textos con los datos del objeto. Solo cuando el objeto o el modo cambian.
 fn fill_ui(
     mode: Res<HackMode>,
-    object: Query<Ref<Inspectable>, With<Inspected>>,
+    object: Query<(Entity, Ref<Inspectable>), With<Inspected>>,
+    mut shown: Local<Option<Entity>>,
     mut hint: Single<&mut Text, (With<Hint>, Without<Field>)>,
     mut fields: Query<(&Field, &mut Text), Without<Hint>>,
 ) {
-    let Ok(object) = object.single() else {
+    let Ok((entity, object)) = object.single() else {
+        if shown.take().is_some() {
+            hint.0 = "nada que inspeccionar aquí".to_string();
+        }
         return;
     };
-    if !object.is_changed() && !mode.is_changed() {
+    // Mover la marca a otro objeto no cambia su `Inspectable`: se detecta por la entidad.
+    let moved = *shown != Some(entity);
+    *shown = Some(entity);
+    if !moved && !object.is_changed() && !mode.is_changed() {
         return;
     }
     hint.0 = format!("{}    [TAB] Inspeccionar", object.id);
@@ -375,6 +382,41 @@ mod tests {
     }
 
     #[test]
+    fn hint_says_nothing_to_inspect_without_a_target() {
+        let mut app = app();
+        let world = app.world_mut();
+        let object = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(object).remove::<Inspected>();
+        app.update();
+        assert_eq!(text::<Hint>(&mut app), "nada que inspeccionar aquí");
+    }
+
+    #[test]
+    fn hint_follows_the_mark_when_it_moves() {
+        let mut app = app();
+        let other = app
+            .world_mut()
+            .spawn(Inspectable {
+                id: "OTHER_002",
+                material: "Piedra",
+                hardness: 60,
+            })
+            .id();
+        let world = app.world_mut();
+        let first = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(first).remove::<Inspected>();
+        world.entity_mut(other).insert(Inspected);
+        app.update();
+        assert_eq!(text::<Hint>(&mut app), "OTHER_002    [TAB] Inspeccionar");
+    }
+
+    #[test]
     fn open_panel_follows_live_changes() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
@@ -394,7 +436,7 @@ mod tests {
     }
 
     #[test]
-    fn no_inspectable_does_not_panic() {
+    fn no_inspectable_does_not_panic_and_keeps_the_panel_closed() {
         let mut app = app();
         let world = app.world_mut();
         let object = world.query::<Entity>().iter(world).collect::<Vec<_>>();
@@ -405,7 +447,7 @@ mod tests {
         }
         tap(&mut app, KeyCode::Tab);
         app.update();
-        assert_eq!(display::<Panel>(&mut app), Display::Flex);
+        assert_eq!(display::<Panel>(&mut app), Display::None);
     }
 
     #[test]

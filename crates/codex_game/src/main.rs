@@ -79,18 +79,20 @@ mod tests {
     #[test]
     fn inspection_reads_the_live_object() {
         let mut app = scene();
-        assert!(readout(app.world_mut()).contains("WOOD_BOX_001"));
+        // El jugador nace junto al panel de luz: el Scanner lo marca al final del primer fotograma.
+        app.update();
+        assert!(readout(app.world_mut()).contains("light-panel"));
         press_tab(&mut app);
         let world = app.world_mut();
         let mut object = world
             .query_filtered::<&mut Inspectable, With<Inspected>>()
             .single_mut(world)
             .unwrap();
-        assert_eq!(object.id, "WOOD_BOX_001");
+        assert_eq!(object.id, "light-panel");
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());
-        assert!(text.contains("Madera") && text.contains("40") && !text.contains("25"));
+        assert!(text.contains("Circuito") && text.contains("40") && !text.contains("10"));
     }
 
     #[test]
