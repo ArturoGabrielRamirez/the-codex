@@ -8,7 +8,9 @@ use bevy::{
     image::ImageSampler,
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
+    window::PrimaryWindow,
 };
+use codex_core::Simulation;
 use codex_sim::{Cell, Grid};
 
 /// Tamaño de la escena en píxeles de pantalla; la grilla se estira para cubrirlo.
@@ -43,7 +45,18 @@ impl Plugin for SimViewPlugin {
         app.insert_resource(SimGrid(demo_grid(self.width, self.height)))
             .insert_resource(RedrawEveryFrame(self.redraw_every_frame))
             .add_systems(Startup, spawn_view)
-            .add_systems(Update, upload_grid);
+            .add_systems(
+                FixedUpdate,
+                step_grid.run_if(resource_equals(Simulation::Running)),
+            )
+            .add_systems(
+                Update,
+                (
+                    pour_with_mouse.run_if(resource_equals(Simulation::Running)),
+                    upload_grid,
+                )
+                    .chain(),
+            );
     }
 }
 
@@ -55,6 +68,18 @@ fn demo_grid(width: usize, height: usize) -> Grid {
     let floor = (FLOOR_FROM_TOP / SCENE.y * height as f32) as usize;
     let col = |screen_x: f32| ((screen_x + SCENE.x / 2.) / SCENE.x * width as f32) as usize;
     let rows = |screen_px: f32| (screen_px / SCENE.y * height as f32) as usize;
+
+    // Escenario fijo, invisible (lo dibuja el fondo): el piso y el pedestal central.
+    // La caja y el jugador todavía no cuentan (paso 3).
+    grid.fill_rect(0, floor, width, height, Cell::Wall);
+    let pedestal_top = (SCENE.y / 2. - crate::PEDESTAL_TOP) / SCENE.y * height as f32;
+    grid.fill_rect(
+        col(crate::PEDESTAL_SPAN.0),
+        pedestal_top as usize,
+        col(crate::PEDESTAL_SPAN.1),
+        floor,
+        Cell::Wall,
+    );
 
     // Montículo de arena a la izquierda: un triángulo de 160 px de ancho y 70 de alto.
     let (center, half, tall) = (col(-200.), col(-120.) - col(-200.), rows(70.));
@@ -98,6 +123,57 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
     ));
 }
 
+/// Da un paso de simulación por cada tick fijo. Solo marca la grilla como cambiada si algo se movió,
+/// así una grilla quieta no vuelve a subir la textura.
+fn step_grid(mut grid: ResMut<SimGrid>) {
+    if grid.bypass_change_detection().0.step() > 0 {
+        grid.set_changed();
+    }
+}
+
+/// Herramienta de prueba de S1: botón izquierdo del mouse vierte agua y el derecho, arena.
+fn pour_with_mouse(
+    buttons: Option<Res<ButtonInput<MouseButton>>>,
+    windows: Query<&Window, With<PrimaryWindow>>,
+    cameras: Query<(&Camera, &GlobalTransform)>,
+    mut grid: ResMut<SimGrid>,
+) {
+    let Some(buttons) = buttons else { return };
+    let cell = if buttons.pressed(MouseButton::Left) {
+        Cell::Water
+    } else if buttons.pressed(MouseButton::Right) {
+        Cell::Sand
+    } else {
+        return;
+    };
+    let (Ok(window), Ok((camera, transform))) = (windows.single(), cameras.single()) else {
+        return;
+    };
+    let Some(cursor) = window.cursor_position() else {
+        return;
+    };
+    let Ok(world) = camera.viewport_to_world_2d(transform, cursor) else {
+        return;
+    };
+    let (w, h) = (grid.0.width(), grid.0.height());
+    let cx = ((world.x + SCENE.x / 2.) / SCENE.x * w as f32) as isize;
+    let cy = ((SCENE.y / 2. - world.y) / SCENE.y * h as f32) as isize;
+    // Pincel de unos 12 px de pantalla de radio.
+    let radius = ((12. / SCENE.x * w as f32) as isize).max(1);
+    for dy in -radius..=radius {
+        for dx in -radius..=radius {
+            let (x, y) = (cx + dx, cy + dy);
+            if dx * dx + dy * dy <= radius * radius
+                && x >= 0
+                && y >= 0
+                && grid.0.get(x as usize, y as usize) == Cell::Empty
+            {
+                grid.0.set(x as usize, y as usize, cell);
+            }
+        }
+    }
+}
+
 /// Pasa la grilla a la textura cuando cambió, o en cada cuadro si se pidió medir el peor caso.
 fn upload_grid(
     grid: Res<SimGrid>,
@@ -125,6 +201,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
+            .init_resource::<Simulation>()
             .add_plugins(SimViewPlugin {
                 width,
                 height,
@@ -144,7 +221,7 @@ mod tests {
             let floor = (FLOOR_FROM_TOP / SCENE.y * h as f32) as usize;
             let lowest = (0..w)
                 .flat_map(|x| (0..h).map(move |y| (x, y)))
-                .filter(|&(x, y)| grid.get(x, y) != Cell::Empty)
+                .filter(|&(x, y)| matches!(grid.get(x, y), Cell::Sand | Cell::Water))
                 .map(|(_, y)| y)
                 .max()
                 .unwrap();
@@ -169,14 +246,62 @@ mod tests {
     #[test]
     fn a_change_in_the_grid_reaches_the_texture() {
         let mut app = app(64, 36);
+        // En pausa, para que la arena no se mueva antes de mirar la textura.
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
         app.world_mut()
             .resource_mut::<SimGrid>()
             .0
-            .set(0, 0, Cell::Wall);
+            .set(0, 0, Cell::Sand);
         app.update();
         let handle = app.world().resource::<SimTexture>().0.clone();
         let images = app.world().resource::<Assets<Image>>();
         let data = images.get(&handle).unwrap().data.as_ref().unwrap();
-        assert_eq!(&data[..4], &[0x20, 0x34, 0x4a, 0xff]);
+        assert_eq!(data[3], 0xff, "la arena es opaca");
+    }
+
+    #[test]
+    fn the_demo_stands_on_an_invisible_floor_and_pedestal() {
+        let grid = demo_grid(320, 180);
+        let floor = (FLOOR_FROM_TOP / SCENE.y * 180.) as usize;
+        assert_eq!(grid.get(0, floor), Cell::Wall);
+        assert_eq!(grid.get(319, 179), Cell::Wall);
+        assert_eq!(
+            grid.get(160, floor - 1),
+            Cell::Wall,
+            "el pedestal está en el medio"
+        );
+        assert_eq!(grid.get(10, floor - 1), Cell::Empty);
+    }
+
+    #[test]
+    fn the_world_steps_and_a_paused_world_does_not() {
+        use std::time::Duration;
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Simulation>()
+            .insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+                Duration::from_millis(100),
+            ))
+            .add_plugins(SimViewPlugin {
+                width: 8,
+                height: 8,
+                redraw_every_frame: false,
+            });
+        app.world_mut().resource_mut::<SimGrid>().0 = Grid::new(8, 8);
+        app.world_mut()
+            .resource_mut::<SimGrid>()
+            .0
+            .set(3, 0, Cell::Sand);
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        for _ in 0..10 {
+            app.update();
+        }
+        assert_eq!(app.world().resource::<SimGrid>().0.get(3, 0), Cell::Sand);
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Running;
+        for _ in 0..30 {
+            app.update();
+        }
+        assert_eq!(app.world().resource::<SimGrid>().0.get(3, 7), Cell::Sand);
     }
 }

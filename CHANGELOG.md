@@ -14,6 +14,11 @@ Empieza S1: la grilla de celdas con arena y agua de muestra, dibujada en una tex
 - `FLOOR_TOP` pasa de −93 a −96, que es donde está el borde del piso en `chamber.png` (fila 122 de 180): el jugador y la grilla flotaban 3 px sobre el piso.
 
 ### Agregado
+- I-13 en ideas: arena mojada que filtra el agua.
+- S1, paso 2: reglas de caer y fluir en `codex_sim` (`Grid::step`): la arena cae, se apila y se hunde en el agua; el agua cae, resbala en diagonal y se corre hacia huecos (hasta 64 celdas, pasando por encima de escalones de agua a su altura) hasta aquietarse y quedar pareja; la arena a veces resbala dos celdas, para que el montículo no quede empinado. Reglas deterministas y con tests. Corren en `FixedUpdate`, con pausa. El piso y el pedestal son sólidos invisibles de la grilla; la caja y el jugador, todavía no (paso 3).
+- El sprite del jugador tenía una fila vacía bajo las botas y flotaba 3 px sobre el piso: las piernas se alargan una fila y apoya.
+- Herramienta de prueba: con el mouse, botón izquierdo vierte agua y derecho arena.
+- Paleta de personajes `docs/00-overview/codex-character-palette.gpl` (contorno gris, pieles clara y morocha, pelo, telas, cuero, metal y acentos).
 - S1, paso 1: crate `codex_sim` con la grilla de celdas (`Grid`, `Cell`: vacío, pared, arena, agua), sin dependencias; vista en `codex_world` (`SimViewPlugin`) que dibuja la grilla en una sola textura sin suavizado, con arena y agua de muestra apoyadas en el piso.
 - Medición de rendimiento en `codex_game`: FPS en el título de la ventana, y `CODEX_GRID=ANCHOxALTO` y `CODEX_BENCH=SEGUNDOS` para medir sin límite de FPS. Resultados en `docs/06-production/s1-simulation-plan.md`.
 

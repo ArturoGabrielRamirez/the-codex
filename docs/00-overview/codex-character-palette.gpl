@@ -1,0 +1,48 @@
+GIMP Palette
+Name: THE CODEX personajes
+Columns: 4
+#
+# Paleta de personajes (modular): contorno gris, pieles, pelo, telas, cuero, metal y acentos.
+# Complementa docs/00-overview/codex-palette.gpl (la del escenario). Ver art-style-guide.md.
+#
+ 74  78  99 #4a4e63 Contorno: contorno exterior (gris violáceo, se despega del fondo)
+ 51  54  74 #33364a Contorno: contorno interior y sombras de borde
+108 113 137 #6c7189 Contorno: contorno claro (zonas de luz)
+255 226 198 #ffe2c6 Piel clara: piel clara luz
+242 185 149 #f2b995 Piel clara: piel clara base
+208 138 108 #d08a6c Piel clara: piel clara sombra
+157  90  74 #9d5a4a Piel clara: piel clara sombra profunda
+217 154 108 #d99a6c Piel morocha: piel morocha luz
+184 114  80 #b87250 Piel morocha: piel morocha base
+138  82  60 #8a523c Piel morocha: piel morocha sombra
+ 92  53  48 #5c3530 Piel morocha: piel morocha sombra profunda
+194 106  94 #c26a5e Rasgos: labios y rubor
+184 227 203 #b8e3cb Rasgos: ojo: blanco
+ 11  18  35 #0b1223 Rasgos: ojo: pupila
+238 157  83 #ee9d53 Pelo colorado: pelo colorado brillo
+198 112  59 #c6703b Pelo colorado: pelo colorado luz
+157  72  52 #9d4834 Pelo colorado: pelo colorado base
+113  52  53 #713435 Pelo colorado: pelo colorado sombra
+122  93 104 #7a5d68 Pelo oscuro: pelo oscuro brillo
+ 90  68  82 #5a4452 Pelo oscuro: pelo oscuro luz
+ 63  49  64 #3f3140 Pelo oscuro: pelo oscuro base
+ 43  35  48 #2b2330 Pelo oscuro: pelo oscuro sombra
+138 162 181 #8aa2b5 Tela fría: campera luz
+ 88 112 134 #587086 Tela fría: campera base
+ 58  79  99 #3a4f63 Tela fría: campera sombra
+ 32  52  74 #20344a Tela fría: campera sombra profunda
+ 45  92 107 #2d5c6b Tela fría: pantalón luz
+ 28  64  79 #1c404f Tela fría: pantalón base
+ 21  46  65 #152e41 Tela fría: pantalón sombra
+176 100  63 #b0643f Cuero y madera: cuero luz
+157  72  52 #9d4834 Cuero y madera: cuero base
+113  52  53 #713435 Cuero y madera: cuero sombra
+ 80  38  54 #502636 Cuero y madera: cuero sombra profunda
+207 224 234 #cfe0ea Metal y vidrio: metal brillo
+138 162 181 #8aa2b5 Metal y vidrio: metal luz
+ 88 112 134 #587086 Metal y vidrio: metal base
+ 58  79  99 #3a4f63 Metal y vidrio: metal sombra
+184 227 203 #b8e3cb Acentos: menta (interfaz, vidrio, termo)
+127 184 160 #7fb8a0 Acentos: menta sombra
+238 157  83 #ee9d53 Acentos: acento cálido: solo lo importante
+255 205 128 #ffcd80 Acentos: acento cálido luz
