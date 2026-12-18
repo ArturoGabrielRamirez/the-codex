@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- S1, paso 6: medición de rendimiento con las reglas completas. `cargo run --release -p codex_sim --example bench` mide el costo de cada paso de la simulación sin Bevy; `CODEX_STRESS=1` (junto con `CODEX_BENCH`) mide el juego con lluvia continua de agua y arena. Resultados y propuesta para la Q-16 en `docs/06-production/s1-simulation-plan.md`: a 512×288 la simulación usa menos del 9 % del presupuesto de un paso.
+
 ## [0.10.0] - 2026-12-18
 
 S1 paso 5: el humo cambia la visibilidad con una neblina que se oscurece según cuánto humo hay.

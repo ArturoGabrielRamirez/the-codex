@@ -28,6 +28,7 @@ fn main() {
     app.add_plugins(measure::MeasurePlugin {
         grid,
         bench_seconds: bench,
+        stress: measure::stress_from_env(),
     });
     app.run();
 }

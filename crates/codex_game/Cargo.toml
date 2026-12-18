@@ -10,3 +10,4 @@ bevy.workspace = true
 codex_core.workspace = true
 codex_world.workspace = true
 codex_hack.workspace = true
+codex_sim.workspace = true
