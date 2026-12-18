@@ -7,10 +7,11 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
-- Scanner de S3, primera pieza ([D-136](docs/07-audit/decision-log.md#d-136)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `←`/`→`. Vive en `codex_hack` (`scanner.rs`). Para leer `Player` usa `codex_core`, no `codex_world`.
+- Scanner de S3, primera pieza ([D-136](docs/07-audit/decision-log.md#d-136)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `↓`/`↑` ([D-141](docs/07-audit/decision-log.md#d-141), provisional). Vive en `codex_hack` (`scanner.rs`). Para leer `Player` usa `codex_core`, no `codex_world`.
 - Elementos múltiples y `div` sin material, tercera pieza de S3 ([D-138](docs/07-audit/decision-log.md#d-138)): cada `Ctrl+Enter` crea un elemento nuevo, sin reemplazar ni borrar. El `div` es estructura sin cuerpo: se ve, se escanea, se atraviesa y no cuesta Energy. Los elementos creados se apilan sobre sólidos y sobre otros elementos creados, y `E` pulsa un solo botón: el más cercano en horizontal y, en una pila, el más reciente. `codex_html` acepta `div`.
 - I-09 en ideas: el mundo entero cambia de estilo al abrir el Hacker Mode.
-- I-10 e I-11 en ideas (lo que se crea depende de dónde se crea; los elementos creados caen con gravedad) y Q-122, resuelta en D-142: `<button>` sin cerrar y `<button />` se rechazan con pista
+- I-10 e I-11 en ideas (lo que se crea depende de dónde se crea; los elementos creados caen con gravedad) y Q-122, resuelta en D-142: `<button>` sin cerrar y `<button />` se rechazan con pista.
+- Q-124 en preguntas abiertas: recoger o borrar lo creado sin material.
 - Crate `codex_html` (sin Bevy, sobre `html5ever`): parsea una línea de HTML real y valida el subconjunto de esta pieza, la etiqueta `button` con `id`, `class`, `type` y `data-*`. Lo válido pero no habilitado da `Unsupported`; el HTML roto, `SyntaxError` con mensaje en español ([D-137](docs/07-audit/decision-log.md#d-137)).
 - Editor de HTML en el Hacker Mode (`codex_hack`, `editor.rs`), segunda pieza de S3 ([D-137](docs/07-audit/decision-log.md#d-137)): `Ctrl+Enter` aplica la línea a la sala en el orden validar, cobrar, crear. Crea un botón delante del jugador (desde D-138 ya no hay un único botón ni reemplazo gratis); los errores no cobran. Energy provisional: base 10, crear cuesta 1, sin recarga. El panel suma las filas `resultado:` y `energy:`.
 - Botón del mundo (`codex_hack`, `button.rs`): con el modo cerrado, `E` a 80 px o menos lo pulsa y emite `ControlPressed`. Si el mundo responde con `ControlHandled` parpadea en menta; si no, el resultado es `NoEffect`, parpadea en el color de fallo y la pista muestra `<id>: NoEffect` dos segundos. Con `light-btn` enciende el panel de luz y revela la sala; con un `id` equivocado no pasa nada más.
@@ -29,8 +30,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - `Collider` y `Solid` pasan de `codex_world` a `codex_core` (`codex_world` los re-exporta) para que `codex_hack` pueda apoyar el botón sin depender de `codex_world`.
 - `Tab` abre el Hacker Mode aunque no haya objeto al alcance, para poder escribir y crear elementos en lugares vacíos ([D-140](docs/07-audit/decision-log.md#d-140), que sustituye esa parte de D-136): los campos del objeto muestran `-` y la pista dice "nada que inspeccionar aquí    [TAB] Escribir".
 - La pista y el panel siguen al objeto marcado aunque su `Inspectable` no cambie.
+- Cursor en la línea del Hacker Mode ([D-141](docs/07-audit/decision-log.md#d-141), que modifica D-136): `←`/`→`, `Inicio`/`Fin`, `Supr` y `Retroceso` editan en el cursor, y se escribe donde está (`|` en el medio, `_` al final). El objeto marcado se cambia con `↓` (siguiente) y `↑` (anterior), teclas provisionales.
+- Pulsar `E` con éxito borra un `NoEffect` anterior de `resultado:`; antes quedaba desactualizado.
 - Contrato de `codex_core` ampliado para el editor de HTML de S3: `Player` se mueve ahí desde `codex_world` (que lo re-exporta), se suma el mensaje `ControlHandled` (el panel de luz lo emite al recibir su id) e `Inspectable.id` pasa a `Cow<'static, str>` para admitir ids creados en tiempo de ejecución. `codex_hack` deja de depender de `codex_world`. `codex_hack` lo usa para el editor y el botón ([D-137](docs/07-audit/decision-log.md#d-137)).
-- Tabla de controles de la [especificación](docs/06-production/vertical-slice-spec.md#controles): seleccionar objeto en el Hacker Mode pasa a ser por cercanía automática, con `←`/`→` para cambiar ([D-136](docs/07-audit/decision-log.md#d-136)).
+- Tabla de controles de la [especificación](docs/06-production/vertical-slice-spec.md#controles): seleccionar objeto en el Hacker Mode pasa a ser por cercanía automática, con `↓`/`↑` para cambiar ([D-136](docs/07-audit/decision-log.md#d-136), teclas por [D-141](docs/07-audit/decision-log.md#d-141)).
 
 ## [0.4.0] - 2026-12-18
 

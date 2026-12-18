@@ -503,9 +503,10 @@ mod tests {
         }
 
         #[test]
-        fn left_and_right_do_not_change_the_object_they_move_the_text_cursor() {
+        fn left_and_right_do_not_change_the_object() {
             let mut app = open_with_three();
             tap(&mut app, &[KeyCode::ArrowLeft]);
+            assert_eq!(marked(&mut app), vec!["A"]);
             tap(&mut app, &[KeyCode::ArrowRight]);
             assert_eq!(marked(&mut app), vec!["A"]);
         }
