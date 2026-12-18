@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.3.0] - 2026-12-18
+
+Segunda mitad de la entrega D de S0: el Hacker Mode con panel, línea de entrada y estilo de terminal. Con esto S0 queda armado a la espera de la prueba conjunta.
+
 ### Agregado
 - Hacker Mode con estado abierto/cerrado (`HackMode`, `codex_hack`): `Tab` abre y `Esc` cierra (con el panel abierto `Tab` es una tecla más); la pausa de `Simulation` se deriva de ese estado. Sin cambios en el contrato de `codex_core`.
 - Línea de entrada en el panel del Hacker Mode: con el modo abierto lo que se tipea aparece como `> texto_` (hasta 40 caracteres, `Backspace` borra, se vacía al cerrar). El texto todavía no se ejecuta.
