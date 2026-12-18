@@ -22,7 +22,7 @@
 - `/scan` sin jugador: no hace nada y conserva la línea.
 - Comando desconocido o con argumentos: `Unsupported`, sin costo, conserva la línea.
 - `/scan` repetido: inofensivo; el destello no se duplica.
-- Un oculto sin ubicar no se elige ni se lee con `Tab`.
+- Un oculto sin revelar no se elige ni se lee con `Tab`.
 - Crear `light-btn` sin escanear enciende la luz igual.
 
 ### Task 1: contrato, comando y contorno tenue (`codex_core`, `codex_hack`)

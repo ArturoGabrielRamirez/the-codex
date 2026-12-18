@@ -8,7 +8,7 @@ La [primera creación](../../06-production/vertical-slice-spec.md#la-primera-cre
 
 ## Objetivos
 
-- El panel de luz nace oculto y el Scanner no lo elige hasta que el jugador lo ubica.
+- El panel de luz nace oculto y el Scanner no lo elige hasta que el jugador lo revela.
 - Ubicarlo es una acción deliberada: el comando `/scan` en la línea del Hacker Mode.
 - `/scan` **revela** lo oculto en el radio del Scanner (280 px): queda visible para siempre.
 - Una secuencia breve acompaña al comando: un anillo menta que crece y se desvanece, y un destello de contorno de 1,5 s sobre lo revelado.
@@ -25,7 +25,7 @@ La [primera creación](../../06-production/vertical-slice-spec.md#la-primera-cre
 ## Antiobjetivos
 
 - Que el panel se vea o se lea sin haber escaneado.
-- Que ubicar el panel sea obligatorio: crear `light-btn` sin escanear debe encender la luz igual.
+- Que revelar el panel sea obligatorio: crear `light-btn` sin escanear debe encender la luz igual.
 - Que un comando mal escrito cueste Energy o borre la línea.
 
 ## Enfoques considerados
