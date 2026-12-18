@@ -1,6 +1,6 @@
 # Elementos múltiples y `div` sin material — diseño
 
-> Estado: aprobado por Horacio, registrado como [D-138](../../07-audit/decision-log.md#d-138) · Tercera pieza de S3 · Cambia [D-137](../../07-audit/decision-log.md#d-137) · Rama `feat/s3-multi-elements`, que sale de `feat/s3-button-editor`.
+> Estado: aprobado por Horacio, registrado como [D-138](../../07-audit/decision-log.md#d-138); la presentación (borde, fila `html:`, costo, línea libre) la ajustan [D-139](../../07-audit/decision-log.md#d-139) y [D-140](../../07-audit/decision-log.md#d-140) · Tercera pieza de S3 · Cambia [D-137](../../07-audit/decision-log.md#d-137) · Rama `feat/s3-multi-elements`, que sale de `feat/s3-button-editor`.
 
 ## Qué y por qué
 
@@ -31,7 +31,7 @@ Esto sustituye la regla de D-137 «un único botón; reemplazarlo es gratis». M
 
 ## Cómo se ve para el jugador
 
-`<div>` → aparece un rectángulo menta translúcido de 48×48 px (provisional; el botón mide 40×20), delante del jugador y apoyado. Se ve el contorno del Scanner si es el más cercano. Pasa a través. Resultado `Applied`, Energy sin cambio.
+`<div>` → aparece un borde menta brillante y translúcido de 48×48 px (provisional; el botón mide 40×20) con el cuerpo casi invisible, delante del jugador y apoyado. Si es el objeto marcado, el borde se enciende; el Scanner no le pone su contorno de relleno ([D-139](../../07-audit/decision-log.md#d-139)). Pasa a través. Resultado `Applied (sin costo)`, Energy sin cambio.
 `<button id="light-btn">Luz</button>` → como hoy, cuesta 1, y ahora no borra otro botón.
 `<div>` y `<button>` en el mismo lugar: el segundo se apoya encima del primero.
 
@@ -44,7 +44,7 @@ Esto sustituye la regla de D-137 «un único botón; reemplazarlo es gratis». M
 Elijo la 1: cada etiqueta nueva futura (`p`, `span`) entra como una fila de una tabla.
 
 ## Llamadas que hago yo (provisionales)
-- `div` de 48×48 px (el botón mide 40×20); color provisional, sin borde propio (el contorno lo pone el Scanner al marcarlo).
+- `div` de 48×48 px (el botón mide 40×20); borde propio brillante y cuerpo casi invisible; el Scanner no le pone contorno de relleno (D-139).
 - Apilado: el elemento nuevo se apoya en la **cara superior más alta** entre sólidos y elementos creados bajo su ancho; el jugador ya no se apoya en lo creado (los `div` no son sólidos; los botones tampoco lo eran).
 - `E` elige un solo botón (más cercano en horizontal; empate: el más reciente) y emite una sola `ControlPressed`.
 - Sin tope ni límite de Energy por `div`; el riesgo de saturar la sala queda en **Q-123** y se revisa contra `game-breaking-risks.md`.
