@@ -7,6 +7,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- Asfixia con medidor de aire ([D-152](docs/07-audit/decision-log.md#d-152)): con la cabeza tapada por agua o arena se agotan 8 s de aire; sin aire pierde un cuarto de corazón por segundo hasta volver a respirar. El medidor aparece bajo los corazones solo cuando falta aire y un filtro azul leve cubre la pantalla. Todavía sin humo ni oxígeno en la simulación.
+
+### Agregado
 - H3, el fuego quema al jugador ([health-plan](docs/06-production/health-plan.md), [I-19](docs/07-audit/ideas.md)): tocar el fuego 0,3 s lo prende (un roce no), arde con un golpe por segundo que empeora de 1 a 3 cuartos mientras siga en el fuego, y al salir sigue ardiendo 3 s. El agua lo apaga y lo deja mojado 4 s (mojado no prende), la arena que lo cubre también lo apaga. Se ve naranja al arder y azulado al mojarse. El fuego respeta el período sin daño (D-148). Todavía sin asfixia, y el jugador en llamas no prende lo que lo rodea.
 
 ### Agregado

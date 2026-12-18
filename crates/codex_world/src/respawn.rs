@@ -9,7 +9,7 @@
 //! madera. El panel de luz no se toca (queda como estaba: ver Q-134). Lo que depende del frente de
 //! código (los elementos creados, la Energy) se reinicia al leer [`RoomReset`].
 
-use crate::{Burning, Heat, Wet};
+use crate::{Air, Burning, Heat, Wet};
 use crate::{
     Footing, Grounded, PLAYER_START, RoomObject, Velocity,
     sim_view::{SimGrid, reset_grid},
@@ -130,7 +130,7 @@ fn reset_when_black(
         commands
             .entity(entity)
             .remove::<(Dead, Grace, Burning)>()
-            .insert((Heat::default(), Wet::default()));
+            .insert((Heat::default(), Wet::default(), Air::default()));
     }
     if let Some(mut grid) = grid {
         reset_grid(&mut grid);

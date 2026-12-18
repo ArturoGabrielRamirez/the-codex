@@ -65,6 +65,22 @@ Hecho primero solo con el fuego, para controlarlo con precisión ([I-19](../07-a
 - **Todavía no:** el jugador en llamas no prende fuego a lo que lo rodea (se evitó para no complicar el control), aceite y madera no empeoran el estado, el humo no lo afecta y la asfixia ([D-152](../07-audit/decision-log.md#d-152)) queda para el paso siguiente.
 - **Verificado:** 10 tests nuevos de `burning.rs` (roce, prender, empeorar, seguir ardiendo y apagarse, agua, mojado, secado por fuego, arena, pausa, color) y 2 de la consulta de contacto; y en el juego, con fuego derramado sobre el jugador (botón del medio): se pone naranja, pierde vida a cada segundo, sigue ardiendo al salir y después se apaga.
 
+## Cómo quedó la asfixia ([D-152](../07-audit/decision-log.md#d-152))
+
+Módulo `asphyxia.rs`. Números provisorios, en constantes.
+
+| Regla | Valor |
+|---|---|
+| Qué tapa el aire | agua o arena sobre la **cabeza** (las 6 filas de arriba del cuerpo), al menos la mitad cubierta; con el agua al pecho se respira |
+| Aire | 8 s con la cabeza tapada; se llena 4 veces más rápido al respirar |
+| Sin aire | 1 cuarto de corazón por segundo, esperando al período sin daño (D-148) |
+| Medidor | aparece bajo los corazones solo cuando falta aire, se pone rojo bajo el 25 % y se esconde al llenarse |
+| Filtro | azul que cubre la pantalla, más fuerte cuanto menos aire (hasta 30 % de opacidad) |
+
+- **Pausa y reinicio:** no corre con el Hacker Mode abierto; al morir el aire vuelve a lleno.
+- **Todavía no:** el humo no cuenta y no hay oxígeno en la simulación ([I-18](../07-audit/ideas.md)): hoy "falta aire" es solo cabeza tapada por agua o arena. Un jugador que flota sube a la superficie solo, así que hundirse a propósito exige nadar hacia abajo (la natación vertical todavía no existe).
+- **Verificado:** 7 tests de `asphyxia.rs` y 1 de contacto; y en el juego, con agua sobre el jugador: aparece el medidor, el filtro azul y pierde corazones.
+
 ## Decisiones propuestas
 
 `PROPUESTA`, para revisar antes de programar:
