@@ -205,6 +205,9 @@ fn track_facing(
     }
 }
 
+type WorldSolids = (With<Solid>, Without<Player>);
+type ExistingButton = (With<CreatedButton>, Without<Player>, Without<Solid>);
+
 /// Con `Ctrl+Enter` aplica la línea de entrada a la sala. Sin jugador no hace nada.
 /// La línea no se vacía, así se puede corregir y volver a aplicar.
 #[allow(clippy::too_many_arguments)]
@@ -216,11 +219,8 @@ fn apply_code(
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
     player: Query<(&Transform, &Sprite), With<Player>>,
-    solids: Query<(&Transform, &Collider), (With<Solid>, Without<Player>)>,
-    mut buttons: Query<
-        (&mut Inspectable, &mut Transform),
-        (With<CreatedButton>, Without<Player>, Without<Solid>),
-    >,
+    solids: Query<(&Transform, &Collider), WorldSolids>,
+    mut buttons: Query<(&mut Inspectable, &mut Transform), ExistingButton>,
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if !(ctrl && keys.just_pressed(KeyCode::Enter)) {
