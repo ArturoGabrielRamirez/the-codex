@@ -4,7 +4,13 @@ use crate::HackMode;
 use bevy::prelude::*;
 use codex_core::Inspectable;
 
-const TEXT: Color = Color::srgb_u8(166, 255, 224);
+/// Valores y texto principal.
+const VALUE: Color = Color::srgb_u8(166, 255, 224);
+/// Etiquetas y ayudas, más apagadas que los valores.
+const LABEL: Color = Color::srgb_u8(96, 160, 142);
+const BORDER: Color = Color::srgb_u8(96, 220, 180);
+const TITLE: Color = Color::srgb_u8(214, 130, 255);
+const BACKDROP: Color = Color::srgba_u8(8, 16, 20, 240);
 
 /// Caja con los datos del objeto; visible solo con el modo abierto.
 #[derive(Component)]
@@ -33,43 +39,60 @@ impl Plugin for PanelPlugin {
     }
 }
 
-fn label(text: &str, size: f32) -> impl Bundle {
+fn label(text: &str, size: f32, color: Color) -> impl Bundle {
     (
         Text::new(text),
         TextFont::from_font_size(size),
-        TextColor(TEXT),
+        TextColor(color),
     )
 }
 
 fn spawn_ui(mut commands: Commands) {
+    commands.spawn((
+        Hint,
+        label("", 20., VALUE),
+        Node {
+            position_type: PositionType::Absolute,
+            right: Val::Px(16.),
+            bottom: Val::Px(16.),
+            padding: UiRect::axes(Val::Px(10.), Val::Px(6.)),
+            border: UiRect::all(Val::Px(2.)),
+            ..default()
+        },
+        BackgroundColor(BACKDROP),
+        BorderColor::all(BORDER),
+    ));
     commands
         .spawn(Node {
             position_type: PositionType::Absolute,
-            bottom: Val::Px(16.),
-            width: Val::Percent(100.),
+            top: Val::Px(0.),
+            right: Val::Px(16.),
+            height: Val::Percent(100.),
             flex_direction: FlexDirection::Column,
-            align_items: AlignItems::Center,
+            justify_content: JustifyContent::Center,
             ..default()
         })
         .with_children(|root| {
-            root.spawn((Hint, label("", 20.), Node::default()));
             root.spawn((
                 Panel,
                 Node {
                     display: Display::None,
+                    width: Val::Px(280.),
                     flex_direction: FlexDirection::Column,
                     padding: UiRect::all(Val::Px(12.)),
+                    border: UiRect::all(Val::Px(2.)),
                     row_gap: Val::Px(4.),
                     ..default()
                 },
-                BackgroundColor(Color::srgba_u8(8, 16, 20, 230)),
+                BackgroundColor(BACKDROP),
+                BorderColor::all(BORDER),
             ))
             .with_children(|panel| {
-                panel.spawn(label("HACKER MODE", 24.));
+                panel.spawn(label("HACKER MODE", 24., TITLE));
                 for field in [Field::Id, Field::Material, Field::Hardness] {
-                    panel.spawn((field, label("", 20.)));
+                    panel.spawn((field, label("", 20., VALUE)));
                 }
-                panel.spawn(label("[TAB / ESC] Reanudar", 20.));
+                panel.spawn(label("[TAB / ESC] Reanudar", 20., LABEL));
             });
         });
 }
@@ -254,5 +277,32 @@ mod tests {
         tap(&mut app, KeyCode::Tab);
         app.update();
         assert_eq!(display::<Panel>(&mut app), Display::Flex);
+    }
+
+    #[test]
+    fn panel_is_anchored_to_the_right_with_fixed_width() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (node, parent) = world
+            .query_filtered::<(&Node, &ChildOf), With<Panel>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.width, Val::Px(280.));
+        let container = world.get::<Node>(parent.parent()).unwrap();
+        assert_eq!(container.position_type, PositionType::Absolute);
+        assert_eq!(container.right, Val::Px(16.));
+    }
+
+    #[test]
+    fn hint_is_anchored_bottom_right() {
+        let mut app = app();
+        let world = app.world_mut();
+        let node = world
+            .query_filtered::<&Node, With<Hint>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.position_type, PositionType::Absolute);
+        assert_eq!(node.right, Val::Px(16.));
+        assert_eq!(node.bottom, Val::Px(16.));
     }
 }
