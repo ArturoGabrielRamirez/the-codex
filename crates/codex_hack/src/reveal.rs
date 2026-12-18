@@ -1,4 +1,4 @@
-//! Revelar lo que `/scan` ubicó: `E` cerca de un objeto ubicado lo hace aparecer (D-148).
+//! Revelar lo que `/scan` ubicó: `E` cerca de un objeto ubicado lo hace aparecer (D-153).
 //!
 //! La aparición es una materialización digital: el cuerpo parpadea hasta quedar firme y su
 //! contorno hace un destello breve. Si hay un botón creado al alcance, `E` lo pulsa a él.

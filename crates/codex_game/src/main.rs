@@ -229,7 +229,7 @@ mod tests {
     fn inspection_reads_the_live_object() {
         let mut app = scene();
         // El jugador nace junto al panel de luz, que está oculto hasta que lo revela con `/scan`
-        // (D-148). Acá importa leer el objeto en vivo, así que ya viene revelado.
+        // (D-153). Acá importa leer el objeto en vivo, así que ya viene revelado.
         let world = app.world_mut();
         let panel = world
             .query_filtered::<Entity, With<codex_core::LightPanelState>>()

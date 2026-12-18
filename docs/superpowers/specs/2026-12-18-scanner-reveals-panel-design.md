@@ -1,6 +1,6 @@
 # `/scan` ubica lo oculto y `E` lo revela: diseño
 
-> Estado: `PROPUESTA` implementada · Frente B, Horacio · Registrada como [D-148](../../07-audit/decision-log.md#d-148) · Nace de [I-24](../../07-audit/ideas.md)
+> Estado: `PROPUESTA` implementada · Frente B, Horacio · Registrada como [D-153](../../07-audit/decision-log.md#d-153) · Nace de [I-33](../../07-audit/ideas.md)
 
 ## Intención
 
@@ -70,4 +70,4 @@ La [primera creación](../../06-production/vertical-slice-spec.md#la-primera-cre
 
 - V-8 mide si dos acciones más cansan; si sí, `/scan` puede revelar solo lo más cercano.
 - Con secretos que no deban spoilearse (`SIGN_01`) hará falta costo o espera.
-- El botón creado junto a la arena queda enterrado: [Q-127](../../07-audit/open-questions.md#q-127), fuera de esta rama.
+- El botón creado junto a la arena queda enterrado: [Q-133](../../07-audit/open-questions.md#q-133), fuera de esta rama.

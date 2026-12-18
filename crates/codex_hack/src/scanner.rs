@@ -90,7 +90,7 @@ fn mark(commands: &mut Commands, target: Option<Entity>, current: &Query<Entity,
 }
 
 /// Lo que el Scanner puede elegir: los objetos con `Inspectable`, menos los ocultos que todavía
-/// no se revelaron con `/scan` (D-148).
+/// no se revelaron con `/scan` (D-153).
 type Pickable<'a> = (Entity, &'a Transform, &'a Inspectable, Has<Unscanned>);
 
 /// Ordena los objetos al alcance del jugador y marca el más cercano. Sin jugador no toca nada.
@@ -171,7 +171,7 @@ fn select_created(
 }
 
 /// Objeto que `/scan` ubicó: el jugador sabe que hay algo ahí, pero sigue oculto y el Scanner
-/// no lo elige hasta que lo revele con `E` (D-148). No se apaga: si el jugador se olvida de
+/// no lo elige hasta que lo revele con `E` (D-153). No se apaga: si el jugador se olvida de
 /// dónde estaba, vuelve a escanear.
 #[derive(Component)]
 pub(crate) struct Located;

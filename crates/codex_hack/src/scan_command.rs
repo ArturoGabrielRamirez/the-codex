@@ -1,4 +1,4 @@
-//! Comandos del Hacker Mode: una línea que empieza con `/` no es HTML (I-24, D-148).
+//! Comandos del Hacker Mode: una línea que empieza con `/` no es HTML (I-33, D-153).
 //!
 //! Hoy hay uno, `/scan`: ubica lo oculto que hay al alcance del Scanner. Su contorno hace un
 //! destello que se apaga, pero el objeto sigue oculto: hay que acercarse y accionarlo con `E`

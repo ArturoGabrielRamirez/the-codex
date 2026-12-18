@@ -222,7 +222,7 @@ fn face_walk_direction(mut player: Query<(&Velocity, &mut Sprite), With<Player>>
 struct Darkness;
 
 /// Panel de luz de la zona segura. Arte provisional: un rectángulo de color. Nace oculto: el
-/// jugador lo ubica con `/scan` y lo revela con `E` (D-148).
+/// jugador lo ubica con `/scan` y lo revela con `E` (D-153).
 fn spawn_light_panel(mut commands: Commands) {
     commands.spawn((
         Inspectable {
@@ -280,7 +280,7 @@ fn press_light_button(
 }
 
 /// Al encenderse el panel, la sala oscura se revela. El panel sigue oculto si el jugador no lo
-/// escaneó y accionó (D-148).
+/// escaneó y accionó (D-153).
 fn reveal_room(
     mut commands: Commands,
     mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,

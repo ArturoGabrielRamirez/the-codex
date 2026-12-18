@@ -1,6 +1,6 @@
 # `/scan` y `E`: plan de implementación (ejecutado)
 
-> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Plan reescrito tras cambiar el diseño dos veces ([D-148](../../07-audit/decision-log.md#d-148)); las tareas están hechas.
+> **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Plan reescrito tras cambiar el diseño dos veces ([D-153](../../07-audit/decision-log.md#d-153)); las tareas están hechas.
 
 **Goal:** El panel de luz nace oculto; `/scan` lo ubica con un destello que se apaga y `E` lo revela con una materialización.
 
@@ -41,5 +41,5 @@
 
 ### Task 4: ruta completa y documentación (`codex_game`, docs)
 - Pruebas de integración: lectura bloqueada antes y después de escanear, `E` revela y entonces se lee, `E` sin escanear, ruta completa, luz sin escanear.
-- Docs: D-148, I-24, I-22 y Q-127 (la arena), roadmap, spec de la slice, CHANGELOG.
+- Docs: D-153, I-33, I-22 y Q-133 (la arena), roadmap, spec de la slice, CHANGELOG.
 - Versión al aceptar el PR a `dev`: MENOR (`v0.14.0`).

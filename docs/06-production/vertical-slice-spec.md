@@ -33,7 +33,7 @@ PC primero ([D-014](../07-audit/decision-log.md)): teclado + mouse y joystick.
 |---|---|---|
 | Moverse | `A` / `D` (o flechas) | Stick izquierdo |
 | Saltar | `Espacio` | `A` / ✕ |
-| Interactuar / agarrar / soltar / revelar lo ubicado con `/scan` ([D-148](../07-audit/decision-log.md#d-148)) | `E` | `X` / ▢ |
+| Interactuar / agarrar / soltar / revelar lo ubicado con `/scan` ([D-153](../07-audit/decision-log.md#d-153)) | `E` | `X` / ▢ |
 | Patadita (mantener = patada cargada, cuesta Energy) | `F` | `B` / ◯ |
 | **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md)); se abre aunque no haya objeto cerca, para escribir ([D-141](../07-audit/decision-log.md#d-141)) | `Tab` | `Y` / △ |
 | Seleccionar objeto en Hacker Mode | Cercanía automática, `↓`/`↑` para cambiar ([D-137](../07-audit/decision-log.md#d-137), teclas por [D-142](../07-audit/decision-log.md#d-142), firmes por [D-144](../07-audit/decision-log.md#d-144)) | Stick + `A` |
@@ -91,7 +91,7 @@ SANTUARIO → panel de luz → Naranjoso → estanque → PARED + COMPUERTA → 
 
 ### La primera creación (D-114, D-125)
 
-1. En la zona segura, el jugador escribe `/scan` en el Hacker Mode y el Scanner ubica un panel oculto, que el jugador revela con `E` al acercarse, y que espera un control con `id="light-btn"` ([D-148](../07-audit/decision-log.md#d-148)). Su comportamiento ya existe (D-008). NAVI invita a completar un bloque, sin pedir que el jugador entienda JavaScript.
+1. En la zona segura, el jugador escribe `/scan` en el Hacker Mode y el Scanner ubica un panel oculto, que el jugador revela con `E` al acercarse, y que espera un control con `id="light-btn"` ([D-153](../07-audit/decision-log.md#d-153)). Su comportamiento ya existe (D-008). NAVI invita a completar un bloque, sin pedir que el jugador entienda JavaScript.
 2. Con bloques o teclado, crear `<button id="light-btn">Luz</button>`. La previsualización es gratis. Aplicar cuesta 1 Energy y el botón aparece (`Applied`); la sala **sigue oscura**.
 3. Pulsarlo en el mundo activa la luz y revela la habitación. Si el `id` no coincide, el botón existe pero la luz no reacciona (`NoEffect`). Corregir el identificador no vuelve a cobrar. Siempre se puede reiniciar la práctica o descansar en el santuario. No hay daño, límite de tiempo ni costo en Tokens.
 4. Al encenderse el panel se registra la primera creación en el Codex. Antes de salir del área segura se señala el regreso al riesgo normal. La práctica completada se conserva al reintentar, sin otra recompensa. El jugador elige cómo cruzar la pared; no se exige otro botón.

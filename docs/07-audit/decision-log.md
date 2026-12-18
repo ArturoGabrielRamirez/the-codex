@@ -1026,9 +1026,9 @@
 - Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
 
-## D-148 — `/scan` ubica lo oculto y `E` lo revela
+## D-153 — `/scan` ubica lo oculto y `E` lo revela
 - Fecha: 2026-12-18
-- Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md), el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125) y la idea [I-24](ideas.md).
+- Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md), el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125) y la idea [I-33](ideas.md).
 - Decisión: el panel de luz **nace oculto**, no se ve y el Scanner no lo elige ni el Hacker Mode lo puede leer. Se descubre en dos pasos del jugador:
   1. **`/scan`** (una línea que empieza con `/` no es HTML; con el Hacker Mode abierto y `Ctrl+Enter`, gratis) **ubica** lo oculto al alcance del Scanner (280 px): un anillo menta crece hasta el radio (0,6 s) y sobre cada objeto ubicado hace un **destello de contorno** de 1,5 s que se **apaga**. El objeto sigue oculto. El contorno no queda: si el jugador no recuerda dónde estaba, vuelve a escanear (cada `/scan` repite el destello).
   2. **`E`** cerca (80 px, el radio de pulsar botones) de un objeto ubicado lo **revela**: aparece con una *materialización digital* (el cuerpo parpadea durante 0,48 s hasta quedar firme y su contorno hace un destello de 0,5 s). Recién entonces el Scanner lo puede marcar y el Hacker Mode leerlo (`escucha:`, `html:`).
