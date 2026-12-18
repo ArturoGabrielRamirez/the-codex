@@ -25,9 +25,17 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 
 | Paso | Qué construir | Cómo saber que anda |
 |---|---|---|
-| **H1 · Vida y corazones** | Componente `Health` (3 corazones máximos) en el jugador, evento de daño y curación, corazones arriba a la izquierda. Una tecla de prueba que hace daño. | Perder un corazón se ve en pantalla y la vida no baja de 0 ni pasa del máximo. |
+| **H1 · Vida y corazones** (hecho) | Componente `Health` (3 corazones máximos) en el jugador, evento de daño y curación, corazones arriba a la izquierda. Una tecla de prueba que hace daño. | Perder un corazón se ve en pantalla y la vida no baja de 0 ni pasa del máximo. |
 | **H2 · Muerte y reaparición** | Al llegar a 0: se reinicia al punto inicial con la vida llena y la escena como al empezar. Breve pausa o fundido para que se entienda. | Morir no deja el juego en un estado raro (ni material suelto ni el jugador atrapado). |
 | **H3 · Daño del entorno** | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
+
+## Cómo quedó H1
+
+- **Contrato en `codex_core`** (`health.rs`): `Health { quarters, max }` en cuartos de corazón ([D-150](../07-audit/decision-log.md#d-150)), los mensajes `Damage`, `Heal` y `Died`, y `Grace` (tiempo sin daño, [D-148](../07-audit/decision-log.md#d-148)). Así el Scanner puede leer la vida sin depender de `codex_world`.
+- **Aplicación y corazones en `codex_world`** (`health.rs`): aplica el daño salvo a quien está en su período sin daño (1 s; dos golpes en el mismo cuadro cuentan como uno), el período se pausa con el Hacker Mode abierto, el jugador parpadea mientras dura, y los corazones se dibujan arriba a la izquierda (11×10 px nativos, ×3): uno por corazón máximo, llenos por cuartos de izquierda a derecha.
+- **Herramienta de prueba:** `F5` quita medio corazón al jugador y `F6` le devuelve uno.
+- **Todavía no:** morir no hace nada más que anunciar `Died` (H2), y nada daña al jugador salvo la tecla (H3). La vida no es editable por código del jugador: solo la cambian los mensajes del mundo.
+- **Verificado:** tests de la lógica (`codex_core`) y del mundo (daño, período sin daño, pausa, parpadeo, curación con tope, muerte anunciada una vez, corazones por cuartos); y en el juego, con `F5` tres veces quedaron un corazón entero, medio y uno vacío, y con `F6`, dos y medio.
 
 ## Decisiones propuestas
 

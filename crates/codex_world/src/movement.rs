@@ -9,7 +9,7 @@
 
 use crate::{contact, sim_view::SimGrid};
 use bevy::prelude::*;
-use codex_core::{Collider, Player, Simulation, Solid};
+use codex_core::{Collider, Health, PLAYER_START_HEARTS, Player, Simulation, Solid};
 
 /// Velocidad al caminar, en píxeles por segundo.
 pub const WALK_SPEED: f32 = 240.;
@@ -73,6 +73,7 @@ impl Plugin for MovementPlugin {
 fn spawn_player(mut commands: Commands) {
     commands.spawn((
         Player,
+        Health::hearts(PLAYER_START_HEARTS),
         Velocity::default(),
         Grounded::default(),
         Footing::default(),

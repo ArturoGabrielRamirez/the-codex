@@ -7,6 +7,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- H1, vida y corazones ([health-plan](docs/06-production/health-plan.md)): el jugador tiene 3 corazones guardados en cuartos (`Health`, `Damage`, `Heal`, `Died` y `Grace` en `codex_core`). Cada golpe da 1 s sin daño (el jugador parpadea y el tiempo se pausa con el Hacker Mode) y los corazones se dibujan arriba a la izquierda, llenos por cuartos. `F5` quita medio corazón y `F6` devuelve uno, como herramienta de prueba. Morir solo se anuncia (H2) y aún nada daña al jugador (H3).
+
+### Agregado
 - Plan de vida, daño y muerte del jugador (`docs/06-production/health-plan.md`, `PROPUESTA`): tres pasos (corazones, muerte y reaparición, daño del entorno) y cinco preguntas abiertas (Q-127 a Q-131, más Q-132). D-148 (período sin daño ~1 s), D-149 (fundido al morir), D-150 (vida en cuartos mostrada con corazones), D-151 (se mantiene el roguelite y la sala se reinicia) y D-152 (asfixia con medidor de aire). Ideas I-24 a I-32 (empuje según el ataque, Naranjoso que rueda y muerde, curación escasa, vida en cuartos, Mímico que imita a otros, subespecie del Mímico que escapa, enemigos que huyen según su vida, cuerpos que quedan, IA con memoria y especie) y ampliadas I-18 e I-19.
 
 ## [0.13.0] - 2026-12-18

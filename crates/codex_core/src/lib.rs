@@ -2,6 +2,12 @@ use std::borrow::Cow;
 
 use bevy::prelude::*;
 
+mod health;
+
+pub use health::{
+    DAMAGE_GRACE_SECS, Damage, Died, Grace, Heal, Health, PLAYER_START_HEARTS, QUARTERS_PER_HEART,
+};
+
 /// La identidad de diseño no depende del Entity que asigne Bevy al crear la sala.
 #[derive(Component)]
 pub struct Inspectable {
