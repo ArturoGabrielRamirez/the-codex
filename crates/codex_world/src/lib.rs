@@ -2,21 +2,34 @@ use bevy::{
     asset::RenderAssetUsages,
     image::{CompressedImageFormats, ImageSampler, ImageType},
     prelude::*,
+    sprite::Anchor,
 };
 use codex_core::{
     ControlHandled, ControlPressed, HtmlReveal, HtmlSource, Inspectable, Inspected,
     LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation,
 };
 
+mod combustion;
+mod contact;
 mod movement;
+mod sim_view;
 
 pub use codex_core::{Collider, Player, Solid};
-pub use movement::{Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Velocity, WALK_SPEED};
+pub use combustion::Burnable;
+pub use movement::{
+    Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Velocity, WALK_SPEED,
+};
+pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
-/// Alto de la cara superior del piso de la sala, en píxeles del mundo (medido sobre `chamber.png`).
-pub const FLOOR_TOP: f32 = -93.;
+/// Alto de la cara superior del piso de la sala, en píxeles del mundo.
+///
+/// Medido sobre `chamber.png`: la línea clara del borde del piso está en la fila 122 de 180,
+/// o sea a 366 px desde arriba de la escena de 540: 270 − 366 = −96.
+pub const FLOOR_TOP: f32 = -96.;
 /// Alto de la cara superior del pedestal central, donde apoya la caja.
 pub const PEDESTAL_TOP: f32 = -60.;
+/// Extremos izquierdo y derecho del pedestal central (medido sobre `chamber.png`).
+pub const PEDESTAL_SPAN: (f32, f32) = (-108., 114.);
 
 pub struct WorldPlugin;
 
@@ -26,6 +39,15 @@ impl Plugin for WorldPlugin {
             .add_message::<ControlPressed>()
             .add_message::<ControlHandled>()
             .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
+            .add_systems(
+                Update,
+                (
+                    dress_player,
+                    face_walk_direction,
+                    animate_walk.run_if(resource_equals(Simulation::Running)),
+                )
+                    .chain(),
+            )
             .add_systems(
                 Update,
                 (
@@ -39,20 +61,22 @@ impl Plugin for WorldPlugin {
 #[derive(Component)]
 struct Spark;
 
+/// Carga un PNG como imagen de píxeles: sin suavizado, para que se vea nítido al ampliar.
+fn pixel_image(bytes: &[u8]) -> Image {
+    Image::from_buffer(
+        bytes,
+        ImageType::Extension("png"),
+        CompressedImageFormats::NONE,
+        true,
+        ImageSampler::nearest(),
+        RenderAssetUsages::default(),
+    )
+    .expect("PNG de prueba inválido")
+}
+
 fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // Los PNG viajan con el ejecutable, también fuera de la carpeta de Cargo.
-    let mut sprite = |bytes: &[u8]| {
-        let image = Image::from_buffer(
-            bytes,
-            ImageType::Extension("png"),
-            CompressedImageFormats::NONE,
-            true,
-            ImageSampler::nearest(),
-            RenderAssetUsages::default(),
-        )
-        .expect("PNG de prueba inválido");
-        Sprite::from_image(images.add(image))
-    };
+    let mut sprite = |bytes: &[u8]| Sprite::from_image(images.add(pixel_image(bytes)));
     let scale = Vec3::splat(3.0);
     commands.spawn((
         sprite(include_bytes!("../assets/chamber.png")),
@@ -67,6 +91,7 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
         // Un `div` con material: es lo que escribiría el jugador para construir una caja igual.
         HtmlSource(r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#.into()),
         Inspected,
+        Burnable::wood(),
         sprite(include_bytes!("../assets/crate.png")),
         Transform::from_xyz(0., -12., 0.).with_scale(scale),
         // 32 px de sprite × 3 de escala = 96 px de lado.
@@ -99,10 +124,16 @@ fn spawn_solids(mut commands: Commands) {
     let solids = [
         // Piso: ancho de sobra para que nada se salga por los costados.
         (Vec2::new(0., FLOOR_TOP - 100.), Vec2::new(600., 100.)),
-        // Pedestal central, de x ≈ -108 a 114 (medido sobre `chamber.png`).
+        // Pedestal central.
         (
-            Vec2::new(3., (FLOOR_TOP + PEDESTAL_TOP) / 2.),
-            Vec2::new(111., (PEDESTAL_TOP - FLOOR_TOP) / 2.),
+            Vec2::new(
+                (PEDESTAL_SPAN.0 + PEDESTAL_SPAN.1) / 2.,
+                (FLOOR_TOP + PEDESTAL_TOP) / 2.,
+            ),
+            Vec2::new(
+                (PEDESTAL_SPAN.1 - PEDESTAL_SPAN.0) / 2.,
+                (PEDESTAL_TOP - FLOOR_TOP) / 2.,
+            ),
         ),
         // Paredes en los bordes de la ventana.
         (Vec2::new(-530., 0.), Vec2::new(50., 400.)),
@@ -114,6 +145,74 @@ fn spawn_solids(mut commands: Commands) {
             Collider { half },
             Transform::from_translation(center.extend(0.)),
         ));
+    }
+}
+
+/// Tamaño de un cuadro del sprite del jugador en píxeles nativos (20 × 32), ampliado ×3 como el resto.
+const PLAYER_ART: Vec2 = Vec2::new(20., 32.);
+/// Cuadros de la hoja `player.png`: el 0 es el jugador parado y del 1 al 4 es el ciclo de caminar.
+const PLAYER_FRAMES: u32 = 5;
+/// Cuadros del ciclo de caminar por segundo.
+const WALK_FPS: f32 = 10.;
+
+/// Pone el sprite provisional al jugador, con los pies a la altura de su caja de colisión.
+///
+/// La caja (`PLAYER_HALF`) no cambia: el dibujo es más alto y sobresale por arriba.
+fn dress_player(
+    mut commands: Commands,
+    mut images: ResMut<Assets<Image>>,
+    mut layouts: ResMut<Assets<TextureAtlasLayout>>,
+    mut player: Query<(Entity, &mut Sprite), Added<Player>>,
+) {
+    for (entity, mut sprite) in &mut player {
+        let size = PLAYER_ART * 3.;
+        let layout =
+            TextureAtlasLayout::from_grid(PLAYER_ART.as_uvec2(), PLAYER_FRAMES, 1, None, None);
+        *sprite = Sprite {
+            image: images.add(pixel_image(include_bytes!("../assets/player.png"))),
+            texture_atlas: Some(TextureAtlas {
+                layout: layouts.add(layout),
+                index: 0,
+            }),
+            custom_size: Some(size),
+            ..default()
+        };
+        // El origen del `Transform` es el centro de la caja: queda a `PLAYER_HALF.y` de los pies.
+        commands
+            .entity(entity)
+            .insert(Anchor(Vec2::new(0., -0.5 + PLAYER_HALF.y / size.y)));
+    }
+}
+
+/// Anima el ciclo de caminar mientras el jugador avanza por el piso; en el aire o parado, cuadro 0.
+fn animate_walk(
+    time: Res<Time>,
+    mut clock: Local<f32>,
+    mut player: Query<(&Velocity, &Grounded, &mut Sprite), With<Player>>,
+) {
+    for (velocity, grounded, mut sprite) in &mut player {
+        let walking = grounded.0 && velocity.0.x != 0.;
+        *clock = if walking {
+            *clock + time.delta_secs()
+        } else {
+            0.
+        };
+        if let Some(atlas) = sprite.texture_atlas.as_mut() {
+            atlas.index = if walking {
+                1 + (*clock * WALK_FPS) as usize % (PLAYER_FRAMES as usize - 1)
+            } else {
+                0
+            };
+        }
+    }
+}
+
+/// El dibujo mira a la derecha: se espeja al caminar hacia la izquierda.
+fn face_walk_direction(mut player: Query<(&Velocity, &mut Sprite), With<Player>>) {
+    for (velocity, mut sprite) in &mut player {
+        if velocity.0.x != 0. {
+            sprite.flip_x = velocity.0.x < 0.;
+        }
     }
 }
 
@@ -211,6 +310,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<TextureAtlasLayout>>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Simulation>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
@@ -271,6 +371,45 @@ mod tests {
         let mut app = app();
         press(&mut app, "lightbtn");
         assert!(handled(&mut app).is_empty());
+    }
+
+    fn frame(app: &mut App) -> usize {
+        let world = app.world_mut();
+        let sprite = world
+            .query_filtered::<&Sprite, With<Player>>()
+            .single(world)
+            .unwrap();
+        sprite.texture_atlas.as_ref().unwrap().index
+    }
+
+    #[test]
+    fn the_player_stands_on_frame_zero() {
+        let mut app = app();
+        app.update();
+        assert_eq!(frame(&mut app), 0);
+    }
+
+    #[test]
+    fn walking_cycles_through_the_walk_frames_and_stopping_returns_to_zero() {
+        let mut app = app();
+        for _ in 0..3 {
+            app.update();
+        }
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyD);
+        let mut seen = Vec::new();
+        for _ in 0..12 {
+            app.update();
+            seen.push(frame(&mut app));
+        }
+        assert!(seen.iter().all(|&i| (1..=4).contains(&i)), "{seen:?}");
+        assert!(seen.windows(2).any(|w| w[0] != w[1]), "{seen:?}");
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .release(KeyCode::KeyD);
+        app.update();
+        assert_eq!(frame(&mut app), 0);
     }
 
     #[test]

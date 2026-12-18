@@ -1,9 +1,9 @@
 [workspace]
-members = ["crates/codex_core", "crates/codex_html", "crates/codex_world", "crates/codex_hack", "crates/codex_game"]
+members = ["crates/codex_core", "crates/codex_html", "crates/codex_world", "crates/codex_hack", "crates/codex_sim", "crates/codex_game"]
 resolver = "3"
 
 [workspace.package]
-version = "0.4.0"
+version = "0.11.0"
 edition = "2024"
 rust-version = "1.93.1"
 publish = false
@@ -19,6 +19,7 @@ codex_core = { path = "crates/codex_core" }
 codex_html = { path = "crates/codex_html" }
 codex_world = { path = "crates/codex_world" }
 codex_hack = { path = "crates/codex_hack" }
+codex_sim = { path = "crates/codex_sim" }
 
 [profile.dev]
 debug = 0

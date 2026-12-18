@@ -7,6 +7,7 @@
 //! Unidades: píxeles del mundo (la ventana de S0 mide 960 × 540) y segundos.
 //! `+y` es hacia arriba.
 
+use crate::{contact, sim_view::SimGrid};
 use bevy::prelude::*;
 use codex_core::{Collider, Player, Simulation, Solid};
 
@@ -22,6 +23,18 @@ const MAX_STEP: f32 = 1. / 30.;
 /// Tolerancia para que apoyarse sobre una caja no cuente como atravesarla.
 const EPSILON: f32 = 0.001;
 
+/// Cuánto frena la arena al caminar sobre ella (multiplica la velocidad).
+pub const SAND_WALK_FACTOR: f32 = 0.6;
+/// Cuánto frena el agua al caminar con el cuerpo entero sumergido (a medias, la mitad de eso).
+pub const WATER_WALK_SLOW: f32 = 0.5;
+/// Fracción de la gravedad que el empuje del agua anula con el cuerpo entero sumergido: queda un
+/// resto que hunde de a poco si no se nada.
+pub const WATER_BUOYANCY: f32 = 0.9;
+/// Frenado del agua sobre la velocidad vertical (por segundo, con el cuerpo entero sumergido).
+pub const WATER_DRAG: f32 = 6.;
+/// Aceleración hacia arriba al nadar (mantener salto), en px/s² con el cuerpo entero sumergido.
+pub const SWIM_ACCEL: f32 = 1500.;
+
 /// Mitad del ancho y del alto del jugador (36 × 66 px de rectángulo provisional).
 pub const PLAYER_HALF: Vec2 = Vec2::new(18., 33.);
 
@@ -32,6 +45,15 @@ pub struct Velocity(pub Vec2);
 /// `true` si en el último paso el cuerpo quedó apoyado sobre algo sólido.
 #[derive(Component, Default, Debug)]
 pub struct Grounded(pub bool);
+
+/// Lo que el jugador tocó en el último paso: si pisa arena y cuánto de su cuerpo está en agua.
+#[derive(Component, Default, Debug, Clone, Copy)]
+pub struct Footing {
+    /// Está parado sobre arena.
+    pub on_sand: bool,
+    /// Fracción del cuerpo cubierta por agua, de 0 a 1.
+    pub water: f32,
+}
 
 pub struct MovementPlugin;
 
@@ -51,22 +73,33 @@ fn spawn_player(mut commands: Commands) {
         Player,
         Velocity::default(),
         Grounded::default(),
+        Footing::default(),
         Collider { half: PLAYER_HALF },
         Sprite::from_color(Color::srgb_u8(255, 196, 94), PLAYER_HALF * 2.),
-        Transform::from_xyz(-250., crate::FLOOR_TOP + PLAYER_HALF.y, 1.),
+        Transform::from_xyz(-400., crate::FLOOR_TOP + PLAYER_HALF.y, 1.),
     ));
 }
 
-/// Traduce el teclado en velocidad: izquierda/derecha caminan y salta solo si hay piso.
+/// Traduce el teclado en velocidad: izquierda/derecha caminan (más lento sobre arena o con agua
+/// encima), salta solo si hay piso y, dentro del agua, mantener salto nada hacia arriba.
 fn control(
     keys: Res<ButtonInput<KeyCode>>,
-    player: Single<(&mut Velocity, &Grounded), With<Player>>,
+    time: Res<Time>,
+    player: Single<(&mut Velocity, &Grounded, &Footing), With<Player>>,
 ) {
-    let (mut velocity, grounded) = player.into_inner();
+    let (mut velocity, grounded, footing) = player.into_inner();
     let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
     let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
-    velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED;
-    if grounded.0 && keys.any_just_pressed([KeyCode::Space, KeyCode::KeyW, KeyCode::ArrowUp]) {
+    let jump_keys = [KeyCode::Space, KeyCode::KeyW, KeyCode::ArrowUp];
+    let slow = if footing.on_sand {
+        SAND_WALK_FACTOR
+    } else {
+        1.
+    } * (1. - WATER_WALK_SLOW * footing.water);
+    velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * slow;
+    if footing.water > 0.2 && keys.any_pressed(jump_keys) {
+        velocity.0.y += SWIM_ACCEL * footing.water * time.delta_secs().min(MAX_STEP);
+    } else if grounded.0 && keys.any_just_pressed(jump_keys) {
         velocity.0.y = JUMP_SPEED;
     }
 }
@@ -74,13 +107,23 @@ fn control(
 /// Las cajas sólidas del mundo, sin contar al jugador (así las dos consultas no se pisan).
 type WorldSolids = (With<Solid>, Without<Player>);
 
-/// Mueve al jugador y lo frena contra las cajas sólidas.
+/// Mueve al jugador, lo frena contra las cajas sólidas y lo hace pisar la arena y flotar en el agua.
 fn physics(
     time: Res<Time>,
-    player: Single<(&mut Transform, &mut Velocity, &mut Grounded, &Collider), With<Player>>,
+    grid: Option<Res<SimGrid>>,
+    player: Single<
+        (
+            &mut Transform,
+            &mut Velocity,
+            &mut Grounded,
+            &mut Footing,
+            &Collider,
+        ),
+        With<Player>,
+    >,
     solids: Query<(&Transform, &Collider), WorldSolids>,
 ) {
-    let (mut transform, mut velocity, mut grounded, collider) = player.into_inner();
+    let (mut transform, mut velocity, mut grounded, mut footing, collider) = player.into_inner();
     let solids: Vec<(Vec2, Vec2)> = solids
         .iter()
         .map(|(t, c)| (t.translation.truncate(), c.half))
@@ -90,7 +133,36 @@ fn physics(
         vel: velocity.0,
         half: collider.half,
     };
-    grounded.0 = step(&mut body, &solids, time.delta_secs().min(MAX_STEP));
+    let before = body.pos;
+    let dt = time.delta_secs().min(MAX_STEP);
+    let water = grid
+        .as_ref()
+        .map_or(0., |g| contact::sample(&g.0, body.pos, body.half).water);
+    grounded.0 = step_in(&mut body, &solids, dt, water);
+    *footing = Footing {
+        on_sand: false,
+        water,
+    };
+    if let Some(grid) = grid {
+        let mut touch = contact::sample(&grid.0, body.pos, body.half);
+        // Una pared de arena más alta que un escalón frena el paso, como una caja.
+        if touch.lift_cells > contact::STEP_UP_CELLS && body.pos.x != before.x {
+            body.pos.x = before.x;
+            body.vel.x = 0.;
+            touch = contact::sample(&grid.0, body.pos, body.half);
+        }
+        if touch.lift_cells > 0 {
+            body.pos.y += touch.lift;
+        } else if touch.snap_down > 0. && body.vel.y <= 0. {
+            body.pos.y -= touch.snap_down;
+        }
+        if touch.sand_below && body.vel.y <= 0. {
+            body.vel.y = 0.;
+            grounded.0 = true;
+            footing.on_sand = true;
+        }
+        footing.water = touch.water;
+    }
     transform.translation.x = body.pos.x;
     transform.translation.y = body.pos.y;
     velocity.0 = body.vel;
@@ -114,8 +186,18 @@ fn overlaps(a: Vec2, a_half: Vec2, b: Vec2, b_half: Vec2) -> bool {
 /// Cada eje se mueve y se resuelve por separado: primero `x` y después `y`.
 /// Así, al chocar de costado no se pierde el movimiento vertical, y viceversa.
 /// `solids` son pares (centro, mitad de la caja).
+#[cfg(test)]
 pub fn step(body: &mut Body, solids: &[(Vec2, Vec2)], dt: f32) -> bool {
-    body.vel.y = (body.vel.y - GRAVITY * dt).max(-MAX_FALL_SPEED);
+    step_in(body, solids, dt, 0.)
+}
+
+/// Como [`step`], con el cuerpo sumergido en agua en la fracción `water` (de 0 a 1): el empuje
+/// anula parte de la gravedad y el agua frena la caída y la subida.
+pub fn step_in(body: &mut Body, solids: &[(Vec2, Vec2)], dt: f32, water: f32) -> bool {
+    let gravity = GRAVITY * (1. - WATER_BUOYANCY * water);
+    body.vel.y -= gravity * dt;
+    body.vel.y *= (1. - WATER_DRAG * water * dt).max(0.);
+    body.vel.y = body.vel.y.max(-MAX_FALL_SPEED);
 
     body.pos.x += body.vel.x * dt;
     for &(center, half) in solids {
@@ -246,6 +328,44 @@ mod tests {
         let mut body = body_at(0., 300.);
         assert!(settle(&mut body, &[FLOOR, crate_box]));
         assert_eq!(body.pos.y, 96. + PLAYER_HALF.y);
+    }
+
+    #[test]
+    fn water_slows_the_fall_and_sinks_slowly_instead_of_dropping() {
+        let mut dry = body_at(0., 300.);
+        let mut wet = body_at(0., 300.);
+        for _ in 0..30 {
+            step_in(&mut dry, &[FLOOR], DT, 0.);
+            step_in(&mut wet, &[FLOOR], DT, 1.);
+        }
+        assert!(wet.vel.y > dry.vel.y, "en el agua cae más lento");
+        // Con el tiempo se queda en una velocidad de hundimiento chica (no acelera sin tope).
+        for _ in 0..240 {
+            step_in(&mut wet, &[FLOOR], DT, 1.);
+            if wet.pos.y > 150. {
+                continue;
+            }
+        }
+        let mut deep = body_at(0., 300.);
+        for _ in 0..200 {
+            step_in(&mut deep, &[], DT, 1.);
+        }
+        assert!(
+            deep.vel.y > -60. && deep.vel.y < 0.,
+            "velocidad de hundimiento: {}",
+            deep.vel.y
+        );
+    }
+
+    #[test]
+    fn half_submerged_water_buoys_less_than_full_water() {
+        let mut half = body_at(0., 300.);
+        let mut full = body_at(0., 300.);
+        for _ in 0..30 {
+            step_in(&mut half, &[], DT, 0.5);
+            step_in(&mut full, &[], DT, 1.);
+        }
+        assert!(full.vel.y > half.vel.y);
     }
 
     #[test]

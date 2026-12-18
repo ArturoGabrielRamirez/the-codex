@@ -909,6 +909,15 @@
 - Motivo: que sprites, fondo y simulación se vean como un solo juego antes de generar arte.
 - Documentos actualizados: [guía de estilo](../00-overview/art-style-guide.md), [dirección visual](../00-overview/art-direction.md), [plan del equipo](../06-production/team-plan.md#arte-con-ia), [especificación de la slice](../06-production/vertical-slice-spec.md#arte-pendiente).
 
+## D-136 — Resolución de la grilla de simulación: 320×180, con escala entera de ventana
+- Fecha: 2026-12-18
+- Responde: Q-16 (resolución; la pregunta de simular todo el mundo o solo zonas sigue en D-038/D-089)
+- Decisión: la grilla de simulación de la slice es de **320×180 celdas**, una por píxel de arte del lienzo nativo ([D-135](#d-135--estilo-de-arte-y-escala-de-la-slice)). La escena se dibuja con el mayor factor entero del lienzo que entre en la ventana (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras si sobra; `F11` alterna pantalla completa sin bordes. La interfaz se escala con la escena.
+- Alternativas descartadas: 512×288 (también rinde, pero no divide 1920×1080 ni coincide con los píxeles del arte); 960×540 (cabe en el presupuesto, ~26 %, pero no deja margen para el resto del juego).
+- Motivo: [medición de S1](../06-production/s1-simulation-plan.md#mediciones): con las reglas completas, 320×180 usa ~4 % del presupuesto de un paso y el juego pasa de 850 FPS; divide exacto las pantallas 16:9 comunes.
+- Reversible: es provisoria hasta repetir la medición en el equipo de Horacio y en uno modesto; cambiarla es solo `CODEX_GRID`/constantes, no reglas.
+- Documentos actualizados: [plan de S1](../06-production/s1-simulation-plan.md), [preguntas abiertas](open-questions.md).
+
 <a id="d-137"></a>
 
 ## D-137 — El Scanner elige por cercanía y se dibuja con contorno
@@ -1006,4 +1015,3 @@
 - Decisión: **modifica D-137**. Al crear un elemento con el panel abierto, ese elemento pasa a ser el seleccionado (el panel y el contorno lo muestran) y entra primero en la lista de objetos; `↓` lleva al siguiente (el que estaba marcado antes) y `↑` vuelve a él. Un objeto que aparezca por otra vía con el panel abierto no roba la selección.
 - Motivo: se escribe, se crea y se quiere ver el resultado enseguida. Decisión de Horacio.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
-

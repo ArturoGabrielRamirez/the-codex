@@ -31,6 +31,32 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 | Pistas del mundo para el `id` `light-btn`: hoy lo da la fila `escucha:` del panel ([D-140](../07-audit/decision-log.md#d-140)); más adelante pueden venir de NAVI o de inscripciones | Diálogos de NAVI o inscripciones |
 | Decidir si `ControlPressed` se procesa con la simulación en pausa: hoy sí | — |
 
+## Pendiente: escala de la ventana
+
+`PROPUESTA`. Con la ventana maximizada o en pantalla completa, la escena de S0 queda en su tamaño original (960×540) centrada sobre fondo gris, y el panel del Hacker Mode se pega al borde de la ventana en vez de a la sala. No estaba diseñado: la cámara usa 1 unidad por píxel y la ventana se fija en 960×540 (`resizable: false`).
+
+Arreglo previsto, un PARCHE: cámara de escala fija, con factor entero y franjas negras, y que la interfaz siga ese área. Conviene hacerlo **después** de definir la resolución base en S1 ([Q-16](../07-audit/open-questions.md)), para no hacerlo dos veces.
+
+## Pendiente: arte que falta y cuándo evaluar herramientas
+
+`PROPUESTA`. Para la slice hacen falta pocos sprites, y varios tienen base libre. Qué hay y qué falta ([guía de estilo](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135)):
+
+| Elemento | Estado |
+|---|---|
+| Jugador | Boceto de 20×32 px con parado y caminar. Faltan saltar, golpe recibido, muerte y descansar; pulirlo a mano |
+| Naranjoso | Base CC0 de 32×32 (`Sprite Pack 6`, `4 - Orange`) ya con idle, caminar y golpe. Falta pasarlo a la paleta y dibujar la mordida |
+| Mímico | Sin base: diseñarlo |
+| NAVI | Sin identidad visual ([art-direction](../00-overview/art-direction.md)) |
+| Santuario, panel de luz, estanque, pared con compuerta, andamio e inscripción `SIGN_01` | Provisorios o sin hacer: depende del mapa de las dos pantallas |
+| Esqueleto y zombie | Quedan fuera de la slice; el esqueleto tiene base CC0 de 32×32 para después |
+
+**Cuándo decidir sobre herramientas de IA para sprites:** al empezar la Integración, cuando se sepa cuántos sprites faltan de verdad. Hasta entonces no se paga ni se crea ninguna cuenta. Antes de elegir una:
+1. Leer la licencia de lo generado y cómo se declara en Steam ([team-plan](team-plan.md#arte-con-ia)).
+2. Probar el nivel gratuito, si existe.
+3. Elegir una sola y que los dos estén de acuerdo.
+
+Candidatas revisadas, sin probar: Aseprite AI Artist (MIT, requiere Aseprite) y SpriteCook (créditos; términos sin leer). El resto de las que aparecieron no se pudo verificar.
+
 
 ## Pendientes del editor de HTML
 

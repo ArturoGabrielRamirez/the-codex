@@ -1,34 +1,153 @@
-use bevy::prelude::*;
+use bevy::{
+    camera::{ScalingMode, Viewport},
+    prelude::*,
+    window::{PrimaryWindow, WindowMode},
+};
 use codex_core::Simulation;
 use codex_hack::HackPlugin;
-use codex_world::WorldPlugin;
+use codex_world::{SimViewPlugin, WorldPlugin};
+
+mod measure;
 
 fn main() {
+    let grid = measure::grid_size_from_env();
+    let bench = measure::bench_seconds_from_env();
     let mut app = App::new();
     app.add_plugins(DefaultPlugins.set(WindowPlugin {
         primary_window: Some(Window {
-            title: "THE CODEX | S0".into(),
+            title: "THE CODEX | S1".into(),
             resolution: (960, 540).into(),
-            resizable: false,
+            resizable: true,
+            // Al medir no se limita a los FPS del monitor.
+            present_mode: if bench.is_some() {
+                bevy::window::PresentMode::AutoNoVsync
+            } else {
+                bevy::window::PresentMode::AutoVsync
+            },
             ..default()
         }),
         ..default()
     }));
-    mount_scene(&mut app);
+    mount_scene(&mut app, grid, bench.is_some());
+    // Solo con ventana real (los tests montan la escena sin ventana ni teclado).
+    app.add_systems(Update, (toggle_fullscreen, fit_viewport));
+    app.add_plugins(measure::MeasurePlugin {
+        grid,
+        bench_seconds: bench,
+        stress: measure::stress_from_env(),
+    });
     app.run();
 }
 
-fn mount_scene(app: &mut App) {
+fn mount_scene(app: &mut App, grid: (usize, usize), redraw_every_frame: bool) {
     app.init_resource::<Simulation>()
-        .add_plugins((WorldPlugin, HackPlugin))
+        .add_plugins((
+            WorldPlugin,
+            SimViewPlugin {
+                width: grid.0,
+                height: grid.1,
+                redraw_every_frame,
+            },
+            HackPlugin,
+        ))
+        .insert_resource(ClearColor(Color::BLACK))
         .add_systems(Startup, |mut commands: Commands| {
-            commands.spawn(Camera2d);
+            // La escena mide siempre 960×540 unidades; la ventana la escala con `fit_viewport`.
+            commands.spawn((
+                Camera2d,
+                Projection::Orthographic(OrthographicProjection {
+                    scaling_mode: ScalingMode::Fixed {
+                        width: SCENE_WIDTH,
+                        height: SCENE_HEIGHT,
+                    },
+                    ..OrthographicProjection::default_2d()
+                }),
+            ));
         });
+}
+
+const SCENE_WIDTH: f32 = 960.;
+const SCENE_HEIGHT: f32 = 540.;
+/// Ancho y alto del lienzo nativo, en píxeles de arte (la escena es este lienzo ×3).
+const CANVAS: UVec2 = UVec2::new(320, 180);
+
+/// El rectángulo de pantalla (posición y tamaño, en píxeles físicos) donde se dibuja la escena:
+/// el mayor múltiplo entero del lienzo nativo que entra en la ventana, centrado. Así cada píxel de
+/// arte ocupa siempre un número entero de píxeles de pantalla y sobra negro alrededor en lugar de
+/// deformar. Si la ventana es más chica que el lienzo, se usa el factor 1.
+fn integer_fit(window: UVec2) -> (UVec2, UVec2) {
+    let factor = (window / CANVAS).min_element().max(1);
+    let size = CANVAS * factor;
+    (window.saturating_sub(size) / 2, size)
+}
+
+/// Ajusta la cámara y la escala de la interfaz a la ventana (ver [`integer_fit`]).
+fn fit_viewport(
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut cameras: Query<&mut Camera>,
+    mut ui_scale: ResMut<UiScale>,
+) {
+    let (Ok(window), Ok(mut camera)) = (windows.single(), cameras.single_mut()) else {
+        return;
+    };
+    let (position, size) = integer_fit(UVec2::new(
+        window.physical_width(),
+        window.physical_height(),
+    ));
+    let viewport = Viewport {
+        physical_position: position,
+        physical_size: size,
+        ..default()
+    };
+    if camera
+        .viewport
+        .as_ref()
+        .map(|v| (v.physical_position, v.physical_size))
+        != Some((position, size))
+    {
+        camera.viewport = Some(viewport);
+    }
+    // La interfaz se maqueta en 960×540 lógicos, como la escena.
+    let scale = size.x as f32 / SCENE_WIDTH / window.scale_factor();
+    if (ui_scale.0 - scale).abs() > f32::EPSILON {
+        ui_scale.0 = scale;
+    }
+}
+
+/// `F11` alterna pantalla completa sin bordes.
+fn toggle_fullscreen(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut windows: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    if !keys.just_pressed(KeyCode::F11) {
+        return;
+    }
+    if let Ok(mut window) = windows.single_mut() {
+        window.mode = match window.mode {
+            WindowMode::Windowed => WindowMode::BorderlessFullscreen(MonitorSelection::Current),
+            _ => WindowMode::Windowed,
+        };
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use codex_world::{Footing, SimGrid};
+
+    #[test]
+    fn the_scene_scales_by_whole_numbers_and_stays_centered() {
+        let fit = |w, h| integer_fit(UVec2::new(w, h));
+        assert_eq!(fit(960, 540), (UVec2::ZERO, UVec2::new(960, 540)));
+        assert_eq!(fit(1920, 1080), (UVec2::ZERO, UVec2::new(1920, 1080)));
+        // Pantalla 16:10: barras negras arriba y abajo, nunca deformada.
+        assert_eq!(fit(1920, 1200), (UVec2::new(0, 60), UVec2::new(1920, 1080)));
+        // Ventana que no es múltiplo (factor 4): centra y deja margen negro.
+        assert_eq!(fit(1366, 768), (UVec2::new(43, 24), UVec2::new(1280, 720)));
+        // Más chica que el lienzo: factor 1.
+        assert_eq!(fit(300, 100).1, UVec2::new(320, 180));
+    }
+
     use bevy::time::TimeUpdateStrategy;
     use codex_core::{Inspectable, Inspected};
     use std::time::Duration;
@@ -37,11 +156,12 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<TextureAtlasLayout>>()
             .init_resource::<ButtonInput<KeyCode>>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
                 50,
             )));
-        mount_scene(&mut app);
+        mount_scene(&mut app, measure::DEFAULT_GRID, false);
         app.update();
         app
     }
@@ -239,13 +359,17 @@ mod tests {
                 .count()
         }
 
-        /// Velos oscuros en la sala: el único sprite del tamaño de la ventana.
+        /// Velos oscuros en la sala: los sprites del tamaño de la ventana con el color del velo
+        /// (la vista de la simulación y la neblina miden lo mismo, pero no tienen ese color).
         fn veils(app: &mut App) -> usize {
             let world = app.world_mut();
             world
                 .query::<&Sprite>()
                 .iter(world)
-                .filter(|s| s.custom_size == Some(Vec2::new(960., 540.)))
+                .filter(|s| {
+                    s.custom_size == Some(Vec2::new(960., 540.))
+                        && s.color == Color::srgba(0.01, 0.02, 0.05, 0.82)
+                })
                 .count()
         }
 
@@ -422,6 +546,83 @@ mod tests {
                 .translation = to.extend(1.);
         }
 
+        /// El montículo de arena de la demo: su cima está a unos 70 px sobre el piso, en x = -200.
+        #[test]
+        fn stands_on_top_of_the_sand_instead_of_sinking_into_it() {
+            let mut app = scene();
+            teleport(&mut app, Vec2::new(-200., STANDING_Y + 150.));
+            run(&mut app, 30);
+            assert!(grounded(&mut app));
+            let y = pos(&mut app).y;
+            assert!(y > STANDING_Y + 40., "tiene que quedar sobre la arena: {y}");
+            let on_sand = app
+                .world_mut()
+                .query::<&Footing>()
+                .single(app.world())
+                .unwrap()
+                .on_sand;
+            assert!(on_sand);
+        }
+
+        #[test]
+        fn walks_up_the_sand_slope_without_pushing_it_away() {
+            let mut app = scene();
+            let before =
+                app.world()
+                    .resource::<SimGrid>()
+                    .0
+                    .count_in(0, 0, 320, 122, codex_sim::Cell::Sand);
+            hold(&mut app, KeyCode::KeyD);
+            run(&mut app, 90);
+            let at = pos(&mut app);
+            assert!(at.y > STANDING_Y + 20., "tendría que haber subido: {at}");
+            let after =
+                app.world()
+                    .resource::<SimGrid>()
+                    .0
+                    .count_in(0, 0, 320, 122, codex_sim::Cell::Sand);
+            assert_eq!(after, before, "el jugador ya no aparta ni come arena");
+        }
+
+        #[test]
+        fn a_wall_of_sand_taller_than_a_step_blocks_the_way() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                // Pared de arena de 20 celdas (60 px) con el mismo piso: no se sube caminando.
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                sim.0.fill_rect(140, 102, 146, 122, codex_sim::Cell::Sand);
+            }
+            teleport(&mut app, Vec2::new(-180., STANDING_Y));
+            hold(&mut app, KeyCode::KeyD);
+            run(&mut app, 60);
+            // Antes de la pared (x = -60 ... el borde izquierdo está en la columna 140: x = -60).
+            assert!(
+                pos(&mut app).x < -60.,
+                "frenado por la pared: {}",
+                pos(&mut app).x
+            );
+        }
+
+        #[test]
+        fn falling_into_water_ends_up_submerged_on_the_bottom() {
+            let mut app = scene();
+            // Charco de la demo: x entre 200 y 440, 36 px de alto.
+            teleport(&mut app, Vec2::new(300., STANDING_Y + 120.));
+            run(&mut app, 120);
+            let footing = *app
+                .world_mut()
+                .query::<&Footing>()
+                .single(app.world())
+                .unwrap();
+            assert!(
+                footing.water > 0.3,
+                "tendría que estar metido en el agua: {}",
+                footing.water
+            );
+            assert!(pos(&mut app).y <= STANDING_Y + 1.);
+        }
+
         #[test]
         fn starts_standing_on_the_floor() {
             let mut app = scene();
@@ -493,6 +694,14 @@ mod tests {
         #[test]
         fn jumps_onto_the_pedestal_and_stops_at_the_crate() {
             let mut app = scene();
+            // Este test es del salto, no de la arena: se limpia el montículo de la demo.
+            app.world_mut().resource_mut::<SimGrid>().0.fill_rect(
+                0,
+                0,
+                320,
+                120,
+                codex_sim::Cell::Empty,
+            );
             teleport(&mut app, Vec2::new(-140., STANDING_Y));
             run(&mut app, 3);
             hold(&mut app, KeyCode::KeyD);
