@@ -3,7 +3,9 @@ use bevy::{
     image::{CompressedImageFormats, ImageSampler, ImageType},
     prelude::*,
 };
-use codex_core::{Inspectable, Simulation};
+use codex_core::{
+    ControlPressed, Inspectable, Inspected, LIGHT_BUTTON_ID, LightPanelState, Simulation,
+};
 
 mod movement;
 
@@ -22,8 +24,15 @@ pub struct WorldPlugin;
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MovementPlugin)
-            .add_systems(Startup, (spawn_room, spawn_solids))
-            .add_systems(Update, drift.run_if(resource_equals(Simulation::Running)));
+            .add_message::<ControlPressed>()
+            .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
+            .add_systems(
+                Update,
+                (
+                    drift.run_if(resource_equals(Simulation::Running)),
+                    (press_light_button, reveal_room).chain(),
+                ),
+            );
     }
 }
 
@@ -55,6 +64,7 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             material: "Madera",
             hardness: 25,
         },
+        Inspected,
         sprite(include_bytes!("../assets/crate.png")),
         Transform::from_xyz(0., -12., 0.).with_scale(scale),
         // 32 px de sprite × 3 de escala = 96 px de lado.
@@ -105,11 +115,140 @@ fn spawn_solids(mut commands: Commands) {
     }
 }
 
+/// Velo oscuro sobre la sala: se quita cuando el panel de luz se enciende.
+#[derive(Component)]
+struct Darkness;
+
+/// Panel de luz de la zona segura. Arte provisional: un rectángulo de color.
+fn spawn_light_panel(mut commands: Commands) {
+    commands.spawn((
+        Inspectable {
+            id: "light-panel",
+            material: "Circuito",
+            hardness: 10,
+        },
+        LightPanelState::Off,
+        Sprite::from_color(PANEL_OFF, Vec2::new(36., 54.)),
+        Transform::from_xyz(-340., FLOOR_TOP + 27., 3.),
+    ));
+    commands.spawn((
+        Darkness,
+        Sprite::from_color(Color::srgba(0.01, 0.02, 0.05, 0.82), Vec2::new(960., 540.)),
+        Transform::from_xyz(0., 0., 2.),
+    ));
+}
+
+const PANEL_OFF: Color = Color::srgb(0.16, 0.24, 0.3);
+const PANEL_ON: Color = Color::srgb(0.72, 0.89, 0.8);
+
+/// Un control con el id esperado enciende el panel. Cualquier otro id no hace nada.
+fn press_light_button(
+    mut pressed: MessageReader<ControlPressed>,
+    mut panels: Query<&mut LightPanelState>,
+) {
+    for control in pressed.read() {
+        if control.id != LIGHT_BUTTON_ID {
+            continue;
+        }
+        for mut state in &mut panels {
+            if *state == LightPanelState::Off {
+                *state = LightPanelState::On;
+            }
+        }
+    }
+}
+
+/// Al encenderse el panel, la sala oscura se revela.
+fn reveal_room(
+    mut commands: Commands,
+    mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,
+    darkness: Query<Entity, With<Darkness>>,
+) {
+    for (state, mut sprite) in &mut panels {
+        if *state == LightPanelState::On {
+            sprite.color = PANEL_ON;
+            for veil in &darkness {
+                commands.entity(veil).despawn();
+            }
+        }
+    }
+}
+
 fn drift(time: Res<Time>, mut sparks: Query<&mut Transform, With<Spark>>) {
     for mut spark in &mut sparks {
         spark.translation.y += time.delta_secs() * 32.;
         if spark.translation.y > 125. {
             spark.translation.y -= 220.;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::time::TimeUpdateStrategy;
+    use std::time::Duration;
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                50,
+            )))
+            .add_plugins(WorldPlugin);
+        app.update();
+        app
+    }
+
+    fn press(app: &mut App, id: &str) {
+        app.world_mut()
+            .write_message(ControlPressed { id: id.into() });
+        app.update();
+    }
+
+    fn state(app: &mut App) -> LightPanelState {
+        let world = app.world_mut();
+        *world.query::<&LightPanelState>().single(world).unwrap()
+    }
+
+    fn is_dark(app: &mut App) -> bool {
+        let world = app.world_mut();
+        world.query::<&Darkness>().iter(world).count() == 1
+    }
+
+    #[test]
+    fn panel_starts_off_and_the_room_is_dark() {
+        let mut app = app();
+        assert_eq!(state(&mut app), LightPanelState::Off);
+        assert!(is_dark(&mut app));
+    }
+
+    #[test]
+    fn the_right_id_turns_the_light_on_and_reveals_the_room() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        assert_eq!(state(&mut app), LightPanelState::On);
+        assert!(!is_dark(&mut app));
+    }
+
+    #[test]
+    fn a_wrong_id_does_nothing() {
+        let mut app = app();
+        press(&mut app, "light-bnt");
+        assert_eq!(state(&mut app), LightPanelState::Off);
+        assert!(is_dark(&mut app));
+    }
+
+    #[test]
+    fn a_repeated_press_keeps_it_on_and_a_wrong_id_afterwards_changes_nothing() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        press(&mut app, LIGHT_BUTTON_ID);
+        press(&mut app, "otro");
+        assert_eq!(state(&mut app), LightPanelState::On);
+        assert!(!is_dark(&mut app));
     }
 }

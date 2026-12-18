@@ -30,7 +30,7 @@ fn mount_scene(app: &mut App) {
 mod tests {
     use super::*;
     use bevy::time::TimeUpdateStrategy;
-    use codex_core::Inspectable;
+    use codex_core::{Inspectable, Inspected};
     use std::time::Duration;
 
     fn scene() -> App {
@@ -82,7 +82,10 @@ mod tests {
         assert!(readout(app.world_mut()).contains("WOOD_BOX_001"));
         press_tab(&mut app);
         let world = app.world_mut();
-        let mut object = world.query::<&mut Inspectable>().single_mut(world).unwrap();
+        let mut object = world
+            .query_filtered::<&mut Inspectable, With<Inspected>>()
+            .single_mut(world)
+            .unwrap();
         assert_eq!(object.id, "WOOD_BOX_001");
         object.hardness = 40;
         app.update();

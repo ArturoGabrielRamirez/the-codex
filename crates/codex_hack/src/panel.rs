@@ -5,7 +5,7 @@ use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::Inspectable;
+use codex_core::{Inspectable, Inspected};
 
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 40;
@@ -236,7 +236,7 @@ fn show_for_mode(
 /// Escribe los textos con los datos del objeto. Solo cuando el objeto o el modo cambian.
 fn fill_ui(
     mode: Res<HackMode>,
-    object: Query<Ref<Inspectable>>,
+    object: Query<Ref<Inspectable>, With<Inspected>>,
     mut hint: Single<&mut Text, (With<Hint>, Without<Field>)>,
     mut fields: Query<(&Field, &mut Text), Without<Hint>>,
 ) {
@@ -268,11 +268,14 @@ mod tests {
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Simulation>()
             .add_plugins(HackPlugin);
-        app.world_mut().spawn(Inspectable {
-            id: "TEST_001",
-            material: "Madera",
-            hardness: 25,
-        });
+        app.world_mut().spawn((
+            Inspectable {
+                id: "TEST_001",
+                material: "Madera",
+                hardness: 25,
+            },
+            Inspected,
+        ));
         app.update();
         app
     }
@@ -350,7 +353,7 @@ mod tests {
     fn set_hardness(app: &mut App, hardness: u8) {
         let world = app.world_mut();
         world
-            .query::<&mut Inspectable>()
+            .query_filtered::<&mut Inspectable, With<Inspected>>()
             .single_mut(world)
             .unwrap()
             .hardness = hardness;
