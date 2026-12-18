@@ -8,7 +8,7 @@ Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificació
 |---|---|---|
 | S0, juntos | Plataforma 2D mínima en Rust con Bevy candidato, entrada, pausa y contrato común. Arte provisional. | Seleccionar un objeto pausa la escena. Cerrar el editor devuelve el control sin ejecutar acciones accidentales. |
 | S1, Arturo | Movimiento, objetos rígidos y grilla de agua, fuego y humo. Medir escala y rendimiento (Q-16). | El agua impide que la madera arda; al secarse puede arder. El humo cambia la visibilidad. Registrar FPS y resolución. |
-| S3, Horacio, en paralelo a S1 | Scanner, HTML mínimo, `button` y `div` con y sin material. Solo la parte HTML de S3. | Crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo. |
+| S3, Horacio, en paralelo a S1 | Scanner (incluye elegir qué objeto inspeccionar y resaltarlo con un contorno: la selección que quedó fuera de S0), HTML mínimo, `button` y `div` con y sin material. Solo la parte HTML de S3. | Crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo. |
 | Integración | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Las cuatro rutas funcionan; reintentar no duplica premios, no borra la N y no exige Tokens. |
 | Playtest | Observar al menos cinco partidas sin guiar la ruta. | Revisar [V-1 a V-10](validation-metrics.md) y decidir qué ajustar. |
 

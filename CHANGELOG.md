@@ -6,6 +6,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Hacker Mode con estado abierto/cerrado (`HackMode`, `codex_hack`): `Tab` abre y `Esc` cierra (con el panel abierto `Tab` es una tecla más); la pausa de `Simulation` se deriva de ese estado. Sin cambios en el contrato de `codex_core`.
+- Línea de entrada en el panel del Hacker Mode: con el modo abierto lo que se tipea aparece como `> texto_` (hasta 40 caracteres, `Backspace` borra, se vacía al cerrar). El texto todavía no se ejecuta.
+- Fuente JetBrains Mono Regular (SIL OFL 1.1) embebida en `codex_hack`, con su licencia en `crates/codex_hack/assets/fonts/OFL.txt` ([D-133](docs/07-audit/decision-log.md#d-133)).
+- Panel del Hacker Mode con `bevy_ui` y estilo de terminal de fósforo verde ([D-133](docs/07-audit/decision-log.md#d-133)) (`codex_hack`): con el modo abierto muestra ID, material y dureza del objeto compartido, que se actualizan en vivo; con el modo cerrado queda una pista inferior. Reemplaza la lectura con `Text2d`. Va a la derecha de la pantalla, con borde menta, título violeta, etiquetas apagadas y valores en columna; la pista queda abajo a la derecha. Activa la feature `bevy_ui_render` de Bevy (dependencias nuevas en `Cargo.lock`).
+- Decisión [D-134](docs/07-audit/decision-log.md#d-134) (cierra Q-121): `Tab` abre el Hacker Mode y solo `Esc` lo cierra. La selección de objeto y su contorno pasan del S0 al S3 ([prototype-roadmap](docs/06-production/prototype-roadmap.md)).
+
 ## [0.2.0] - 2026-12-18
 
 Primera mitad de la entrega D de S0: el jugador se mueve por la sala.

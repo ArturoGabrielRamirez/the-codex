@@ -1,0 +1,660 @@
+//! Interfaz del Hacker Mode: una pista con el modo cerrado y un panel con el modo abierto.
+
+use crate::HackMode;
+use bevy::{
+    input::{ButtonState, keyboard::KeyboardInput},
+    prelude::*,
+};
+use codex_core::Inspectable;
+
+/// Máximo de caracteres de la línea de entrada.
+const MAX_LINE: usize = 40;
+
+/// JetBrains Mono Regular (SIL OFL 1.1, licencia en `assets/fonts/OFL.txt`).
+const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
+
+/// Valores y texto principal: verde fósforo.
+const VALUE: Color = Color::srgb_u8(150, 255, 210);
+/// Etiquetas y ayudas, más apagadas que los valores.
+const LABEL: Color = Color::srgb_u8(70, 140, 110);
+const BORDER: Color = Color::srgb_u8(60, 200, 140);
+/// Texto oscuro sobre la barra de título.
+const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
+const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
+
+/// Fuente de toda la interfaz del Hacker Mode.
+#[derive(Resource)]
+pub(crate) struct HackFont(pub Handle<Font>);
+
+/// Barra superior del panel, con el nombre del modo.
+#[derive(Component)]
+pub(crate) struct TitleBar;
+
+/// Caja con los datos del objeto; visible solo con el modo abierto.
+#[derive(Component)]
+pub(crate) struct Panel;
+
+/// Línea de ayuda; visible solo con el modo cerrado.
+#[derive(Component)]
+pub(crate) struct Hint;
+
+/// Cada dato del objeto que muestra el panel.
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Field {
+    Id,
+    Material,
+    Hardness,
+}
+
+/// Etiqueta fija de una fila del panel ("ID", "Material", "Dureza").
+#[derive(Component)]
+pub(crate) struct RowLabel;
+
+/// Línea de entrada del panel: el texto que se tipeó con el modo abierto.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct InputLine(pub String);
+
+/// Texto de la fila `> línea_` del panel.
+#[derive(Component)]
+pub(crate) struct InputText;
+
+pub(crate) struct PanelPlugin;
+
+impl Plugin for PanelPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<KeyboardInput>()
+            .init_resource::<InputLine>()
+            .init_resource::<Assets<Font>>()
+            .add_systems(Startup, (load_font, spawn_ui).chain())
+            .add_systems(PreUpdate, capture_input.after(crate::update_mode))
+            .add_systems(
+                Update,
+                (
+                    show_for_mode.run_if(resource_changed::<HackMode>),
+                    fill_ui,
+                    show_line.run_if(resource_changed::<InputLine>),
+                ),
+            );
+    }
+}
+
+fn load_font(mut commands: Commands, mut fonts: ResMut<Assets<Font>>) {
+    let font = Font::try_from_bytes(FONT_BYTES.to_vec()).expect("fuente embebida inválida");
+    commands.insert_resource(HackFont(fonts.add(font)));
+}
+
+fn label(text: &str, size: f32, color: Color, font: &Handle<Font>) -> impl Bundle {
+    (
+        Text::new(text),
+        TextFont::from(font.clone()).with_font_size(size),
+        TextColor(color),
+    )
+}
+
+fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
+    let font = &font.0;
+    commands.spawn((
+        Hint,
+        label("", 18., VALUE, font),
+        Node {
+            position_type: PositionType::Absolute,
+            right: Val::Px(16.),
+            bottom: Val::Px(16.),
+            padding: UiRect::axes(Val::Px(10.), Val::Px(6.)),
+            border: UiRect::all(Val::Px(1.)),
+            ..default()
+        },
+        BackgroundColor(BACKDROP),
+        BorderColor::all(BORDER),
+    ));
+    commands
+        .spawn(Node {
+            position_type: PositionType::Absolute,
+            top: Val::Px(0.),
+            right: Val::Px(16.),
+            height: Val::Percent(100.),
+            flex_direction: FlexDirection::Column,
+            justify_content: JustifyContent::Center,
+            ..default()
+        })
+        .with_children(|root| {
+            root.spawn((
+                Panel,
+                Node {
+                    display: Display::None,
+                    width: Val::Px(280.),
+                    flex_direction: FlexDirection::Column,
+                    border: UiRect::all(Val::Px(1.)),
+                    ..default()
+                },
+                BackgroundColor(BACKDROP),
+                BorderColor::all(BORDER),
+            ))
+            .with_children(|panel| {
+                panel
+                    .spawn((
+                        TitleBar,
+                        Node {
+                            padding: UiRect::axes(Val::Px(8.), Val::Px(2.)),
+                            ..default()
+                        },
+                        BackgroundColor(BORDER),
+                    ))
+                    .with_children(|bar| {
+                        bar.spawn(label("HACKER_MODE", 18., ON_BAR, font));
+                    });
+                panel
+                    .spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        padding: UiRect::all(Val::Px(12.)),
+                        row_gap: Val::Px(4.),
+                        ..default()
+                    })
+                    .with_children(|body| {
+                        for (field, name) in [
+                            (Field::Id, "id:"),
+                            (Field::Material, "material:"),
+                            (Field::Hardness, "dureza:"),
+                        ] {
+                            body.spawn(Node {
+                                justify_content: JustifyContent::SpaceBetween,
+                                column_gap: Val::Px(12.),
+                                ..default()
+                            })
+                            .with_children(|row| {
+                                row.spawn((RowLabel, label(name, 18., LABEL, font)));
+                                row.spawn((
+                                    field,
+                                    label("", 18., VALUE, font),
+                                    Node {
+                                        max_width: Val::Percent(70.),
+                                        ..default()
+                                    },
+                                ));
+                            });
+                        }
+                        body.spawn((
+                            InputText,
+                            label("> _", 18., VALUE, font),
+                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                            Node {
+                                max_width: Val::Percent(100.),
+                                ..default()
+                            },
+                        ));
+                        body.spawn(label("[ESC] Reanudar", 18., LABEL, font));
+                    });
+            });
+        });
+}
+
+/// Con el modo abierto, las teclas escriben en la línea; con el cerrado se descartan y la
+/// línea se vacía. Corre después de `update_mode`, así el `Tab` que abre no escribe.
+fn capture_input(
+    mode: Res<HackMode>,
+    mut events: MessageReader<KeyboardInput>,
+    mut line: ResMut<InputLine>,
+) {
+    if *mode != HackMode::Open {
+        events.clear();
+        if !line.0.is_empty() {
+            line.0.clear();
+        }
+        return;
+    }
+    for event in events.read() {
+        if event.state != ButtonState::Pressed {
+            continue;
+        }
+        if event.key_code == KeyCode::Backspace {
+            line.0.pop();
+            continue;
+        }
+        let Some(text) = &event.text else { continue };
+        for ch in text.chars().filter(|c| !c.is_control()) {
+            if line.0.chars().count() < MAX_LINE {
+                line.0.push(ch);
+            }
+        }
+    }
+}
+
+fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>) {
+    text.0 = format!("> {}_", line.0);
+}
+
+fn show_for_mode(
+    mode: Res<HackMode>,
+    mut panel: Single<&mut Node, (With<Panel>, Without<Hint>)>,
+    mut hint: Single<&mut Node, (With<Hint>, Without<Panel>)>,
+) {
+    let open = *mode == HackMode::Open;
+    panel.display = if open { Display::Flex } else { Display::None };
+    hint.display = if open { Display::None } else { Display::Flex };
+}
+
+/// Escribe los textos con los datos del objeto. Solo cuando el objeto o el modo cambian.
+fn fill_ui(
+    mode: Res<HackMode>,
+    object: Query<Ref<Inspectable>>,
+    mut hint: Single<&mut Text, (With<Hint>, Without<Field>)>,
+    mut fields: Query<(&Field, &mut Text), Without<Hint>>,
+) {
+    let Ok(object) = object.single() else {
+        return;
+    };
+    if !object.is_changed() && !mode.is_changed() {
+        return;
+    }
+    hint.0 = format!("{}    [TAB] Inspeccionar", object.id);
+    for (field, mut text) in &mut fields {
+        text.0 = match field {
+            Field::Id => object.id.to_string(),
+            Field::Material => object.material.to_string(),
+            Field::Hardness => object.hardness.to_string(),
+        };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::HackPlugin;
+    use codex_core::{Inspectable, Simulation};
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .add_plugins(HackPlugin);
+        app.world_mut().spawn(Inspectable {
+            id: "TEST_001",
+            material: "Madera",
+            hardness: 25,
+        });
+        app.update();
+        app
+    }
+
+    fn tap(app: &mut App, key: KeyCode) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(key);
+        keys.clear();
+    }
+
+    fn display<M: Component>(app: &mut App) -> Display {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Node, With<M>>()
+            .single(world)
+            .unwrap()
+            .display
+    }
+
+    #[test]
+    fn starts_with_panel_hidden_and_hint_visible() {
+        let mut app = app();
+        assert_eq!(display::<Panel>(&mut app), Display::None);
+        assert_eq!(display::<Hint>(&mut app), Display::Flex);
+    }
+
+    #[test]
+    fn tab_shows_the_panel_and_hides_the_hint() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(display::<Panel>(&mut app), Display::Flex);
+        assert_eq!(display::<Hint>(&mut app), Display::None);
+    }
+
+    #[test]
+    fn esc_hides_the_panel_again() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(display::<Panel>(&mut app), Display::None);
+        assert_eq!(display::<Hint>(&mut app), Display::Flex);
+    }
+
+    #[test]
+    fn esc_when_closed_does_not_show_the_panel() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(display::<Panel>(&mut app), Display::None);
+    }
+
+    fn text<M: Component>(app: &mut App) -> String {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<M>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    }
+
+    fn field(app: &mut App, wanted: Field) -> String {
+        let world = app.world_mut();
+        world
+            .query::<(&Field, &Text)>()
+            .iter(world)
+            .find(|(f, _)| **f == wanted)
+            .map(|(_, t)| t.0.clone())
+            .unwrap()
+    }
+
+    fn set_hardness(app: &mut App, hardness: u8) {
+        let world = app.world_mut();
+        world
+            .query::<&mut Inspectable>()
+            .single_mut(world)
+            .unwrap()
+            .hardness = hardness;
+    }
+
+    #[test]
+    fn fields_show_the_shared_object() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(field(&mut app, Field::Id), "TEST_001");
+        assert_eq!(field(&mut app, Field::Material), "Madera");
+        assert_eq!(field(&mut app, Field::Hardness), "25");
+    }
+
+    #[test]
+    fn hint_names_the_object() {
+        let mut app = app();
+        assert_eq!(text::<Hint>(&mut app), "TEST_001    [TAB] Inspeccionar");
+    }
+
+    #[test]
+    fn open_panel_follows_live_changes() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        set_hardness(&mut app, 40);
+        app.update();
+        assert_eq!(field(&mut app, Field::Hardness), "40");
+    }
+
+    #[test]
+    fn reopening_shows_changes_made_while_closed() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        tap(&mut app, KeyCode::Escape);
+        set_hardness(&mut app, 60);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(field(&mut app, Field::Hardness), "60");
+    }
+
+    #[test]
+    fn no_inspectable_does_not_panic() {
+        let mut app = app();
+        let world = app.world_mut();
+        let object = world.query::<Entity>().iter(world).collect::<Vec<_>>();
+        for entity in object {
+            if world.get::<Inspectable>(entity).is_some() {
+                world.despawn(entity);
+            }
+        }
+        tap(&mut app, KeyCode::Tab);
+        app.update();
+        assert_eq!(display::<Panel>(&mut app), Display::Flex);
+    }
+
+    #[test]
+    fn panel_is_anchored_to_the_right_with_fixed_width() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (node, parent) = world
+            .query_filtered::<(&Node, &ChildOf), With<Panel>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.width, Val::Px(280.));
+        let container = world.get::<Node>(parent.parent()).unwrap();
+        assert_eq!(container.position_type, PositionType::Absolute);
+        assert_eq!(container.right, Val::Px(16.));
+    }
+
+    #[test]
+    fn hint_is_anchored_bottom_right() {
+        let mut app = app();
+        let world = app.world_mut();
+        let node = world
+            .query_filtered::<&Node, With<Hint>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.position_type, PositionType::Absolute);
+        assert_eq!(node.right, Val::Px(16.));
+        assert_eq!(node.bottom, Val::Px(16.));
+    }
+
+    #[test]
+    fn labels_name_each_row() {
+        let mut app = app();
+        let world = app.world_mut();
+        let mut labels: Vec<String> = world
+            .query_filtered::<&Text, With<RowLabel>>()
+            .iter(world)
+            .map(|t| t.0.clone())
+            .collect();
+        labels.sort();
+        assert_eq!(labels, ["dureza:", "id:", "material:"]);
+    }
+
+    #[test]
+    fn long_values_stay_inside_the_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let node = world
+            .query_filtered::<&Node, With<Field>>()
+            .iter(world)
+            .next()
+            .unwrap();
+        assert_eq!(node.max_width, Val::Percent(70.));
+    }
+
+    use bevy::input::{
+        ButtonState,
+        keyboard::{Key, KeyboardInput},
+    };
+
+    fn key_event(
+        key_code: KeyCode,
+        logical_key: Key,
+        text: Option<&str>,
+        state: ButtonState,
+    ) -> KeyboardInput {
+        KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            text: text.map(Into::into),
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        }
+    }
+
+    fn type_text(app: &mut App, text: &str) {
+        for ch in text.chars() {
+            let s = ch.to_string();
+            app.world_mut().write_message(key_event(
+                KeyCode::KeyA,
+                Key::Character(s.as_str().into()),
+                Some(&s),
+                ButtonState::Pressed,
+            ));
+        }
+        app.update();
+    }
+
+    fn press_backspace(app: &mut App) {
+        app.world_mut().write_message(key_event(
+            KeyCode::Backspace,
+            Key::Backspace,
+            None,
+            ButtonState::Pressed,
+        ));
+        app.update();
+    }
+
+    fn line(app: &App) -> String {
+        app.world().resource::<InputLine>().0.clone()
+    }
+
+    #[test]
+    fn typing_while_open_fills_the_line() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "ls");
+        assert_eq!(line(&app), "ls");
+        assert_eq!(text::<InputText>(&mut app), "> ls_");
+    }
+
+    #[test]
+    fn typing_while_closed_is_ignored() {
+        let mut app = app();
+        type_text(&mut app, "ls");
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "");
+        assert_eq!(text::<InputText>(&mut app), "> _");
+    }
+
+    #[test]
+    fn opening_tab_does_not_type() {
+        let mut app = app();
+        app.world_mut().write_message(key_event(
+            KeyCode::Tab,
+            Key::Tab,
+            Some("\t"),
+            ButtonState::Pressed,
+        ));
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn tab_while_open_does_not_type() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().write_message(key_event(
+            KeyCode::Tab,
+            Key::Tab,
+            Some("\t"),
+            ButtonState::Pressed,
+        ));
+        app.update();
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn backspace_removes_last_char() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "ab");
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "a");
+        press_backspace(&mut app);
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn line_is_cleared_on_close() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "ls");
+        tap(&mut app, KeyCode::Escape);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "");
+        assert_eq!(text::<InputText>(&mut app), "> _");
+    }
+
+    #[test]
+    fn line_is_capped_at_40_chars() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, &"x".repeat(50));
+        assert_eq!(line(&app).chars().count(), 40);
+    }
+
+    #[test]
+    fn released_keys_do_not_type() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().write_message(key_event(
+            KeyCode::KeyA,
+            Key::Character("a".into()),
+            Some("a"),
+            ButtonState::Released,
+        ));
+        app.update();
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn long_line_wraps_inside_the_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (node, layout) = world
+            .query_filtered::<(&Node, &TextLayout), With<InputText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.max_width, Val::Percent(100.));
+        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
+    }
+
+    #[test]
+    fn all_text_uses_the_hack_font() {
+        let mut app = app();
+        let font = app.world().resource::<HackFont>().0.clone();
+        assert_ne!(font, Handle::<Font>::default());
+        let world = app.world_mut();
+        let fonts: Vec<_> = world
+            .query::<&TextFont>()
+            .iter(world)
+            .map(|f| f.font.clone())
+            .collect();
+        assert!(!fonts.is_empty());
+        assert!(fonts.iter().all(|f| *f == font));
+    }
+
+    #[test]
+    fn font_file_is_a_valid_font() {
+        assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
+    }
+
+    #[test]
+    fn panel_has_a_title_bar() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (bar, parent) = world
+            .query_filtered::<(Entity, &ChildOf), With<TitleBar>>()
+            .single(world)
+            .map(|(bar, parent)| (bar, parent.parent()))
+            .unwrap();
+        let panel = world
+            .query_filtered::<Entity, With<Panel>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(parent, panel);
+        let children = world.get::<Children>(bar).unwrap();
+        let text = world.get::<Text>(children[0]).unwrap();
+        assert_eq!(text.0, "HACKER_MODE");
+    }
+
+    #[test]
+    fn panel_border_is_one_pixel() {
+        let mut app = app();
+        let world = app.world_mut();
+        for node in world
+            .query_filtered::<&Node, Or<(With<Panel>, With<Hint>)>>()
+            .iter(world)
+        {
+            assert_eq!(node.border, UiRect::all(Val::Px(1.)));
+        }
+    }
+}

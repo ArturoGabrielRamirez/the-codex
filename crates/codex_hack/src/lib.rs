@@ -1,52 +1,189 @@
 use bevy::{input::InputSystems, prelude::*};
-use codex_core::{Inspectable, Simulation};
+mod panel;
+
+use codex_core::Simulation;
 
 pub struct HackPlugin;
 
 impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_readout)
-            .add_systems(PreUpdate, toggle_pause.after(InputSystems))
-            .add_systems(Update, read_object);
+        app.init_resource::<HackMode>()
+            .add_plugins(panel::PanelPlugin)
+            .add_systems(
+                PreUpdate,
+                (
+                    update_mode,
+                    sync_simulation.run_if(resource_changed::<HackMode>),
+                )
+                    .chain()
+                    .after(InputSystems),
+            );
     }
 }
 
-#[derive(Component)]
-struct Readout;
-
-fn spawn_readout(mut commands: Commands) {
-    commands.spawn((
-        Readout,
-        Text2d::default(),
-        TextFont::from_font_size(20.),
-        TextLayout::new_with_justify(Justify::Center),
-        TextColor(Color::srgb_u8(166, 255, 224)),
-        Transform::from_xyz(0., -195., 1.),
-    ));
+/// Si el Hacker Mode está abierto. De acá se deriva la pausa de `Simulation`.
+#[derive(Resource, Default, Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HackMode {
+    #[default]
+    Closed,
+    Open,
 }
 
-fn toggle_pause(keys: Res<ButtonInput<KeyCode>>, mut mode: ResMut<Simulation>) {
-    if keys.just_pressed(KeyCode::Tab) {
-        *mode = match *mode {
-            Simulation::Running => Simulation::Paused,
-            Simulation::Paused => Simulation::Running,
-        };
+/// `Tab` solo abre y `Esc` solo cierra: con el panel abierto, `Tab` es una tecla más del teclado.
+/// Con ambas a la vez, gana cerrar si estaba abierto.
+fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
+    match mode {
+        HackMode::Closed if tab => HackMode::Open,
+        HackMode::Open if esc => HackMode::Closed,
+        other => other,
     }
 }
 
-fn read_object(
-    object: Single<Ref<Inspectable>>,
-    mode: Res<Simulation>,
-    mut label: Single<&mut Text2d, With<Readout>>,
-) {
-    if !object.is_changed() && !mode.is_changed() {
-        return;
+/// Aplica `Tab` y `Esc` al modo. Solo escribe si cambió, para no marcar el recurso sin motivo.
+pub(crate) fn update_mode(keys: Res<ButtonInput<KeyCode>>, mut mode: ResMut<HackMode>) {
+    let next = next_mode(
+        *mode,
+        keys.just_pressed(KeyCode::Tab),
+        keys.just_pressed(KeyCode::Escape),
+    );
+    if next != *mode {
+        *mode = next;
     }
-    label.0 = match *mode {
-        Simulation::Running => format!("{}    [TAB] Inspeccionar", object.id),
-        Simulation::Paused => format!(
-            "PAUSA  /  {}  /  {}  /  Dureza: {}\n[TAB] Reanudar",
-            object.id, object.material, object.hardness
-        ),
+}
+
+/// Copia el modo a la pausa del mundo. Solo corre cuando el modo cambia, así no pisa
+/// una pausa puesta por otro sistema.
+fn sync_simulation(mode: Res<HackMode>, mut simulation: ResMut<Simulation>) {
+    *simulation = match *mode {
+        HackMode::Open => Simulation::Paused,
+        HackMode::Closed => Simulation::Running,
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use codex_core::Inspectable;
+
+    #[test]
+    fn closed_opens_with_tab() {
+        assert_eq!(next_mode(HackMode::Closed, true, false), HackMode::Open);
+    }
+
+    #[test]
+    fn tab_does_nothing_when_open() {
+        assert_eq!(next_mode(HackMode::Open, true, false), HackMode::Open);
+    }
+
+    #[test]
+    fn open_closes_with_esc() {
+        assert_eq!(next_mode(HackMode::Open, false, true), HackMode::Closed);
+    }
+
+    #[test]
+    fn esc_does_nothing_when_closed() {
+        assert_eq!(next_mode(HackMode::Closed, false, true), HackMode::Closed);
+    }
+
+    #[test]
+    fn tab_and_esc_together_close_when_open() {
+        assert_eq!(next_mode(HackMode::Open, true, true), HackMode::Closed);
+    }
+
+    #[test]
+    fn tab_and_esc_together_open_when_closed() {
+        assert_eq!(next_mode(HackMode::Closed, true, true), HackMode::Open);
+    }
+
+    #[test]
+    fn no_keys_keep_the_mode() {
+        for mode in [HackMode::Closed, HackMode::Open] {
+            assert_eq!(next_mode(mode, false, false), mode);
+        }
+    }
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .add_plugins(HackPlugin);
+        app.world_mut().spawn(Inspectable {
+            id: "TEST_001",
+            material: "Madera",
+            hardness: 25,
+        });
+        app.update();
+        app
+    }
+
+    fn tap(app: &mut App, key: KeyCode) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(key);
+        keys.clear();
+    }
+
+    fn state(app: &App) -> (HackMode, &Simulation) {
+        (
+            *app.world().resource::<HackMode>(),
+            app.world().resource::<Simulation>(),
+        )
+    }
+
+    #[test]
+    fn tab_opens_and_pauses() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(state(&app), (HackMode::Open, &Simulation::Paused));
+    }
+
+    #[test]
+    fn tab_while_open_keeps_it_open() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(state(&app), (HackMode::Open, &Simulation::Paused));
+    }
+
+    #[test]
+    fn esc_closes_and_resumes() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(state(&app), (HackMode::Closed, &Simulation::Running));
+    }
+
+    #[test]
+    fn esc_when_closed_keeps_running() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(state(&app), (HackMode::Closed, &Simulation::Running));
+    }
+
+    #[test]
+    fn holding_tab_does_not_flicker() {
+        let mut app = app();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Tab);
+        for _ in 0..3 {
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .clear();
+        }
+        assert_eq!(state(&app), (HackMode::Open, &Simulation::Paused));
+    }
+
+    #[test]
+    fn external_pause_is_not_overwritten() {
+        let mut app = app();
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        app.update();
+        assert_eq!(state(&app), (HackMode::Closed, &Simulation::Paused));
+    }
 }
