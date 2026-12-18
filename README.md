@@ -20,6 +20,8 @@ Las pruebas automáticas no necesitan ventana. Para comprobar la entrada y el re
 - Una ventana de 960 × 540 muestra una caja sobre una plataforma y puntos de luz que ascienden.
 - Pulsá **Tab**. Las luces se detienen y la lectura muestra `WOOD_BOX_001`, `Madera` y `Dureza: 25`.
 - Pulsá **Tab** otra vez. Las luces siguen desde su posición anterior. Cerrá la ventana para salir.
+- Un rectángulo naranja es el jugador. Caminá con **A / D** o las flechas y saltá con **Espacio**, **W** o la flecha arriba. Podés subir al pedestal y a la caja.
+- Saltá y pulsá **Tab** en el aire: el jugador queda quieto. Pulsá **Tab** otra vez y el salto continúa. Una tecla de salto pulsada durante la pausa no se arrastra al reanudar.
 
 ## Dónde trabajar
 
