@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.4.0] - 2026-12-18
+
+El panel de luz entra al mundo de S0, con el contrato que desbloquea el trabajo del frente de código, y se suma la guía de estilo de arte.
+
 ### Agregado
 - Contrato del panel de luz en `codex_core`: `LIGHT_BUTTON_ID` (`"light-btn"`), el mensaje `ControlPressed { id }` que emite el frente de código (S3), el componente `LightPanelState` (`Off`/`On`) y el marcador `Inspected`, que indica qué objeto muestra el panel del Hacker Mode. Todavía nada los usa: el panel llega en el PR siguiente.
 - I-06 (apps del Hacker Mode como poderes, con las mejoras como actualizaciones), I-07 (elegir personaje jugable) e I-08 (hackear el juego para cambiar de personaje) en ideas, y la regla en `CLAUDE.md` de anotar ahí las ideas de mecánica que surjan.
