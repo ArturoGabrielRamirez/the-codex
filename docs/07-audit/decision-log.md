@@ -917,3 +917,112 @@
 - Motivo: [medición de S1](../06-production/s1-simulation-plan.md#mediciones): con las reglas completas, 320×180 usa ~4 % del presupuesto de un paso y el juego pasa de 850 FPS; divide exacto las pantallas 16:9 comunes.
 - Reversible: es provisoria hasta repetir la medición en el equipo de Horacio y en uno modesto; cambiarla es solo `CODEX_GRID`/constantes, no reglas.
 - Documentos actualizados: [plan de S1](../06-production/s1-simulation-plan.md), [preguntas abiertas](open-questions.md).
+
+<a id="d-137"></a>
+
+## D-137 — El Scanner elige por cercanía y se dibuja con contorno
+- Fecha: 2026-12-18
+- Responde: la selección de objeto que quedó fuera de S0 ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
+- Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente (**sustituido por [D-142](decision-log.md#d-142):** ahora `↑`/`↓`, y las flechas laterales mueven el cursor del texto), con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí". **Esa parte fue sustituida por [D-141](decision-log.md#d-141):** `Tab` abre aunque no haya objeto.
+- Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-20](ideas.md)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
+- Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md)) y deja el método de selección intercambiable sin rehacer el contorno.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [plan](../superpowers/plans/2026-12-18-scanner-selection.md), [hacker-mode](../03-systems/hacker-mode.md).
+
+<a id="d-138"></a>
+
+## D-138 — Editor de `button` con `codex_html`, `ControlHandled` y Energy provisional
+- Fecha: 2026-12-18
+- Responde: la segunda pieza de S3, "crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo" ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
+- Decisión: en el panel del Hacker Mode el jugador escribe una línea de HTML y la aplica con `Ctrl+Enter`. La valida `codex_html`, un crate nuevo sin Bevy montado sobre `html5ever`: sintaxis real ([D-009](decision-log.md)), con solo la etiqueta `button` y los atributos `id`, `class`, `type` y `data-*` habilitados; lo válido pero no habilitado da `Unsupported` y el HTML roto da `SyntaxError`. El orden al aplicar es **validar, cobrar, crear**: los errores, `Denied` y la línea vacía no cobran y dejan intacto el botón anterior. Hay un solo botón del jugador por sala y aparece delante del jugador, a 48 px, apoyado en el piso. `Ctrl+Enter` actúa sobre la sala y no sobre el objeto seleccionado: crea o reemplaza *el* botón aunque el panel esté abierto sobre otro objeto, a diferencia de la [spec de controles](../06-production/vertical-slice-spec.md#controles), donde `Enter` abre el editor sobre lo seleccionado; eso se retoma cuando haya más de un tipo de objeto editable. Reemplazar el botón es gratis siempre. Energy **provisional**, privada de `codex_hack`: base 10, crear cuesta 1, sin recarga. Con el modo cerrado, `E` a 80 px o menos pulsa el botón y emite `ControlPressed { id }`; el mundo responde con el mensaje nuevo `ControlHandled { id }` de `codex_core` si alguien escucha ese `id` (el panel de luz, para `light-btn`). Sin respuesta en dos fotogramas el resultado es `NoEffect`: el botón parpadea en el color de fallo y la pista muestra `<id>: NoEffect`. Valores provisionales: `PRESS_RADIUS` 80 px, distancia de aparición 48 px, parpadeo 0,25 s, aviso 2 s.
+- Alternativas descartadas: tokenizador a mano o el parser dentro de `codex_hack` (sin sintaxis real o sin poder probarlo ni reutilizarlo para el `div`); deducir `NoEffect` comparando con una lista de `id` conocidos (se desactualiza con cada listener nuevo); crear el botón junto al objeto seleccionado o en un lugar fijo de la sala (la regla "lo que se crea depende de dónde se crea" queda como [I-21](ideas.md)); cobrar también al corregir (distinguir una corrección de otra creación pide datos que esta pieza no necesita; se revisa con la Energy real).
+- Motivo: cerrar el recorrido de S3 de punta a punta (botón con `id` equivocado da `NoEffect`, corregirlo enciende la luz) con el contrato mínimo y sin que el código de `codex_hack` conozca a quién escucha cada `id`. Decisiones de Horacio.
+- Documentos: [diseño del editor](../superpowers/specs/2026-12-18-button-editor-design.md), [plan](../superpowers/plans/2026-12-18-button-editor.md), [especificación de la slice](../06-production/vertical-slice-spec.md#controles), [ideas](ideas.md) (I-21).
+- Nota: la regla de un único botón con reemplazo gratis fue sustituida por [D-139](decision-log.md#d-139).
+
+<a id="d-139"></a>
+
+## D-139 — Los elementos creados se acumulan; el `div` sin material no tiene cuerpo
+- Fecha: 2026-12-18
+- Responde: la tercera pieza de S3 (`div` con y sin material) y el pedido de Horacio de crear sin tope, no reemplazar
+- Decisión: **modifica [D-138](decision-log.md#d-138)**. Cada `Ctrl+Enter` válido crea un elemento **nuevo**; nada se reemplaza ni se borra y lo creado queda donde se creó hasta que algo lo recoja, lo rompa o le pase algo (todavía no existe). Un `id` equivocado cuesta 1 de Energy como toda creación de botón; corregirlo es crear otro. Entra el **`div` sin material**: estructura sin cuerpo, se ve y se escanea, el jugador lo atraviesa, no cuesta Energy ([editor-grammar](../05-technical/editor-grammar.md#construir-con-materiales)). Todo elemento creado se apoya en lo primero que tenga debajo, sea un sólido o **otro elemento creado**, así los `div` se apilan aunque no sean sólidos. `E` pulsa un solo botón dentro de 80 px: el más cercano en horizontal y, con igual distancia, el más reciente (así corregir un `id` tras varios errores pulsa el último escrito). Sin tope por ahora; la pregunta queda en [Q-123](open-questions.md#q-123).
+- Alternativas descartadas: un tipo por etiqueta (duplica apilado y colocación); dejar el `div` para después (repite las reglas de apilado); mantener un solo botón con reemplazo gratis (D-138, no deja construir).
+- Motivo: la creación debe sentirse como construir y equivocarse debe costar algo. Decisión de Horacio.
+- Documentos: [diseño](../superpowers/specs/2026-12-18-multi-element-design.md), [plan](../superpowers/plans/2026-12-18-multi-element.md).
+
+<a id="d-140"></a>
+
+## D-140 — El panel del Hacker Mode muestra el HTML de cada objeto; la línea se libera al crear
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio sobre el prototipo de S3 (el panel no decía qué elemento HTML forma cada objeto; la línea y el resultado quedaban de la creación anterior)
+- Decisión: el panel suma la fila `html:` con el elemento que forma el objeto marcado, tal como se escribiría. Es opcional (componente `HtmlSource` en `codex_core`): sin él la fila no aparece. Lo que crea el editor muestra lo escrito, normalizado; la caja de madera es `<div id="WOOD_BOX_001" data-material="wood"></div>` y el panel de luz muestra `<div id="light-panel">???</div>` hasta que el jugador **crea** el botón que escucha (un botón con `id` `light-btn`); entonces se completa a `<div id="light-panel"><button id="light-btn"></button></div>` y queda así (componente `HtmlReveal`). El jugador descubre primero y después conoce la estructura completa de un panel de luz, por si luego quiere armar uno desde cero. El panel suma además la fila `escucha: id "light-btn"` (componente `Listens`), que da el `id` que espera sin decir que es un `button` ni cómo se arma: así se cumple la revelación al inspeccionar de [D-008](decision-log.md) para el `id`, y la estructura se descubre al crear. Una creación válida deja la línea libre; un error, `Denied` o `Unsupported` la conservan. Al cerrar el panel se olvidan el último resultado y su mensaje. `resultado:` suma el costo: `Applied (-1 energy)` o `Applied (sin costo)`; `energy:` sigue mostrando la reserva. El `div` sin material se dibuja como un borde menta brillante y translúcido con el cuerpo casi invisible.
+- Alternativas descartadas: pista parcial del `id` como `light-b??` (frustra al probador sin NAVI); derivar la etiqueta del material (no sirve para un panel); dejar la fila solo para lo creado (la caja y el panel son parte de lo que se aprende a leer); `section` para el panel (introduce una etiqueta que el jugador no aprende todavía).
+- Motivo: conocer el código que forma lo que se ve es el objetivo pedagógico ([D-004](decision-log.md)); y la línea del último elemento estorbaba al inspeccionar otra cosa. Más adelante la fila `escucha:` puede ceder su lugar a pistas del mundo (NAVI, inscripciones; [roadmap](../06-production/prototype-roadmap.md)). Las etiquetas de la caja y del panel son llamadas de diseño provisionales: Arturo las revisa porque se asignan en `codex_world`.
+- Documentos: [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-141"></a>
+
+## D-141 — El Hacker Mode se abre también sin objeto que inspeccionar
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio. Con el editor de HTML ([D-138](decision-log.md#d-138), [D-139](decision-log.md#d-139)) hace falta poder escribir en lugares vacíos del mundo; si `Tab` no abre sin objeto cerca, ahí no se puede crear nada.
+- Decisión: **sustituye la regla de `Tab` sin objeto de [D-137](decision-log.md#d-137)** (que no abría y mostraba "nada que inspeccionar aquí"). `Tab` abre siempre, pausa el mundo como siempre ([D-007](decision-log.md)) y `Esc` cierra. Sin objeto marcado, el panel muestra `id:`, `material:` y `dureza:` con `-`, esconde las filas `escucha:` y `html:`, y deja escribir y aplicar con `Ctrl+Enter`; los elementos se crean igual delante del jugador. La pista de pantalla dice `nada que inspeccionar aquí    [TAB] Escribir`. `←`/`→` no hacen nada sin objetos. El Scanner no cambia: sigue marcando el más cercano dentro de `SCAN_RADIUS`.
+- Alternativas descartadas: abrir solo en zonas permitidas o con un objeto cerca (impide construir en el vacío, que es lo que se pidió); una tecla distinta para escribir (dos modos para lo mismo).
+- Motivo: el Hacker Mode es también el editor; inspeccionar y escribir comparten panel. Decisión de Horacio.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
+
+<a id="d-142"></a>
+
+## D-142 — Las flechas ←/→ mueven el cursor de la línea; el objeto se cambia con ↑/↓
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio. Con el panel abierto `←`/`→` cambiaban de objeto ([D-137](decision-log.md#d-137)) y no dejaban corregir un solo carácter de la línea.
+- Decisión: **modifica [D-137](decision-log.md#d-137)**. En la línea de entrada `←`/`→` mueven el cursor, `Inicio`/`Fin` van a los extremos, `Supr` y `Retroceso` borran en el cursor y los caracteres se insertan en él (respetando el tope de 80). El cursor se dibuja `|` en el medio y `_` al final; vuelve al final al abrir el panel y al liberarse la línea por una creación. **PROPUESTA provisional:** el objeto marcado se cambia con `↓` (siguiente) y `↑` (anterior), con vuelta al llegar al final. Las teclas de cambio de objeto son una llamada mía, sujeta a que Horacio la confirme.
+- Alternativas descartadas: cambiar de objeto con `Tab`/`Mayús+Tab` (`Tab` ya abre y cierra el modo); `Ctrl+←/→` (menos descubrible); mantener ←/→ para objetos y mover el cursor con el mouse (no hay mouse en el prototipo).
+- Motivo: escribir código exige corregir un carácter sin borrar lo que sigue. Decisión de Horacio; las teclas ↑/↓ quedan por confirmar.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-143"></a>
+
+## D-143 — Las etiquetas sin cerrar y la sintaxis autocerrada se rechazan con pista
+- Fecha: 2026-12-18
+- Responde: [Q-122](open-questions.md#q-122).
+- Decisión: el editor de HTML **rechaza** una etiqueta sin cerrar (`<button>`) como `SyntaxError`, y también la forma autocerrada (`<button />`, `<div />`), que no es HTML válido para esas etiquetas. La pista actual se conserva: los botones se cierran con `</button>`, no con `/>`. No hay reparo automático.
+- Alternativas descartadas: autocerrar como un navegador (oculta el concepto de etiqueta de cierre); aceptar `<button />` (se aparta de [D-009](decision-log.md)).
+- Motivo: fidelidad al HTML real y la pista ya enseña la regla. Decisión de Horacio.
+- Documentos: [D-138](decision-log.md#d-138), [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-144"></a>
+
+## D-144 — `↓`/`↑` quedan firmes como teclas para cambiar de objeto
+- Fecha: 2026-12-18
+- Responde: las teclas provisionales de [D-142](decision-log.md#d-142).
+- Decisión: **confirma D-142**. En el Hacker Mode abierto, `↓` marca el objeto siguiente y `↑` el anterior, con vuelta al llegar al final. Ya no son provisionales; la ayuda del panel las muestra como `[↑/↓] Objeto`.
+- Motivo: Horacio las probó jugando y funcionan. Decisión de Horacio.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
+
+<a id="d-145"></a>
+
+## D-145 — Sin tope de elementos creados, por ahora
+- Fecha: 2026-12-18
+- Responde: [Q-123](open-questions.md#q-123).
+- Decisión: el prototipo **no limita** cuántos elementos se crean por sala o por jugador; el límite real es la Energy (los botones cuestan 1, los `div` sin material son gratis, [D-139](decision-log.md#d-139)). Se revisa si aparece un problema de rendimiento o de apilado, o al decidir [Q-124](open-questions.md#q-124) (borrar lo creado) y contra [R-53](game-breaking-risks.md#r-53).
+- Motivo: se quieren elementos "infinitos" mientras haya recursos ([D-139](decision-log.md#d-139)). Decisión de Horacio.
+- Documentos: [open-questions](open-questions.md#q-123), [prototype-roadmap](../06-production/prototype-roadmap.md).
+
+<a id="d-146"></a>
+
+## D-146 — Lo recién creado queda seleccionado con el panel abierto
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio. La lista del Scanner se calcula al abrir ([D-137](decision-log.md#d-137)), así que un elemento creado con `Ctrl+Enter` no se podía marcar con `↓`/`↑` hasta cerrar y reabrir.
+- Decisión: **modifica D-137**. Al crear un elemento con el panel abierto, ese elemento pasa a ser el seleccionado (el panel y el contorno lo muestran) y entra primero en la lista de objetos; `↓` lleva al siguiente (el que estaba marcado antes) y `↑` vuelve a él. Un objeto que aparezca por otra vía con el panel abierto no roba la selección.
+- Motivo: se escribe, se crea y se quiere ver el resultado enseguida. Decisión de Horacio.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-147"></a>
+
+## D-147 — Un `div` con `data-material` derrama agua o arena y se disuelve
+- Fecha: 2026-12-18
+- Responde: la propuesta de Horacio de que los `div` tomen los materiales nuevos de la simulación ([I-23](ideas.md)).
+- Decisión: `<div data-material="water">` y `<div data-material="sand">` **derraman** su material en vez de crear un objeto. Al aplicar, las celdas **libres** de una caja de 48×48 px delante del jugador (16×16 celdas de la grilla de 320×180) se llenan del material, y el `div` desaparece: no queda ningún elemento en el mundo. Desde ahí manda la simulación: el agua cae y se esparce, la arena cae y se apila ([D-004](decision-log.md)). El costo es de **3 de Energy**, provisional ([Q-126](open-questions.md#q-126)). Cualquier otro valor de `data-material` (`wood`, `stone`, una errata) es `Unsupported` con el mensaje "por ahora water o sand", sin cobrar y sin crear nada; `wood` y `stone` esperan la definición de `Material` de Arturo. `data-material` en un botón se ignora, como cualquier `data-*`.
+- Alternativas descartadas: un bloque fijo de agua o arena (rompe D-004: sería un objeto rígido que finge ser material, y no se podría nadar ni apilar); que el `div` quede como emisor (acumula elementos, Q-124); derramar sobre celdas ocupadas (pisa paredes y objetos).
+- Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
+- Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
+

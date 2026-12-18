@@ -1,12 +1,49 @@
+use std::borrow::Cow;
+
 use bevy::prelude::*;
 
 /// La identidad de diseño no depende del Entity que asigne Bevy al crear la sala.
 #[derive(Component)]
 pub struct Inspectable {
-    pub id: &'static str,
+    pub id: Cow<'static, str>,
     pub material: &'static str,
     pub hardness: u8,
 }
+
+/// El elemento HTML que forma el objeto, tal como se escribiría. El panel del Hacker Mode lo
+/// muestra en la fila `html:`. Es opcional: sin él la fila no aparece. Todo objeto del mundo es
+/// un elemento (D-010); este texto es lo que el jugador aprende a leer y a escribir.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct HtmlSource(pub Cow<'static, str>);
+
+/// El `id` del botón que el objeto espera que el jugador cree (su listener, D-008). El panel del
+/// Hacker Mode lo muestra en la fila `escucha:`. Es opcional: sin él la fila no aparece.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct Listens(pub Cow<'static, str>);
+
+/// El `HtmlSource` de un objeto se completa cuando el jugador crea un botón con ese `id`: hasta
+/// entonces muestra lo que tenga (por ejemplo `???`). Al cumplirse, el texto pasa a `then` y este
+/// componente se quita: lo descubierto queda descubierto.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct HtmlReveal {
+    pub when_button_id: &'static str,
+    pub then: Cow<'static, str>,
+}
+
+/// Marca al personaje controlado por el teclado.
+#[derive(Component)]
+pub struct Player;
+
+/// Caja de colisión, centrada en el `Transform` de la entidad.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct Collider {
+    /// Mitad del ancho y del alto.
+    pub half: Vec2,
+}
+
+/// Marca a las entidades con `Collider` que el jugador no puede atravesar.
+#[derive(Component)]
+pub struct Solid;
 
 /// Marca al `Inspectable` que muestra el panel del Hacker Mode.
 ///
@@ -30,6 +67,35 @@ pub const LIGHT_BUTTON_ID: &str = "light-btn";
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
 pub struct ControlPressed {
     pub id: String,
+}
+
+/// El mundo reaccionó a un `ControlPressed`: había algo que respondiera a ese id.
+///
+/// Lo emite el sistema que maneja el control; el frente de código lo usa para dar feedback.
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub struct ControlHandled {
+    pub id: String,
+}
+
+/// Material de la simulación que el jugador puede derramar escribiendo un `div` con
+/// `data-material` (I-23). Es el nombre del material, no una celda: `codex_world` lo traduce.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PourMaterial {
+    Water,
+    Sand,
+}
+
+/// El jugador pidió derramar un material en una zona del mundo: la grilla de simulación se
+/// llena con él en las celdas libres de esa zona y, desde ahí, el material se comporta como
+/// cualquier otro (D-004: solo la simulación mueve el material).
+///
+/// Lo emite el frente de código (S3); el mundo lo atiende. `center` y `size` están en píxeles
+/// de mundo, como el `Transform` y el `Collider` de un objeto.
+#[derive(Message, Clone, Copy, Debug, PartialEq)]
+pub struct SpawnMaterial {
+    pub center: Vec2,
+    pub size: Vec2,
+    pub material: PourMaterial,
 }
 
 /// Estado del panel de luz. Una vez `On`, no vuelve a `Off`.

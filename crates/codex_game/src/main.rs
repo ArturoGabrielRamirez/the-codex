@@ -197,20 +197,53 @@ mod tests {
     }
 
     #[test]
+    fn world_objects_show_the_html_that_forms_them() {
+        let mut app = scene();
+        let world = app.world_mut();
+        let html_of = |world: &mut World, id: &str| -> String {
+            world
+                .query::<(&Inspectable, &codex_core::HtmlSource)>()
+                .iter(world)
+                .find(|(inspectable, _)| inspectable.id == id)
+                .map(|(_, html)| html.0.to_string())
+                .unwrap_or_else(|| panic!("{id} sin HtmlSource"))
+        };
+        assert_eq!(
+            html_of(world, "WOOD_BOX_001"),
+            r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#
+        );
+        // El panel dice qué `id` espera, pero esconde su estructura hasta que se crea (D-140).
+        let listens = world
+            .query::<(&Inspectable, &codex_core::Listens)>()
+            .iter(world)
+            .find(|(inspectable, _)| inspectable.id == "light-panel")
+            .map(|(_, listens)| listens.0.to_string());
+        assert_eq!(listens.as_deref(), Some(codex_core::LIGHT_BUTTON_ID));
+        assert_eq!(
+            html_of(world, "light-panel"),
+            r#"<div id="light-panel">???</div>"#
+        );
+    }
+
+    #[test]
     fn inspection_reads_the_live_object() {
         let mut app = scene();
-        assert!(readout(app.world_mut()).contains("WOOD_BOX_001"));
+        // El jugador nace junto al panel de luz: el Scanner lo marca al final del primer fotograma.
+        app.update();
+        assert!(readout(app.world_mut()).contains("light-panel"));
         press_tab(&mut app);
         let world = app.world_mut();
         let mut object = world
             .query_filtered::<&mut Inspectable, With<Inspected>>()
             .single_mut(world)
             .unwrap();
-        assert_eq!(object.id, "WOOD_BOX_001");
+        assert_eq!(&*object.id, "light-panel");
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());
-        assert!(text.contains("Madera") && text.contains("40") && !text.contains("25"));
+        // La fila `energy: 10` del panel también lleva un 10: no cuenta como dureza vieja.
+        let text = text.replace("energy: 10", "");
+        assert!(text.contains("Circuito") && text.contains("40") && !text.contains("10"));
     }
 
     #[test]
@@ -231,6 +264,273 @@ mod tests {
         press_esc(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
         assert_ne!(positions(app.world_mut()), before);
+    }
+
+    /// Recorrido completo del editor: escribir el botón, aplicarlo, pulsarlo y ver la sala.
+    ///
+    /// `InputLine`, `Energy` y `LastResult` son privados de `codex_hack`: la línea se escribe
+    /// como la escribe el jugador (mensajes `KeyboardInput`) y el resultado y la Energy se leen
+    /// en las filas `resultado:` y `energy:` del panel.
+    mod editor {
+        use super::*;
+        use bevy::input::{
+            ButtonState,
+            keyboard::{Key, KeyboardInput},
+        };
+        use codex_core::LightPanelState;
+
+        const RIGHT_ID: &str = "<button id=\"light-btn\">Luz</button>";
+        const WRONG_ID: &str = "<button id=\"lightbtn\">Luz</button>";
+
+        /// Pulsa todas las teclas juntas durante un fotograma y las suelta.
+        fn chord(app: &mut App, keys: &[KeyCode]) {
+            {
+                let mut input = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+                for key in keys {
+                    input.press(*key);
+                }
+            }
+            app.update();
+            let mut input = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            for key in keys {
+                input.reset(*key);
+            }
+        }
+
+        /// Escribe `text` en la línea del panel, carácter por carácter.
+        fn type_text(app: &mut App, text: &str) {
+            for ch in text.chars() {
+                let s = ch.to_string();
+                app.world_mut().write_message(KeyboardInput {
+                    key_code: KeyCode::KeyA,
+                    logical_key: Key::Character(s.as_str().into()),
+                    state: ButtonState::Pressed,
+                    text: Some(s.as_str().into()),
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            }
+            app.update();
+        }
+
+        /// Abre el Hacker Mode, escribe la línea, la aplica con `Ctrl+Enter` y cierra con `Esc`.
+        /// Devuelve el texto de la interfaz con el panel todavía abierto.
+        fn write_and_apply(app: &mut App, line: &str) -> String {
+            press_tab(app);
+            // La línea anterior se conserva al reabrir: se borra para escribir la nueva.
+            for _ in 0..80 {
+                app.world_mut().write_message(KeyboardInput {
+                    key_code: KeyCode::Backspace,
+                    logical_key: Key::Backspace,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            }
+            type_text(app, line);
+            chord(app, &[KeyCode::ControlLeft, KeyCode::Enter]);
+            app.update();
+            let shown = readout(app.world_mut());
+            press_esc(app);
+            shown
+        }
+
+        /// Pulsa `E` y deja pasar los fotogramas hasta que la pulsación se resuelve.
+        fn press_e(app: &mut App) {
+            chord(app, &[KeyCode::KeyE]);
+            for _ in 0..4 {
+                app.update();
+            }
+        }
+
+        fn light(app: &mut App) -> LightPanelState {
+            let world = app.world_mut();
+            *world.query::<&LightPanelState>().single(world).unwrap()
+        }
+
+        /// Botones que creó el jugador: los únicos `Inspectable` con material `Interfaz`.
+        fn created_count(app: &mut App) -> usize {
+            let world = app.world_mut();
+            world
+                .query::<&Inspectable>()
+                .iter(world)
+                .filter(|i| i.material == "Interfaz")
+                .count()
+        }
+
+        /// Velos oscuros en la sala: los sprites del tamaño de la ventana con el color del velo
+        /// (la vista de la simulación y la neblina miden lo mismo, pero no tienen ese color).
+        fn veils(app: &mut App) -> usize {
+            let world = app.world_mut();
+            world
+                .query::<&Sprite>()
+                .iter(world)
+                .filter(|s| {
+                    s.custom_size == Some(Vec2::new(960., 540.))
+                        && s.color == Color::srgba(0.01, 0.02, 0.05, 0.82)
+                })
+                .count()
+        }
+
+        #[test]
+        fn the_wrong_id_gives_no_effect_and_the_light_stays_off() {
+            let mut app = scene();
+            app.update();
+            assert_eq!(veils(&mut app), 1);
+            let shown = write_and_apply(&mut app, WRONG_ID);
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+            assert_eq!(veils(&mut app), 1);
+            let text = readout(app.world_mut());
+            assert!(text.contains("resultado: NoEffect"), "{text}");
+            assert!(text.contains("lightbtn: NoEffect"), "{text}");
+        }
+
+        #[test]
+        fn correcting_the_id_costs_one_and_the_old_button_stays() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, WRONG_ID);
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+
+            let shown = write_and_apply(&mut app, RIGHT_ID);
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+            assert_eq!(veils(&mut app), 0);
+            let text = readout(app.world_mut());
+            assert!(text.contains("energy: 8"), "{text}");
+            assert!(!text.contains("NoEffect"), "{text}");
+            // El botón equivocado sigue en el mundo.
+            assert_eq!(created_count(&mut app), 2);
+        }
+
+        #[test]
+        fn two_wrong_ids_and_then_the_right_one_still_lights_the_room() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, WRONG_ID);
+            write_and_apply(&mut app, "<button id=\"lightbutton\">Luz</button>");
+            let shown = write_and_apply(&mut app, RIGHT_ID);
+            assert!(shown.contains("energy: 7"), "{shown}");
+            // Los tres botones quedan apilados en el mismo lugar; `E` pulsa el último escrito.
+            assert_eq!(created_count(&mut app), 3);
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+        }
+
+        #[test]
+        fn the_light_panel_completes_its_html_when_its_button_is_created() {
+            let mut app = scene();
+            app.update();
+            let html = |app: &mut App| -> String {
+                let world = app.world_mut();
+                world
+                    .query::<(&Inspectable, &codex_core::HtmlSource)>()
+                    .iter(world)
+                    .find(|(i, _)| i.id == "light-panel")
+                    .map(|(_, h)| h.0.to_string())
+                    .unwrap()
+            };
+            write_and_apply(&mut app, WRONG_ID);
+            assert_eq!(html(&mut app), r#"<div id="light-panel">???</div>"#);
+            write_and_apply(&mut app, RIGHT_ID);
+            app.update();
+            assert_eq!(
+                html(&mut app),
+                r#"<div id="light-panel"><button id="light-btn"></button></div>"#
+            );
+        }
+
+        #[test]
+        fn a_div_costs_nothing_and_does_not_block_the_player() {
+            let mut app = scene();
+            app.update();
+            let shown = write_and_apply(&mut app, "<div></div>");
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("energy: 10"), "{shown}");
+            // Un `div` sin material no es un botón ni lleva colisión: el jugador no se frena.
+            let world = app.world_mut();
+            let blocking = world
+                .query::<(&Inspectable, &codex_core::Solid)>()
+                .iter(world)
+                .filter(|(i, _)| i.material == "Estructura")
+                .count();
+            assert_eq!(blocking, 0);
+            // `E` junto al `div` no enciende nada.
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+        }
+
+        /// Celdas de `cell` que hay en la grilla de la simulación.
+        fn cells_of(app: &App, cell: codex_sim::Cell) -> usize {
+            app.world()
+                .resource::<SimGrid>()
+                .0
+                .cells()
+                .iter()
+                .filter(|c| **c == cell)
+                .count()
+        }
+
+        #[test]
+        fn a_div_of_water_pours_into_the_simulation_and_then_spreads() {
+            let mut app = scene();
+            app.update();
+            let before = cells_of(&app, codex_sim::Cell::Water);
+            let shown = write_and_apply(&mut app, "<div data-material=\"water\"></div>");
+            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
+            assert!(shown.contains("energy: 7"), "{shown}");
+            // Se derramó una caja de 48 px (16 × 16 celdas de la grilla de 320 × 180) menos lo
+            // que ya ocupaba un sólido: el panel de luz está justo ahí.
+            let poured = cells_of(&app, codex_sim::Cell::Water) - before;
+            assert!((100..=16 * 16).contains(&poured), "{poured}");
+            // No queda ningún elemento `div` en el mundo: el material es lo que hay.
+            assert_eq!(created_count(&mut app), 0);
+            // Con el mundo en marcha el agua se mueve, y no se crea ni se pierde.
+            let poured = cells_of(&app, codex_sim::Cell::Water);
+            let snapshot = app.world().resource::<SimGrid>().0.cells().to_vec();
+            press_esc(&mut app);
+            for _ in 0..40 {
+                app.update();
+            }
+            assert_eq!(cells_of(&app, codex_sim::Cell::Water), poured);
+            assert_ne!(
+                app.world().resource::<SimGrid>().0.cells(),
+                snapshot.as_slice()
+            );
+        }
+
+        #[test]
+        fn a_div_of_sand_costs_the_same_and_an_unknown_material_costs_nothing() {
+            let mut app = scene();
+            app.update();
+            let before = cells_of(&app, codex_sim::Cell::Sand);
+            let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
+            assert!(shown.contains("energy: 7"), "{shown}");
+            let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
+            assert!((100..=16 * 16).contains(&poured), "{poured}");
+            let shown = write_and_apply(&mut app, "<div data-material=\"lava\"></div>");
+            assert!(shown.contains("resultado: Unsupported"), "{shown}");
+            assert!(shown.contains("energy: 7"), "{shown}");
+        }
+
+        #[test]
+        fn the_right_id_first_try_lights_the_room() {
+            let mut app = scene();
+            app.update();
+            assert_eq!(light(&mut app), LightPanelState::Off);
+            let shown = write_and_apply(&mut app, RIGHT_ID);
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("energy: 9"), "{shown}");
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+            assert_eq!(veils(&mut app), 0);
+            assert!(readout(app.world_mut()).contains("energy: 9"));
+        }
     }
 
     mod player {

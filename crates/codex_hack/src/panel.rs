@@ -1,14 +1,16 @@
 //! Interfaz del Hacker Mode: una pista con el modo cerrado y un panel con el modo abierto.
 
 use crate::HackMode;
+use crate::button::Notice;
+use crate::editor::{CodeResult, Energy, LastCost, LastMessage, LastResult, shown_id};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::{Inspectable, Inspected};
+use codex_core::{HtmlSource, Inspectable, Inspected, Listens};
 
 /// Máximo de caracteres de la línea de entrada.
-const MAX_LINE: usize = 40;
+const MAX_LINE: usize = 80;
 
 /// JetBrains Mono Regular (SIL OFL 1.1, licencia en `assets/fonts/OFL.txt`).
 const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
@@ -17,10 +19,27 @@ const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.
 const VALUE: Color = Color::srgb_u8(150, 255, 210);
 /// Etiquetas y ayudas, más apagadas que los valores.
 const LABEL: Color = Color::srgb_u8(70, 140, 110);
-const BORDER: Color = Color::srgb_u8(60, 200, 140);
+pub(crate) const BORDER: Color = Color::srgb_u8(60, 200, 140);
 /// Texto oscuro sobre la barra de título.
 const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
 const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
+/// Sección de datos del elemento: fondo verde apagado y borde del mismo verde.
+const DATA_BG: Color = Color::srgb_u8(8, 26, 20);
+const DATA_BORDER: Color = Color::srgb_u8(40, 110, 80);
+/// Sección de código: azul, para distinguir lo que se escribe de lo que se lee.
+const CODE_BG: Color = Color::srgb_u8(6, 14, 26);
+const CODE_BORDER: Color = Color::srgb_u8(70, 140, 230);
+const CODE_TAG: Color = Color::srgb_u8(120, 175, 255);
+/// Texto que escribe el jugador: el más claro de todo el panel.
+const INPUT: Color = Color::srgb_u8(235, 255, 245);
+/// Mensaje de error del parser.
+const ERROR: Color = Color::srgb_u8(255, 130, 120);
+/// Energy: ámbar, el único color cálido del panel.
+const ENERGY_BG: Color = Color::srgb_u8(26, 18, 6);
+const ENERGY_BORDER: Color = Color::srgb_u8(200, 140, 40);
+const ENERGY: Color = Color::srgb_u8(255, 200, 90);
+/// Espacio entre secciones del panel.
+const SECTION_GAP: f32 = 14.;
 
 /// Fuente de toda la interfaz del Hacker Mode.
 #[derive(Resource)]
@@ -38,6 +57,22 @@ pub(crate) struct Panel;
 #[derive(Component)]
 pub(crate) struct Hint;
 
+/// Sección con los datos del elemento (id, material, dureza, escucha, html).
+#[derive(Component)]
+pub(crate) struct DataSection;
+
+/// Sección con la línea de código, el resultado y el error.
+#[derive(Component)]
+pub(crate) struct CodeSection;
+
+/// Sección con la Energy.
+#[derive(Component)]
+pub(crate) struct EnergySection;
+
+/// Fila de ayudas de teclas, al pie del panel.
+#[derive(Component)]
+pub(crate) struct HelpRow;
+
 /// Cada dato del objeto que muestra el panel.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Field {
@@ -54,9 +89,42 @@ pub(crate) struct RowLabel;
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub(crate) struct InputLine(pub String);
 
+/// Posición del cursor en la línea, en caracteres **contados desde el final**: 0 es al final.
+/// Así una línea que se reemplaza desde afuera (se libera al crear) deja el cursor al final.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct Caret(pub usize);
+
 /// Texto de la fila `> línea_` del panel.
 #[derive(Component)]
 pub(crate) struct InputText;
+
+/// Texto de la fila `resultado: ...` (último resultado de aplicar o pulsar).
+#[derive(Component)]
+pub(crate) struct ResultText;
+
+/// Texto con el motivo del último error, en español, debajo de `resultado:`.
+#[derive(Component)]
+pub(crate) struct ErrorText;
+
+/// La fila `escucha:` completa; se oculta si el objeto no tiene `Listens`.
+#[derive(Component)]
+pub(crate) struct ListensRow;
+
+/// El valor de la fila `escucha:`: `id "light-btn"`.
+#[derive(Component)]
+pub(crate) struct ListensText;
+
+/// La fila `html:` completa (etiqueta y valor); se oculta si el objeto no tiene `HtmlSource`.
+#[derive(Component)]
+pub(crate) struct HtmlRow;
+
+/// El valor de la fila `html:`: el elemento tal como se escribiría.
+#[derive(Component)]
+pub(crate) struct HtmlText;
+
+/// Texto de la fila `energy: n`.
+#[derive(Component)]
+pub(crate) struct EnergyText;
 
 pub(crate) struct PanelPlugin;
 
@@ -64,6 +132,7 @@ impl Plugin for PanelPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<KeyboardInput>()
             .init_resource::<InputLine>()
+            .init_resource::<Caret>()
             .init_resource::<Assets<Font>>()
             .add_systems(Startup, (load_font, spawn_ui).chain())
             .add_systems(PreUpdate, capture_input.after(crate::update_mode))
@@ -72,7 +141,13 @@ impl Plugin for PanelPlugin {
                 (
                     show_for_mode.run_if(resource_changed::<HackMode>),
                     fill_ui,
-                    show_line.run_if(resource_changed::<InputLine>),
+                    show_line.run_if(resource_changed::<InputLine>.or(resource_changed::<Caret>)),
+                    show_result
+                        .run_if(resource_changed::<LastResult>.or(resource_changed::<LastCost>)),
+                    show_listens,
+                    show_html,
+                    show_error.run_if(resource_changed::<LastMessage>),
+                    show_energy.run_if(resource_changed::<Energy>),
                 ),
             );
     }
@@ -122,7 +197,7 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                 Panel,
                 Node {
                     display: Display::None,
-                    width: Val::Px(280.),
+                    width: Val::Px(520.),
                     flex_direction: FlexDirection::Column,
                     border: UiRect::all(Val::Px(1.)),
                     ..default()
@@ -147,80 +222,289 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                     .spawn(Node {
                         flex_direction: FlexDirection::Column,
                         padding: UiRect::all(Val::Px(12.)),
-                        row_gap: Val::Px(4.),
+                        row_gap: Val::Px(SECTION_GAP),
                         ..default()
                     })
                     .with_children(|body| {
-                        for (field, name) in [
-                            (Field::Id, "id:"),
-                            (Field::Material, "material:"),
-                            (Field::Hardness, "dureza:"),
-                        ] {
-                            body.spawn(Node {
-                                justify_content: JustifyContent::SpaceBetween,
-                                column_gap: Val::Px(12.),
-                                ..default()
-                            })
-                            .with_children(|row| {
-                                row.spawn((RowLabel, label(name, 18., LABEL, font)));
-                                row.spawn((
-                                    field,
-                                    label("", 18., VALUE, font),
+                        body.spawn((DataSection, section(DATA_BG, DATA_BORDER)))
+                            .with_children(|data| {
+                                data.spawn(label("ELEMENTO", 14., LABEL, font));
+                                for (field, name) in [
+                                    (Field::Id, "id:"),
+                                    (Field::Material, "material:"),
+                                    (Field::Hardness, "dureza:"),
+                                ] {
+                                    data.spawn(Node {
+                                        justify_content: JustifyContent::SpaceBetween,
+                                        column_gap: Val::Px(12.),
+                                        ..default()
+                                    })
+                                    .with_children(|row| {
+                                        row.spawn((RowLabel, label(name, 18., LABEL, font)));
+                                        row.spawn((
+                                            field,
+                                            label("", 18., VALUE, font),
+                                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                            Node {
+                                                max_width: Val::Percent(70.),
+                                                ..default()
+                                            },
+                                        ));
+                                    });
+                                }
+                                data.spawn((
+                                    ListensRow,
                                     Node {
-                                        max_width: Val::Percent(70.),
+                                        justify_content: JustifyContent::SpaceBetween,
+                                        column_gap: Val::Px(12.),
+                                        display: Display::None,
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|row| {
+                                    row.spawn((RowLabel, label("escucha:", 18., LABEL, font)));
+                                    row.spawn((
+                                        ListensText,
+                                        label("", 18., VALUE, font),
+                                        TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                        Node {
+                                            max_width: Val::Percent(70.),
+                                            ..default()
+                                        },
+                                    ));
+                                });
+                                data.spawn((
+                                    HtmlRow,
+                                    Node {
+                                        flex_direction: FlexDirection::Column,
+                                        display: Display::None,
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|row| {
+                                    row.spawn((RowLabel, label("html:", 18., LABEL, font)));
+                                    row.spawn((
+                                        HtmlText,
+                                        label("", 18., VALUE, font),
+                                        TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                        Node {
+                                            max_width: Val::Percent(100.),
+                                            ..default()
+                                        },
+                                    ));
+                                });
+                            });
+                        body.spawn((CodeSection, section(CODE_BG, CODE_BORDER)))
+                            .with_children(|code| {
+                                code.spawn(label("CÓDIGO", 14., CODE_TAG, font));
+                                code.spawn((
+                                    InputText,
+                                    label("> _", 20., INPUT, font),
+                                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                    Node {
+                                        max_width: Val::Percent(100.),
+                                        ..default()
+                                    },
+                                ));
+                                code.spawn((ResultText, label("resultado: -", 18., VALUE, font)));
+                                code.spawn((
+                                    ErrorText,
+                                    label("", 16., ERROR, font),
+                                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                    Node {
+                                        max_width: Val::Percent(100.),
+                                        display: Display::None,
                                         ..default()
                                     },
                                 ));
                             });
-                        }
+                        body.spawn((EnergySection, section(ENERGY_BG, ENERGY_BORDER)))
+                            .with_children(|energy| {
+                                energy.spawn((EnergyText, label("energy: 10", 18., ENERGY, font)));
+                            });
                         body.spawn((
-                            InputText,
-                            label("> _", 18., VALUE, font),
-                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                            HelpRow,
                             Node {
-                                max_width: Val::Percent(100.),
+                                column_gap: Val::Px(16.),
+                                flex_wrap: FlexWrap::Wrap,
                                 ..default()
                             },
-                        ));
-                        body.spawn(label("[ESC] Reanudar", 18., LABEL, font));
+                        ))
+                        .with_children(|help| {
+                            help.spawn(label("[CTRL+ENTER] Aplicar", 14., LABEL, font));
+                            help.spawn(label("[ESC] Reanudar", 14., LABEL, font));
+                            help.spawn(label("[↑/↓] Objeto", 14., LABEL, font));
+                        });
                     });
             });
         });
 }
 
+/// Caja de una sección del panel: fondo y borde propios, con aire adentro.
+fn section(bg: Color, border: Color) -> impl Bundle {
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            padding: UiRect::axes(Val::Px(10.), Val::Px(8.)),
+            row_gap: Val::Px(4.),
+            border: UiRect::all(Val::Px(1.)),
+            ..default()
+        },
+        BackgroundColor(bg),
+        BorderColor::all(border),
+    )
+}
+
 /// Con el modo abierto, las teclas escriben en la línea; con el cerrado se descartan y la
-/// línea se vacía. Corre después de `update_mode`, así el `Tab` que abre no escribe.
+/// línea se conserva, así al reabrir se sigue donde se dejó. Corre después de `update_mode`,
+/// así el `Tab` que abre no escribe.
 fn capture_input(
     mode: Res<HackMode>,
     mut events: MessageReader<KeyboardInput>,
     mut line: ResMut<InputLine>,
+    mut caret: ResMut<Caret>,
 ) {
     if *mode != HackMode::Open {
         events.clear();
-        if !line.0.is_empty() {
-            line.0.clear();
-        }
         return;
+    }
+    // Al abrir, el cursor va al final.
+    if mode.is_changed() && caret.0 != 0 {
+        caret.0 = 0;
     }
     for event in events.read() {
         if event.state != ButtonState::Pressed {
             continue;
         }
-        if event.key_code == KeyCode::Backspace {
-            line.0.pop();
-            continue;
-        }
-        let Some(text) = &event.text else { continue };
-        for ch in text.chars().filter(|c| !c.is_control()) {
-            if line.0.chars().count() < MAX_LINE {
-                line.0.push(ch);
+        let len = line.0.chars().count();
+        let from_end = caret.0.min(len);
+        let at = len - from_end;
+        match event.key_code {
+            KeyCode::Backspace => {
+                if at > 0 {
+                    let byte = byte_of(&line.0, at - 1);
+                    line.0.remove(byte);
+                }
+            }
+            KeyCode::Delete => {
+                if from_end > 0 {
+                    let byte = byte_of(&line.0, at);
+                    line.0.remove(byte);
+                    caret.0 = from_end - 1;
+                }
+            }
+            KeyCode::ArrowLeft => caret.0 = (from_end + 1).min(len),
+            KeyCode::ArrowRight => caret.0 = from_end.saturating_sub(1),
+            KeyCode::Home => caret.0 = len,
+            KeyCode::End => caret.0 = 0,
+            _ => {
+                let Some(text) = &event.text else { continue };
+                let mut inserted = 0;
+                for ch in text.chars().filter(|c| !c.is_control()) {
+                    if len + inserted < MAX_LINE {
+                        let byte = byte_of(&line.0, at + inserted);
+                        line.0.insert(byte, ch);
+                        inserted += 1;
+                    }
+                }
             }
         }
     }
 }
 
-fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>) {
-    text.0 = format!("> {}_", line.0);
+/// Posición en bytes del carácter número `index` de `text` (o el final).
+fn byte_of(text: &str, index: usize) -> usize {
+    text.char_indices()
+        .nth(index)
+        .map_or(text.len(), |(byte, _)| byte)
+}
+
+/// La línea con el cursor: `_` al final, `|` en el medio, para no confundirlo con un `_` escrito.
+fn show_line(
+    line: Res<InputLine>,
+    caret: Res<Caret>,
+    mut text: Single<&mut Text, With<InputText>>,
+) {
+    let len = line.0.chars().count();
+    let from_end = caret.0.min(len);
+    text.0 = if from_end == 0 {
+        format!("> {}_", line.0)
+    } else {
+        let byte = byte_of(&line.0, len - from_end);
+        format!("> {}|{}", &line.0[..byte], &line.0[byte..])
+    };
+}
+
+fn show_result(
+    last: Res<LastResult>,
+    cost: Res<LastCost>,
+    mut text: Single<&mut Text, With<ResultText>>,
+) {
+    let label = last.0.map_or("-", |result| result.label());
+    // Solo lo aplicado cobra o no cobra: un error, `Denied` o `NoEffect` no tienen costo.
+    text.0 = match last.0 {
+        Some(CodeResult::Applied) if cost.0 > 0 => {
+            format!("resultado: {label} (-{} energy)", cost.0)
+        }
+        Some(CodeResult::Applied) => format!("resultado: {label} (sin costo)"),
+        _ => format!("resultado: {label}"),
+    };
+}
+
+/// Muestra qué `id` espera el objeto marcado, o esconde la fila si no espera ninguno.
+fn show_listens(
+    selected: Query<&Listens, With<Inspected>>,
+    mut row: Single<&mut Node, With<ListensRow>>,
+    mut text: Single<&mut Text, With<ListensText>>,
+) {
+    let listens = selected.single().ok();
+    let display = if listens.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if row.display != display {
+        row.display = display;
+    }
+    let content = listens.map_or(String::new(), |listens| format!("id \"{}\"", listens.0));
+    if text.0 != content {
+        text.0 = content;
+    }
+}
+
+/// Muestra el elemento HTML del objeto marcado, o esconde la fila si no tiene.
+fn show_html(
+    selected: Query<&HtmlSource, With<Inspected>>,
+    mut row: Single<&mut Node, With<HtmlRow>>,
+    mut text: Single<&mut Text, With<HtmlText>>,
+) {
+    let html = selected.single().ok();
+    let display = if html.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if row.display != display {
+        row.display = display;
+    }
+    let content = html.map_or("", |html| &html.0);
+    if text.0 != content {
+        text.0 = content.to_string();
+    }
+}
+
+fn show_error(message: Res<LastMessage>, mut row: Single<(&mut Text, &mut Node), With<ErrorText>>) {
+    let (text, node) = &mut *row;
+    text.0 = message.0.clone().unwrap_or_default();
+    node.display = if message.0.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+}
+
+fn show_energy(energy: Res<Energy>, mut text: Single<&mut Text, With<EnergyText>>) {
+    text.0 = format!("energy: {}", energy.0);
 }
 
 fn show_for_mode(
@@ -233,23 +517,43 @@ fn show_for_mode(
     hint.display = if open { Display::None } else { Display::Flex };
 }
 
-/// Escribe los textos con los datos del objeto. Solo cuando el objeto o el modo cambian.
+/// Escribe los textos con los datos del objeto. Solo cuando el objeto, el modo o el aviso
+/// cambian. Mientras haya un aviso activo, la pista muestra el aviso.
 fn fill_ui(
     mode: Res<HackMode>,
-    object: Query<Ref<Inspectable>, With<Inspected>>,
+    notice: Res<Notice>,
+    object: Query<(Entity, Ref<Inspectable>), With<Inspected>>,
+    mut shown: Local<Option<Entity>>,
     mut hint: Single<&mut Text, (With<Hint>, Without<Field>)>,
     mut fields: Query<(&Field, &mut Text), Without<Hint>>,
 ) {
-    let Ok(object) = object.single() else {
+    let Ok((entity, object)) = object.single() else {
+        let lost = shown.take().is_some();
+        if lost || notice.is_changed() || mode.is_changed() {
+            hint.0 = match &notice.0 {
+                Some((text, _)) => text.clone(),
+                None => "nada que inspeccionar aquí    [TAB] Escribir".to_string(),
+            };
+            // Sin objeto el panel igual se abre para escribir: los campos quedan en blanco.
+            for (_, mut text) in &mut fields {
+                text.0 = "-".to_string();
+            }
+        }
         return;
     };
-    if !object.is_changed() && !mode.is_changed() {
+    // Mover la marca a otro objeto no cambia su `Inspectable`: se detecta por la entidad.
+    let moved = *shown != Some(entity);
+    *shown = Some(entity);
+    if !moved && !object.is_changed() && !mode.is_changed() && !notice.is_changed() {
         return;
     }
-    hint.0 = format!("{}    [TAB] Inspeccionar", object.id);
+    hint.0 = match &notice.0 {
+        Some((text, _)) => text.clone(),
+        None => format!("{}    [TAB] Inspeccionar", shown_id(&object.id)),
+    };
     for (field, mut text) in &mut fields {
         text.0 = match field {
-            Field::Id => object.id.to_string(),
+            Field::Id => shown_id(&object.id).to_string(),
             Field::Material => object.material.to_string(),
             Field::Hardness => object.hardness.to_string(),
         };
@@ -270,7 +574,7 @@ mod tests {
             .add_plugins(HackPlugin);
         app.world_mut().spawn((
             Inspectable {
-                id: "TEST_001",
+                id: "TEST_001".into(),
                 material: "Madera",
                 hardness: 25,
             },
@@ -375,6 +679,44 @@ mod tests {
     }
 
     #[test]
+    fn hint_says_nothing_to_inspect_without_a_target() {
+        let mut app = app();
+        let world = app.world_mut();
+        let object = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(object).remove::<Inspected>();
+        app.update();
+        assert_eq!(
+            text::<Hint>(&mut app),
+            "nada que inspeccionar aquí    [TAB] Escribir"
+        );
+    }
+
+    #[test]
+    fn hint_follows_the_mark_when_it_moves() {
+        let mut app = app();
+        let other = app
+            .world_mut()
+            .spawn(Inspectable {
+                id: "OTHER_002".into(),
+                material: "Piedra",
+                hardness: 60,
+            })
+            .id();
+        let world = app.world_mut();
+        let first = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(first).remove::<Inspected>();
+        world.entity_mut(other).insert(Inspected);
+        app.update();
+        assert_eq!(text::<Hint>(&mut app), "OTHER_002    [TAB] Inspeccionar");
+    }
+
+    #[test]
     fn open_panel_follows_live_changes() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
@@ -394,7 +736,7 @@ mod tests {
     }
 
     #[test]
-    fn no_inspectable_does_not_panic() {
+    fn without_any_object_the_panel_still_opens_to_write() {
         let mut app = app();
         let world = app.world_mut();
         let object = world.query::<Entity>().iter(world).collect::<Vec<_>>();
@@ -406,6 +748,33 @@ mod tests {
         tap(&mut app, KeyCode::Tab);
         app.update();
         assert_eq!(display::<Panel>(&mut app), Display::Flex);
+        // Los campos del objeto quedan vacíos y sin HTML ni `escucha:`.
+        for wanted in [Field::Id, Field::Material, Field::Hardness] {
+            assert_eq!(field(&mut app, wanted), "-");
+        }
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
+        // Se puede escribir y cerrar sin pánico.
+        type_text(&mut app, "ls");
+        assert_eq!(line(&app), "ls");
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(display::<Panel>(&mut app), Display::None);
+    }
+
+    #[test]
+    fn fields_go_back_to_dashes_when_the_object_is_lost() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(field(&mut app, Field::Id), "TEST_001");
+        let world = app.world_mut();
+        let object = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(object).remove::<Inspected>();
+        app.update();
+        assert_eq!(field(&mut app, Field::Id), "-");
+        assert_eq!(field(&mut app, Field::Material), "-");
     }
 
     #[test]
@@ -416,7 +785,7 @@ mod tests {
             .query_filtered::<(&Node, &ChildOf), With<Panel>>()
             .single(world)
             .unwrap();
-        assert_eq!(node.width, Val::Px(280.));
+        assert_eq!(node.width, Val::Px(520.));
         let container = world.get::<Node>(parent.parent()).unwrap();
         assert_eq!(container.position_type, PositionType::Absolute);
         assert_eq!(container.right, Val::Px(16.));
@@ -445,7 +814,23 @@ mod tests {
             .map(|t| t.0.clone())
             .collect();
         labels.sort();
-        assert_eq!(labels, ["dureza:", "id:", "material:"]);
+        assert_eq!(labels, ["dureza:", "escucha:", "html:", "id:", "material:"]);
+    }
+
+    #[test]
+    fn long_ids_wrap_instead_of_overflowing() {
+        let mut app = app();
+        let world = app.world_mut();
+        let layouts: Vec<LineBreak> = world
+            .query_filtered::<&TextLayout, Or<(With<Field>, With<ListensText>)>>()
+            .iter(world)
+            .map(|l| l.linebreak)
+            .collect();
+        assert_eq!(layouts.len(), 4);
+        assert!(
+            layouts.iter().all(|b| *b == LineBreak::AnyCharacter),
+            "{layouts:?}"
+        );
     }
 
     #[test]
@@ -508,6 +893,133 @@ mod tests {
         app.world().resource::<InputLine>().0.clone()
     }
 
+    fn press(app: &mut App, code: KeyCode, logical: Key) {
+        app.world_mut()
+            .write_message(key_event(code, logical, None, ButtonState::Pressed));
+        app.update();
+    }
+
+    fn caret(app: &App) -> usize {
+        app.world().resource::<Caret>().0
+    }
+
+    /// Una línea `abcd` escrita con el panel abierto.
+    fn open_with(text: &str) -> App {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, text);
+        app
+    }
+
+    #[test]
+    fn left_arrow_moves_the_cursor_and_typing_inserts_there() {
+        let mut app = open_with("abd");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        assert_eq!(text::<InputText>(&mut app), "> ab|d");
+        type_text(&mut app, "c");
+        assert_eq!(line(&app), "abcd");
+        assert_eq!(text::<InputText>(&mut app), "> abc|d");
+    }
+
+    #[test]
+    fn backspace_deletes_before_the_cursor() {
+        let mut app = open_with("abcd");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "acd");
+        assert_eq!(text::<InputText>(&mut app), "> a|cd");
+    }
+
+    #[test]
+    fn delete_removes_the_char_under_the_cursor() {
+        let mut app = open_with("abcd");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::Delete, Key::Delete);
+        assert_eq!(line(&app), "abd");
+        assert_eq!(text::<InputText>(&mut app), "> ab|d");
+        // Al final no hay nada que borrar.
+        press(&mut app, KeyCode::End, Key::End);
+        press(&mut app, KeyCode::Delete, Key::Delete);
+        assert_eq!(line(&app), "abd");
+    }
+
+    #[test]
+    fn right_arrow_goes_back_and_stops_at_the_end() {
+        let mut app = open_with("ab");
+        press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
+        assert_eq!(caret(&app), 0);
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
+        assert_eq!(text::<InputText>(&mut app), "> ab_");
+        type_text(&mut app, "c");
+        assert_eq!(line(&app), "abc");
+    }
+
+    #[test]
+    fn left_stops_at_the_start_and_home_and_end_jump() {
+        let mut app = open_with("ab");
+        for _ in 0..5 {
+            press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        }
+        type_text(&mut app, "X");
+        assert_eq!(line(&app), "Xab");
+        press(&mut app, KeyCode::End, Key::End);
+        type_text(&mut app, "Y");
+        assert_eq!(line(&app), "XabY");
+        press(&mut app, KeyCode::Home, Key::Home);
+        type_text(&mut app, "Z");
+        assert_eq!(line(&app), "ZXabY");
+    }
+
+    #[test]
+    fn the_cursor_works_with_accents() {
+        let mut app = open_with("añb");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "ab");
+        type_text(&mut app, "ñ");
+        assert_eq!(line(&app), "añb");
+    }
+
+    #[test]
+    fn inserting_in_the_middle_respects_the_line_cap() {
+        let mut app = open_with(&"a".repeat(80));
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        type_text(&mut app, "b");
+        assert_eq!(line(&app).chars().count(), 80);
+        assert!(!line(&app).contains('b'));
+    }
+
+    #[test]
+    fn the_cursor_goes_to_the_end_when_the_panel_opens() {
+        let mut app = open_with("abc");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        tap(&mut app, KeyCode::Escape);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(caret(&app), 0);
+        assert_eq!(text::<InputText>(&mut app), "> abc_");
+    }
+
+    #[test]
+    fn a_creation_frees_the_line_and_resets_the_cursor() {
+        let mut app = app();
+        spawn_player(&mut app);
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "<div></div>");
+        for _ in 0..3 {
+            press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        }
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(line(&app), "");
+        assert_eq!(caret(&app), 0);
+        type_text(&mut app, "x");
+        assert_eq!(line(&app), "x");
+        assert_eq!(text::<InputText>(&mut app), "> x_");
+    }
+
     #[test]
     fn typing_while_open_fills_the_line() {
         let mut app = app();
@@ -566,22 +1078,110 @@ mod tests {
     }
 
     #[test]
-    fn line_is_cleared_on_close() {
+    fn line_survives_closing_and_reopening() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
         type_text(&mut app, "ls");
         tap(&mut app, KeyCode::Escape);
         tap(&mut app, KeyCode::Tab);
-        assert_eq!(line(&app), "");
-        assert_eq!(text::<InputText>(&mut app), "> _");
+        assert_eq!(line(&app), "ls");
+        assert_eq!(text::<InputText>(&mut app), "> ls_");
+        // Con el modo cerrado las teclas siguen sin escribir.
+        tap(&mut app, KeyCode::Escape);
+        type_text(&mut app, "zz");
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "ls");
     }
 
     #[test]
-    fn line_is_capped_at_40_chars() {
+    fn help_row_names_apply_and_resume() {
+        let mut app = app();
+        let world = app.world_mut();
+        let texts: Vec<(String, Entity)> = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .filter(|(t, _)| t.0.starts_with("[CTRL+ENTER]") || t.0.starts_with("[ESC]"))
+            .map(|(t, c)| (t.0.clone(), c.parent()))
+            .collect();
+        assert_eq!(texts.len(), 2, "{texts:?}");
+        assert!(texts.iter().any(|(t, _)| t == "[CTRL+ENTER] Aplicar"));
+        assert!(texts.iter().any(|(t, _)| t == "[ESC] Reanudar"));
+        assert_eq!(texts[0].1, texts[1].1);
+    }
+
+    #[test]
+    fn help_row_names_how_to_change_object() {
+        let mut app = app();
+        let world = app.world_mut();
+        let help = world
+            .query_filtered::<Entity, With<HelpRow>>()
+            .single(world)
+            .unwrap();
+        let texts: Vec<String> = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .filter(|(_, c)| c.parent() == help)
+            .map(|(t, _)| t.0.clone())
+            .collect();
+        assert!(texts.iter().any(|t| t == "[↑/↓] Objeto"), "{texts:?}");
+    }
+
+    /// El ancestro, `levels` niveles arriba, de la primera entidad con el componente `C`.
+    fn up<C: Component>(app: &mut App, levels: usize) -> Entity {
+        let world = app.world_mut();
+        let mut e = world
+            .query_filtered::<Entity, With<C>>()
+            .iter(world)
+            .next()
+            .unwrap();
+        for _ in 0..levels {
+            e = world.get::<ChildOf>(e).unwrap().parent();
+        }
+        e
+    }
+
+    #[test]
+    fn each_part_of_the_panel_has_its_own_section() {
+        let mut app = app();
+        let data = up::<Field>(&mut app, 2);
+        let code = up::<InputText>(&mut app, 1);
+        let energy = up::<EnergyText>(&mut app, 1);
+        let world = app.world_mut();
+        assert!(world.get::<DataSection>(data).is_some());
+        assert!(world.get::<CodeSection>(code).is_some());
+        assert!(world.get::<EnergySection>(energy).is_some());
+        // El resultado y el error van con el código, no con los datos.
+        assert_eq!(up::<ResultText>(&mut app, 1), code);
+        assert_eq!(up::<ErrorText>(&mut app, 1), code);
+        // Las filas opcionales van con los datos.
+        assert_eq!(up::<HtmlRow>(&mut app, 1), data);
+        assert_eq!(up::<ListensRow>(&mut app, 1), data);
+    }
+
+    #[test]
+    fn sections_are_separated_by_a_gap_and_differ_in_color() {
+        let mut app = app();
+        let data = up::<Field>(&mut app, 2);
+        let code = up::<InputText>(&mut app, 1);
+        let energy = up::<EnergyText>(&mut app, 1);
+        let world = app.world_mut();
+        let body = world.get::<ChildOf>(data).unwrap().parent();
+        assert_eq!(world.get::<ChildOf>(code).unwrap().parent(), body);
+        assert_eq!(world.get::<ChildOf>(energy).unwrap().parent(), body);
+        let gap = world.get::<Node>(body).unwrap().row_gap;
+        assert!(matches!(gap, Val::Px(g) if g >= 12.), "{gap:?}");
+        let border = |e| world.get::<BorderColor>(e).unwrap().top;
+        assert_ne!(border(data), border(code));
+        assert_ne!(border(code), border(energy));
+        assert_ne!(border(data), border(energy));
+    }
+
+    #[test]
+    fn line_is_capped_at_80_chars() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, &"x".repeat(50));
-        assert_eq!(line(&app).chars().count(), 40);
+        type_text(&mut app, &"x".repeat(100));
+        assert_eq!(line(&app).chars().count(), 80);
     }
 
     #[test]
@@ -628,6 +1228,209 @@ mod tests {
     #[test]
     fn font_file_is_a_valid_font() {
         assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
+    }
+
+    use crate::editor::{CodeResult, Energy, LastResult};
+
+    /// Aplicar necesita un jugador en la escena.
+    fn spawn_player(app: &mut App) {
+        app.world_mut().spawn((
+            codex_core::Player,
+            Transform::default(),
+            Sprite::from_color(Color::WHITE, Vec2::new(36., 66.)),
+        ));
+    }
+
+    fn display_of<M: Component>(app: &mut App) -> Display {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Node, With<M>>()
+            .single(world)
+            .unwrap()
+            .display
+    }
+
+    #[test]
+    fn html_row_shows_the_html_of_the_marked_object_and_hides_without_it() {
+        let mut app = app();
+        app.update();
+        // El objeto de prueba no trae `HtmlSource`: la fila está oculta.
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
+        let world = app.world_mut();
+        let marked = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        app.world_mut()
+            .entity_mut(marked)
+            .insert(HtmlSource("<div id=\"x\"></div>".into()));
+        app.update();
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::Flex);
+        assert_eq!(text::<HtmlText>(&mut app), "<div id=\"x\"></div>");
+        app.world_mut().entity_mut(marked).remove::<HtmlSource>();
+        app.update();
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
+        assert_eq!(text::<HtmlText>(&mut app), "");
+    }
+
+    #[test]
+    fn listens_row_shows_the_expected_id_and_hides_without_it() {
+        let mut app = app();
+        app.update();
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
+        let world = app.world_mut();
+        let marked = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        app.world_mut()
+            .entity_mut(marked)
+            .insert(Listens("light-btn".into()));
+        app.update();
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::Flex);
+        assert_eq!(text::<ListensText>(&mut app), "id \"light-btn\"");
+        app.world_mut().entity_mut(marked).remove::<Listens>();
+        app.update();
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
+        assert_eq!(text::<ListensText>(&mut app), "");
+    }
+
+    #[test]
+    fn html_row_wraps_inside_the_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let layout = world
+            .query_filtered::<&TextLayout, With<HtmlText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
+    }
+
+    #[test]
+    fn a_free_creation_says_sin_costo() {
+        let mut app = app();
+        spawn_player(&mut app);
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(
+            text::<ResultText>(&mut app),
+            "resultado: Applied (sin costo)"
+        );
+    }
+
+    #[test]
+    fn result_row_starts_empty_and_shows_the_last_result() {
+        let mut app = app();
+        spawn_player(&mut app);
+        assert_eq!(text::<ResultText>(&mut app), "resultado: -");
+        // Se aplica de verdad con Ctrl+Enter, como lo hace el jugador.
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 =
+            "<button id=\"light-btn\">Luz</button>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(
+            text::<ResultText>(&mut app),
+            "resultado: Applied (-1 energy)"
+        );
+        app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
+    }
+
+    #[test]
+    fn an_empty_id_shows_as_sin_id_in_the_field_and_hint() {
+        let mut app = app();
+        let world = app.world_mut();
+        world
+            .query_filtered::<&mut Inspectable, With<Inspected>>()
+            .single_mut(world)
+            .unwrap()
+            .id = "".into();
+        app.update();
+        assert_eq!(field(&mut app, Field::Id), "(sin id)");
+        assert!(text::<Hint>(&mut app).starts_with("(sin id)"));
+    }
+
+    #[test]
+    fn error_row_shows_the_parser_message_and_clears_on_success() {
+        let mut app = app();
+        spawn_player(&mut app);
+        assert_eq!(text::<ErrorText>(&mut app), "");
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        let shown = text::<ErrorText>(&mut app);
+        assert!(!shown.is_empty());
+        assert_eq!(
+            Some(shown),
+            app.world()
+                .resource::<crate::editor::LastMessage>()
+                .0
+                .clone()
+        );
+        let world = app.world_mut();
+        let layout = world
+            .query_filtered::<&TextLayout, With<ErrorText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
+        app.world_mut().resource_mut::<InputLine>().0 =
+            "<button id=\"light-btn\">Luz</button>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<ErrorText>(&mut app), "");
+    }
+
+    #[test]
+    fn energy_row_follows_the_energy() {
+        let mut app = app();
+        spawn_player(&mut app);
+        assert_eq!(text::<EnergyText>(&mut app), "energy: 10");
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 =
+            "<button id=\"light-btn\">Luz</button>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<EnergyText>(&mut app), "energy: 9");
+    }
+
+    #[test]
+    fn result_and_energy_rows_follow_the_resources() {
+        let mut app = app();
+        app.world_mut().resource_mut::<LastResult>().0 = Some(CodeResult::Denied);
+        app.world_mut().resource_mut::<Energy>().0 = 0;
+        app.update();
+        assert_eq!(text::<ResultText>(&mut app), "resultado: Denied");
+        assert_eq!(text::<EnergyText>(&mut app), "energy: 0");
+    }
+
+    #[test]
+    fn result_and_energy_rows_are_not_row_labels() {
+        let mut app = app();
+        let world = app.world_mut();
+        let count = world
+            .query_filtered::<Entity, (With<RowLabel>, Or<(With<ResultText>, With<EnergyText>)>)>()
+            .iter(world)
+            .count();
+        assert_eq!(count, 0);
+    }
+
+    fn ctrl_enter(app: &mut App) {
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::ControlLeft);
+            keys.press(KeyCode::Enter);
+        }
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::ControlLeft);
+        keys.release(KeyCode::Enter);
+        keys.clear();
     }
 
     #[test]

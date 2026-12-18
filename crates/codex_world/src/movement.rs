@@ -9,7 +9,7 @@
 
 use crate::{contact, sim_view::SimGrid};
 use bevy::prelude::*;
-use codex_core::Simulation;
+use codex_core::{Collider, Player, Simulation, Solid};
 
 /// Velocidad al caminar, en píxeles por segundo.
 pub const WALK_SPEED: f32 = 240.;
@@ -38,10 +38,6 @@ pub const SWIM_ACCEL: f32 = 1500.;
 /// Mitad del ancho y del alto del jugador (36 × 66 px de rectángulo provisional).
 pub const PLAYER_HALF: Vec2 = Vec2::new(18., 33.);
 
-/// Marca al personaje controlado por el teclado.
-#[derive(Component)]
-pub struct Player;
-
 /// Velocidad actual en píxeles por segundo.
 #[derive(Component, Default, Debug)]
 pub struct Velocity(pub Vec2);
@@ -60,17 +56,6 @@ pub struct Footing {
     /// Hay agua justo bajo los pies (está sobre la superficie).
     pub water_below: bool,
 }
-
-/// Caja de colisión, centrada en el `Transform` de la entidad.
-#[derive(Component, Clone, Copy, Debug)]
-pub struct Collider {
-    /// Mitad del ancho y del alto.
-    pub half: Vec2,
-}
-
-/// Marca a las entidades con `Collider` que el jugador no puede atravesar.
-#[derive(Component)]
-pub struct Solid;
 
 pub struct MovementPlugin;
 

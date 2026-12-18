@@ -5,18 +5,20 @@ use bevy::{
     sprite::Anchor,
 };
 use codex_core::{
-    ControlPressed, Inspectable, Inspected, LIGHT_BUTTON_ID, LightPanelState, Simulation,
+    ControlHandled, ControlPressed, HtmlReveal, HtmlSource, Inspectable, Inspected,
+    LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation,
 };
 
 mod combustion;
 mod contact;
 mod movement;
+mod pour;
 mod sim_view;
 
+pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
 pub use movement::{
-    Collider, Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Player, Solid, Velocity,
-    WALK_SPEED,
+    Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Velocity, WALK_SPEED,
 };
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
@@ -36,6 +38,7 @@ impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
         app.add_plugins(MovementPlugin)
             .add_message::<ControlPressed>()
+            .add_message::<ControlHandled>()
             .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
             .add_systems(
                 Update,
@@ -82,10 +85,12 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     ));
     commands.spawn((
         Inspectable {
-            id: "WOOD_BOX_001",
+            id: "WOOD_BOX_001".into(),
             material: "Madera",
             hardness: 25,
         },
+        // Un `div` con material: es lo que escribiría el jugador para construir una caja igual.
+        HtmlSource(r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#.into()),
         Inspected,
         Burnable::wood(),
         sprite(include_bytes!("../assets/crate.png")),
@@ -220,9 +225,21 @@ struct Darkness;
 fn spawn_light_panel(mut commands: Commands) {
     commands.spawn((
         Inspectable {
-            id: "light-panel",
+            id: "light-panel".into(),
             material: "Circuito",
             hardness: 10,
+        },
+        // El panel dice qué `id` espera; el `html:` esconde cómo se arma hasta que el jugador lo crea.
+        Listens(LIGHT_BUTTON_ID.into()),
+        // Muestra `???` hasta que el jugador crea el botón que el panel escucha; entonces se
+        // completa y queda así, con la estructura entera de un panel de luz (D-140).
+        HtmlSource(r#"<div id="light-panel">???</div>"#.into()),
+        HtmlReveal {
+            when_button_id: LIGHT_BUTTON_ID,
+            then: format!(
+                r#"<div id="light-panel"><button id="{LIGHT_BUTTON_ID}"></button></div>"#
+            )
+            .into(),
         },
         LightPanelState::Off,
         Sprite::from_color(PANEL_OFF, Vec2::new(36., 54.)),
@@ -241,12 +258,16 @@ const PANEL_ON: Color = Color::srgb(0.72, 0.89, 0.8);
 /// Un control con el id esperado enciende el panel. Cualquier otro id no hace nada.
 fn press_light_button(
     mut pressed: MessageReader<ControlPressed>,
+    mut handled: MessageWriter<ControlHandled>,
     mut panels: Query<&mut LightPanelState>,
 ) {
     for control in pressed.read() {
         if control.id != LIGHT_BUTTON_ID {
             continue;
         }
+        handled.write(ControlHandled {
+            id: control.id.clone(),
+        });
         for mut state in &mut panels {
             if *state == LightPanelState::Off {
                 *state = LightPanelState::On;
@@ -315,6 +336,42 @@ mod tests {
     fn is_dark(app: &mut App) -> bool {
         let world = app.world_mut();
         world.query::<&Darkness>().iter(world).count() == 1
+    }
+
+    fn handled(app: &mut App) -> Vec<ControlHandled> {
+        let mut cursor = app
+            .world_mut()
+            .resource_mut::<Messages<ControlHandled>>()
+            .get_cursor();
+        let messages = app.world().resource::<Messages<ControlHandled>>();
+        cursor.read(messages).cloned().collect()
+    }
+
+    #[test]
+    fn handled_is_emitted_for_the_light_button_id() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        assert_eq!(
+            handled(&mut app),
+            [ControlHandled {
+                id: LIGHT_BUTTON_ID.into()
+            }]
+        );
+    }
+
+    #[test]
+    fn handled_is_emitted_even_when_already_on() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        press(&mut app, LIGHT_BUTTON_ID);
+        assert_eq!(handled(&mut app).len(), 2);
+    }
+
+    #[test]
+    fn no_handled_for_a_wrong_id() {
+        let mut app = app();
+        press(&mut app, "lightbtn");
+        assert!(handled(&mut app).is_empty());
     }
 
     fn frame(app: &mut App) -> usize {

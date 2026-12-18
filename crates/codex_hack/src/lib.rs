@@ -1,5 +1,8 @@
 use bevy::{input::InputSystems, prelude::*};
+mod button;
+mod editor;
 mod panel;
+mod scanner;
 
 use codex_core::Simulation;
 
@@ -8,7 +11,12 @@ pub struct HackPlugin;
 impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HackMode>()
-            .add_plugins(panel::PanelPlugin)
+            .add_plugins((
+                panel::PanelPlugin,
+                scanner::ScannerPlugin,
+                editor::EditorPlugin,
+                button::ButtonPlugin,
+            ))
             .add_systems(
                 PreUpdate,
                 (
@@ -30,7 +38,8 @@ pub enum HackMode {
 }
 
 /// `Tab` solo abre y `Esc` solo cierra: con el panel abierto, `Tab` es una tecla más del teclado.
-/// Con ambas a la vez, gana cerrar si estaba abierto.
+/// Con ambas a la vez, gana cerrar si estaba abierto. Se abre aunque no haya objeto que inspeccionar:
+/// con el editor de HTML hace falta poder escribir también en un lugar vacío (D-141).
 fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
     match mode {
         HackMode::Closed if tab => HackMode::Open,
@@ -96,6 +105,16 @@ mod tests {
     }
 
     #[test]
+    fn tab_opens_even_without_a_target() {
+        assert_eq!(next_mode(HackMode::Closed, true, false), HackMode::Open);
+    }
+
+    #[test]
+    fn esc_closes_even_without_target() {
+        assert_eq!(next_mode(HackMode::Open, false, true), HackMode::Closed);
+    }
+
+    #[test]
     fn no_keys_keep_the_mode() {
         for mode in [HackMode::Closed, HackMode::Open] {
             assert_eq!(next_mode(mode, false, false), mode);
@@ -110,7 +129,7 @@ mod tests {
             .add_plugins(HackPlugin);
         app.world_mut().spawn((
             Inspectable {
-                id: "TEST_001",
+                id: "TEST_001".into(),
                 material: "Madera",
                 hardness: 25,
             },
@@ -128,6 +147,21 @@ mod tests {
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         keys.release(key);
         keys.clear();
+    }
+
+    #[test]
+    fn tab_with_nothing_marked_still_opens_and_pauses() {
+        let mut app = app();
+        let world = app.world_mut();
+        let object = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(object).remove::<Inspected>();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(state(&app), (HackMode::Open, &Simulation::Paused));
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(state(&app), (HackMode::Closed, &Simulation::Running));
     }
 
     fn state(app: &App) -> (HackMode, &Simulation) {

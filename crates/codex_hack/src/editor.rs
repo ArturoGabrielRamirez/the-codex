@@ -1,0 +1,1472 @@
+//! Editor de HTML del Hacker Mode: con `Ctrl+Enter` se aplica la línea de entrada a la sala.
+//!
+//! El orden es siempre **validar, cobrar, crear**: [`decide`] valida y calcula el costo sin
+//! tocar el mundo, y `apply_code` cobra y crea un elemento nuevo (D-139): nada se reemplaza.
+
+use std::borrow::Cow;
+
+use crate::{
+    HackMode,
+    panel::{Caret, InputLine},
+};
+use bevy::prelude::*;
+use codex_core::{
+    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Player, PourMaterial, Solid,
+    SpawnMaterial,
+};
+use codex_html::{CodeError, parse};
+
+/// Resultado de aplicar código o de pulsar un control creado con código.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CodeResult {
+    Applied,
+    /// Lo produce la pulsación del botón (`button.rs`) cuando nadie la escucha.
+    NoEffect,
+    Unsupported,
+    SyntaxError,
+    Denied,
+}
+
+impl CodeResult {
+    /// Nombre en inglés, tal cual, como se muestra en el panel.
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            CodeResult::Applied => "Applied",
+            CodeResult::NoEffect => "NoEffect",
+            CodeResult::Unsupported => "Unsupported",
+            CodeResult::SyntaxError => "SyntaxError",
+            CodeResult::Denied => "Denied",
+        }
+    }
+}
+
+/// Energy provisional del jugador: base 10, sin recarga. Privada de `codex_hack`.
+#[derive(Resource, Debug, PartialEq, Eq)]
+pub(crate) struct Energy(pub u32);
+
+impl Default for Energy {
+    fn default() -> Self {
+        Energy(10)
+    }
+}
+
+/// Costo de crear un botón. Cada creación cuesta, también la que corrige un `id` equivocado.
+pub(crate) const APPLY_COST: u32 = 1;
+
+/// Energy que cuesta derramar un material con un `div` (`data-material`). Provisional (Q-126):
+/// un `div` de 48×48 px llena unas 250 celdas de la grilla, y el material no sale de la nada.
+pub(crate) const MATERIAL_COST: u32 = 3;
+
+/// Tamaño del `div` en el mundo. Valor provisional, igual de alto que de ancho.
+pub(crate) const DIV_SIZE: Vec2 = Vec2::new(48., 48.);
+
+/// Cuerpo del `div` sin material: casi transparente, para que se note que no tiene cuerpo.
+pub(crate) const DIV_COLOR: Color = Color::srgba_u8(60, 200, 140, 14);
+
+/// Borde del `div` sin material: menta más brillante que el del Scanner, translúcido.
+pub(crate) const EDGE_COLOR: Color = Color::srgba_u8(120, 240, 180, 150);
+
+/// Borde del `div` cuando es el objeto marcado por el Scanner.
+pub(crate) const EDGE_SELECTED_COLOR: Color = Color::srgba_u8(120, 240, 180, 255);
+
+/// Grosor del borde del `div`, en píxeles de mundo.
+const EDGE_PX: f32 = 2.;
+
+/// Elemento sin cuerpo (un `div` sin material): se dibuja solo con su borde y el Scanner no
+/// le pone su contorno de relleno.
+#[derive(Component)]
+pub(crate) struct Hollow;
+
+/// Uno de los cuatro lados del borde de un elemento `Hollow`.
+#[derive(Component)]
+struct Edge;
+
+/// Los cuatro lados del borde de una caja de tamaño `size`: (tamaño, posición local).
+fn frame_edges(size: Vec2) -> [(Vec2, Vec2); 4] {
+    let (w, h, t) = (size.x, size.y, EDGE_PX);
+    [
+        (Vec2::new(w, t), Vec2::new(0., (h - t) / 2.)),
+        (Vec2::new(w, t), Vec2::new(0., -(h - t) / 2.)),
+        (Vec2::new(t, h - 2. * t), Vec2::new(-(w - t) / 2., 0.)),
+        (Vec2::new(t, h - 2. * t), Vec2::new((w - t) / 2., 0.)),
+    ]
+}
+
+/// Qué tipo de elemento creó el jugador. Cada etiqueta nueva es una fila de esta tabla.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Button,
+    Div,
+}
+
+impl Kind {
+    pub(crate) fn from_tag(tag: &str) -> Option<Kind> {
+        match tag {
+            "button" => Some(Kind::Button),
+            "div" => Some(Kind::Div),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn size(self) -> Vec2 {
+        match self {
+            Kind::Button => BUTTON_SIZE,
+            Kind::Div => DIV_SIZE,
+        }
+    }
+
+    pub(crate) fn color(self) -> Color {
+        match self {
+            Kind::Button => BUTTON_COLOR,
+            Kind::Div => DIV_COLOR,
+        }
+    }
+
+    /// Energy que cuesta crearlo. Un `div` sin material no cuesta nada (D-139).
+    pub(crate) fn cost(self) -> u32 {
+        match self {
+            Kind::Button => APPLY_COST,
+            Kind::Div => 0,
+        }
+    }
+
+    /// Solo un botón se puede pulsar con `E`.
+    pub(crate) fn pressable(self) -> bool {
+        matches!(self, Kind::Button)
+    }
+
+    /// Lo que muestra el Scanner como material.
+    fn material(self) -> &'static str {
+        match self {
+            Kind::Button => "Interfaz",
+            Kind::Div => "Estructura",
+        }
+    }
+}
+
+/// Energy que costó el último intento de aplicar. Solo se muestra junto a `Applied`.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct LastCost(pub u32);
+
+/// Último resultado de aplicar o pulsar. `None` hasta el primer intento.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct LastResult(pub Option<CodeResult>);
+
+/// Por qué falló el último intento, en español (lo que dijo el parser). `None` si el
+/// último intento salió bien o todavía no hubo ninguno.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct LastMessage(pub Option<String>);
+
+/// Lo que se decidió al aplicar una línea, antes de tocar el mundo.
+///
+/// `result` es `None` para la línea vacía (o solo espacios): no es un error ni un éxito,
+/// así que no cobra, no crea nada y deja `LastResult` como estaba.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Decision {
+    pub result: Option<CodeResult>,
+    pub element: Option<NewElement>,
+    pub cost: u32,
+    /// Explicación del rechazo, si la hay.
+    pub message: Option<String>,
+}
+
+/// El elemento que hay que crear.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct NewElement {
+    pub kind: Kind,
+    pub id: String,
+    /// El elemento escrito de nuevo como HTML, para la fila `html:` del panel.
+    pub html: String,
+    /// El material que el `div` derrama (`data-material`). Con material no queda ningún
+    /// elemento en el mundo: el `div` se disuelve en la simulación (I-23).
+    pub material: Option<PourMaterial>,
+    // Todavía no se dibuja en el mundo; queda para cuando el botón muestre su texto.
+    #[allow(dead_code)]
+    pub text: String,
+}
+
+/// Valida `source`, después calcula el costo y por último qué crear. No entra en pánico
+/// con ninguna entrada: todo lo que no es un `button` o un `div` válido termina en un resultado.
+pub(crate) fn decide(source: &str, energy: u32) -> Decision {
+    let refuse = |result, message: Option<String>| Decision {
+        result: Some(result),
+        element: None,
+        cost: 0,
+        message,
+    };
+    let elements = match parse(source) {
+        Ok(elements) => elements,
+        Err(CodeError::SyntaxError(message)) => {
+            return refuse(CodeResult::SyntaxError, Some(message));
+        }
+        Err(CodeError::Unsupported(message)) => {
+            return refuse(CodeResult::Unsupported, Some(message));
+        }
+    };
+    // Una creación por aplicación.
+    let element = match elements.as_slice() {
+        [] => {
+            return Decision {
+                result: None,
+                element: None,
+                cost: 0,
+                message: None,
+            };
+        }
+        [element] => element,
+        _ => {
+            return refuse(
+                CodeResult::Unsupported,
+                Some("Solo se puede crear un elemento por vez.".to_string()),
+            );
+        }
+    };
+    let Some(kind) = Kind::from_tag(&element.tag) else {
+        return refuse(
+            CodeResult::Unsupported,
+            Some(format!("la etiqueta <{}> no está habilitada", element.tag)),
+        );
+    };
+    // `data-material` solo tiene efecto en un `div`; en un botón se ignora como cualquier
+    // otro `data-*`.
+    let material = match (kind, element.attr("data-material")) {
+        (Kind::Div, Some(value)) => match pour_material(value) {
+            Some(material) => Some(material),
+            None => {
+                return refuse(
+                    CodeResult::Unsupported,
+                    Some(format!(
+                        "el material \"{value}\" no está habilitado: por ahora water o sand"
+                    )),
+                );
+            }
+        },
+        _ => None,
+    };
+    let cost = if material.is_some() {
+        MATERIAL_COST
+    } else {
+        kind.cost()
+    };
+    if energy < cost {
+        let what = if material.is_some() {
+            "el material"
+        } else {
+            "el botón"
+        };
+        return refuse(
+            CodeResult::Denied,
+            Some(format!("No alcanza la Energy para crear {what}.")),
+        );
+    }
+    Decision {
+        result: Some(CodeResult::Applied),
+        element: Some(NewElement {
+            kind,
+            id: element.attr("id").unwrap_or_default().to_string(),
+            html: element.to_html(),
+            material,
+            text: element.text.clone(),
+        }),
+        cost,
+        message: None,
+    }
+}
+
+/// El material de la simulación que nombra el valor de `data-material`, si está habilitado.
+fn pour_material(value: &str) -> Option<PourMaterial> {
+    match value {
+        "water" => Some(PourMaterial::Water),
+        "sand" => Some(PourMaterial::Sand),
+        _ => None,
+    }
+}
+
+/// El `id` tal como se muestra al jugador: uno vacío se ve como `(sin id)`.
+pub(crate) fn shown_id(id: &str) -> &str {
+    if id.is_empty() { "(sin id)" } else { id }
+}
+
+/// Marca un elemento que el jugador creó con HTML. Puede haber tantos como quiera (D-139).
+#[derive(Component)]
+pub(crate) struct Created {
+    pub kind: Kind,
+    /// Orden de creación: el elemento más nuevo tiene el número más alto.
+    pub serial: u32,
+}
+
+/// Número de orden que le toca al próximo elemento creado.
+#[derive(Resource, Default)]
+pub(crate) struct NextSerial(u32);
+
+/// Distancia horizontal del centro del jugador al centro del botón. Valor provisional.
+pub(crate) const BUTTON_DISTANCE: f32 = 48.;
+
+/// Tamaño del botón en el mundo.
+pub(crate) const BUTTON_SIZE: Vec2 = Vec2::new(40., 20.);
+
+/// Color del botón: acento cálido `#ee9d53`.
+pub(crate) const BUTTON_COLOR: Color = Color::srgb_u8(0xee, 0x9d, 0x53);
+
+/// Altura de los elementos creados sobre el resto de la sala.
+const CREATED_Z: f32 = 0.5;
+
+/// Altura de la base donde se apoya un elemento de media anchura `half_width` centrado en
+/// `x`. Primero, la cara superior más alta entre los sólidos bajo su ancho que no pase de los
+/// pies del jugador (`feet`; sin ninguno, los pies). Después sube sobre los elementos creados
+/// que ya estén apoyados en esa base (o la atraviesen), de a uno, hasta que no haya más. Los
+/// elementos creados no son sólidos, pero sí se apilan. Los pares son (centro, mitad de la caja).
+pub(crate) fn stack_base(
+    feet: f32,
+    x: f32,
+    half_width: f32,
+    solids: &[(Vec2, Vec2)],
+    created: &[(Vec2, Vec2)],
+) -> f32 {
+    let overlaps = |center: &Vec2, half: &Vec2| (center.x - x).abs() < half.x + half_width;
+    let mut base = solids
+        .iter()
+        .filter(|(center, half)| overlaps(center, half))
+        .map(|(center, half)| center.y + half.y)
+        .filter(|top| *top <= feet + 0.001)
+        .reduce(f32::max)
+        .unwrap_or(feet);
+    // Cada vuelta sube al menos a una cara de un elemento distinto: nunca pasa de `created.len()`.
+    for _ in 0..created.len() {
+        let next = created
+            .iter()
+            .filter(|(center, half)| {
+                overlaps(center, half)
+                    && center.y - half.y <= base + 0.001
+                    && center.y + half.y > base + 0.001
+            })
+            .map(|(center, half)| center.y + half.y)
+            .reduce(f32::max);
+        match next {
+            Some(top) => base = top,
+            None => break,
+        }
+    }
+    base
+}
+
+/// Centro del elemento: delante del jugador según `facing`, apoyado en lo primero que hay
+/// debajo (sólido o elemento creado) o a la altura de los pies. No depende de si el jugador
+/// está saltando.
+pub(crate) fn element_position(
+    player_x: f32,
+    feet: f32,
+    facing: f32,
+    size: Vec2,
+    solids: &[(Vec2, Vec2)],
+    created: &[(Vec2, Vec2)],
+) -> Vec2 {
+    let side = if facing < 0. { -1. } else { 1. };
+    let x = player_x + side * BUTTON_DISTANCE;
+    Vec2::new(
+        x,
+        stack_base(feet, x, size.x / 2., solids, created) + size.y / 2.,
+    )
+}
+
+/// Hacia dónde mira el jugador: `1.` derecha, `-1.` izquierda. Sale del último movimiento horizontal.
+#[derive(Resource, Debug, PartialEq)]
+pub(crate) struct Facing(pub f32);
+
+impl Default for Facing {
+    fn default() -> Self {
+        Facing(1.)
+    }
+}
+
+pub(crate) struct EditorPlugin;
+
+impl Plugin for EditorPlugin {
+    fn build(&self, app: &mut App) {
+        // `add_message` no duplica nada si el mundo ya lo registró.
+        app.add_message::<SpawnMaterial>()
+            .init_resource::<Energy>()
+            .init_resource::<LastResult>()
+            .init_resource::<LastCost>()
+            .init_resource::<LastMessage>()
+            .init_resource::<Facing>()
+            .init_resource::<NextSerial>()
+            .add_systems(
+                Update,
+                (
+                    forget_on_close.run_if(resource_changed::<HackMode>),
+                    highlight_hollow,
+                    track_facing,
+                    apply_code.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                    reveal_html,
+                )
+                    .chain(),
+            );
+    }
+}
+
+/// Al cerrar el Hacker Mode se olvida el último resultado y su mensaje: no describen lo que
+/// se vaya a inspeccionar después. Un `NoEffect` posterior llega con el modo ya cerrado y
+/// se ve al reabrir.
+fn forget_on_close(
+    mode: Res<HackMode>,
+    mut last: ResMut<LastResult>,
+    mut message: ResMut<LastMessage>,
+) {
+    if *mode != HackMode::Closed {
+        return;
+    }
+    if last.0.is_some() {
+        last.0 = None;
+    }
+    if message.0.is_some() {
+        message.0 = None;
+    }
+}
+
+/// Completa el `HtmlSource` de los objetos con `HtmlReveal` cuando existe un botón creado con
+/// el `id` que esperan. Solo cuenta un botón: un `div` con ese `id` no revela nada.
+fn reveal_html(
+    mut commands: Commands,
+    waiting: Query<(Entity, &HtmlReveal)>,
+    created: Query<(&Created, &Inspectable)>,
+) {
+    for (entity, reveal) in &waiting {
+        let found = created
+            .iter()
+            .any(|(c, i)| c.kind == Kind::Button && i.id == reveal.when_button_id);
+        if found {
+            commands
+                .entity(entity)
+                .insert(HtmlSource(reveal.then.clone()))
+                .remove::<HtmlReveal>();
+        }
+    }
+}
+
+/// Los bordes de un `div` sin material se encienden cuando el Scanner lo marca.
+fn highlight_hollow(
+    hollow: Query<(&Children, Has<Inspected>), With<Hollow>>,
+    mut edges: Query<&mut Sprite, With<Edge>>,
+) {
+    for (children, selected) in &hollow {
+        let color = if selected {
+            EDGE_SELECTED_COLOR
+        } else {
+            EDGE_COLOR
+        };
+        for child in children {
+            if let Ok(mut sprite) = edges.get_mut(*child)
+                && sprite.color != color
+            {
+                sprite.color = color;
+            }
+        }
+    }
+}
+
+/// Compara la `x` del jugador con la del fotograma anterior. Quieto, conserva la dirección.
+fn track_facing(
+    player: Query<&Transform, With<Player>>,
+    mut previous: Local<Option<f32>>,
+    mut facing: ResMut<Facing>,
+) {
+    let Ok(transform) = player.single() else {
+        *previous = None;
+        return;
+    };
+    let x = transform.translation.x;
+    if let Some(before) = previous.replace(x) {
+        let next = if x > before {
+            1.
+        } else if x < before {
+            -1.
+        } else {
+            return;
+        };
+        if facing.0 != next {
+            facing.0 = next;
+        }
+    }
+}
+
+type WorldSolids = (With<Solid>, Without<Player>);
+
+/// Con `Ctrl+Enter` aplica la línea de entrada a la sala y crea un elemento nuevo. Sin
+/// jugador no hace nada.
+/// La línea no se vacía, así se puede corregir y volver a aplicar.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn apply_code(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut line: ResMut<InputLine>,
+    mut caret: ResMut<Caret>,
+    facing: Res<Facing>,
+    mut energy: ResMut<Energy>,
+    mut last: ResMut<LastResult>,
+    mut last_cost: ResMut<LastCost>,
+    mut message: ResMut<LastMessage>,
+    mut next_serial: ResMut<NextSerial>,
+    mut pour: MessageWriter<SpawnMaterial>,
+    player: Query<(&Transform, &Sprite), With<Player>>,
+    solids: Query<(&Transform, &Collider), WorldSolids>,
+    existing: Query<(&Transform, &Created), Without<Player>>,
+) {
+    let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
+    if !(ctrl && keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])) {
+        return;
+    }
+    let Ok((transform, sprite)) = player.single() else {
+        return;
+    };
+    let decision = decide(&line.0, energy.0);
+    let Some(result) = decision.result else {
+        return;
+    };
+    // Cobrar.
+    energy.0 = energy.0.saturating_sub(decision.cost);
+    last.0 = Some(result);
+    last_cost.0 = decision.cost;
+    message.0 = decision.message;
+    // Crear.
+    let Some(new) = decision.element else {
+        return;
+    };
+    let kind = new.kind;
+    // Sin `custom_size` (imagen sin tamaño fijo) los pies quedan a la altura del centro.
+    let half_height = sprite
+        .custom_size
+        .map_or(0., |size| size.y * transform.scale.y / 2.);
+    let feet = transform.translation.y - half_height;
+    let solids: Vec<(Vec2, Vec2)> = solids
+        .iter()
+        .map(|(t, c)| (t.translation.truncate(), c.half))
+        .collect();
+    let created: Vec<(Vec2, Vec2)> = existing
+        .iter()
+        .map(|(t, c)| (t.translation.truncate(), c.kind.size() / 2.))
+        .collect();
+    let position = element_position(
+        transform.translation.x,
+        feet,
+        facing.0,
+        kind.size(),
+        &solids,
+        &created,
+    );
+    // Lo escrito ya cumplió su función: la línea queda libre para lo siguiente. Si hubo un
+    // error se conserva, así se corrige sin reescribir.
+    line.0.clear();
+    caret.0 = 0;
+    // Un `div` con material no crea ningún elemento: se disuelve en la simulación.
+    if let Some(material) = new.material {
+        pour.write(SpawnMaterial {
+            center: position,
+            size: kind.size(),
+            material,
+        });
+        return;
+    }
+    next_serial.0 += 1;
+    let mut element = commands.spawn((
+        Created {
+            kind,
+            serial: next_serial.0,
+        },
+        Inspectable {
+            id: Cow::Owned(new.id),
+            material: kind.material(),
+            hardness: 0,
+        },
+        HtmlSource(Cow::Owned(new.html)),
+        Sprite::from_color(kind.color(), kind.size()),
+        Transform::from_translation(position.extend(CREATED_Z)),
+    ));
+    if kind == Kind::Div {
+        element.insert(Hollow).with_children(|parent| {
+            for (size, offset) in frame_edges(kind.size()) {
+                parent.spawn((
+                    Edge,
+                    Sprite::from_color(EDGE_COLOR, size),
+                    Transform::from_translation(offset.extend(0.1)),
+                ));
+            }
+        });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::HackPlugin;
+    use bevy::input::{
+        ButtonState,
+        keyboard::{Key, KeyboardInput},
+    };
+    use codex_core::{Collider, Inspectable, Player, Simulation, Solid};
+    use std::{any::TypeId, collections::HashSet};
+
+    const SPEC_EXAMPLE: &str = "<button id=\"light-btn\">Luz</button>";
+
+    // --- Pruebas puras ---
+
+    #[test]
+    fn decide_button_costs_one_every_time() {
+        for _ in 0..2 {
+            let decision = decide(SPEC_EXAMPLE, 10);
+            assert_eq!(decision.result, Some(CodeResult::Applied));
+            assert_eq!(decision.cost, 1);
+            let element = decision.element.unwrap();
+            assert_eq!(element.kind, Kind::Button);
+            assert_eq!(element.id, "light-btn");
+            assert_eq!(element.text, "Luz");
+        }
+    }
+
+    #[test]
+    fn decide_div_is_free() {
+        for energy in [10, 0] {
+            let decision = decide("<div></div>", energy);
+            assert_eq!(decision.result, Some(CodeResult::Applied));
+            assert_eq!(decision.cost, 0);
+            assert_eq!(decision.element.unwrap().kind, Kind::Div);
+        }
+    }
+
+    #[test]
+    fn decide_div_with_a_material_costs_energy_and_carries_the_material() {
+        for (value, material) in [("water", PourMaterial::Water), ("sand", PourMaterial::Sand)] {
+            let source = format!("<div data-material=\"{value}\"></div>");
+            let decision = decide(&source, 10);
+            assert_eq!(decision.result, Some(CodeResult::Applied), "{value}");
+            assert_eq!(decision.cost, MATERIAL_COST, "{value}");
+            let element = decision.element.unwrap();
+            assert_eq!(element.kind, Kind::Div);
+            assert_eq!(element.material, Some(material));
+        }
+    }
+
+    #[test]
+    fn decide_div_with_a_material_without_energy_is_denied() {
+        let decision = decide("<div data-material=\"water\"></div>", MATERIAL_COST - 1);
+        assert_eq!(decision.result, Some(CodeResult::Denied));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.element.is_none());
+        assert!(decision.message.unwrap().contains("material"));
+    }
+
+    #[test]
+    fn decide_an_unknown_material_is_unsupported_and_free() {
+        for value in ["wood", "lava", "", "WATER"] {
+            let source = format!("<div data-material=\"{value}\"></div>");
+            let decision = decide(&source, 10);
+            assert_eq!(decision.result, Some(CodeResult::Unsupported), "{value:?}");
+            assert_eq!(decision.cost, 0, "{value:?}");
+            assert!(decision.element.is_none(), "{value:?}");
+            let message = decision.message.unwrap();
+            assert!(
+                message.contains("water") && message.contains("sand"),
+                "{message}"
+            );
+        }
+    }
+
+    #[test]
+    fn decide_a_button_ignores_data_material() {
+        let decision = decide("<button data-material=\"lava\">x</button>", 10);
+        assert_eq!(decision.result, Some(CodeResult::Applied));
+        assert_eq!(decision.element.unwrap().material, None);
+    }
+
+    #[test]
+    fn decide_button_without_energy_is_denied() {
+        let decision = decide(SPEC_EXAMPLE, 0);
+        assert_eq!(decision.result, Some(CodeResult::Denied));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.element.is_none());
+    }
+
+    #[test]
+    fn decide_errors_never_charge() {
+        for (source, expected) in [
+            ("<p></p>", CodeResult::Unsupported),
+            ("<button id=\"a\"", CodeResult::SyntaxError),
+            ("<div>", CodeResult::SyntaxError),
+        ] {
+            let decision = decide(source, 10);
+            assert_eq!(decision.result, Some(expected), "{source}");
+            assert_eq!(decision.cost, 0, "{source}");
+            assert!(decision.element.is_none(), "{source}");
+        }
+    }
+
+    #[test]
+    fn kind_table_matches_the_design() {
+        assert_eq!(Kind::from_tag("button"), Some(Kind::Button));
+        assert_eq!(Kind::from_tag("div"), Some(Kind::Div));
+        assert_eq!(Kind::from_tag("p"), None);
+        assert_eq!(Kind::Button.size(), Vec2::new(40., 20.));
+        assert_eq!(Kind::Div.size(), Vec2::new(48., 48.));
+        assert_eq!((Kind::Button.cost(), Kind::Div.cost()), (1, 0));
+        assert!(Kind::Button.pressable());
+        assert!(!Kind::Div.pressable());
+    }
+
+    #[test]
+    fn decide_blank_is_a_no_op() {
+        for source in ["", "   "] {
+            let decision = decide(source, 10);
+            assert_eq!(decision.result, None);
+            assert_eq!(decision.cost, 0);
+            assert!(decision.element.is_none());
+        }
+    }
+
+    #[test]
+    fn decide_two_elements_is_unsupported() {
+        let decision = decide("<button>a</button><button>b</button>", 10);
+        assert_eq!(decision.result, Some(CodeResult::Unsupported));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.element.is_none());
+    }
+
+    #[test]
+    fn decide_does_not_panic_with_odd_input() {
+        for source in [
+            "<",
+            ">",
+            "</button>",
+            "<button",
+            "\"",
+            "ñ<button>á</button>",
+            "<!-- x -->",
+        ] {
+            let _ = decide(source, 10);
+        }
+    }
+
+    #[test]
+    fn labels_are_the_english_names() {
+        assert_eq!(CodeResult::Applied.label(), "Applied");
+        assert_eq!(CodeResult::NoEffect.label(), "NoEffect");
+        assert_eq!(CodeResult::Unsupported.label(), "Unsupported");
+        assert_eq!(CodeResult::SyntaxError.label(), "SyntaxError");
+        assert_eq!(CodeResult::Denied.label(), "Denied");
+    }
+
+    #[test]
+    fn element_position_goes_in_front_and_on_the_floor() {
+        let right = element_position(0., -33., 1., BUTTON_SIZE, &[], &[]);
+        assert_eq!(right.x, 48.);
+        assert_eq!(right.y, -33. + BUTTON_SIZE.y / 2.);
+        let left = element_position(0., -33., -1., BUTTON_SIZE, &[], &[]);
+        assert_eq!(left.x, -48.);
+        assert_eq!(left.y, right.y);
+    }
+
+    // --- Pruebas de ECS ---
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .add_plugins(HackPlugin);
+        app.world_mut().spawn((
+            Player,
+            Transform::default(),
+            Sprite::from_color(Color::WHITE, Vec2::new(36., 66.)),
+        ));
+        app.world_mut().spawn((
+            Inspectable {
+                id: "TEST_001".into(),
+                material: "Madera",
+                hardness: 25,
+            },
+            Transform::from_xyz(100., 0., 0.),
+        ));
+        app.update();
+        app
+    }
+
+    fn tap(app: &mut App, key: KeyCode) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(key);
+        keys.clear();
+    }
+
+    fn ctrl_enter(app: &mut App) {
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::ControlLeft);
+            keys.press(KeyCode::Enter);
+        }
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::ControlLeft);
+        keys.release(KeyCode::Enter);
+        keys.clear();
+    }
+
+    fn write_line(app: &mut App, text: &str) {
+        app.world_mut().resource_mut::<InputLine>().0 = text.to_string();
+    }
+
+    /// Abre el panel, escribe la línea y la aplica con `Ctrl+Enter`.
+    fn apply(app: &mut App, text: &str) {
+        if *app.world().resource::<HackMode>() != HackMode::Open {
+            tap(app, KeyCode::Tab);
+        }
+        write_line(app, text);
+        ctrl_enter(app);
+    }
+
+    fn of_kind(app: &mut App, kind: Kind) -> Vec<(Entity, String, Vec3)> {
+        let world = app.world_mut();
+        world
+            .query::<(Entity, &Inspectable, &Transform, &Created)>()
+            .iter(world)
+            .filter(|(_, _, _, created)| created.kind == kind)
+            .map(|(e, i, t, _)| (e, i.id.to_string(), t.translation))
+            .collect()
+    }
+
+    fn buttons(app: &mut App) -> Vec<(Entity, String, Vec3)> {
+        of_kind(app, Kind::Button)
+    }
+
+    fn divs(app: &mut App) -> Vec<(Entity, String, Vec3)> {
+        of_kind(app, Kind::Div)
+    }
+
+    fn energy(app: &App) -> u32 {
+        app.world().resource::<Energy>().0
+    }
+
+    fn last(app: &App) -> Option<CodeResult> {
+        app.world().resource::<LastResult>().0
+    }
+
+    /// Los tipos de componente de la entidad, sin la marca de selección ni el contorno del
+    /// Scanner (lo recién creado queda seleccionado con el panel abierto).
+    fn component_types(world: &World, entity: Entity) -> HashSet<TypeId> {
+        let scanner = [TypeId::of::<Inspected>(), TypeId::of::<Children>()];
+        world
+            .inspect_entity(entity)
+            .unwrap()
+            .filter_map(|info| info.type_id())
+            .filter(|id| !scanner.contains(id))
+            .collect()
+    }
+
+    #[test]
+    fn ctrl_enter_creates_one_button_in_front_of_the_player() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 1);
+        let (entity, id, pos) = &found[0];
+        assert_eq!(id, "light-btn");
+        assert_eq!(pos.x, 48.);
+        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2.);
+        assert_eq!(pos.z, 0.5);
+        assert_eq!(energy(&app), 9);
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        // `Collider` vive en `codex_world` y no se puede nombrar acá: se comprueba que el
+        // botón no lleva nada más que lo que trae un botón recién creado, sin colisión.
+        let world = app.world_mut();
+        let reference = world
+            .spawn((
+                Created {
+                    kind: Kind::Button,
+                    serial: 0,
+                },
+                HtmlSource("".into()),
+                Inspectable {
+                    id: "ref".into(),
+                    material: "Interfaz",
+                    hardness: 0,
+                },
+                Sprite::from_color(BUTTON_COLOR, BUTTON_SIZE),
+                Transform::default(),
+            ))
+            .id();
+        assert_eq!(
+            component_types(world, *entity),
+            component_types(world, reference)
+        );
+        let inspectable = world.get::<Inspectable>(*entity).unwrap();
+        assert_eq!(inspectable.material, "Interfaz");
+        assert_eq!(inspectable.hardness, 0);
+    }
+
+    #[test]
+    fn enter_alone_does_nothing() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        write_line(&mut app, SPEC_EXAMPLE);
+        tap(&mut app, KeyCode::Enter);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), None);
+    }
+
+    fn spawn_waiting(app: &mut App) -> Entity {
+        app.world_mut()
+            .spawn((
+                HtmlSource("???".into()),
+                HtmlReveal {
+                    when_button_id: "x-btn",
+                    then: "listo".into(),
+                },
+            ))
+            .id()
+    }
+
+    fn html_of(app: &App, entity: Entity) -> String {
+        app.world().get::<HtmlSource>(entity).unwrap().0.to_string()
+    }
+
+    #[test]
+    fn an_object_stays_unrevealed_until_its_button_is_created() {
+        let mut app = app();
+        let waiting = spawn_waiting(&mut app);
+        app.update();
+        assert_eq!(html_of(&app, waiting), "???");
+        // Otro `id`, o un `div` con el `id` correcto, no lo revelan.
+        apply(&mut app, "<button id=\"other\">a</button>");
+        apply(&mut app, "<div id=\"x-btn\"></div>");
+        assert_eq!(html_of(&app, waiting), "???");
+        apply(&mut app, "<button id=\"x-btn\">a</button>");
+        app.update();
+        assert_eq!(html_of(&app, waiting), "listo");
+        assert!(app.world().get::<HtmlReveal>(waiting).is_none());
+    }
+
+    #[test]
+    fn a_revealed_object_stays_revealed() {
+        let mut app = app();
+        let waiting = spawn_waiting(&mut app);
+        apply(&mut app, "<button id=\"x-btn\">a</button>");
+        app.update();
+        assert_eq!(html_of(&app, waiting), "listo");
+        // Aunque después se cree otra cosa, lo descubierto no vuelve a ocultarse.
+        apply(&mut app, "<div></div>");
+        assert_eq!(html_of(&app, waiting), "listo");
+    }
+
+    #[test]
+    fn a_created_element_carries_its_html() {
+        let mut app = app();
+        apply(&mut app, "<button  id='light-btn' >Luz</button>");
+        apply(&mut app, "<div></div>");
+        let world = app.world_mut();
+        let mut found: Vec<String> = world
+            .query::<&HtmlSource>()
+            .iter(world)
+            .map(|html| html.0.to_string())
+            .collect();
+        found.sort();
+        assert_eq!(
+            found,
+            ["<button id=\"light-btn\">Luz</button>", "<div></div>"]
+        );
+    }
+
+    #[test]
+    fn the_last_cost_follows_every_attempt() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<LastCost>().0, 1);
+        apply(&mut app, "<div></div>");
+        assert_eq!(app.world().resource::<LastCost>().0, 0);
+        apply(&mut app, "<p></p>");
+        assert_eq!(app.world().resource::<LastCost>().0, 0);
+    }
+
+    #[test]
+    fn two_applies_make_two_buttons_and_charge_twice() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        apply(&mut app, "<button id=\"other\">Otro</button>");
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 2);
+        assert_eq!(energy(&app), 8);
+    }
+
+    #[test]
+    fn an_old_button_stays_when_a_new_one_is_made() {
+        let mut app = app();
+        apply(&mut app, "<button id=\"lightbtn\">Luz</button>");
+        let (first, _, _) = buttons(&mut app)[0].clone();
+        apply(&mut app, SPEC_EXAMPLE);
+        let found = buttons(&mut app);
+        assert!(
+            found
+                .iter()
+                .any(|(e, id, _)| *e == first && id == "lightbtn")
+        );
+        assert!(found.iter().any(|(_, id, _)| id == "light-btn"));
+    }
+
+    #[test]
+    fn div_is_created_free_and_without_solid() {
+        let mut app = app();
+        apply(&mut app, "<div id=\"d\"></div>");
+        let found = divs(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        let world = app.world();
+        let types = component_types(world, found[0].0);
+        assert!(!types.contains(&TypeId::of::<Solid>()));
+        assert!(!types.contains(&TypeId::of::<Collider>()));
+        let inspectable = world.get::<Inspectable>(found[0].0).unwrap();
+        assert_eq!(inspectable.material, "Estructura");
+        assert_eq!(inspectable.hardness, 0);
+    }
+
+    #[test]
+    fn a_valid_creation_clears_the_line_and_an_error_keeps_it() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+        apply(&mut app, "<div></div>");
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+        apply(&mut app, "<button id=\"a\"");
+        assert_eq!(app.world().resource::<InputLine>().0, "<button id=\"a\"");
+        apply(&mut app, "<p></p>");
+        assert_eq!(app.world().resource::<InputLine>().0, "<p></p>");
+    }
+
+    #[test]
+    fn denied_keeps_the_line() {
+        let mut app = app();
+        app.world_mut().resource_mut::<Energy>().0 = 0;
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(last(&app), Some(CodeResult::Denied));
+        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+    }
+
+    #[test]
+    fn closing_forgets_the_result_and_the_message() {
+        let mut app = app();
+        apply(&mut app, "<p></p>");
+        assert_eq!(last(&app), Some(CodeResult::Unsupported));
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(last(&app), None);
+        assert_eq!(app.world().resource::<LastMessage>().0, None);
+        // Un resultado que llega con el panel ya cerrado (`NoEffect`) no se pierde.
+        app.world_mut().resource_mut::<LastResult>().0 = Some(CodeResult::NoEffect);
+        app.update();
+        assert_eq!(last(&app), Some(CodeResult::NoEffect));
+    }
+
+    fn poured(app: &mut App) -> Vec<SpawnMaterial> {
+        let mut cursor = app
+            .world_mut()
+            .resource_mut::<Messages<SpawnMaterial>>()
+            .get_cursor();
+        let messages = app.world().resource::<Messages<SpawnMaterial>>();
+        cursor.read(messages).copied().collect()
+    }
+
+    #[test]
+    fn a_div_with_material_pours_it_in_front_of_the_player_and_leaves_no_element() {
+        let mut app = app();
+        apply(&mut app, "<div data-material=\"water\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        // El material se derrama: no queda ningún `div` en el mundo.
+        assert!(divs(&mut app).is_empty());
+        let messages = poured(&mut app);
+        assert_eq!(messages.len(), 1, "{messages:?}");
+        let pour = messages[0];
+        assert_eq!(pour.material, PourMaterial::Water);
+        assert_eq!(pour.size, DIV_SIZE);
+        // Delante del jugador (mira a la derecha), a la misma distancia que un botón.
+        assert_eq!(pour.center.x, BUTTON_DISTANCE);
+        // La línea queda libre para lo siguiente.
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+    }
+
+    #[test]
+    fn sand_and_a_failed_pour_do_not_confuse_each_other() {
+        let mut app = app();
+        apply(&mut app, "<div data-material=\"sand\"></div>");
+        assert_eq!(poured(&mut app)[0].material, PourMaterial::Sand);
+        // Un material desconocido no derrama nada ni cobra, y conserva la línea.
+        app.world_mut()
+            .resource_mut::<Messages<SpawnMaterial>>()
+            .clear();
+        apply(&mut app, "<div data-material=\"lava\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Unsupported));
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        assert!(poured(&mut app).is_empty());
+        assert!(!app.world().resource::<InputLine>().0.is_empty());
+    }
+
+    #[test]
+    fn a_div_is_drawn_as_a_bright_frame_around_an_almost_invisible_body() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        let (entity, _, _) = divs(&mut app)[0].clone();
+        let world = app.world();
+        let body = world.get::<Sprite>(entity).unwrap().color.to_srgba();
+        assert!(body.alpha < 0.1, "el cuerpo debe verse casi nada: {body:?}");
+        assert!(world.get::<Hollow>(entity).is_some());
+        let edges = world.get::<Children>(entity).unwrap();
+        assert_eq!(edges.len(), 4);
+        for edge in edges {
+            assert_eq!(world.get::<Sprite>(*edge).unwrap().color, EDGE_COLOR);
+        }
+        // Un botón no es hueco y no lleva bordes.
+        apply(&mut app, SPEC_EXAMPLE);
+        let (button, _, _) = buttons(&mut app)[0].clone();
+        assert!(app.world().get::<Hollow>(button).is_none());
+        // Recién creado queda seleccionado y lleva el contorno del Scanner, pero ningún borde.
+        let world = app.world_mut();
+        let edges = world
+            .query_filtered::<&ChildOf, With<Edge>>()
+            .iter(world)
+            .filter(|c| c.parent() == button)
+            .count();
+        assert_eq!(edges, 0);
+    }
+
+    #[test]
+    fn frame_edges_cover_the_box_without_overlapping_the_corners() {
+        let size = DIV_SIZE;
+        let edges = frame_edges(size);
+        let area: f32 = edges.iter().map(|(s, _)| s.x * s.y).sum();
+        let inner = (size.x - 2. * EDGE_PX) * (size.y - 2. * EDGE_PX);
+        assert_eq!(area, size.x * size.y - inner);
+    }
+
+    #[test]
+    fn the_marked_div_lights_its_frame() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        let (entity, _, _) = divs(&mut app)[0].clone();
+        app.world_mut().entity_mut(entity).insert(Inspected);
+        app.update();
+        let world = app.world();
+        for edge in world.get::<Children>(entity).unwrap() {
+            assert_eq!(
+                world.get::<Sprite>(*edge).unwrap().color,
+                EDGE_SELECTED_COLOR
+            );
+        }
+        app.world_mut().entity_mut(entity).remove::<Inspected>();
+        app.update();
+        let world = app.world();
+        for edge in world.get::<Children>(entity).unwrap() {
+            assert_eq!(world.get::<Sprite>(*edge).unwrap().color, EDGE_COLOR);
+        }
+    }
+
+    #[test]
+    fn second_div_stacks_on_the_first() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        apply(&mut app, "<div></div>");
+        let found = divs(&mut app);
+        assert_eq!(found.len(), 2);
+        let mut ys: Vec<f32> = found.iter().map(|(_, _, p)| p.y).collect();
+        ys.sort_by(f32::total_cmp);
+        assert_eq!(ys[1] - ys[0], DIV_SIZE.y);
+    }
+
+    #[test]
+    fn button_stacks_on_a_div() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        apply(&mut app, SPEC_EXAMPLE);
+        let div_top = divs(&mut app)[0].2.y + DIV_SIZE.y / 2.;
+        let button = buttons(&mut app)[0].2.y;
+        assert_eq!(button, div_top + BUTTON_SIZE.y / 2.);
+    }
+
+    #[test]
+    fn the_player_does_not_stand_on_created_elements() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        apply(&mut app, SPEC_EXAMPLE);
+        let world = app.world_mut();
+        let solid_created = world
+            .query_filtered::<Entity, (With<Created>, Or<(With<Solid>, With<Collider>)>)>()
+            .iter(world)
+            .count();
+        assert_eq!(solid_created, 0);
+    }
+
+    #[test]
+    fn errors_keep_the_previous_button_and_the_energy() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        for (source, expected) in [
+            ("<p></p>", CodeResult::Unsupported),
+            ("<button id=\"a\"", CodeResult::SyntaxError),
+        ] {
+            apply(&mut app, source);
+            assert_eq!(last(&app), Some(expected));
+            let found = buttons(&mut app);
+            assert_eq!(found.len(), 1);
+            assert_eq!(found[0].1, "light-btn");
+            assert_eq!(energy(&app), 9);
+        }
+        // La línea vacía no cambia nada, ni siquiera el último resultado.
+        apply(&mut app, "");
+        assert_eq!(last(&app), Some(CodeResult::SyntaxError));
+        assert_eq!(buttons(&mut app)[0].1, "light-btn");
+        assert_eq!(energy(&app), 9);
+    }
+
+    #[test]
+    fn without_energy_creating_is_denied() {
+        let mut app = app();
+        app.world_mut().resource_mut::<Energy>().0 = 0;
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(last(&app), Some(CodeResult::Denied));
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 0);
+    }
+
+    #[test]
+    fn facing_follows_the_last_horizontal_move() {
+        let mut app = app();
+        let world = app.world_mut();
+        world
+            .query_filtered::<&mut Transform, With<Player>>()
+            .single_mut(world)
+            .unwrap()
+            .translation
+            .x = -10.;
+        app.update();
+        apply(&mut app, SPEC_EXAMPLE);
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].2.x, -10. - 48.);
+    }
+
+    #[test]
+    fn applying_without_a_player_does_nothing() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        let world = app.world_mut();
+        let player = world
+            .query_filtered::<Entity, With<Player>>()
+            .single(world)
+            .unwrap();
+        world.despawn(player);
+        write_line(&mut app, SPEC_EXAMPLE);
+        ctrl_enter(&mut app);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), None);
+    }
+
+    fn type_text(app: &mut App, text: &str) {
+        for ch in text.chars() {
+            let s = ch.to_string();
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::KeyA,
+                logical_key: Key::Character(s.as_str().into()),
+                state: ButtonState::Pressed,
+                text: Some(s.as_str().into()),
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        }
+        app.update();
+    }
+
+    #[test]
+    fn a_49_char_button_applies_fully() {
+        const LONG: &str = "<button id=\"light-btn\" type=\"button\">Luz</button>";
+        assert_eq!(LONG.chars().count(), 49);
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, LONG);
+        assert_eq!(app.world().resource::<InputLine>().0, LONG);
+        ctrl_enter(&mut app);
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(buttons(&mut app)[0].1, "light-btn");
+        assert_eq!(energy(&app), 9);
+        // Lo aplicado deja la línea libre.
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+    }
+
+    #[test]
+    fn a_line_over_80_chars_is_cut_without_panic_and_does_not_apply() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(
+            &mut app,
+            &format!("<button id=\"{}\">Luz</button>", "a".repeat(90)),
+        );
+        assert_eq!(app.world().resource::<InputLine>().0.chars().count(), 80);
+        ctrl_enter(&mut app);
+        assert!(matches!(
+            last(&app),
+            Some(CodeResult::SyntaxError | CodeResult::Unsupported)
+        ));
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+    }
+
+    #[test]
+    fn ctrl_enter_does_nothing_while_closed() {
+        let mut app = app();
+        // Se escribe la línea justo antes de `apply_code`, así lo único que lo frena es que el modo
+        // esté cerrado.
+        app.add_systems(
+            Update,
+            (|mut line: ResMut<InputLine>| line.0 = SPEC_EXAMPLE.to_string()).before(apply_code),
+        );
+        ctrl_enter(&mut app);
+        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), None);
+    }
+
+    fn spawn_solid(app: &mut App, center: Vec2, half: Vec2) {
+        app.world_mut().spawn((
+            Solid,
+            Collider { half },
+            Transform::from_translation(center.extend(0.)),
+        ));
+    }
+
+    fn move_player(app: &mut App, position: Vec2) {
+        let world = app.world_mut();
+        let mut transform = world
+            .query_filtered::<&mut Transform, With<Player>>()
+            .single_mut(world)
+            .unwrap();
+        transform.translation.x = position.x;
+        transform.translation.y = position.y;
+    }
+
+    #[test]
+    fn a_button_made_in_mid_air_drops_to_the_floor() {
+        let mut app = app();
+        // Piso con la cara superior en y = -33.
+        spawn_solid(&mut app, Vec2::new(0., -43.), Vec2::new(500., 10.));
+        move_player(&mut app, Vec2::new(0., 150.));
+        app.update();
+        apply(&mut app, SPEC_EXAMPLE);
+        let pos = buttons(&mut app)[0].2;
+        assert_eq!(pos.x, 48.);
+        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2.);
+    }
+
+    #[test]
+    fn a_button_made_over_a_box_rests_on_the_box() {
+        let mut app = app();
+        spawn_solid(&mut app, Vec2::new(0., -43.), Vec2::new(500., 10.));
+        // Caja con la cara superior en y = 7, justo donde cae el botón.
+        spawn_solid(&mut app, Vec2::new(48., -13.), Vec2::new(20., 20.));
+        move_player(&mut app, Vec2::new(0., 100.));
+        app.update();
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(buttons(&mut app)[0].2.y, 7. + BUTTON_SIZE.y / 2.);
+    }
+
+    #[test]
+    fn stack_base_ignores_solids_above_the_feet_or_out_of_the_span() {
+        let wide = (Vec2::new(0., -43.), Vec2::new(500., 10.)); // cara superior -33
+        let tall = (Vec2::new(48., 40.), Vec2::new(20., 20.)); // cara superior 60, sobre los pies
+        let far = (Vec2::new(300., -20.), Vec2::new(20., 20.)); // fuera del ancho del botón
+        let half = BUTTON_SIZE.x / 2.;
+        assert_eq!(stack_base(0., 48., half, &[wide, tall, far], &[]), -33.);
+        assert_eq!(stack_base(0., 48., half, &[], &[]), 0.);
+        assert_eq!(stack_base(100., 48., half, &[tall, wide], &[]), 60.);
+    }
+
+    /// Un elemento creado como (centro, mitad) de la caja.
+    fn created_box(x: f32, base: f32, size: Vec2) -> (Vec2, Vec2) {
+        (Vec2::new(x, base + size.y / 2.), size / 2.)
+    }
+
+    #[test]
+    fn stack_base_rests_on_a_created_element() {
+        let div = created_box(48., 0., DIV_SIZE);
+        assert_eq!(stack_base(0., 48., 20., &[], &[div]), 48.);
+    }
+
+    #[test]
+    fn stack_base_stacks_repeatedly() {
+        let pile: Vec<_> = (0..3)
+            .map(|i| created_box(48., i as f32 * 48., DIV_SIZE))
+            .collect();
+        assert_eq!(stack_base(0., 48., 20., &[], &pile), 144.);
+    }
+
+    #[test]
+    fn stack_base_ignores_created_elements_off_to_the_side() {
+        let far = created_box(300., 0., DIV_SIZE);
+        assert_eq!(stack_base(0., 48., 20., &[], &[far]), 0.);
+    }
+
+    #[test]
+    fn stack_base_ignores_a_created_element_floating_above_the_base() {
+        let floating = created_box(48., 30., DIV_SIZE);
+        assert_eq!(stack_base(0., 48., 20., &[], &[floating]), 0.);
+    }
+
+    #[test]
+    fn stack_base_with_many_created_terminates() {
+        let pile: Vec<_> = (0..200).map(|_| created_box(48., 0., DIV_SIZE)).collect();
+        assert_eq!(stack_base(0., 48., 20., &[], &pile), 48.);
+    }
+
+    #[test]
+    fn decide_keeps_the_parser_message_in_spanish() {
+        let broken = decide("<button id=\"a\"", 10);
+        assert_eq!(broken.result, Some(CodeResult::SyntaxError));
+        assert!(broken.message.as_deref().is_some_and(|m| !m.is_empty()));
+        let div = decide("<p></p>", 10);
+        assert_eq!(div.result, Some(CodeResult::Unsupported));
+        assert!(div.message.as_deref().is_some_and(|m| !m.is_empty()));
+        let two = decide("<button>a</button><button>b</button>", 10);
+        assert!(two.message.is_some());
+        assert_eq!(decide(SPEC_EXAMPLE, 10).message, None);
+    }
+
+    #[test]
+    fn the_message_follows_the_last_attempt_and_clears_on_success() {
+        let mut app = app();
+        apply(&mut app, "<p></p>");
+        let message = app.world().resource::<LastMessage>().0.clone();
+        assert!(message.is_some_and(|m| !m.is_empty()));
+        apply(&mut app, "<button id=\"a\"");
+        assert!(app.world().resource::<LastMessage>().0.is_some());
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<LastMessage>().0, None);
+        // La línea vacía no es un intento: no toca el mensaje.
+        apply(&mut app, "<p></p>");
+        apply(&mut app, "");
+        assert!(app.world().resource::<LastMessage>().0.is_some());
+    }
+
+    #[test]
+    fn numpad_enter_also_applies_with_ctrl() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        write_line(&mut app, SPEC_EXAMPLE);
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::ControlLeft);
+            keys.press(KeyCode::NumpadEnter);
+        }
+        app.update();
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(buttons(&mut app).len(), 1);
+    }
+}
