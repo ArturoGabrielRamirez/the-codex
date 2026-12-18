@@ -6,7 +6,7 @@ use bevy::{
 };
 use codex_core::{
     ControlHandled, ControlPressed, HtmlReveal, HtmlSource, Inspectable, Inspected,
-    LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation,
+    LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation, Unscanned,
 };
 
 mod combustion;
@@ -221,7 +221,8 @@ fn face_walk_direction(mut player: Query<(&Velocity, &mut Sprite), With<Player>>
 #[derive(Component)]
 struct Darkness;
 
-/// Panel de luz de la zona segura. Arte provisional: un rectángulo de color.
+/// Panel de luz de la zona segura. Arte provisional: un rectángulo de color. Nace oculto: el
+/// Scanner lo revela al abrir el Hacker Mode con el panel marcado (D-148).
 fn spawn_light_panel(mut commands: Commands) {
     commands.spawn((
         Inspectable {
@@ -242,6 +243,8 @@ fn spawn_light_panel(mut commands: Commands) {
             .into(),
         },
         LightPanelState::Off,
+        Unscanned,
+        Visibility::Hidden,
         Sprite::from_color(PANEL_OFF, Vec2::new(36., 54.)),
         Transform::from_xyz(-340., FLOOR_TOP + 27., 3.),
     ));
@@ -444,5 +447,16 @@ mod tests {
         press(&mut app, "otro");
         assert_eq!(state(&mut app), LightPanelState::On);
         assert!(!is_dark(&mut app));
+    }
+
+    #[test]
+    fn the_light_panel_starts_hidden_and_unscanned() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (visibility, _) = world
+            .query_filtered::<(&Visibility, &Unscanned), With<LightPanelState>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(*visibility, Visibility::Hidden);
     }
 }
