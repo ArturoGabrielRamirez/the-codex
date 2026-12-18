@@ -46,7 +46,7 @@ pub struct Grid {
 }
 
 /// Hasta dónde busca el agua un hueco hacia un costado, en celdas.
-const WATER_SPREAD: isize = 6;
+const WATER_SPREAD: isize = 24;
 
 /// Decide un lado de forma repetible: depende solo de la posición y del paso.
 fn coin(x: usize, y: usize, tick: u64) -> bool {
@@ -380,8 +380,8 @@ mod tests {
             );
         }
         assert!(
-            heights.iter().max() <= Some(&4),
-            "el bloque de 8 de alto debía bajar a la mitad o menos: {heights:?}"
+            heights.iter().max() <= Some(&3),
+            "el bloque de 8 de alto debía bajar a 3 o menos: {heights:?}"
         );
     }
 
