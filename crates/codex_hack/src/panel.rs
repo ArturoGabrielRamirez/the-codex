@@ -408,11 +408,15 @@ fn fill_ui(
 ) {
     let Ok((entity, object)) = object.single() else {
         let lost = shown.take().is_some();
-        if lost || notice.is_changed() {
+        if lost || notice.is_changed() || mode.is_changed() {
             hint.0 = match &notice.0 {
                 Some((text, _)) => text.clone(),
-                None => "nada que inspeccionar aquí".to_string(),
+                None => "nada que inspeccionar aquí    [TAB] Escribir".to_string(),
             };
+            // Sin objeto el panel igual se abre para escribir: los campos quedan en blanco.
+            for (_, mut text) in &mut fields {
+                text.0 = "-".to_string();
+            }
         }
         return;
     };
@@ -563,7 +567,10 @@ mod tests {
             .unwrap();
         world.entity_mut(object).remove::<Inspected>();
         app.update();
-        assert_eq!(text::<Hint>(&mut app), "nada que inspeccionar aquí");
+        assert_eq!(
+            text::<Hint>(&mut app),
+            "nada que inspeccionar aquí    [TAB] Escribir"
+        );
     }
 
     #[test]
@@ -608,7 +615,7 @@ mod tests {
     }
 
     #[test]
-    fn no_inspectable_does_not_panic_and_keeps_the_panel_closed() {
+    fn without_any_object_the_panel_still_opens_to_write() {
         let mut app = app();
         let world = app.world_mut();
         let object = world.query::<Entity>().iter(world).collect::<Vec<_>>();
@@ -619,7 +626,34 @@ mod tests {
         }
         tap(&mut app, KeyCode::Tab);
         app.update();
+        assert_eq!(display::<Panel>(&mut app), Display::Flex);
+        // Los campos del objeto quedan vacíos y sin HTML ni `escucha:`.
+        for wanted in [Field::Id, Field::Material, Field::Hardness] {
+            assert_eq!(field(&mut app, wanted), "-");
+        }
+        assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
+        // Se puede escribir y cerrar sin pánico.
+        type_text(&mut app, "ls");
+        assert_eq!(line(&app), "ls");
+        tap(&mut app, KeyCode::Escape);
         assert_eq!(display::<Panel>(&mut app), Display::None);
+    }
+
+    #[test]
+    fn fields_go_back_to_dashes_when_the_object_is_lost() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(field(&mut app, Field::Id), "TEST_001");
+        let world = app.world_mut();
+        let object = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(object).remove::<Inspected>();
+        app.update();
+        assert_eq!(field(&mut app, Field::Id), "-");
+        assert_eq!(field(&mut app, Field::Material), "-");
     }
 
     #[test]

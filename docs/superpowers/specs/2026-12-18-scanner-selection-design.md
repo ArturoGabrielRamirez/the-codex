@@ -12,7 +12,7 @@ Esta es **la primera pieza de S3**. La segunda (parser de `button` y `div`, emis
 
 - **Jugando (modo cerrado):** el `Inspectable` más cercano al jugador dentro de `SCAN_RADIUS` lleva la marca `Inspected` y se dibuja con contorno menta. Si no hay ninguno, nadie la lleva.
 - **`Tab` con objeto en el radio:** abre el Hacker Mode sobre ese objeto, como hoy.
-- **`Tab` sin objeto en el radio:** no abre nada. La pista de pantalla dice "nada que inspeccionar aquí" en lugar de `<id> [TAB] Inspeccionar`.
+- **`Tab` sin objeto en el radio:** ~~no abre nada~~ — **sustituido por [D-140](../../07-audit/decision-log.md#d-140): abre igual**, para poder escribir con el editor. La pista de pantalla dice "nada que inspeccionar aquí    [TAB] Escribir" en lugar de `<id> [TAB] Inspeccionar`.
 - **Con el panel abierto:** `←` y `→` pasan al objeto siguiente o anterior de los que estaban en el radio al abrir, ordenados por distancia (empate: por `id`). Al llegar al final se da la vuelta. El contorno sigue a la selección. El jugador no se mueve porque el mundo está pausado, así que la lista no cambia mientras el panel está abierto.
 - **`Esc`** cierra, como hoy.
 
@@ -60,7 +60,7 @@ Esta es **la primera pieza de S3**. La segunda (parser de `button` y `div`, emis
 - El orden en Z del contorno respecto del objeto y del velo oscuro.
 - Cómo se marca y se desmarca el contorno al mover `Inspected` (observadores, `Added`/`RemovedComponents` o una comparación por frame).
 - Cómo hacer que `next_mode` sepa si hay objeto sin romper sus pruebas actuales.
-- Pruebas: la función pura de elección (más cercano, fuera del radio, empate, vuelta) y las de ECS (mover la marca, contorno, `Tab` sin objeto).
+- Pruebas: la función pura de elección (más cercano, fuera del radio, empate, vuelta) y las de ECS (mover la marca, contorno, `Tab` sin objeto, que desde D-140 abre).
 
 ## Registro posterior
 

@@ -914,7 +914,7 @@
 ## D-136 — El Scanner elige por cercanía y se dibuja con contorno
 - Fecha: 2026-12-18
 - Responde: la selección de objeto que quedó fuera de S0 ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
-- Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente, con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí".
+- Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente, con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí". **Esa parte fue sustituida por [D-140](decision-log.md#d-140):** `Tab` abre aunque no haya objeto.
 - Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-09](ideas.md)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
 - Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md)) y deja el método de selección intercambiable sin rehacer el contorno.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [plan](../superpowers/plans/2026-12-18-scanner-selection.md), [hacker-mode](../03-systems/hacker-mode.md).
@@ -949,3 +949,13 @@
 - Alternativas descartadas: pista parcial del `id` como `light-b??` (frustra al probador sin NAVI); derivar la etiqueta del material (no sirve para un panel); dejar la fila solo para lo creado (la caja y el panel son parte de lo que se aprende a leer); `section` para el panel (introduce una etiqueta que el jugador no aprende todavía).
 - Motivo: conocer el código que forma lo que se ve es el objetivo pedagógico ([D-004](decision-log.md)); y la línea del último elemento estorbaba al inspeccionar otra cosa. Más adelante la fila `escucha:` puede ceder su lugar a pistas del mundo (NAVI, inscripciones; [roadmap](../06-production/prototype-roadmap.md)). Las etiquetas de la caja y del panel son llamadas de diseño provisionales: Arturo las revisa porque se asignan en `codex_world`.
 - Documentos: [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-140"></a>
+
+## D-140 — El Hacker Mode se abre también sin objeto que inspeccionar
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio. Con el editor de HTML ([D-137](decision-log.md#d-137), [D-138](decision-log.md#d-138)) hace falta poder escribir en lugares vacíos del mundo; si `Tab` no abre sin objeto cerca, ahí no se puede crear nada.
+- Decisión: **sustituye la regla de `Tab` sin objeto de [D-136](decision-log.md#d-136)** (que no abría y mostraba "nada que inspeccionar aquí"). `Tab` abre siempre, pausa el mundo como siempre ([D-007](decision-log.md)) y `Esc` cierra. Sin objeto marcado, el panel muestra `id:`, `material:` y `dureza:` con `-`, esconde las filas `escucha:` y `html:`, y deja escribir y aplicar con `Ctrl+Enter`; los elementos se crean igual delante del jugador. La pista de pantalla dice `nada que inspeccionar aquí    [TAB] Escribir`. `←`/`→` no hacen nada sin objetos. El Scanner no cambia: sigue marcando el más cercano dentro de `SCAN_RADIUS`.
+- Alternativas descartadas: abrir solo en zonas permitidas o con un objeto cerca (impide construir en el vacío, que es lo que se pidió); una tecla distinta para escribir (dos modos para lo mismo).
+- Motivo: el Hacker Mode es también el editor; inspeccionar y escribir comparten panel. Decisión de Horacio.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).

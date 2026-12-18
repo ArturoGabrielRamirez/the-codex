@@ -27,7 +27,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Un `id` equivocado ya no se corrige reemplazando el botón gratis: crear otro cuesta 1 de Energy y el equivocado queda en el mundo ([D-138](docs/07-audit/decision-log.md#d-138), que modifica D-137).
 - La línea de entrada admite hasta 80 caracteres (antes 40) y el panel del Hacker Mode se ensancha a 440 px; la ayuda suma `[CTRL+ENTER] Aplicar`.
 - `Collider` y `Solid` pasan de `codex_world` a `codex_core` (`codex_world` los re-exporta) para que `codex_hack` pueda apoyar el botón sin depender de `codex_world`.
-- `Tab` ya no abre el Hacker Mode si no hay un objeto al alcance; la pista dice "nada que inspeccionar aquí".
+- `Tab` abre el Hacker Mode aunque no haya objeto al alcance, para poder escribir y crear elementos en lugares vacíos ([D-140](docs/07-audit/decision-log.md#d-140), que sustituye esa parte de D-136): los campos del objeto muestran `-` y la pista dice "nada que inspeccionar aquí    [TAB] Escribir".
 - La pista y el panel siguen al objeto marcado aunque su `Inspectable` no cambie.
 - Contrato de `codex_core` ampliado para el editor de HTML de S3: `Player` se mueve ahí desde `codex_world` (que lo re-exporta), se suma el mensaje `ControlHandled` (el panel de luz lo emite al recibir su id) e `Inspectable.id` pasa a `Cow<'static, str>` para admitir ids creados en tiempo de ejecución. `codex_hack` deja de depender de `codex_world`. `codex_hack` lo usa para el editor y el botón ([D-137](docs/07-audit/decision-log.md#d-137)).
 - Tabla de controles de la [especificación](docs/06-production/vertical-slice-spec.md#controles): seleccionar objeto en el Hacker Mode pasa a ser por cercanía automática, con `←`/`→` para cambiar ([D-136](docs/07-audit/decision-log.md#d-136)).
