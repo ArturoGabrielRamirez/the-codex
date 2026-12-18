@@ -31,3 +31,21 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 | Pistas del mundo para el `id` `light-btn`: hoy lo da la fila `escucha:` del panel ([D-139](../07-audit/decision-log.md#d-139)); más adelante pueden venir de NAVI o de inscripciones | Diálogos de NAVI o inscripciones |
 | Decidir si `ControlPressed` se procesa con la simulación en pausa: hoy sí | — |
 
+
+## Pendientes del editor de HTML
+
+`PROPUESTA`. Lo que S3 deja fuera a propósito; se anota aquí para que no se pierda.
+
+| Pendiente | Referencia |
+|---|---|
+| `div` con material (`data-material`): espera la definición de `Material` de Arturo | [D-138](../07-audit/decision-log.md#d-138) |
+| Etiquetas `p` y `span` | [vertical-slice-spec](vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md) |
+| Modo bloques / completar, además de la escritura libre | [editor-grammar](../05-technical/editor-grammar.md) |
+| Recoger, desarmar o borrar lo creado | [Q-124](../07-audit/open-questions.md#q-124) |
+| Historial de líneas escritas (↑ ya no está libre: ver D-141) | [D-141](../07-audit/decision-log.md#d-141) |
+| Energy real (recarga, tope por sala) | [D-137](../07-audit/decision-log.md#d-137) |
+| Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`, que se admiten) | [D-137](../07-audit/decision-log.md#d-137) |
+| Gravedad de los elementos creados | [I-10, I-11](../07-audit/ideas.md) |
+| Tope de elementos creados | [Q-123](../07-audit/open-questions.md#q-123) |
+| Etiqueta sin cerrar: ¿rechazo o autocierre? | [Q-122](../07-audit/open-questions.md) |
+| CSS y JS en el editor | S2 (JS) y fase CSS posterior |

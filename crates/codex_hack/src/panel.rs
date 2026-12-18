@@ -56,6 +56,11 @@ pub(crate) struct RowLabel;
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub(crate) struct InputLine(pub String);
 
+/// Posición del cursor en la línea, en caracteres **contados desde el final**: 0 es al final.
+/// Así una línea que se reemplaza desde afuera (se libera al crear) deja el cursor al final.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct Caret(pub usize);
+
 /// Texto de la fila `> línea_` del panel.
 #[derive(Component)]
 pub(crate) struct InputText;
@@ -94,6 +99,7 @@ impl Plugin for PanelPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<KeyboardInput>()
             .init_resource::<InputLine>()
+            .init_resource::<Caret>()
             .init_resource::<Assets<Font>>()
             .add_systems(Startup, (load_font, spawn_ui).chain())
             .add_systems(PreUpdate, capture_input.after(crate::update_mode))
@@ -102,7 +108,7 @@ impl Plugin for PanelPlugin {
                 (
                     show_for_mode.run_if(resource_changed::<HackMode>),
                     fill_ui,
-                    show_line.run_if(resource_changed::<InputLine>),
+                    show_line.run_if(resource_changed::<InputLine>.or(resource_changed::<Caret>)),
                     show_result.run_if(
                         resource_changed::<LastResult>.or(resource_changed::<LastCost>),
                     ),
@@ -285,30 +291,77 @@ fn capture_input(
     mode: Res<HackMode>,
     mut events: MessageReader<KeyboardInput>,
     mut line: ResMut<InputLine>,
+    mut caret: ResMut<Caret>,
 ) {
     if *mode != HackMode::Open {
         events.clear();
         return;
     }
+    // Al abrir, el cursor va al final.
+    if mode.is_changed() && caret.0 != 0 {
+        caret.0 = 0;
+    }
     for event in events.read() {
         if event.state != ButtonState::Pressed {
             continue;
         }
-        if event.key_code == KeyCode::Backspace {
-            line.0.pop();
-            continue;
-        }
-        let Some(text) = &event.text else { continue };
-        for ch in text.chars().filter(|c| !c.is_control()) {
-            if line.0.chars().count() < MAX_LINE {
-                line.0.push(ch);
+        let len = line.0.chars().count();
+        let from_end = caret.0.min(len);
+        let at = len - from_end;
+        match event.key_code {
+            KeyCode::Backspace => {
+                if at > 0 {
+                    let byte = byte_of(&line.0, at - 1);
+                    line.0.remove(byte);
+                }
+            }
+            KeyCode::Delete => {
+                if from_end > 0 {
+                    let byte = byte_of(&line.0, at);
+                    line.0.remove(byte);
+                    caret.0 = from_end - 1;
+                }
+            }
+            KeyCode::ArrowLeft => caret.0 = (from_end + 1).min(len),
+            KeyCode::ArrowRight => caret.0 = from_end.saturating_sub(1),
+            KeyCode::Home => caret.0 = len,
+            KeyCode::End => caret.0 = 0,
+            _ => {
+                let Some(text) = &event.text else { continue };
+                let mut inserted = 0;
+                for ch in text.chars().filter(|c| !c.is_control()) {
+                    if len + inserted < MAX_LINE {
+                        let byte = byte_of(&line.0, at + inserted);
+                        line.0.insert(byte, ch);
+                        inserted += 1;
+                    }
+                }
             }
         }
     }
 }
 
-fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>) {
-    text.0 = format!("> {}_", line.0);
+/// Posición en bytes del carácter número `index` de `text` (o el final).
+fn byte_of(text: &str, index: usize) -> usize {
+    text.char_indices()
+        .nth(index)
+        .map_or(text.len(), |(byte, _)| byte)
+}
+
+/// La línea con el cursor: `_` al final, `|` en el medio, para no confundirlo con un `_` escrito.
+fn show_line(
+    line: Res<InputLine>,
+    caret: Res<Caret>,
+    mut text: Single<&mut Text, With<InputText>>,
+) {
+    let len = line.0.chars().count();
+    let from_end = caret.0.min(len);
+    text.0 = if from_end == 0 {
+        format!("> {}_", line.0)
+    } else {
+        let byte = byte_of(&line.0, len - from_end);
+        format!("> {}|{}", &line.0[..byte], &line.0[byte..])
+    };
 }
 
 fn show_result(
@@ -754,6 +807,133 @@ mod tests {
 
     fn line(app: &App) -> String {
         app.world().resource::<InputLine>().0.clone()
+    }
+
+    fn press(app: &mut App, code: KeyCode, logical: Key) {
+        app.world_mut()
+            .write_message(key_event(code, logical, None, ButtonState::Pressed));
+        app.update();
+    }
+
+    fn caret(app: &App) -> usize {
+        app.world().resource::<Caret>().0
+    }
+
+    /// Una línea `abcd` escrita con el panel abierto.
+    fn open_with(text: &str) -> App {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, text);
+        app
+    }
+
+    #[test]
+    fn left_arrow_moves_the_cursor_and_typing_inserts_there() {
+        let mut app = open_with("abd");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        assert_eq!(text::<InputText>(&mut app), "> ab|d");
+        type_text(&mut app, "c");
+        assert_eq!(line(&app), "abcd");
+        assert_eq!(text::<InputText>(&mut app), "> abc|d");
+    }
+
+    #[test]
+    fn backspace_deletes_before_the_cursor() {
+        let mut app = open_with("abcd");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "acd");
+        assert_eq!(text::<InputText>(&mut app), "> a|cd");
+    }
+
+    #[test]
+    fn delete_removes_the_char_under_the_cursor() {
+        let mut app = open_with("abcd");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::Delete, Key::Delete);
+        assert_eq!(line(&app), "abd");
+        assert_eq!(text::<InputText>(&mut app), "> ab|d");
+        // Al final no hay nada que borrar.
+        press(&mut app, KeyCode::End, Key::End);
+        press(&mut app, KeyCode::Delete, Key::Delete);
+        assert_eq!(line(&app), "abd");
+    }
+
+    #[test]
+    fn right_arrow_goes_back_and_stops_at_the_end() {
+        let mut app = open_with("ab");
+        press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
+        assert_eq!(caret(&app), 0);
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
+        assert_eq!(text::<InputText>(&mut app), "> ab_");
+        type_text(&mut app, "c");
+        assert_eq!(line(&app), "abc");
+    }
+
+    #[test]
+    fn left_stops_at_the_start_and_home_and_end_jump() {
+        let mut app = open_with("ab");
+        for _ in 0..5 {
+            press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        }
+        type_text(&mut app, "X");
+        assert_eq!(line(&app), "Xab");
+        press(&mut app, KeyCode::End, Key::End);
+        type_text(&mut app, "Y");
+        assert_eq!(line(&app), "XabY");
+        press(&mut app, KeyCode::Home, Key::Home);
+        type_text(&mut app, "Z");
+        assert_eq!(line(&app), "ZXabY");
+    }
+
+    #[test]
+    fn the_cursor_works_with_accents() {
+        let mut app = open_with("añb");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "ab");
+        type_text(&mut app, "ñ");
+        assert_eq!(line(&app), "añb");
+    }
+
+    #[test]
+    fn inserting_in_the_middle_respects_the_line_cap() {
+        let mut app = open_with(&"a".repeat(80));
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        type_text(&mut app, "b");
+        assert_eq!(line(&app).chars().count(), 80);
+        assert!(!line(&app).contains('b'));
+    }
+
+    #[test]
+    fn the_cursor_goes_to_the_end_when_the_panel_opens() {
+        let mut app = open_with("abc");
+        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        tap(&mut app, KeyCode::Escape);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(caret(&app), 0);
+        assert_eq!(text::<InputText>(&mut app), "> abc_");
+    }
+
+    #[test]
+    fn a_creation_frees_the_line_and_resets_the_cursor() {
+        let mut app = app();
+        spawn_player(&mut app);
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "<div></div>");
+        for _ in 0..3 {
+            press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
+        }
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(line(&app), "");
+        assert_eq!(caret(&app), 0);
+        type_text(&mut app, "x");
+        assert_eq!(line(&app), "x");
+        assert_eq!(text::<InputText>(&mut app), "> x_");
     }
 
     #[test]

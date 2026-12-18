@@ -13,11 +13,11 @@ Esta es **la primera pieza de S3**. La segunda (parser de `button` y `div`, emis
 - **Jugando (modo cerrado):** el `Inspectable` más cercano al jugador dentro de `SCAN_RADIUS` lleva la marca `Inspected` y se dibuja con contorno menta. Si no hay ninguno, nadie la lleva.
 - **`Tab` con objeto en el radio:** abre el Hacker Mode sobre ese objeto, como hoy.
 - **`Tab` sin objeto en el radio:** ~~no abre nada~~ — **sustituido por [D-140](../../07-audit/decision-log.md#d-140): abre igual**, para poder escribir con el editor. La pista de pantalla dice "nada que inspeccionar aquí    [TAB] Escribir" en lugar de `<id> [TAB] Inspeccionar`.
-- **Con el panel abierto:** `←` y `→` pasan al objeto siguiente o anterior de los que estaban en el radio al abrir, ordenados por distancia (empate: por `id`). Al llegar al final se da la vuelta. El contorno sigue a la selección. El jugador no se mueve porque el mundo está pausado, así que la lista no cambia mientras el panel está abierto.
+- **Con el panel abierto:** `↓` y `↑` pasan al objeto siguiente o anterior (D-141; `←`/`→` mueven el cursor de la línea) de los que estaban en el radio al abrir, ordenados por distancia (empate: por `id`). Al llegar al final se da la vuelta. El contorno sigue a la selección. El jugador no se mueve porque el mundo está pausado, así que la lista no cambia mientras el panel está abierto.
 - **`Esc`** cierra, como hoy.
 
 ```
- jugando, cerca de la caja          Tab → panel abierto, ← → cambia
+ jugando, cerca de la caja          Tab → panel abierto, ↑ ↓ cambia
  ┌────────────┐                      ┌────────────┐
  │▓▓▓▓▓▓▓▓▓▓▓▓│ contorno menta       │▓▓▓▓▓▓▓▓▓▓▓▓│  ┌ id: light-panel ┐
  │▓  caja    ▓│                      │▓  panel   ▓│  │ material: ...   │
@@ -38,7 +38,7 @@ Esta es **la primera pieza de S3**. La segunda (parser de `button` y `div`, emis
 - Solo cambia `codex_hack` (frente de Horacio). `codex_core` conserva `Inspectable` e `Inspected` sin cambios. `codex_world` no se toca.
 - El panel ya sigue a `Inspected`; no se rediseña.
 - `Tab` solo abre y `Esc` solo cierra; con el panel abierto, `Tab` sigue siendo una tecla más (no se rompe el contrato actual de `next_mode`).
-- La línea de entrada solo consume caracteres y `Backspace`, así que las flechas quedan libres.
+- La línea de entrada solo consume caracteres y `Backspace`, y desde D-141 también las flechas ←/→, `Inicio`, `Fin` y `Supr`; `↑`/`↓` quedan para cambiar de objeto.
 
 ## Enfoques considerados
 

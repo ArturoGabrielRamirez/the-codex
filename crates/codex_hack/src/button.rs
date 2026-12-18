@@ -172,9 +172,12 @@ fn resolve_press(
         return;
     };
     let color = if press.handled {
-        // Un aviso viejo de `NoEffect` ya no describe al botón.
+        // Un `NoEffect` viejo (aviso y resultado) ya no describe lo último que pasó.
         if notice.0.is_some() {
             notice.0 = None;
+        }
+        if last.0 == Some(CodeResult::NoEffect) {
+            last.0 = None;
         }
         SUCCESS_COLOR
     } else {
@@ -505,6 +508,23 @@ mod tests {
         assert_eq!(last(&app), Some(CodeResult::NoEffect));
         assert_eq!(color_of(&app, wrong), FAILURE_COLOR);
         assert_eq!(color_of(&app, other), BUTTON_COLOR);
+    }
+
+    #[test]
+    fn a_successful_press_replaces_an_old_no_effect() {
+        let mut app = base_app();
+        app.add_systems(Update, listen.after(collect_handled).before(press_button));
+        let wrong = spawn_created(&mut app, Kind::Button, "lightbtn", Vec2::new(30., 0.));
+        spawn_created(&mut app, Kind::Button, "light-btn", Vec2::new(70., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(last(&app), Some(CodeResult::NoEffect));
+        // Sin abrir el panel, se pulsa el botón correcto (el equivocado ya no está cerca).
+        app.world_mut().despawn(wrong);
+        press_and_resolve(&mut app);
+        assert_eq!(pressed(&app), ["lightbtn", "light-btn"]);
+        assert_eq!(last(&app), None, "el NoEffect viejo no describe lo último");
+        assert_eq!(notice(&app), None);
     }
 
     #[test]

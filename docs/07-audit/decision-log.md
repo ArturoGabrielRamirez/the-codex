@@ -914,7 +914,7 @@
 ## D-136 — El Scanner elige por cercanía y se dibuja con contorno
 - Fecha: 2026-12-18
 - Responde: la selección de objeto que quedó fuera de S0 ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
-- Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente, con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí". **Esa parte fue sustituida por [D-140](decision-log.md#d-140):** `Tab` abre aunque no haya objeto.
+- Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente (**sustituido por [D-141](decision-log.md#d-141):** ahora `↑`/`↓`, y las flechas laterales mueven el cursor del texto), con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí". **Esa parte fue sustituida por [D-140](decision-log.md#d-140):** `Tab` abre aunque no haya objeto.
 - Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-09](ideas.md)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
 - Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md)) y deja el método de selección intercambiable sin rehacer el contorno.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [plan](../superpowers/plans/2026-12-18-scanner-selection.md), [hacker-mode](../03-systems/hacker-mode.md).
@@ -959,3 +959,13 @@
 - Alternativas descartadas: abrir solo en zonas permitidas o con un objeto cerca (impide construir en el vacío, que es lo que se pidió); una tecla distinta para escribir (dos modos para lo mismo).
 - Motivo: el Hacker Mode es también el editor; inspeccionar y escribir comparten panel. Decisión de Horacio.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
+
+<a id="d-141"></a>
+
+## D-141 — Las flechas ←/→ mueven el cursor de la línea; el objeto se cambia con ↑/↓
+- Fecha: 2026-12-18
+- Responde: la prueba manual de Horacio. Con el panel abierto `←`/`→` cambiaban de objeto ([D-136](decision-log.md#d-136)) y no dejaban corregir un solo carácter de la línea.
+- Decisión: **modifica [D-136](decision-log.md#d-136)**. En la línea de entrada `←`/`→` mueven el cursor, `Inicio`/`Fin` van a los extremos, `Supr` y `Retroceso` borran en el cursor y los caracteres se insertan en él (respetando el tope de 80). El cursor se dibuja `|` en el medio y `_` al final; vuelve al final al abrir el panel y al liberarse la línea por una creación. **PROPUESTA provisional:** el objeto marcado se cambia con `↓` (siguiente) y `↑` (anterior), con vuelta al llegar al final. Las teclas de cambio de objeto son una llamada mía, sujeta a que Horacio la confirme.
+- Alternativas descartadas: cambiar de objeto con `Tab`/`Mayús+Tab` (`Tab` ya abre y cierra el modo); `Ctrl+←/→` (menos descubrible); mantener ←/→ para objetos y mover el cursor con el mouse (no hay mouse en el prototipo).
+- Motivo: escribir código exige corregir un carácter sin borrar lo que sigue. Decisión de Horacio; las teclas ↑/↓ quedan por confirmar.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).

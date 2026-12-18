@@ -105,7 +105,7 @@ fn scan(
     selection.cursor = 0;
 }
 
-/// Con el modo abierto, `←` y `→` pasan al objeto anterior o siguiente de los que había al abrir.
+/// Con el modo abierto, `↑` y `↓` pasan al objeto anterior o siguiente de los que había al abrir.
 fn cycle(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
@@ -113,8 +113,9 @@ fn cycle(
     current: Query<Entity, With<Inspected>>,
     alive: Query<(), With<Inspectable>>,
 ) {
-    let delta = i32::from(keys.just_pressed(KeyCode::ArrowRight))
-        - i32::from(keys.just_pressed(KeyCode::ArrowLeft));
+    // `←`/`→` mueven el cursor de la línea (D-141): el objeto se cambia con `↓`/`↑`.
+    let delta = i32::from(keys.just_pressed(KeyCode::ArrowDown))
+        - i32::from(keys.just_pressed(KeyCode::ArrowUp));
     if delta == 0 {
         return;
     }
@@ -472,10 +473,10 @@ mod tests {
         fn arrows_cycle_while_open_and_wrap() {
             let mut app = open_with_three();
             for (key, expected) in [
-                (KeyCode::ArrowRight, "B"),
-                (KeyCode::ArrowRight, "C"),
-                (KeyCode::ArrowRight, "A"),
-                (KeyCode::ArrowLeft, "C"),
+                (KeyCode::ArrowDown, "B"),
+                (KeyCode::ArrowDown, "C"),
+                (KeyCode::ArrowDown, "A"),
+                (KeyCode::ArrowUp, "C"),
             ] {
                 tap(&mut app, &[key]);
                 assert_eq!(marked(&mut app), vec![expected]);
@@ -489,15 +490,23 @@ mod tests {
             object(&mut app, "ONLY", 10.);
             app.update();
             tap(&mut app, &[KeyCode::Tab]);
-            tap(&mut app, &[KeyCode::ArrowRight]);
-            tap(&mut app, &[KeyCode::ArrowLeft]);
+            tap(&mut app, &[KeyCode::ArrowDown]);
+            tap(&mut app, &[KeyCode::ArrowUp]);
             assert_eq!(marked(&mut app), vec!["ONLY"]);
         }
 
         #[test]
         fn both_arrows_together_cancel_out() {
             let mut app = open_with_three();
-            tap(&mut app, &[KeyCode::ArrowLeft, KeyCode::ArrowRight]);
+            tap(&mut app, &[KeyCode::ArrowUp, KeyCode::ArrowDown]);
+            assert_eq!(marked(&mut app), vec!["A"]);
+        }
+
+        #[test]
+        fn left_and_right_do_not_change_the_object_they_move_the_text_cursor() {
+            let mut app = open_with_three();
+            tap(&mut app, &[KeyCode::ArrowLeft]);
+            tap(&mut app, &[KeyCode::ArrowRight]);
             assert_eq!(marked(&mut app), vec!["A"]);
         }
 
@@ -508,7 +517,7 @@ mod tests {
             object(&mut app, "A", 10.);
             object(&mut app, "B", 20.);
             app.update();
-            tap(&mut app, &[KeyCode::ArrowRight]);
+            tap(&mut app, &[KeyCode::ArrowDown]);
             assert_eq!(marked(&mut app), vec!["A"]);
         }
     }

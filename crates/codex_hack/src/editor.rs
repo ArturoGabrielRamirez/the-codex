@@ -5,7 +5,10 @@
 
 use std::borrow::Cow;
 
-use crate::{HackMode, panel::InputLine};
+use crate::{
+    HackMode,
+    panel::{Caret, InputLine},
+};
 use bevy::prelude::*;
 use codex_core::{Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Player, Solid};
 use codex_html::{CodeError, parse};
@@ -447,6 +450,7 @@ fn apply_code(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
     mut line: ResMut<InputLine>,
+    mut caret: ResMut<Caret>,
     facing: Res<Facing>,
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
@@ -503,6 +507,7 @@ fn apply_code(
     // Lo escrito ya cumplió su función: la línea queda libre para lo siguiente. Si hubo un
     // error se conserva, así se corrige sin reescribir.
     line.0.clear();
+    caret.0 = 0;
     let mut element = commands.spawn((
         Created {
             kind,
