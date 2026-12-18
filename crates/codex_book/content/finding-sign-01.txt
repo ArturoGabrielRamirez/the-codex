@@ -1,0 +1,7 @@
+id: finding.sign-01
+kind: finding
+lang: world
+title: La inscripción
+
+## Qué es
+Hallaste una inscripción con una propiedad que todavía no podés leer. Quedó anotada para cuando puedas.

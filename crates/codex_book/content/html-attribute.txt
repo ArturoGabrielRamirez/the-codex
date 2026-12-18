@@ -1,0 +1,22 @@
+id: html.attribute
+kind: concept
+lang: html
+title: Atributo
+
+## Qué es
+Un atributo es un dato extra que se escribe dentro de la etiqueta de apertura, con la forma nombre="valor". Le da información al elemento.
+
+## Sintaxis
+<etiqueta nombre="valor">
+
+## Ejemplo
+<button id="luz">
+
+## En el juego
+Podés escribir id, class, type y data-*. Cualquier otro atributo da Unsupported: el Hacker Mode todavía no lo entiende.
+
+## Errores frecuentes
+Olvidar las comillas del valor, o poner el atributo en la etiqueta de cierre.
+
+## Relacionado
+Elemento y etiqueta, Atributo id.

@@ -1,0 +1,11 @@
+id: css.unknown-property
+kind: concept
+lang: css
+title: Una propiedad desconocida
+teaser: true
+
+## Qué es
+Una propiedad de CSS que todavía no podés leer.
+
+## En el juego
+La herramienta para leerla todavía no está en tu poder.

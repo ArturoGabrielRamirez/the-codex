@@ -1,0 +1,7 @@
+id: finding.first-creation
+kind: finding
+lang: world
+title: Primera creación
+
+## Qué es
+Creaste un <button id="light-btn"> y el panel de luz reaccionó: el id coincidió. Lo que escribís en el Hacker Mode cambia el mundo.

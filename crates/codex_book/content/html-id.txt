@@ -1,0 +1,22 @@
+id: html.id
+kind: concept
+lang: html
+title: Atributo id
+
+## Qué es
+El atributo id le pone a un elemento un nombre único para poder encontrarlo. No debería repetirse en una misma página.
+
+## Sintaxis
+<etiqueta id="nombre">
+
+## Ejemplo
+<button id="light-btn">
+
+## En el juego
+La fila escucha: te dice qué id espera un objeto. Si tu botón no tiene exactamente ese id, el resultado es NoEffect y no pasa nada.
+
+## Errores frecuentes
+Cambiar una mayúscula o un guion: "Light-btn" no es "light-btn".
+
+## Relacionado
+Atributo, Botón.
