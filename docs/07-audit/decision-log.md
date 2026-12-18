@@ -979,3 +979,22 @@
 - Alternativas descartadas: autocerrar como un navegador (oculta el concepto de etiqueta de cierre); aceptar `<button />` (se aparta de [D-009](decision-log.md)).
 - Motivo: fidelidad al HTML real y la pista ya enseña la regla. Decisión de Horacio.
 - Documentos: [D-137](decision-log.md#d-137), [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-143"></a>
+
+## D-143 — `↓`/`↑` quedan firmes como teclas para cambiar de objeto
+- Fecha: 2026-12-18
+- Responde: las teclas provisionales de [D-141](decision-log.md#d-141).
+- Decisión: **confirma D-141**. En el Hacker Mode abierto, `↓` marca el objeto siguiente y `↑` el anterior, con vuelta al llegar al final. Ya no son provisionales; la ayuda del panel las muestra como `[↑/↓] Objeto`.
+- Motivo: Horacio las probó jugando y funcionan. Decisión de Horacio.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
+
+<a id="d-144"></a>
+
+## D-144 — Sin tope de elementos creados, por ahora
+- Fecha: 2026-12-18
+- Responde: [Q-123](open-questions.md#q-123).
+- Decisión: el prototipo **no limita** cuántos elementos se crean por sala o por jugador; el límite real es la Energy (los botones cuestan 1, los `div` sin material son gratis, [D-138](decision-log.md#d-138)). Se revisa si aparece un problema de rendimiento o de apilado, o al decidir [Q-124](open-questions.md#q-124) (borrar lo creado) y contra [R-53](game-breaking-risks.md#r-53).
+- Motivo: se quieren elementos "infinitos" mientras haya recursos ([D-138](decision-log.md#d-138)). Decisión de Horacio.
+- Documentos: [open-questions](open-questions.md#q-123), [prototype-roadmap](../06-production/prototype-roadmap.md).
+

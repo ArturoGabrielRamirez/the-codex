@@ -46,5 +46,5 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 | Energy real (recarga, tope por sala) | [D-137](../07-audit/decision-log.md#d-137) |
 | Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`, que se admiten) | [D-137](../07-audit/decision-log.md#d-137) |
 | Gravedad de los elementos creados | [I-10, I-11](../07-audit/ideas.md) |
-| Tope de elementos creados | [Q-123](../07-audit/open-questions.md#q-123) |
+| Tope de elementos creados (por ahora sin tope) | [D-144](../07-audit/decision-log.md#d-144) |
 | CSS y JS en el editor | S2 (JS) y fase CSS posterior |

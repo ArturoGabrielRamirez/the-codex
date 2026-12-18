@@ -245,6 +245,9 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                         row.spawn((
                                             field,
                                             label("", 18., VALUE, font),
+                                            TextLayout::new_with_linebreak(
+                                                LineBreak::AnyCharacter,
+                                            ),
                                             Node {
                                                 max_width: Val::Percent(70.),
                                                 ..default()
@@ -263,7 +266,15 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                 ))
                                 .with_children(|row| {
                                     row.spawn((RowLabel, label("escucha:", 18., LABEL, font)));
-                                    row.spawn((ListensText, label("", 18., VALUE, font)));
+                                    row.spawn((
+                                        ListensText,
+                                        label("", 18., VALUE, font),
+                                        TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                        Node {
+                                            max_width: Val::Percent(70.),
+                                            ..default()
+                                        },
+                                    ));
                                 });
                                 data.spawn((
                                     HtmlRow,
@@ -810,6 +821,19 @@ mod tests {
             .collect();
         labels.sort();
         assert_eq!(labels, ["dureza:", "escucha:", "html:", "id:", "material:"]);
+    }
+
+    #[test]
+    fn long_ids_wrap_instead_of_overflowing() {
+        let mut app = app();
+        let world = app.world_mut();
+        let layouts: Vec<LineBreak> = world
+            .query_filtered::<&TextLayout, Or<(With<Field>, With<ListensText>)>>()
+            .iter(world)
+            .map(|l| l.linebreak)
+            .collect();
+        assert_eq!(layouts.len(), 4);
+        assert!(layouts.iter().all(|b| *b == LineBreak::AnyCharacter), "{layouts:?}");
     }
 
     #[test]
