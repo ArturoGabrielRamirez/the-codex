@@ -132,6 +132,11 @@ pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
     }
 }
 
+/// El `id` tal como se muestra al jugador: uno vacío se ve como `(sin id)`.
+pub(crate) fn shown_id(id: &str) -> &str {
+    if id.is_empty() { "(sin id)" } else { id }
+}
+
 /// Marca el botón que el jugador creó con HTML. Hay uno solo por sala.
 #[derive(Component)]
 pub(crate) struct CreatedButton;
@@ -247,7 +252,7 @@ fn apply_code(
     mut buttons: Query<(&mut Inspectable, &mut Transform), ExistingButton>,
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
-    if !(ctrl && keys.just_pressed(KeyCode::Enter)) {
+    if !(ctrl && keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])) {
         return;
     }
     let Ok((transform, sprite)) = player.single() else {
@@ -780,5 +785,20 @@ mod tests {
         apply(&mut app, "<div></div>");
         apply(&mut app, "");
         assert!(app.world().resource::<LastMessage>().0.is_some());
+    }
+
+    #[test]
+    fn numpad_enter_also_applies_with_ctrl() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        write_line(&mut app, SPEC_EXAMPLE);
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::ControlLeft);
+            keys.press(KeyCode::NumpadEnter);
+        }
+        app.update();
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(buttons(&mut app).len(), 1);
     }
 }

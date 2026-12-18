@@ -2,7 +2,7 @@
 
 use crate::HackMode;
 use crate::button::Notice;
-use crate::editor::{Energy, LastMessage, LastResult};
+use crate::editor::{Energy, LastMessage, LastResult, shown_id};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
@@ -317,11 +317,11 @@ fn fill_ui(
     }
     hint.0 = match &notice.0 {
         Some((text, _)) => text.clone(),
-        None => format!("{}    [TAB] Inspeccionar", object.id),
+        None => format!("{}    [TAB] Inspeccionar", shown_id(&object.id)),
     };
     for (field, mut text) in &mut fields {
         text.0 = match field {
-            Field::Id => object.id.to_string(),
+            Field::Id => shown_id(&object.id).to_string(),
             Field::Material => object.material.to_string(),
             Field::Hardness => object.hardness.to_string(),
         };
@@ -785,6 +785,20 @@ mod tests {
         ctrl_enter(&mut app);
         app.update();
         assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
+    }
+
+    #[test]
+    fn an_empty_id_shows_as_sin_id_in_the_field_and_hint() {
+        let mut app = app();
+        let world = app.world_mut();
+        world
+            .query_filtered::<&mut Inspectable, With<Inspected>>()
+            .single_mut(world)
+            .unwrap()
+            .id = "".into();
+        app.update();
+        assert_eq!(field(&mut app, Field::Id), "(sin id)");
+        assert!(text::<Hint>(&mut app).starts_with("(sin id)"));
     }
 
     #[test]

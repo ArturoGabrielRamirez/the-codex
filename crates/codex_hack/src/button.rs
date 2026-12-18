@@ -6,7 +6,7 @@
 
 use crate::{
     HackMode,
-    editor::{BUTTON_COLOR, CodeResult, CreatedButton, LastMessage, LastResult},
+    editor::{BUTTON_COLOR, CodeResult, CreatedButton, LastMessage, LastResult, shown_id},
 };
 use bevy::prelude::*;
 use codex_core::{ControlHandled, ControlPressed, Inspectable, Player};
@@ -152,7 +152,7 @@ fn resolve_press(
         // El resultado nuevo ya no es el del intento que falló.
         message.0 = None;
         notice.0 = Some((
-            format!("{}: NoEffect", press.id),
+            format!("{}: NoEffect", shown_id(&press.id)),
             Timer::from_seconds(NOTICE_SECS, TimerMode::Once),
         ));
         FAILURE_COLOR
@@ -454,7 +454,8 @@ mod tests {
             press_and_resolve(&mut app);
             assert_eq!(pressed(&app), [id], "{id:?}");
             assert_eq!(last(&app), Some(CodeResult::NoEffect), "{id:?}");
-            assert_eq!(notice(&app), Some(format!("{id}: NoEffect")), "{id:?}");
+            let shown = if id.is_empty() { "(sin id)" } else { id };
+            assert_eq!(notice(&app), Some(format!("{shown}: NoEffect")), "{id:?}");
         }
     }
 
