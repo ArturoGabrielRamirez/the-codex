@@ -3,7 +3,7 @@
 //! La grilla (`codex_sim::Grid`) es la fuente de verdad; la textura es solo su dibujo. No hay una
 //! entidad por celda: una textura y un sprite, sin importar cuántas celdas haya.
 
-use crate::Collider;
+use crate::{Collider, combustion};
 use bevy::{
     asset::RenderAssetUsages,
     image::ImageSampler,
@@ -48,7 +48,7 @@ impl Plugin for SimViewPlugin {
             .add_systems(Startup, spawn_view)
             .add_systems(
                 FixedUpdate,
-                (sync_solids, step_grid)
+                (sync_solids, combustion::burn, step_grid)
                     .chain()
                     .run_if(resource_equals(Simulation::Running)),
             )
@@ -118,24 +118,35 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
 /// material no los atraviese. Se rehace en cada tick: si un cuerpo se mueve, empuja el material.
 fn sync_solids(mut sim: ResMut<SimGrid>, bodies: Query<(&Transform, &Collider)>) {
     let grid = &mut sim.bypass_change_detection().0;
-    let (w, h) = (grid.width() as f32, grid.height() as f32);
     grid.clear_solids();
-    let col = |x: f32| ((x + SCENE.x / 2.) / SCENE.x * w).round().clamp(0., w) as usize;
-    let row = |y: f32| ((SCENE.y / 2. - y) / SCENE.y * h).round().clamp(0., h) as usize;
     let mut displaced = 0;
     for (transform, collider) in &bodies {
-        let (center, half) = (transform.translation.truncate(), collider.half);
-        displaced += grid.add_solid(
-            col(center.x - half.x),
-            row(center.y + half.y),
-            col(center.x + half.x),
-            row(center.y - half.y),
-        );
+        let (x0, y0, x1, y1) = body_cells(grid, transform, collider);
+        displaced += grid.add_solid(x0, y0, x1, y1);
     }
     // Lo que se desplazó cambió en pantalla; el resto de los cambios los avisa `step_grid`.
     if displaced > 0 {
         sim.set_changed();
     }
+}
+
+/// Las celdas `[x0, x1) × [y0, y1)` que cubre un cuerpo con `Collider`: las que tienen el centro
+/// dentro de su caja, medidas sobre la escena de 960 × 540 que la grilla cubre entera.
+pub(crate) fn body_cells(
+    grid: &Grid,
+    transform: &Transform,
+    collider: &Collider,
+) -> (usize, usize, usize, usize) {
+    let (w, h) = (grid.width() as f32, grid.height() as f32);
+    let col = |x: f32| ((x + SCENE.x / 2.) / SCENE.x * w).round().clamp(0., w) as usize;
+    let row = |y: f32| ((SCENE.y / 2. - y) / SCENE.y * h).round().clamp(0., h) as usize;
+    let (center, half) = (transform.translation.truncate(), collider.half);
+    (
+        col(center.x - half.x),
+        row(center.y + half.y),
+        col(center.x + half.x),
+        row(center.y - half.y),
+    )
 }
 
 /// Da un paso de simulación por cada tick fijo. Solo marca la grilla como cambiada si algo se movió,
@@ -146,7 +157,8 @@ fn step_grid(mut grid: ResMut<SimGrid>) {
     }
 }
 
-/// Herramienta de prueba de S1: botón izquierdo del mouse vierte agua y el derecho, arena.
+/// Herramienta de prueba de S1: botón izquierdo del mouse vierte agua, el derecho arena y el del
+/// medio, fuego.
 fn pour_with_mouse(
     buttons: Option<Res<ButtonInput<MouseButton>>>,
     windows: Query<&Window, With<PrimaryWindow>>,
@@ -158,6 +170,8 @@ fn pour_with_mouse(
         Cell::Water
     } else if buttons.pressed(MouseButton::Right) {
         Cell::Sand
+    } else if buttons.pressed(MouseButton::Middle) {
+        Cell::Fire
     } else {
         return;
     };

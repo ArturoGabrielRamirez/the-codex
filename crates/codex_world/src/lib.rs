@@ -8,9 +8,11 @@ use codex_core::{
     ControlPressed, Inspectable, Inspected, LIGHT_BUTTON_ID, LightPanelState, Simulation,
 };
 
+mod combustion;
 mod movement;
 mod sim_view;
 
+pub use combustion::Burnable;
 pub use movement::{
     Collider, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Player, Solid, Velocity,
     WALK_SPEED,
@@ -84,6 +86,7 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
             hardness: 25,
         },
         Inspected,
+        Burnable::wood(),
         sprite(include_bytes!("../assets/crate.png")),
         Transform::from_xyz(0., -12., 0.).with_scale(scale),
         // 32 px de sprite × 3 de escala = 96 px de lado.
