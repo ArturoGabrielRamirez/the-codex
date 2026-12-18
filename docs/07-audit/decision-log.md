@@ -908,3 +908,13 @@
 - Alternativas descartadas: sprites de 40–60 px nativos (la primera medición tomó píxeles de pantalla y no nativos; en pantalla medirían 120–180 px, más que la caja y un tercio de la altura); packs de 22 px (demasiado simples frente al fondo).
 - Motivo: que sprites, fondo y simulación se vean como un solo juego antes de generar arte.
 - Documentos actualizados: [guía de estilo](../00-overview/art-style-guide.md), [dirección visual](../00-overview/art-direction.md), [plan del equipo](../06-production/team-plan.md#arte-con-ia), [especificación de la slice](../06-production/vertical-slice-spec.md#arte-pendiente).
+
+<a id="d-136"></a>
+
+## D-136 — El Scanner elige por cercanía y se dibuja con contorno
+- Fecha: 2026-12-18
+- Responde: la selección de objeto que quedó fuera de S0 ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
+- Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente, con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí".
+- Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-09](ideas.md)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
+- Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md)) y deja el método de selección intercambiable sin rehacer el contorno.
+- Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [plan](../superpowers/plans/2026-12-18-scanner-selection.md), [hacker-mode](../03-systems/hacker-mode.md).

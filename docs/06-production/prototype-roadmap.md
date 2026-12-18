@@ -20,7 +20,7 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 
 | Pendiente | Depende de |
 |---|---|
-| Revelar el panel con el Scanner: hoy se ve desde el inicio | Scanner (S3) |
+| Revelar el panel con el Scanner: hoy se ve desde el inicio. La selección por cercanía ya existe ([D-136](../07-audit/decision-log.md#d-136)); falta que el panel esté oculto hasta ser escaneado | Scanner (S3) |
 | Reiniciar la práctica o descansar en el santuario: hoy el estado no vuelve a `Off` | Santuario, muerte y reaparición (S0) |
 | Registrar la primera creación en el Codex al encenderse y señalar el regreso al riesgo normal | Codex mínimo |
 | Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md)) | Parser y Scanner |

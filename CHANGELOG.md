@@ -6,6 +6,14 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Scanner de S3, primera pieza ([D-136](docs/07-audit/decision-log.md#d-136)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `←`/`→`. Vive en `codex_hack` (`scanner.rs`); `codex_hack` ahora depende de `codex_world` para leer `Player`.
+- I-09 en ideas: el mundo entero cambia de estilo al abrir el Hacker Mode.
+
+### Cambiado
+- `Tab` ya no abre el Hacker Mode si no hay un objeto al alcance; la pista dice "nada que inspeccionar aquí".
+- La pista y el panel siguen al objeto marcado aunque su `Inspectable` no cambie.
+
 ## [0.4.0] - 2026-12-18
 
 El panel de luz entra al mundo de S0, con el contrato que desbloquea el trabajo del frente de código, y se suma la guía de estilo de arte.
