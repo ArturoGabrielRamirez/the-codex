@@ -31,7 +31,7 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Contradicciones | 23 | 0 |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 132 | Q-118–Q-120, Q-124–Q-127 y Q-130–Q-132 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
+| Preguntas | 132 | Q-118–Q-120, Q-124–Q-126 y Q-132 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
 | Decisiones | 147 | — |
 | Ideas registradas | 32 | 31 guardadas; I-02 resuelta |
 
