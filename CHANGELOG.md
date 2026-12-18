@@ -8,6 +8,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Agregado
 - `CHANGELOG.md` y la descripción del flujo de ramas y versiones en `CLAUDE.md`.
+- Movimiento del jugador en S0 (`codex_world`, entrega D): caminar con A/D o flechas, saltar con Espacio/W/flecha arriba, detección de suelo y colisión con el piso, el pedestal, la caja y las paredes. Es física a mano con cajas rectangulares (AABB), sin motor de física: la elección de motor queda para más adelante. Respeta la pausa de `Simulation` y no arrastra teclas pulsadas durante ella.
 
 ## [0.1.0] - 2026-12-17
 
