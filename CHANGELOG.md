@@ -10,7 +10,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - `FLOOR_TOP` pasa de −93 a −96, que es donde está el borde del piso en `chamber.png` (fila 122 de 180): el jugador y la grilla flotaban 3 px sobre el piso.
 
 ### Agregado
-- S1, paso 2: reglas de caer y fluir en `codex_sim` (`Grid::step`): la arena cae, se apila y se hunde en el agua; el agua cae, resbala en diagonal y se corre hacia huecos (hasta 24 celdas, pasando por encima de escalones de agua a su altura) hasta aquietarse y quedar pareja; la arena a veces resbala dos celdas, para que el montículo no quede empinado. Reglas deterministas y con tests. Corren en `FixedUpdate`, con pausa. El piso y el pedestal son sólidos invisibles de la grilla; la caja y el jugador, todavía no (paso 3).
+- I-13 en ideas: arena mojada que filtra el agua.
+- S1, paso 2: reglas de caer y fluir en `codex_sim` (`Grid::step`): la arena cae, se apila y se hunde en el agua; el agua cae, resbala en diagonal y se corre hacia huecos (hasta 64 celdas, pasando por encima de escalones de agua a su altura) hasta aquietarse y quedar pareja; la arena a veces resbala dos celdas, para que el montículo no quede empinado. Reglas deterministas y con tests. Corren en `FixedUpdate`, con pausa. El piso y el pedestal son sólidos invisibles de la grilla; la caja y el jugador, todavía no (paso 3).
 - El sprite del jugador tenía una fila vacía bajo las botas y flotaba 3 px sobre el piso: las piernas se alargan una fila y apoya.
 - Herramienta de prueba: con el mouse, botón izquierdo vierte agua y derecho arena.
 - Paleta de personajes `docs/00-overview/codex-character-palette.gpl` (contorno gris, pieles clara y morocha, pelo, telas, cuero, metal y acentos).
