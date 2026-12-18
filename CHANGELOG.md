@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Flujo de trabajo del arte (`docs/06-production/art-workflow.md`): herramientas, reparto entre Claude y Arturo, y una mini guía de LibreSprite.
+
 ## [0.5.0] - 2026-12-18
 
 El jugador de S0 gana su primer sprite, con ciclo de caminar, y se anotan las ideas y los pendientes de arte.
