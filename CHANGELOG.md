@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- Contrato del panel de luz en `codex_core`: `LIGHT_BUTTON_ID` (`"light-btn"`), el mensaje `ControlPressed { id }` que emite el frente de código (S3), el componente `LightPanelState` (`Off`/`On`) y el marcador `Inspected`, que indica qué objeto muestra el panel del Hacker Mode. Todavía nada los usa: el panel llega en el PR siguiente.
 - Guía de estilo de arte (`docs/00-overview/art-style-guide.md`) y D-135: estilo, paleta, escala de personajes (~24–32 px sobre un canvas de 320×180) y proceso para los casos sin assets. Resuelve Q-87.
 - I-05 en ideas: Hacker Mode como libro de magia, tableta o dispositivo digital.
 
