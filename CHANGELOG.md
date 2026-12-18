@@ -6,28 +6,32 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
-## [0.6.0] - 2026-12-18
+## [0.7.0] - 2026-12-18
 
-Empieza S1: la grilla de celdas con arena y agua de muestra, dibujada en una textura, y la medición de FPS.
-
-### Corregido
-- `FLOOR_TOP` pasa de −93 a −96, que es donde está el borde del piso en `chamber.png` (fila 122 de 180): el jugador y la grilla flotaban 3 px sobre el piso.
+S1 paso 2: la arena y el agua caen, se apilan y fluyen con reglas propias, y el jugador queda apoyado en el piso.
 
 ### Agregado
 - I-13 en ideas: arena mojada que filtra el agua.
 - S1, paso 2: reglas de caer y fluir en `codex_sim` (`Grid::step`): la arena cae, se apila y se hunde en el agua; el agua cae, resbala en diagonal y se corre hacia huecos (hasta 64 celdas, pasando por encima de escalones de agua a su altura) hasta aquietarse y quedar pareja; la arena a veces resbala dos celdas, para que el montículo no quede empinado. Reglas deterministas y con tests. Corren en `FixedUpdate`, con pausa. El piso y el pedestal son sólidos invisibles de la grilla; la caja y el jugador, todavía no (paso 3).
-- El sprite del jugador tenía una fila vacía bajo las botas y flotaba 3 px sobre el piso: las piernas se alargan una fila y apoya.
 - Herramienta de prueba: con el mouse, botón izquierdo vierte agua y derecho arena.
 - Paleta de personajes `docs/00-overview/codex-character-palette.gpl` (contorno gris, pieles clara y morocha, pelo, telas, cuero, metal y acentos).
+
+### Corregido
+- El sprite del jugador tenía una fila vacía bajo las botas y flotaba 3 px sobre el piso: las piernas se alargan una fila y apoya.
+
+## [0.6.0] - 2026-12-18
+
+Empieza S1: la grilla de celdas con arena y agua de muestra, dibujada en una textura, y la medición de FPS.
+
+### Agregado
 - S1, paso 1: crate `codex_sim` con la grilla de celdas (`Grid`, `Cell`: vacío, pared, arena, agua), sin dependencias; vista en `codex_world` (`SimViewPlugin`) que dibuja la grilla en una sola textura sin suavizado, con arena y agua de muestra apoyadas en el piso.
 - Medición de rendimiento en `codex_game`: FPS en el título de la ventana, y `CODEX_GRID=ANCHOxALTO` y `CODEX_BENCH=SEGUNDOS` para medir sin límite de FPS. Resultados en `docs/06-production/s1-simulation-plan.md`.
-
-### Agregado
 - Piskel anotado como herramienta de pruebas en `docs/06-production/art-workflow.md`.
 - Plan de S1 (`docs/06-production/s1-simulation-plan.md`): simulación de agua, fuego y humo en seis pasos, con la medición de FPS y resolución al final.
-
-### Agregado
 - Flujo de trabajo del arte (`docs/06-production/art-workflow.md`): herramientas, reparto entre Claude y Arturo, y una mini guía de LibreSprite.
+
+### Corregido
+- `FLOOR_TOP` pasa de −93 a −96, que es donde está el borde del piso en `chamber.png` (fila 122 de 180): el jugador y la grilla flotaban 3 px sobre el piso.
 
 ## [0.5.0] - 2026-12-18
 
