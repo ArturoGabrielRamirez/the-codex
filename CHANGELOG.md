@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.11.0] - 2026-12-18
+
+S1 paso 6 y escala de ventana: medición con las reglas completas, resolución 320×180 (D-136) y pantalla completa con `F11`.
+
 ### Agregado
 - I-19 en ideas: quemarse con el fuego (depende del HP; se diseña junto con I-15 e I-18).
 - D-136: la grilla de simulación queda en 320×180 (Q-16, resolución; provisoria hasta medir en el equipo de Horacio).
