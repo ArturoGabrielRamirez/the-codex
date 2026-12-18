@@ -377,6 +377,26 @@ mod tests {
         }
 
         #[test]
+        fn can_jump_and_swim_out_of_a_shallow_pool() {
+            let mut app = scene();
+            // Charco de la demo: x entre 200 y 440, 36 px de alto; se arranca en el fondo.
+            teleport(&mut app, Vec2::new(300., STANDING_Y));
+            run(&mut app, 5);
+            hold(&mut app, KeyCode::Space);
+            let mut highest = f32::MIN;
+            for _ in 0..40 {
+                run(&mut app, 1);
+                highest = highest.max(pos(&mut app).y);
+            }
+            // Los pies tienen que pasar la superficie del agua (36 px sobre el piso).
+            let feet = highest - PLAYER_HALF.y;
+            assert!(
+                feet > FLOOR_TOP + 36.,
+                "no logró salir del agua: pies en {feet}"
+            );
+        }
+
+        #[test]
         fn starts_standing_on_the_floor() {
             let mut app = scene();
             run(&mut app, 5);
