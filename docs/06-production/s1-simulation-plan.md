@@ -32,7 +32,7 @@ Cada paso es una rama corta desde `dev` con su PR, como en S0. Primero el paso 1
 | **3 · Sólidos y jugador** (hecho; el jugador empuja el material, no lo frena ni flota: eso queda para después) | Las celdas respetan el piso, el pedestal, la caja y las paredes; el jugador y la caja no atraviesan el agua sin más | El agua se acumula contra la caja y el piso, y no los traspasa |
 | **4 · Fuego, madera y humo** (hecho; la madera es un objeto rígido que arde, no celdas de madera) | Fuego que se propaga, calienta y consume lo combustible; la caja de madera arde a 300°; el agua apaga y moja; el fuego produce humo que sube | Criterio 1 de S1: con agua alrededor la caja no arde; seca, sí |
 | **5 · Humo y visibilidad** (hecho; las constantes de opacidad se ajustan a ojo) | El humo oscurece la zona según su densidad, de forma parecida al velo del panel de luz | Criterio 2 de S1 |
-| **6 · Medir** | Tabla de FPS por resolución y por cantidad de celdas activas, en `release`. Si no alcanza: regiones activas ([D-089](../07-audit/decision-log.md)), bloques que se saltan si están quietos, o varios hilos | Criterio 3 de S1 y una decisión sobre [Q-16](../07-audit/open-questions.md) |
+| **6 · Medir** (hecho, ver Mediciones; falta decidir la Q-16) | Tabla de FPS por resolución y por cantidad de celdas activas, en `release`. Si no alcanza: regiones activas ([D-089](../07-audit/decision-log.md)), bloques que se saltan si están quietos, o varios hilos | Criterio 3 de S1 y una decisión sobre [Q-16](../07-audit/open-questions.md) |
 
 ## Mediciones
 
@@ -49,7 +49,42 @@ Lectura: dibujar la grilla no es el cuello de botella en ninguna de las dos reso
 
 Sobre cuál elegir, además del rendimiento: 320×180 divide exacto las pantallas 16:9 más comunes (×4 en 1280×720, ×6 en 1920×1080, ×8 en 2560×1440, ×12 en 3840×2160), mientras que 512×288 no (1920 / 512 = 3,75). Eso favorece a 320×180 para la escala de ventana con factor entero.
 
-Cuando termine el paso 6, se arregla la **escala de la ventana** ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
+### Paso 6, con las reglas completas
+
+Mismo equipo (GTX 1660 Ti, Windows, `release`). Reglas de arena, agua, fuego y humo, neblina, sólidos y combustión activas.
+
+**Solo la simulación** (`cargo run --release -p codex_sim --example bench`, un hilo, sin Bevy). El presupuesto de un paso a 64 por segundo es de 15,6 ms. "A píxeles" es lo que cuesta pasar la grilla a la textura, que se paga en cada paso donde algo cambia.
+
+| Grilla | Escena | Celdas ocupadas | Paso | Peor paso | A píxeles | Del presupuesto |
+|---|---|---|---|---|---|---|
+| 320×180 | reposo | 21 218 | 0,20 ms | 0,41 ms | 0,23 ms | 2,7 % |
+| 320×180 | lluvia | 24 806 | 0,17 ms | 0,46 ms | 0,25 ms | 2,7 % |
+| 320×180 | incendio | 30 114 | 0,36 ms | 0,57 ms | 0,26 ms | 4,0 % |
+| 512×288 | reposo | 54 428 | 0,46 ms | 0,83 ms | 0,58 ms | 6,6 % |
+| 512×288 | lluvia | 63 637 | 0,40 ms | 0,84 ms | 0,61 ms | 6,5 % |
+| 512×288 | incendio | 68 853 | 0,69 ms | 1,09 ms | 0,60 ms | 8,3 % |
+| 960×540 | reposo | 191 240 | 1,57 ms | 3,01 ms | 2,14 ms | 23,7 % |
+| 960×540 | lluvia | 223 640 | 1,46 ms | 2,43 ms | 2,13 ms | 23,0 % |
+| 960×540 | incendio | 216 248 | 1,93 ms | 3,25 ms | 2,09 ms | 25,7 % |
+
+Las celdas ocupadas incluyen las del piso sólido. La escena "lluvia" tiene un desagüe sobre el piso para que siempre haya material en movimiento.
+
+**En el juego completo** (`CODEX_GRID=ANCHOxALTO CODEX_BENCH=10`, y `CODEX_STRESS=1` para la lluvia continua; dos corridas por caso, redibujando toda la grilla en cada cuadro, sin límite de FPS):
+
+| Grilla | Escena | FPS medios | Cuadro medio | Peor cuadro |
+|---|---|---|---|---|
+| 320×180 | quieta | 833 y 853 | 1,2 ms | 4,1 ms |
+| 320×180 | con lluvia | 855 y 852 | 1,2 ms | 2,6 ms |
+| 512×288 | quieta | 678 y 664 | 1,5 ms | 3,7 ms |
+| 512×288 | con lluvia | 613 y 625 | 1,6 ms | 5,5 ms |
+
+**Lectura.** Las dos resoluciones cumplen con mucho margen el criterio de engine-evaluation (≥ 60 FPS con 512×288 celdas activas): la simulación, un hilo y sin optimizar, usa menos del 9 % del presupuesto de un paso a 512×288, y hasta 960×540 entra (menos del 26 %). No hace falta, por ahora, simular solo regiones activas ni usar varios hilos ([D-089](../07-audit/decision-log.md) queda como reserva).
+
+**Límites de esta medición:** un solo equipo (el de Arturo); escenas sintéticas, no una sala jugada; todavía sin otros enemigos ni sistemas del juego; y la PC objetivo sigue sin definirse en los docs. Conviene repetirla en el equipo de Horacio y en uno más modesto.
+
+**Decisión para la Q-16** ([D-136](../07-audit/decision-log.md), provisoria hasta repetir la medición en el equipo de Horacio): quedarse con **320×180** (una celda por píxel de arte, el mismo que usa el escenario): rinde de sobra, divide exacto las pantallas 16:9 comunes y simplifica la escala de ventana con factor entero. 512×288 también rinde, pero no divide 1920 y las celdas no coinciden con los píxeles del arte. Si se confirma, se registra como `D-xxx` y se marca la Q-16 como resuelta.
+
+La **escala de la ventana** ya está arreglada: la escena se dibuja con el mayor factor entero del lienzo 320×180 que entre en la ventana, centrada y con barras negras, y `F11` alterna pantalla completa (antes: se arreglaba tras el paso 6) ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
 
 ## Pendiente: el jugador y el material
 

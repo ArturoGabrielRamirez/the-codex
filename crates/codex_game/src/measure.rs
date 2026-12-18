@@ -2,10 +2,14 @@
 //!
 //! Variables de entorno (todas opcionales):
 //! - `CODEX_GRID=ANCHOxALTO`: resolución de la grilla en celdas (por defecto 320x180).
+//! - `CODEX_STRESS=1`: vierte lluvia de agua y arena sin parar, con un desagüe en el piso, para medir
+//!   con mucho material en movimiento.
 //! - `CODEX_BENCH=SEGUNDOS`: mide ese tiempo sin límite de FPS, redibujando toda la grilla en cada
 //!   cuadro, escribe el resultado en el log y cierra el juego.
 
 use bevy::{app::AppExit, prelude::*};
+use codex_sim::Cell;
+use codex_world::SimGrid;
 use std::time::Duration;
 
 pub const DEFAULT_GRID: (usize, usize) = (320, 180);
@@ -29,6 +33,27 @@ pub fn bench_seconds_from_env() -> Option<f32> {
         .filter(|s: &f32| *s > 0.)
 }
 
+/// Lee `CODEX_STRESS`: si está en `1`, se pide la lluvia de prueba.
+pub fn stress_from_env() -> bool {
+    std::env::var("CODEX_STRESS").is_ok_and(|v| v == "1")
+}
+
+/// Lluvia de prueba: agua y arena desde arriba en columnas repartidas y un desagüe sobre el piso.
+fn stress_rain(mut sim: ResMut<SimGrid>, mut step: Local<usize>) {
+    let grid = &mut sim.0;
+    let (w, h) = (grid.width(), grid.height());
+    // Fila de arriba del piso (366 de 540 px de la escena).
+    let drain = h * 366 / 540 - 1;
+    grid.fill_rect(0, drain, w, drain + 1, Cell::Empty);
+    for x in (*step % 8..w).step_by(8) {
+        grid.set(x, 0, Cell::Water);
+    }
+    for x in ((*step / 2) % 24..w).step_by(24) {
+        grid.set(x, 0, Cell::Sand);
+    }
+    *step += 1;
+}
+
 fn parse_grid(text: &str) -> Option<(usize, usize)> {
     let (w, h) = text.split_once('x')?;
     let (w, h) = (w.trim().parse().ok()?, h.trim().parse().ok()?);
@@ -49,6 +74,7 @@ struct Measure {
 pub struct MeasurePlugin {
     pub grid: (usize, usize),
     pub bench_seconds: Option<f32>,
+    pub stress: bool,
 }
 
 impl Plugin for MeasurePlugin {
@@ -63,6 +89,9 @@ impl Plugin for MeasurePlugin {
             title_clock: Timer::from_seconds(0.5, TimerMode::Repeating),
         })
         .add_systems(Update, measure_frames);
+        if self.stress {
+            app.add_systems(FixedUpdate, stress_rain);
+        }
     }
 }
 

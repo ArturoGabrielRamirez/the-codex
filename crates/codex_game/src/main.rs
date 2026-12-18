@@ -1,4 +1,8 @@
-use bevy::prelude::*;
+use bevy::{
+    camera::{ScalingMode, Viewport},
+    prelude::*,
+    window::{PrimaryWindow, WindowMode},
+};
 use codex_core::Simulation;
 use codex_hack::HackPlugin;
 use codex_world::{SimViewPlugin, WorldPlugin};
@@ -13,7 +17,7 @@ fn main() {
         primary_window: Some(Window {
             title: "THE CODEX | S1".into(),
             resolution: (960, 540).into(),
-            resizable: false,
+            resizable: true,
             // Al medir no se limita a los FPS del monitor.
             present_mode: if bench.is_some() {
                 bevy::window::PresentMode::AutoNoVsync
@@ -25,9 +29,12 @@ fn main() {
         ..default()
     }));
     mount_scene(&mut app, grid, bench.is_some());
+    // Solo con ventana real (los tests montan la escena sin ventana ni teclado).
+    app.add_systems(Update, (toggle_fullscreen, fit_viewport));
     app.add_plugins(measure::MeasurePlugin {
         grid,
         bench_seconds: bench,
+        stress: measure::stress_from_env(),
     });
     app.run();
 }
@@ -43,14 +50,103 @@ fn mount_scene(app: &mut App, grid: (usize, usize), redraw_every_frame: bool) {
             },
             HackPlugin,
         ))
+        .insert_resource(ClearColor(Color::BLACK))
         .add_systems(Startup, |mut commands: Commands| {
-            commands.spawn(Camera2d);
+            // La escena mide siempre 960×540 unidades; la ventana la escala con `fit_viewport`.
+            commands.spawn((
+                Camera2d,
+                Projection::Orthographic(OrthographicProjection {
+                    scaling_mode: ScalingMode::Fixed {
+                        width: SCENE_WIDTH,
+                        height: SCENE_HEIGHT,
+                    },
+                    ..OrthographicProjection::default_2d()
+                }),
+            ));
         });
+}
+
+const SCENE_WIDTH: f32 = 960.;
+const SCENE_HEIGHT: f32 = 540.;
+/// Ancho y alto del lienzo nativo, en píxeles de arte (la escena es este lienzo ×3).
+const CANVAS: UVec2 = UVec2::new(320, 180);
+
+/// El rectángulo de pantalla (posición y tamaño, en píxeles físicos) donde se dibuja la escena:
+/// el mayor múltiplo entero del lienzo nativo que entra en la ventana, centrado. Así cada píxel de
+/// arte ocupa siempre un número entero de píxeles de pantalla y sobra negro alrededor en lugar de
+/// deformar. Si la ventana es más chica que el lienzo, se usa el factor 1.
+fn integer_fit(window: UVec2) -> (UVec2, UVec2) {
+    let factor = (window / CANVAS).min_element().max(1);
+    let size = CANVAS * factor;
+    (window.saturating_sub(size) / 2, size)
+}
+
+/// Ajusta la cámara y la escala de la interfaz a la ventana (ver [`integer_fit`]).
+fn fit_viewport(
+    windows: Query<&Window, With<PrimaryWindow>>,
+    mut cameras: Query<&mut Camera>,
+    mut ui_scale: ResMut<UiScale>,
+) {
+    let (Ok(window), Ok(mut camera)) = (windows.single(), cameras.single_mut()) else {
+        return;
+    };
+    let (position, size) = integer_fit(UVec2::new(
+        window.physical_width(),
+        window.physical_height(),
+    ));
+    let viewport = Viewport {
+        physical_position: position,
+        physical_size: size,
+        ..default()
+    };
+    if camera
+        .viewport
+        .as_ref()
+        .map(|v| (v.physical_position, v.physical_size))
+        != Some((position, size))
+    {
+        camera.viewport = Some(viewport);
+    }
+    // La interfaz se maqueta en 960×540 lógicos, como la escena.
+    let scale = size.x as f32 / SCENE_WIDTH / window.scale_factor();
+    if (ui_scale.0 - scale).abs() > f32::EPSILON {
+        ui_scale.0 = scale;
+    }
+}
+
+/// `F11` alterna pantalla completa sin bordes.
+fn toggle_fullscreen(
+    keys: Res<ButtonInput<KeyCode>>,
+    mut windows: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    if !keys.just_pressed(KeyCode::F11) {
+        return;
+    }
+    if let Ok(mut window) = windows.single_mut() {
+        window.mode = match window.mode {
+            WindowMode::Windowed => WindowMode::BorderlessFullscreen(MonitorSelection::Current),
+            _ => WindowMode::Windowed,
+        };
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_scene_scales_by_whole_numbers_and_stays_centered() {
+        let fit = |w, h| integer_fit(UVec2::new(w, h));
+        assert_eq!(fit(960, 540), (UVec2::ZERO, UVec2::new(960, 540)));
+        assert_eq!(fit(1920, 1080), (UVec2::ZERO, UVec2::new(1920, 1080)));
+        // Pantalla 16:10: barras negras arriba y abajo, nunca deformada.
+        assert_eq!(fit(1920, 1200), (UVec2::new(0, 60), UVec2::new(1920, 1080)));
+        // Ventana que no es múltiplo (factor 4): centra y deja margen negro.
+        assert_eq!(fit(1366, 768), (UVec2::new(43, 24), UVec2::new(1280, 720)));
+        // Más chica que el lienzo: factor 1.
+        assert_eq!(fit(300, 100).1, UVec2::new(320, 180));
+    }
+
     use bevy::time::TimeUpdateStrategy;
     use codex_core::{Inspectable, Inspected};
     use std::time::Duration;
