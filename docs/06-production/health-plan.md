@@ -38,6 +38,34 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 - **Los golpes empujan.** Un golpe da un pequeño empujón, igual que la patada ([D-015](../07-audit/decision-log.md)); en H1–H3 solo el fuego, sin empujón.
 - **La vida es un componente propio.** Vive en `codex_world` (o en `codex_core` si Horacio lo necesita para el Scanner) y **no** se expone como propiedad editable. Si el Scanner la muestra, es de solo lectura.
 
+## Lo conversado el 2026-12-18
+
+Respuestas de Arturo y lo que se propone con ellas (`PROPUESTA`; lo decidido tiene su `D-xxx`).
+
+**Decidido**
+- Período sin daño tras un golpe: ~1 s, también para el fuego ([D-148](../07-audit/decision-log.md#d-148)).
+- La muerte se muestra con un fundido breve ([D-149](../07-audit/decision-log.md#d-149)).
+
+**Unidad de vida (Q-127, [I-27](../07-audit/ideas.md)).** Se guardaría en **cuartos de corazón** (3 corazones = 12 cuartos) y se dibujaría con corazones: el fuego y la asfixia sacan de a un cuarto, un golpe normal de a medio o uno, una explosión un tercio de la vida inicial (4 cuartos). Los corazones se leen rápido y encajan con "subir medio corazón" y los corazones que solo curan; una barra con porcentaje escala mejor si más adelante hay mucha diferencia entre enemigos. Con cuartos se puede cambiar la vista a barra sin tocar las reglas. A confirmar.
+
+**Regla de diseño propuesta:** en la slice **nada mata de un golpe desde la vida llena**. El peligro es acumular golpes con poca vida, no un golpe suelto. Por eso la mordida de Naranjoso no debería ser un corazón entero si se puede quedar acorralado: se propone **medio corazón (2 cuartos)**, con un breve retroceso tras morder y el período sin daño de [D-148](../07-audit/decision-log.md#d-148). Esto cambia lo que dicen la [especificación](vertical-slice-spec.md) y [the-way-home](../04-content/quests/the-way-home.md) ("1 corazón", "quedan 2 corazones"); si se acepta, se registra como decisión y se actualizan esos textos.
+
+**Naranjoso ([I-25](../07-audit/ideas.md)).** Dos ataques: la **mordida** (no empuja) y **rodar** (empuja y molesta). Se propone: si te alcanza, muerde; si te esquivás o estás lejos, rueda para alcanzarte y, si te toca, empuja y quita medio cuarto o un cuarto. Rodar necesita un aviso visual antes de arrancar. La patada le hace poco daño pero no lo mata en la slice ([D-132](../07-audit/decision-log.md)). El enemigo necesita su propia vida.
+
+**Mímico.** La pregunta sobre su daño quedó sin responder ([Q-132](../07-audit/open-questions.md#q-132)). Se propone más que Naranjoso (porque no se ve venir y castiga no inspeccionar), sin matar de golpe.
+
+**Empuje ([I-24](../07-audit/ideas.md)).** Cada fuente de daño lleva su empuje: mordida y manotazo, ninguno; golpe o escopetazo, poco; explosión, mucho.
+
+**Muerte y reinicio de la sala (Q-130).** Lo que se tiene definido es un roguelite: al morir se vuelve al último santuario, se conserva lo aprendido y lo confirmado, y el tramo se regenera ([runs-and-death](../03-systems/runs-and-death.md)). Eso ya responde "una sola vida con logros guardados". Para que no se sienta injusto en un juego que enseña a programar, la protección está en tres cosas: el **colchón de vida** (3 corazones, nada mata de golpe, período sin daño), el **Hacker Mode que pausa el mundo** (inspeccionar es seguro) y el **santuario**. Se propone mantener eso y reiniciar la sala al morir; la penalidad la pone la regeneración del tramo, no morir rápido.
+
+**Asfixia ([I-18](../07-audit/ideas.md), Q-131).** Si se queda sin corazones, muere. Un **medidor de aire aparece solo cuando falta oxígeno**; se vacía bajo el agua o bajo materiales que tapan la cabeza y se llena al volver al aire. Con el medidor vacío hace daño en cuartos, como el fuego, y un filtro de color leve sobre la pantalla avisa. El filtro puede reutilizar la neblina del humo. Hasta tener oxígeno en la simulación, "falta aire" se mediría con las celdas de la cabeza.
+
+**Curación ([I-26](../07-audit/ideas.md)).** Pocas formas y descubribles: el santuario cura una cantidad razonable, no todo; objetos que se encuentran, combinan o cocinan; corazones que suben el máximo (quests, cofres, escondidos) y otros que solo curan. La slice solo necesita el santuario. Hay que revisar que no se vuelva una espiral de vida baja sin cura ni castigue a quien inspecciona mucho.
+
+**Fuego sobre el jugador ([I-19](../07-audit/ideas.md)).** Estado "en llamas" que **empeora** si seguís en el fuego y, al salir, dura un rato salvo que lo apagues con agua o arena; aceite o madera lo empeoran. Un jugador mojado no prende, igual que la caja de madera: refuerza la lección de S1. Se puede reutilizar `Burnable`.
+
+**Vida máxima ([I-26](../07-audit/ideas.md)).** Se parte con 3 corazones; los aumentos se ganan (quests, cofres, escondidos).
+
 ## Lo que se queda afuera (por ahora)
 
 Caídas con daño (no están en la slice), ácido y electricidad, ahogo y asfixia ([I-18](../07-audit/ideas.md)), curación (comida, bayas), Energy, santuarios, pérdida de objetos, jefes. Cada uno entra cuando exista lo que lo necesita.

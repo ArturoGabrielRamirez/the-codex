@@ -1026,3 +1026,16 @@
 - Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
 
+## D-148 — Período sin daño tras un golpe: ~1 s, también para el fuego
+- Fecha: 2026-12-18
+- Responde: Q-128
+- Decisión: tras recibir daño el jugador queda ~1 s sin recibir más (con parpadeo del sprite). El fuego también respeta ese período. La duración es provisional y se ajusta jugando.
+- Motivo: sin ese margen dos golpes seguidos matan antes de poder reaccionar ([health-plan](../06-production/health-plan.md)).
+- Documentos: [health-plan](../06-production/health-plan.md).
+
+## D-149 — La muerte se muestra con un fundido breve
+- Fecha: 2026-12-18
+- Responde: Q-129
+- Decisión: al morir hay un fundido breve en vez de un corte seco. La animación de muerte llega con el arte.
+- Motivo: un corte desorienta ([health-plan](../06-production/health-plan.md)).
+- Documentos: [health-plan](../06-production/health-plan.md).
