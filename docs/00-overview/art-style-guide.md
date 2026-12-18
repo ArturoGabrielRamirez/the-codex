@@ -92,7 +92,8 @@ Para generar:
 
 ## Pendiente
 
-- Paleta final en `.gpl` y prueba de un sprite de jugador junto a la caja.
+- Confirmar la paleta final. Hay una primera versión en [codex-palette.gpl](codex-palette.gpl), que se carga en LibreSprite o Aseprite.
+- Sprite provisional del jugador probado junto a la caja en S0 (20×32 px, 12 colores de la paleta, sombreado de tres tonos como la caja; el pelo colorado lleva el acento cálido): tiene parado y ciclo de caminar (4 cuadros); falta pulirlo y animar saltar, golpe recibido y muerte.
 - Identidad visual de NAVI y NULL ([art-direction](art-direction.md)).
 - Cómo se ve el menú de Hacker Mode si pasa a ser un libro o una tableta ([I-05](../07-audit/ideas.md)). El HUD de Humble Pixel (pergamino crema y verde) sirve de inspiración.
 - Licencias de Satyr, Stringstar Fields y los packs de esqueletos, si se quiere usarlos como base.

@@ -2,6 +2,7 @@ use bevy::{
     asset::RenderAssetUsages,
     image::{CompressedImageFormats, ImageSampler, ImageType},
     prelude::*,
+    sprite::Anchor,
 };
 use codex_core::{
     ControlPressed, Inspectable, Inspected, LIGHT_BUTTON_ID, LightPanelState, Simulation,
@@ -29,6 +30,15 @@ impl Plugin for WorldPlugin {
             .add_systems(
                 Update,
                 (
+                    dress_player,
+                    face_walk_direction,
+                    animate_walk.run_if(resource_equals(Simulation::Running)),
+                )
+                    .chain(),
+            )
+            .add_systems(
+                Update,
+                (
                     drift.run_if(resource_equals(Simulation::Running)),
                     (press_light_button, reveal_room).chain(),
                 ),
@@ -39,20 +49,22 @@ impl Plugin for WorldPlugin {
 #[derive(Component)]
 struct Spark;
 
+/// Carga un PNG como imagen de píxeles: sin suavizado, para que se vea nítido al ampliar.
+fn pixel_image(bytes: &[u8]) -> Image {
+    Image::from_buffer(
+        bytes,
+        ImageType::Extension("png"),
+        CompressedImageFormats::NONE,
+        true,
+        ImageSampler::nearest(),
+        RenderAssetUsages::default(),
+    )
+    .expect("PNG de prueba inválido")
+}
+
 fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     // Los PNG viajan con el ejecutable, también fuera de la carpeta de Cargo.
-    let mut sprite = |bytes: &[u8]| {
-        let image = Image::from_buffer(
-            bytes,
-            ImageType::Extension("png"),
-            CompressedImageFormats::NONE,
-            true,
-            ImageSampler::nearest(),
-            RenderAssetUsages::default(),
-        )
-        .expect("PNG de prueba inválido");
-        Sprite::from_image(images.add(image))
-    };
+    let mut sprite = |bytes: &[u8]| Sprite::from_image(images.add(pixel_image(bytes)));
     let scale = Vec3::splat(3.0);
     commands.spawn((
         sprite(include_bytes!("../assets/chamber.png")),
@@ -112,6 +124,74 @@ fn spawn_solids(mut commands: Commands) {
             Collider { half },
             Transform::from_translation(center.extend(0.)),
         ));
+    }
+}
+
+/// Tamaño de un cuadro del sprite del jugador en píxeles nativos (20 × 32), ampliado ×3 como el resto.
+const PLAYER_ART: Vec2 = Vec2::new(20., 32.);
+/// Cuadros de la hoja `player.png`: el 0 es el jugador parado y del 1 al 4 es el ciclo de caminar.
+const PLAYER_FRAMES: u32 = 5;
+/// Cuadros del ciclo de caminar por segundo.
+const WALK_FPS: f32 = 10.;
+
+/// Pone el sprite provisional al jugador, con los pies a la altura de su caja de colisión.
+///
+/// La caja (`PLAYER_HALF`) no cambia: el dibujo es más alto y sobresale por arriba.
+fn dress_player(
+    mut commands: Commands,
+    mut images: ResMut<Assets<Image>>,
+    mut layouts: ResMut<Assets<TextureAtlasLayout>>,
+    mut player: Query<(Entity, &mut Sprite), Added<Player>>,
+) {
+    for (entity, mut sprite) in &mut player {
+        let size = PLAYER_ART * 3.;
+        let layout =
+            TextureAtlasLayout::from_grid(PLAYER_ART.as_uvec2(), PLAYER_FRAMES, 1, None, None);
+        *sprite = Sprite {
+            image: images.add(pixel_image(include_bytes!("../assets/player.png"))),
+            texture_atlas: Some(TextureAtlas {
+                layout: layouts.add(layout),
+                index: 0,
+            }),
+            custom_size: Some(size),
+            ..default()
+        };
+        // El origen del `Transform` es el centro de la caja: queda a `PLAYER_HALF.y` de los pies.
+        commands
+            .entity(entity)
+            .insert(Anchor(Vec2::new(0., -0.5 + PLAYER_HALF.y / size.y)));
+    }
+}
+
+/// Anima el ciclo de caminar mientras el jugador avanza por el piso; en el aire o parado, cuadro 0.
+fn animate_walk(
+    time: Res<Time>,
+    mut clock: Local<f32>,
+    mut player: Query<(&Velocity, &Grounded, &mut Sprite), With<Player>>,
+) {
+    for (velocity, grounded, mut sprite) in &mut player {
+        let walking = grounded.0 && velocity.0.x != 0.;
+        *clock = if walking {
+            *clock + time.delta_secs()
+        } else {
+            0.
+        };
+        if let Some(atlas) = sprite.texture_atlas.as_mut() {
+            atlas.index = if walking {
+                1 + (*clock * WALK_FPS) as usize % (PLAYER_FRAMES as usize - 1)
+            } else {
+                0
+            };
+        }
+    }
+}
+
+/// El dibujo mira a la derecha: se espeja al caminar hacia la izquierda.
+fn face_walk_direction(mut player: Query<(&Velocity, &mut Sprite), With<Player>>) {
+    for (velocity, mut sprite) in &mut player {
+        if velocity.0.x != 0. {
+            sprite.flip_x = velocity.0.x < 0.;
+        }
     }
 }
 
@@ -193,6 +273,7 @@ mod tests {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<TextureAtlasLayout>>()
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Simulation>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
@@ -217,6 +298,45 @@ mod tests {
     fn is_dark(app: &mut App) -> bool {
         let world = app.world_mut();
         world.query::<&Darkness>().iter(world).count() == 1
+    }
+
+    fn frame(app: &mut App) -> usize {
+        let world = app.world_mut();
+        let sprite = world
+            .query_filtered::<&Sprite, With<Player>>()
+            .single(world)
+            .unwrap();
+        sprite.texture_atlas.as_ref().unwrap().index
+    }
+
+    #[test]
+    fn the_player_stands_on_frame_zero() {
+        let mut app = app();
+        app.update();
+        assert_eq!(frame(&mut app), 0);
+    }
+
+    #[test]
+    fn walking_cycles_through_the_walk_frames_and_stopping_returns_to_zero() {
+        let mut app = app();
+        for _ in 0..3 {
+            app.update();
+        }
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyD);
+        let mut seen = Vec::new();
+        for _ in 0..12 {
+            app.update();
+            seen.push(frame(&mut app));
+        }
+        assert!(seen.iter().all(|&i| (1..=4).contains(&i)), "{seen:?}");
+        assert!(seen.windows(2).any(|w| w[0] != w[1]), "{seen:?}");
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .release(KeyCode::KeyD);
+        app.update();
+        assert_eq!(frame(&mut app), 0);
     }
 
     #[test]

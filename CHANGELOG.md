@@ -10,6 +10,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - I-09 en ideas: homenaje a la cultura argentina (leyendas, lenguas, música) cuando sea coherente con el juego.
 - I-10 (Felipe, el gato), I-11 (los tres en el juego) e I-12 (curarse con mate) en ideas.
 - Pendientes en el roadmap: escala de la ventana en pantalla completa, y arte que falta con el momento de evaluar herramientas de IA para sprites.
+- La paleta de la guía de estilo como archivo `docs/00-overview/codex-palette.gpl`, para cargar en LibreSprite o Aseprite.
+
+### Cambiado
+- El jugador de S0 pasa de rectángulo a un sprite provisional de 20×32 px: pelo colorado y un morral con el termo asomando, con el sombreado de tres tonos de la caja y la paleta de la guía de estilo. La hoja `codex_world/assets/player.png` trae 5 cuadros: el jugador parado y un ciclo de caminar de 4 cuadros, que se anima a 10 cuadros por segundo mientras avanza por el piso y se detiene con la pausa. Se espeja al caminar hacia la izquierda. La caja de colisión no cambia: el dibujo sobresale por arriba.
 
 ## [0.4.0] - 2026-12-18
 
