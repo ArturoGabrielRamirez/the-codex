@@ -17,7 +17,7 @@ const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.
 const VALUE: Color = Color::srgb_u8(150, 255, 210);
 /// Etiquetas y ayudas, más apagadas que los valores.
 const LABEL: Color = Color::srgb_u8(70, 140, 110);
-const BORDER: Color = Color::srgb_u8(60, 200, 140);
+pub(crate) const BORDER: Color = Color::srgb_u8(60, 200, 140);
 /// Texto oscuro sobre la barra de título.
 const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
 const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);

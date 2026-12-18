@@ -1,6 +1,6 @@
 //! Scanner: elige qué objeto inspecciona el Hacker Mode y lo dibuja con contorno.
 
-use crate::HackMode;
+use crate::{HackMode, panel::BORDER};
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected};
 use codex_world::Player;
@@ -8,6 +8,19 @@ use codex_world::Player;
 /// Distancia máxima, en píxeles de mundo, a la que el Scanner alcanza un objeto (R-04, D-012).
 /// Valor provisional: se afina jugando.
 pub const SCAN_RADIUS: f32 = 280.;
+
+/// Grosor del contorno en píxeles de pantalla: 1 px del canvas de 320×180 ampliado ×3.
+pub const OUTLINE_PX: f32 = 3.;
+
+/// Sprite hijo, un poco más grande y detrás del objeto marcado: asoma como borde.
+#[derive(Component)]
+struct Outline;
+
+/// Tamaño local del contorno para un objeto de tamaño `base` bajo una escala `scale`:
+/// el hijo hereda la escala del padre, así que el margen se compensa.
+fn outline_size(base: Vec2, scale: f32) -> Vec2 {
+    base + Vec2::splat(2. * OUTLINE_PX / scale)
+}
 
 /// Las claves de los objetos a `radius` o menos de `origin`, del más cercano al más lejano.
 /// A igual distancia gana el `id` menor.
@@ -40,13 +53,17 @@ pub(crate) struct ScannerPlugin;
 
 impl Plugin for ScannerPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Selection>().add_systems(
-            Update,
-            (
-                scan.run_if(|mode: Res<HackMode>| *mode == HackMode::Closed),
-                cycle.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
-            ),
-        );
+        app.init_resource::<Selection>()
+            .init_resource::<Assets<Image>>()
+            .add_systems(
+                Update,
+                (
+                    scan.run_if(|mode: Res<HackMode>| *mode == HackMode::Closed),
+                    cycle.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                    sync_outline,
+                )
+                    .chain(),
+            );
     }
 }
 
@@ -113,6 +130,41 @@ fn cycle(
     mark(&mut commands, Some(target), &current);
 }
 
+/// Deja un solo contorno en el objeto marcado y quita los de los que ya no lo están.
+/// Sin tamaño de sprite todavía (imagen sin cargar y sin `custom_size`), espera al siguiente fotograma.
+fn sync_outline(
+    mut commands: Commands,
+    images: Res<Assets<Image>>,
+    marked: Query<(Entity, &Sprite, &Transform), With<Inspected>>,
+    outlines: Query<(Entity, &ChildOf), With<Outline>>,
+) {
+    let mut outlined = Vec::new();
+    for (outline, parent) in &outlines {
+        if marked.contains(parent.parent()) && !outlined.contains(&parent.parent()) {
+            outlined.push(parent.parent());
+        } else {
+            commands.entity(outline).despawn();
+        }
+    }
+    for (entity, sprite, transform) in &marked {
+        if outlined.contains(&entity) {
+            continue;
+        }
+        let Some(base) = sprite
+            .custom_size
+            .or_else(|| images.get(&sprite.image).map(Image::size_f32))
+        else {
+            continue;
+        };
+        commands.spawn((
+            Outline,
+            Sprite::from_color(BORDER, outline_size(base, transform.scale.x)),
+            Transform::from_xyz(0., 0., -0.5),
+            ChildOf(entity),
+        ));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -155,6 +207,117 @@ mod tests {
     fn step_with_zero_or_one_item_stays() {
         assert_eq!(step(0, 0, 1), 0);
         assert_eq!(step(1, 0, -1), 0);
+    }
+
+    #[test]
+    fn outline_size_compensates_the_parent_scale() {
+        assert_eq!(outline_size(Vec2::splat(32.), 3.), Vec2::splat(34.));
+        assert_eq!(
+            outline_size(Vec2::new(36., 54.), 1.),
+            Vec2::new(42., 60.)
+        );
+    }
+
+    mod outline {
+        use super::*;
+        use crate::{HackPlugin, panel::BORDER};
+        use codex_core::{Inspectable, Inspected, Simulation};
+
+        fn app() -> App {
+            let mut app = App::new();
+            app.add_plugins(MinimalPlugins)
+                .init_resource::<ButtonInput<KeyCode>>()
+                .init_resource::<Simulation>()
+                .add_plugins(HackPlugin);
+            app
+        }
+
+        fn object(app: &mut App, id: &'static str, marked: bool) -> Entity {
+            let entity = app
+                .world_mut()
+                .spawn((
+                    Inspectable {
+                        id,
+                        material: "Madera",
+                        hardness: 1,
+                    },
+                    Sprite::from_color(Color::WHITE, Vec2::new(20., 20.)),
+                    Transform::default(),
+                ))
+                .id();
+            if marked {
+                app.world_mut().entity_mut(entity).insert(Inspected);
+            }
+            entity
+        }
+
+        fn outlines_of(app: &mut App, parent: Entity) -> usize {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&ChildOf, With<Outline>>()
+                .iter(world)
+                .filter(|c| c.parent() == parent)
+                .count()
+        }
+
+        fn run(app: &mut App, frames: usize) {
+            for _ in 0..frames {
+                app.update();
+            }
+        }
+
+        #[test]
+        fn marked_object_gets_exactly_one_outline() {
+            let mut app = app();
+            let e = object(&mut app, "A", true);
+            run(&mut app, 5);
+            assert_eq!(outlines_of(&mut app, e), 1);
+        }
+
+        #[test]
+        fn outline_moves_with_the_mark_without_piling_up() {
+            let mut app = app();
+            let a = object(&mut app, "A", true);
+            let b = object(&mut app, "B", false);
+            run(&mut app, 2);
+            for _ in 0..3 {
+                app.world_mut().entity_mut(a).remove::<Inspected>();
+                app.world_mut().entity_mut(b).insert(Inspected);
+                run(&mut app, 2);
+                assert_eq!((outlines_of(&mut app, a), outlines_of(&mut app, b)), (0, 1));
+                app.world_mut().entity_mut(b).remove::<Inspected>();
+                app.world_mut().entity_mut(a).insert(Inspected);
+                run(&mut app, 2);
+                assert_eq!((outlines_of(&mut app, a), outlines_of(&mut app, b)), (1, 0));
+            }
+        }
+
+        #[test]
+        fn outline_has_the_mint_color_and_sits_behind() {
+            let mut app = app();
+            object(&mut app, "A", true);
+            run(&mut app, 2);
+            let world = app.world_mut();
+            let (sprite, transform) = world
+                .query_filtered::<(&Sprite, &Transform), With<Outline>>()
+                .single(world)
+                .unwrap();
+            assert_eq!(sprite.color, BORDER);
+            assert_eq!(sprite.custom_size, Some(outline_size(Vec2::new(20., 20.), 1.)));
+            assert!(transform.translation.z < 0.);
+        }
+
+        #[test]
+        fn no_outline_while_the_sprite_has_no_size() {
+            let mut app = app();
+            let e = object(&mut app, "A", true);
+            app.world_mut().entity_mut(e).insert(Sprite::default());
+            run(&mut app, 3);
+            assert_eq!(outlines_of(&mut app, e), 0);
+            app.world_mut().get_mut::<Sprite>(e).unwrap().custom_size = Some(Vec2::splat(10.));
+            run(&mut app, 2);
+            assert_eq!(outlines_of(&mut app, e), 1);
+        }
     }
 
     mod systems {
