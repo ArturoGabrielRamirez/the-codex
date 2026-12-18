@@ -6,7 +6,7 @@
 
 use crate::{
     HackMode,
-    editor::{BUTTON_COLOR, CodeResult, CreatedButton, LastMessage, LastResult, shown_id},
+    editor::{BUTTON_COLOR, CodeResult, Created, LastMessage, LastResult, shown_id},
 };
 use bevy::prelude::*;
 use codex_core::{ControlHandled, ControlPressed, Inspectable, Player};
@@ -84,7 +84,7 @@ fn press_button(
     keys: Res<ButtonInput<KeyCode>>,
     mut pending: ResMut<Pending>,
     player: Query<&Transform, With<Player>>,
-    button: Query<(&Transform, &Inspectable), With<CreatedButton>>,
+    button: Query<(&Transform, &Inspectable), With<Created>>,
     mut pressed: MessageWriter<ControlPressed>,
 ) {
     if !keys.just_pressed(KeyCode::KeyE) || pending.0.is_some() {
@@ -129,7 +129,7 @@ fn resolve_press(
     mut last: ResMut<LastResult>,
     mut message: ResMut<LastMessage>,
     mut notice: ResMut<Notice>,
-    mut button: Query<(Entity, &mut Sprite), With<CreatedButton>>,
+    mut button: Query<(Entity, &mut Sprite), With<Created>>,
 ) {
     let Some(press) = &mut pending.0 else {
         return;
@@ -198,7 +198,7 @@ mod tests {
     use super::*;
     use crate::{
         HackMode, HackPlugin,
-        editor::{BUTTON_COLOR, BUTTON_SIZE, CodeResult, CreatedButton, LastResult},
+        editor::{BUTTON_COLOR, BUTTON_SIZE, CodeResult, Created, Kind, LastResult},
         panel::{Hint, InputLine},
     };
     use bevy::{
@@ -271,7 +271,7 @@ mod tests {
             app.add_systems(Update, listen.after(collect_handled).before(press_button));
         }
         app.world_mut().spawn((
-            CreatedButton,
+            Created { kind: Kind::Button },
             Inspectable {
                 id: id.to_string().into(),
                 material: "Interfaz",
@@ -330,7 +330,7 @@ mod tests {
     fn button_color(app: &mut App) -> Color {
         let world = app.world_mut();
         world
-            .query_filtered::<&Sprite, With<CreatedButton>>()
+            .query_filtered::<&Sprite, With<Created>>()
             .single(world)
             .unwrap()
             .color
@@ -339,7 +339,7 @@ mod tests {
     fn is_flashing(app: &mut App) -> bool {
         let world = app.world_mut();
         world
-            .query_filtered::<(), (With<CreatedButton>, With<Flash>)>()
+            .query_filtered::<(), (With<Created>, With<Flash>)>()
             .single(world)
             .is_ok()
     }

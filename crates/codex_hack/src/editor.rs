@@ -1,7 +1,7 @@
 //! Editor de HTML del Hacker Mode: con `Ctrl+Enter` se aplica la línea de entrada a la sala.
 //!
 //! El orden es siempre **validar, cobrar, crear**: [`decide`] valida y calcula el costo sin
-//! tocar el mundo, y `apply_code` cobra y crea o reemplaza el único botón del jugador.
+//! tocar el mundo, y `apply_code` cobra y crea un elemento nuevo (D-138): nada se reemplaza.
 
 use std::borrow::Cow;
 
@@ -44,8 +44,66 @@ impl Default for Energy {
     }
 }
 
-/// Costo de crear un botón nuevo. Reemplazar el que ya existe es gratis.
+/// Costo de crear un botón. Cada creación cuesta, también la que corrige un `id` equivocado.
 pub(crate) const APPLY_COST: u32 = 1;
+
+/// Tamaño del `div` en el mundo. Valor provisional, igual de alto que de ancho.
+pub(crate) const DIV_SIZE: Vec2 = Vec2::new(48., 48.);
+
+/// Color del `div` sin material: menta translúcido, para que se vea que no tiene cuerpo.
+pub(crate) const DIV_COLOR: Color = Color::srgba_u8(60, 200, 140, 70);
+
+/// Qué tipo de elemento creó el jugador. Cada etiqueta nueva es una fila de esta tabla.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Button,
+    Div,
+}
+
+impl Kind {
+    pub(crate) fn from_tag(tag: &str) -> Option<Kind> {
+        match tag {
+            "button" => Some(Kind::Button),
+            "div" => Some(Kind::Div),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn size(self) -> Vec2 {
+        match self {
+            Kind::Button => BUTTON_SIZE,
+            Kind::Div => DIV_SIZE,
+        }
+    }
+
+    pub(crate) fn color(self) -> Color {
+        match self {
+            Kind::Button => BUTTON_COLOR,
+            Kind::Div => DIV_COLOR,
+        }
+    }
+
+    /// Energy que cuesta crearlo. Un `div` sin material no cuesta nada (D-138).
+    pub(crate) fn cost(self) -> u32 {
+        match self {
+            Kind::Button => APPLY_COST,
+            Kind::Div => 0,
+        }
+    }
+
+    /// Solo un botón se puede pulsar con `E`.
+    pub(crate) fn pressable(self) -> bool {
+        matches!(self, Kind::Button)
+    }
+
+    /// Lo que muestra el Scanner como material.
+    fn material(self) -> &'static str {
+        match self {
+            Kind::Button => "Interfaz",
+            Kind::Div => "Estructura",
+        }
+    }
+}
 
 /// Último resultado de aplicar o pulsar. `None` hasta el primer intento.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
@@ -63,15 +121,16 @@ pub(crate) struct LastMessage(pub Option<String>);
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) struct Decision {
     pub result: Option<CodeResult>,
-    pub button: Option<NewButton>,
+    pub element: Option<NewElement>,
     pub cost: u32,
     /// Explicación del rechazo, si la hay.
     pub message: Option<String>,
 }
 
-/// El botón que hay que crear o con el que hay que reemplazar el anterior.
+/// El elemento que hay que crear.
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct NewButton {
+pub(crate) struct NewElement {
+    pub kind: Kind,
     pub id: String,
     // Todavía no se dibuja en el mundo; queda para cuando el botón muestre su texto.
     #[allow(dead_code)]
@@ -79,11 +138,11 @@ pub(crate) struct NewButton {
 }
 
 /// Valida `source`, después calcula el costo y por último qué crear. No entra en pánico
-/// con ninguna entrada: todo lo que no es un `button` válido termina en un resultado.
-pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
+/// con ninguna entrada: todo lo que no es un `button` o un `div` válido termina en un resultado.
+pub(crate) fn decide(source: &str, energy: u32) -> Decision {
     let refuse = |result, message: Option<String>| Decision {
         result: Some(result),
-        button: None,
+        element: None,
         cost: 0,
         message,
     };
@@ -101,12 +160,12 @@ pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
         [] => {
             return Decision {
                 result: None,
-                button: None,
+                element: None,
                 cost: 0,
                 message: None,
             };
         }
-        [element] if element.tag == "button" => element,
+        [element] => element,
         _ => {
             return refuse(
                 CodeResult::Unsupported,
@@ -114,7 +173,13 @@ pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
             );
         }
     };
-    let cost = if has_button { 0 } else { APPLY_COST };
+    let Some(kind) = Kind::from_tag(&element.tag) else {
+        return refuse(
+            CodeResult::Unsupported,
+            Some(format!("la etiqueta <{}> no está habilitada", element.tag)),
+        );
+    };
+    let cost = kind.cost();
     if energy < cost {
         return refuse(
             CodeResult::Denied,
@@ -123,7 +188,8 @@ pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
     }
     Decision {
         result: Some(CodeResult::Applied),
-        button: Some(NewButton {
+        element: Some(NewElement {
+            kind,
             id: element.attr("id").unwrap_or_default().to_string(),
             text: element.text.clone(),
         }),
@@ -137,9 +203,11 @@ pub(crate) fn shown_id(id: &str) -> &str {
     if id.is_empty() { "(sin id)" } else { id }
 }
 
-/// Marca el botón que el jugador creó con HTML. Hay uno solo por sala.
+/// Marca un elemento que el jugador creó con HTML. Puede haber tantos como quiera (D-138).
 #[derive(Component)]
-pub(crate) struct CreatedButton;
+pub(crate) struct Created {
+    pub kind: Kind,
+}
 
 /// Distancia horizontal del centro del jugador al centro del botón. Valor provisional.
 pub(crate) const BUTTON_DISTANCE: f32 = 48.;
@@ -150,33 +218,62 @@ pub(crate) const BUTTON_SIZE: Vec2 = Vec2::new(40., 20.);
 /// Color del botón: acento cálido `#ee9d53`.
 pub(crate) const BUTTON_COLOR: Color = Color::srgb_u8(0xee, 0x9d, 0x53);
 
-/// Altura del botón sobre el resto de la sala.
-const BUTTON_Z: f32 = 0.5;
+/// Altura de los elementos creados sobre el resto de la sala.
+const CREATED_Z: f32 = 0.5;
 
-/// Altura de la base donde se apoya un botón centrado en `x`: la cara superior más alta,
-/// entre las cajas sólidas bajo su ancho, que no pase de los pies del jugador (`feet`). Sin
-/// ninguna, los pies. `solids` son pares (centro, mitad de la caja).
-pub(crate) fn drop_base(feet: f32, x: f32, solids: &[(Vec2, Vec2)]) -> f32 {
-    solids
+/// Altura de la base donde se apoya un elemento de media anchura `half_width` centrado en
+/// `x`. Primero, la cara superior más alta entre los sólidos bajo su ancho que no pase de los
+/// pies del jugador (`feet`; sin ninguno, los pies). Después sube sobre los elementos creados
+/// que ya estén apoyados en esa base (o la atraviesen), de a uno, hasta que no haya más. Los
+/// elementos creados no son sólidos, pero sí se apilan. Los pares son (centro, mitad de la caja).
+pub(crate) fn stack_base(
+    feet: f32,
+    x: f32,
+    half_width: f32,
+    solids: &[(Vec2, Vec2)],
+    created: &[(Vec2, Vec2)],
+) -> f32 {
+    let overlaps = |center: &Vec2, half: &Vec2| (center.x - x).abs() < half.x + half_width;
+    let mut base = solids
         .iter()
-        .filter(|(center, half)| (center.x - x).abs() < half.x + BUTTON_SIZE.x / 2.)
+        .filter(|(center, half)| overlaps(center, half))
         .map(|(center, half)| center.y + half.y)
         .filter(|top| *top <= feet + 0.001)
         .reduce(f32::max)
-        .unwrap_or(feet)
+        .unwrap_or(feet);
+    // Cada vuelta sube al menos a una cara de un elemento distinto: nunca pasa de `created.len()`.
+    for _ in 0..created.len() {
+        let next = created
+            .iter()
+            .filter(|(center, half)| {
+                overlaps(center, half)
+                    && center.y - half.y <= base + 0.001
+                    && center.y + half.y > base + 0.001
+            })
+            .map(|(center, half)| center.y + half.y)
+            .reduce(f32::max);
+        match next {
+            Some(top) => base = top,
+            None => break,
+        }
+    }
+    base
 }
 
-/// Centro del botón: delante del jugador según `facing`, apoyado en lo primero sólido que hay
-/// debajo (o a la altura de los pies). No depende de si el jugador está saltando.
-pub(crate) fn button_position(
+/// Centro del elemento: delante del jugador según `facing`, apoyado en lo primero que hay
+/// debajo (sólido o elemento creado) o a la altura de los pies. No depende de si el jugador
+/// está saltando.
+pub(crate) fn element_position(
     player_x: f32,
     feet: f32,
     facing: f32,
+    size: Vec2,
     solids: &[(Vec2, Vec2)],
+    created: &[(Vec2, Vec2)],
 ) -> Vec2 {
     let side = if facing < 0. { -1. } else { 1. };
     let x = player_x + side * BUTTON_DISTANCE;
-    Vec2::new(x, drop_base(feet, x, solids) + BUTTON_SIZE.y / 2.)
+    Vec2::new(x, stack_base(feet, x, size.x / 2., solids, created) + size.y / 2.)
 }
 
 /// Hacia dónde mira el jugador: `1.` derecha, `-1.` izquierda. Sale del último movimiento horizontal.
@@ -234,9 +331,9 @@ fn track_facing(
 }
 
 type WorldSolids = (With<Solid>, Without<Player>);
-type ExistingButton = (With<CreatedButton>, Without<Player>, Without<Solid>);
 
-/// Con `Ctrl+Enter` aplica la línea de entrada a la sala. Sin jugador no hace nada.
+/// Con `Ctrl+Enter` aplica la línea de entrada a la sala y crea un elemento nuevo. Sin
+/// jugador no hace nada.
 /// La línea no se vacía, así se puede corregir y volver a aplicar.
 #[allow(clippy::too_many_arguments)]
 fn apply_code(
@@ -249,7 +346,7 @@ fn apply_code(
     mut message: ResMut<LastMessage>,
     player: Query<(&Transform, &Sprite), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
-    mut buttons: Query<(&mut Inspectable, &mut Transform), ExistingButton>,
+    existing: Query<(&Transform, &Created), Without<Player>>,
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if !(ctrl && keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])) {
@@ -258,7 +355,7 @@ fn apply_code(
     let Ok((transform, sprite)) = player.single() else {
         return;
     };
-    let decision = decide(&line.0, energy.0, !buttons.is_empty());
+    let decision = decide(&line.0, energy.0);
     let Some(result) = decision.result else {
         return;
     };
@@ -266,11 +363,11 @@ fn apply_code(
     energy.0 = energy.0.saturating_sub(decision.cost);
     last.0 = Some(result);
     message.0 = decision.message;
-    // Crear o reemplazar.
-    let Some(button) = decision.button else {
+    // Crear.
+    let Some(new) = decision.element else {
         return;
     };
-    let id = Cow::Owned(button.id);
+    let kind = new.kind;
     // Sin `custom_size` (imagen sin tamaño fijo) los pies quedan a la altura del centro.
     let half_height = sprite
         .custom_size
@@ -280,22 +377,27 @@ fn apply_code(
         .iter()
         .map(|(t, c)| (t.translation.truncate(), c.half))
         .collect();
-    let position = button_position(transform.translation.x, feet, facing.0, &solids);
-    if let Some((mut existing, mut at)) = buttons.iter_mut().next() {
-        existing.id = id;
-        at.translation.x = position.x;
-        at.translation.y = position.y;
-        return;
-    }
+    let created: Vec<(Vec2, Vec2)> = existing
+        .iter()
+        .map(|(t, c)| (t.translation.truncate(), c.kind.size() / 2.))
+        .collect();
+    let position = element_position(
+        transform.translation.x,
+        feet,
+        facing.0,
+        kind.size(),
+        &solids,
+        &created,
+    );
     commands.spawn((
-        CreatedButton,
+        Created { kind },
         Inspectable {
-            id,
-            material: "Interfaz",
+            id: Cow::Owned(new.id),
+            material: kind.material(),
             hardness: 0,
         },
-        Sprite::from_color(BUTTON_COLOR, BUTTON_SIZE),
-        Transform::from_translation(position.extend(BUTTON_Z)),
+        Sprite::from_color(kind.color(), kind.size()),
+        Transform::from_translation(position.extend(CREATED_Z)),
     ));
 }
 
@@ -315,21 +417,34 @@ mod tests {
     // --- Pruebas puras ---
 
     #[test]
-    fn decide_applies_a_valid_button_and_charges() {
-        let decision = decide(SPEC_EXAMPLE, 10, false);
-        assert_eq!(decision.result, Some(CodeResult::Applied));
-        assert_eq!(decision.cost, 1);
-        let button = decision.button.unwrap();
-        assert_eq!(button.id, "light-btn");
-        assert_eq!(button.text, "Luz");
+    fn decide_button_costs_one_every_time() {
+        for _ in 0..2 {
+            let decision = decide(SPEC_EXAMPLE, 10);
+            assert_eq!(decision.result, Some(CodeResult::Applied));
+            assert_eq!(decision.cost, 1);
+            let element = decision.element.unwrap();
+            assert_eq!(element.kind, Kind::Button);
+            assert_eq!(element.id, "light-btn");
+            assert_eq!(element.text, "Luz");
+        }
     }
 
     #[test]
-    fn decide_replacing_is_free() {
-        let decision = decide(SPEC_EXAMPLE, 10, true);
-        assert_eq!(decision.result, Some(CodeResult::Applied));
+    fn decide_div_is_free() {
+        for energy in [10, 0] {
+            let decision = decide("<div></div>", energy);
+            assert_eq!(decision.result, Some(CodeResult::Applied));
+            assert_eq!(decision.cost, 0);
+            assert_eq!(decision.element.unwrap().kind, Kind::Div);
+        }
+    }
+
+    #[test]
+    fn decide_button_without_energy_is_denied() {
+        let decision = decide(SPEC_EXAMPLE, 0);
+        assert_eq!(decision.result, Some(CodeResult::Denied));
         assert_eq!(decision.cost, 0);
-        assert!(decision.button.is_some());
+        assert!(decision.element.is_none());
     }
 
     #[test]
@@ -337,45 +452,43 @@ mod tests {
         for (source, expected) in [
             ("<p></p>", CodeResult::Unsupported),
             ("<button id=\"a\"", CodeResult::SyntaxError),
+            ("<div>", CodeResult::SyntaxError),
         ] {
-            for has_button in [false, true] {
-                let decision = decide(source, 10, has_button);
-                assert_eq!(decision.result, Some(expected), "{source}");
-                assert_eq!(decision.cost, 0, "{source}");
-                assert!(decision.button.is_none(), "{source}");
-            }
+            let decision = decide(source, 10);
+            assert_eq!(decision.result, Some(expected), "{source}");
+            assert_eq!(decision.cost, 0, "{source}");
+            assert!(decision.element.is_none(), "{source}");
         }
     }
 
     #[test]
-    fn decide_without_energy_is_denied() {
-        let decision = decide(SPEC_EXAMPLE, 0, false);
-        assert_eq!(decision.result, Some(CodeResult::Denied));
-        assert_eq!(decision.cost, 0);
-        assert!(decision.button.is_none());
-
-        let decision = decide(SPEC_EXAMPLE, 0, true);
-        assert_eq!(decision.result, Some(CodeResult::Applied));
-        assert_eq!(decision.cost, 0);
-        assert!(decision.button.is_some());
+    fn kind_table_matches_the_design() {
+        assert_eq!(Kind::from_tag("button"), Some(Kind::Button));
+        assert_eq!(Kind::from_tag("div"), Some(Kind::Div));
+        assert_eq!(Kind::from_tag("p"), None);
+        assert_eq!(Kind::Button.size(), Vec2::new(40., 20.));
+        assert_eq!(Kind::Div.size(), Vec2::new(48., 48.));
+        assert_eq!((Kind::Button.cost(), Kind::Div.cost()), (1, 0));
+        assert!(Kind::Button.pressable());
+        assert!(!Kind::Div.pressable());
     }
 
     #[test]
     fn decide_blank_is_a_no_op() {
         for source in ["", "   "] {
-            let decision = decide(source, 10, false);
+            let decision = decide(source, 10);
             assert_eq!(decision.result, None);
             assert_eq!(decision.cost, 0);
-            assert!(decision.button.is_none());
+            assert!(decision.element.is_none());
         }
     }
 
     #[test]
     fn decide_two_elements_is_unsupported() {
-        let decision = decide("<button>a</button><button>b</button>", 10, false);
+        let decision = decide("<button>a</button><button>b</button>", 10);
         assert_eq!(decision.result, Some(CodeResult::Unsupported));
         assert_eq!(decision.cost, 0);
-        assert!(decision.button.is_none());
+        assert!(decision.element.is_none());
     }
 
     #[test]
@@ -389,7 +502,7 @@ mod tests {
             "ñ<button>á</button>",
             "<!-- x -->",
         ] {
-            let _ = decide(source, 10, false);
+            let _ = decide(source, 10);
         }
     }
 
@@ -403,11 +516,11 @@ mod tests {
     }
 
     #[test]
-    fn button_position_goes_in_front_and_on_the_floor() {
-        let right = button_position(0., -33., 1., &[]);
+    fn element_position_goes_in_front_and_on_the_floor() {
+        let right = element_position(0., -33., 1., BUTTON_SIZE, &[], &[]);
         assert_eq!(right.x, 48.);
         assert_eq!(right.y, -33. + BUTTON_SIZE.y / 2.);
-        let left = button_position(0., -33., -1., &[]);
+        let left = element_position(0., -33., -1., BUTTON_SIZE, &[], &[]);
         assert_eq!(left.x, -48.);
         assert_eq!(left.y, right.y);
     }
@@ -473,13 +586,22 @@ mod tests {
         ctrl_enter(app);
     }
 
-    fn buttons(app: &mut App) -> Vec<(Entity, String, Vec3)> {
+    fn of_kind(app: &mut App, kind: Kind) -> Vec<(Entity, String, Vec3)> {
         let world = app.world_mut();
         world
-            .query_filtered::<(Entity, &Inspectable, &Transform), With<CreatedButton>>()
+            .query::<(Entity, &Inspectable, &Transform, &Created)>()
             .iter(world)
-            .map(|(e, i, t)| (e, i.id.to_string(), t.translation))
+            .filter(|(_, _, _, created)| created.kind == kind)
+            .map(|(e, i, t, _)| (e, i.id.to_string(), t.translation))
             .collect()
+    }
+
+    fn buttons(app: &mut App) -> Vec<(Entity, String, Vec3)> {
+        of_kind(app, Kind::Button)
+    }
+
+    fn divs(app: &mut App) -> Vec<(Entity, String, Vec3)> {
+        of_kind(app, Kind::Div)
     }
 
     fn energy(app: &App) -> u32 {
@@ -516,7 +638,7 @@ mod tests {
         let world = app.world_mut();
         let reference = world
             .spawn((
-                CreatedButton,
+                Created { kind: Kind::Button },
                 Inspectable {
                     id: "ref".into(),
                     material: "Interfaz",
@@ -547,17 +669,76 @@ mod tests {
     }
 
     #[test]
-    fn applying_again_replaces_the_button_in_place_without_charging() {
+    fn two_applies_make_two_buttons_and_charge_twice() {
         let mut app = app();
         apply(&mut app, SPEC_EXAMPLE);
-        let (first, _, pos) = buttons(&mut app)[0].clone();
         apply(&mut app, "<button id=\"other\">Otro</button>");
         let found = buttons(&mut app);
+        assert_eq!(found.len(), 2);
+        assert_eq!(energy(&app), 8);
+    }
+
+    #[test]
+    fn an_old_button_stays_when_a_new_one_is_made() {
+        let mut app = app();
+        apply(&mut app, "<button id=\"lightbtn\">Luz</button>");
+        let (first, _, _) = buttons(&mut app)[0].clone();
+        apply(&mut app, SPEC_EXAMPLE);
+        let found = buttons(&mut app);
+        assert!(found.iter().any(|(e, id, _)| *e == first && id == "lightbtn"));
+        assert!(found.iter().any(|(_, id, _)| id == "light-btn"));
+    }
+
+    #[test]
+    fn div_is_created_free_and_without_solid() {
+        let mut app = app();
+        apply(&mut app, "<div id=\"d\"></div>");
+        let found = divs(&mut app);
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0].0, first);
-        assert_eq!(found[0].1, "other");
-        assert_eq!(found[0].2, pos);
-        assert_eq!(energy(&app), 9);
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        let world = app.world();
+        let types = component_types(world, found[0].0);
+        assert!(!types.contains(&TypeId::of::<Solid>()));
+        assert!(!types.contains(&TypeId::of::<Collider>()));
+        let inspectable = world.get::<Inspectable>(found[0].0).unwrap();
+        assert_eq!(inspectable.material, "Estructura");
+        assert_eq!(inspectable.hardness, 0);
+    }
+
+    #[test]
+    fn second_div_stacks_on_the_first() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        apply(&mut app, "<div></div>");
+        let found = divs(&mut app);
+        assert_eq!(found.len(), 2);
+        let mut ys: Vec<f32> = found.iter().map(|(_, _, p)| p.y).collect();
+        ys.sort_by(f32::total_cmp);
+        assert_eq!(ys[1] - ys[0], DIV_SIZE.y);
+    }
+
+    #[test]
+    fn button_stacks_on_a_div() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        apply(&mut app, SPEC_EXAMPLE);
+        let div_top = divs(&mut app)[0].2.y + DIV_SIZE.y / 2.;
+        let button = buttons(&mut app)[0].2.y;
+        assert_eq!(button, div_top + BUTTON_SIZE.y / 2.);
+    }
+
+    #[test]
+    fn the_player_does_not_stand_on_created_elements() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        apply(&mut app, SPEC_EXAMPLE);
+        let world = app.world_mut();
+        let solid_created = world
+            .query_filtered::<Entity, (With<Created>, Or<(With<Solid>, With<Collider>)>)>()
+            .iter(world)
+            .count();
+        assert_eq!(solid_created, 0);
     }
 
     #[test]
@@ -732,43 +913,64 @@ mod tests {
     }
 
     #[test]
-    fn replacing_moves_the_button_in_front_of_the_player_again() {
-        let mut app = app();
-        spawn_solid(&mut app, Vec2::new(0., -43.), Vec2::new(500., 10.));
-        apply(&mut app, SPEC_EXAMPLE);
-        let (first, _, _) = buttons(&mut app)[0].clone();
-        move_player(&mut app, Vec2::new(-200., 150.));
-        app.update();
-        apply(&mut app, "<button id=\"other\">Otro</button>");
-        let found = buttons(&mut app);
-        assert_eq!(found.len(), 1);
-        assert_eq!(found[0].0, first);
-        assert_eq!(found[0].2.x, -200. - 48.);
-        assert_eq!(found[0].2.y, -33. + BUTTON_SIZE.y / 2.);
-        assert_eq!(energy(&app), 9);
-    }
-
-    #[test]
-    fn drop_base_ignores_solids_above_the_feet_or_out_of_the_span() {
+    fn stack_base_ignores_solids_above_the_feet_or_out_of_the_span() {
         let wide = (Vec2::new(0., -43.), Vec2::new(500., 10.)); // cara superior -33
         let tall = (Vec2::new(48., 40.), Vec2::new(20., 20.)); // cara superior 60, sobre los pies
         let far = (Vec2::new(300., -20.), Vec2::new(20., 20.)); // fuera del ancho del botón
-        assert_eq!(drop_base(0., 48., &[wide, tall, far]), -33.);
-        assert_eq!(drop_base(0., 48., &[]), 0.);
-        assert_eq!(drop_base(100., 48., &[tall, wide]), 60.);
+        let half = BUTTON_SIZE.x / 2.;
+        assert_eq!(stack_base(0., 48., half, &[wide, tall, far], &[]), -33.);
+        assert_eq!(stack_base(0., 48., half, &[], &[]), 0.);
+        assert_eq!(stack_base(100., 48., half, &[tall, wide], &[]), 60.);
+    }
+
+    /// Un elemento creado como (centro, mitad) de la caja.
+    fn created_box(x: f32, base: f32, size: Vec2) -> (Vec2, Vec2) {
+        (Vec2::new(x, base + size.y / 2.), size / 2.)
+    }
+
+    #[test]
+    fn stack_base_rests_on_a_created_element() {
+        let div = created_box(48., 0., DIV_SIZE);
+        assert_eq!(stack_base(0., 48., 20., &[], &[div]), 48.);
+    }
+
+    #[test]
+    fn stack_base_stacks_repeatedly() {
+        let pile: Vec<_> = (0..3)
+            .map(|i| created_box(48., i as f32 * 48., DIV_SIZE))
+            .collect();
+        assert_eq!(stack_base(0., 48., 20., &[], &pile), 144.);
+    }
+
+    #[test]
+    fn stack_base_ignores_created_elements_off_to_the_side() {
+        let far = created_box(300., 0., DIV_SIZE);
+        assert_eq!(stack_base(0., 48., 20., &[], &[far]), 0.);
+    }
+
+    #[test]
+    fn stack_base_ignores_a_created_element_floating_above_the_base() {
+        let floating = created_box(48., 30., DIV_SIZE);
+        assert_eq!(stack_base(0., 48., 20., &[], &[floating]), 0.);
+    }
+
+    #[test]
+    fn stack_base_with_many_created_terminates() {
+        let pile: Vec<_> = (0..200).map(|_| created_box(48., 0., DIV_SIZE)).collect();
+        assert_eq!(stack_base(0., 48., 20., &[], &pile), 48.);
     }
 
     #[test]
     fn decide_keeps_the_parser_message_in_spanish() {
-        let broken = decide("<button id=\"a\"", 10, false);
+        let broken = decide("<button id=\"a\"", 10);
         assert_eq!(broken.result, Some(CodeResult::SyntaxError));
         assert!(broken.message.as_deref().is_some_and(|m| !m.is_empty()));
-        let div = decide("<p></p>", 10, false);
+        let div = decide("<p></p>", 10);
         assert_eq!(div.result, Some(CodeResult::Unsupported));
         assert!(div.message.as_deref().is_some_and(|m| !m.is_empty()));
-        let two = decide("<button>a</button><button>b</button>", 10, false);
+        let two = decide("<button>a</button><button>b</button>", 10);
         assert!(two.message.is_some());
-        assert_eq!(decide(SPEC_EXAMPLE, 10, false).message, None);
+        assert_eq!(decide(SPEC_EXAMPLE, 10).message, None);
     }
 
     #[test]

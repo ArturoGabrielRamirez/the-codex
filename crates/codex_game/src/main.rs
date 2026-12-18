@@ -200,6 +200,16 @@ mod tests {
             *world.query::<&LightPanelState>().single(world).unwrap()
         }
 
+        /// Botones que creó el jugador: los únicos `Inspectable` con material `Interfaz`.
+        fn created_count(app: &mut App) -> usize {
+            let world = app.world_mut();
+            world
+                .query::<&Inspectable>()
+                .iter(world)
+                .filter(|i| i.material == "Interfaz")
+                .count()
+        }
+
         /// Velos oscuros en la sala: el único sprite del tamaño de la ventana.
         fn veils(app: &mut App) -> usize {
             let world = app.world_mut();
@@ -226,7 +236,7 @@ mod tests {
         }
 
         #[test]
-        fn correcting_the_id_replaces_the_button_for_free_and_lights_the_room() {
+        fn correcting_the_id_costs_one_and_the_old_button_stays() {
             let mut app = scene();
             app.update();
             write_and_apply(&mut app, WRONG_ID);
@@ -239,8 +249,10 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
             let text = readout(app.world_mut());
-            assert!(text.contains("energy: 9"), "{text}");
+            assert!(text.contains("energy: 8"), "{text}");
             assert!(!text.contains("NoEffect"), "{text}");
+            // El botón equivocado sigue en el mundo.
+            assert_eq!(created_count(&mut app), 2);
         }
 
         #[test]
