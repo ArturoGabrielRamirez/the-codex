@@ -928,6 +928,7 @@
 - Alternativas descartadas: tokenizador a mano o el parser dentro de `codex_hack` (sin sintaxis real o sin poder probarlo ni reutilizarlo para el `div`); deducir `NoEffect` comparando con una lista de `id` conocidos (se desactualiza con cada listener nuevo); crear el botón junto al objeto seleccionado o en un lugar fijo de la sala (la regla "lo que se crea depende de dónde se crea" queda como [I-10](ideas.md)); cobrar también al corregir (distinguir una corrección de otra creación pide datos que esta pieza no necesita; se revisa con la Energy real).
 - Motivo: cerrar el recorrido de S3 de punta a punta (botón con `id` equivocado da `NoEffect`, corregirlo enciende la luz) con el contrato mínimo y sin que el código de `codex_hack` conozca a quién escucha cada `id`. Decisiones de Horacio.
 - Documentos: [diseño del editor](../superpowers/specs/2026-12-18-button-editor-design.md), [plan](../superpowers/plans/2026-12-18-button-editor.md), [especificación de la slice](../06-production/vertical-slice-spec.md#controles), [ideas](ideas.md) (I-10).
+- Nota: la regla de un único botón con reemplazo gratis fue sustituida por [D-138](decision-log.md#d-138).
 
 <a id="d-138"></a>
 

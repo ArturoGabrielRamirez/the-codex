@@ -256,6 +256,26 @@ mod tests {
         }
 
         #[test]
+        fn a_div_costs_nothing_and_does_not_block_the_player() {
+            let mut app = scene();
+            app.update();
+            let shown = write_and_apply(&mut app, "<div></div>");
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("energy: 10"), "{shown}");
+            // Un `div` sin material no es un botón ni lleva colisión: el jugador no se frena.
+            let world = app.world_mut();
+            let blocking = world
+                .query::<(&Inspectable, &codex_core::Solid)>()
+                .iter(world)
+                .filter(|(i, _)| i.material == "Estructura")
+                .count();
+            assert_eq!(blocking, 0);
+            // `E` junto al `div` no enciende nada.
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+        }
+
+        #[test]
         fn the_right_id_first_try_lights_the_room() {
             let mut app = scene();
             app.update();

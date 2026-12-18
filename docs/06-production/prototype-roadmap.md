@@ -12,7 +12,7 @@ Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificació
 | Integración | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Las cuatro rutas funcionan; reintentar no duplica premios, no borra la N y no exige Tokens. |
 | Playtest | Observar al menos cinco partidas sin guiar la ruta. | Revisar [V-1 a V-10](validation-metrics.md) y decidir qué ajustar. |
 
-Avance de S3: la primera pieza, el Scanner ([D-136](../07-audit/decision-log.md#d-136)), y la segunda, el editor de HTML con el `button` ([D-137](../07-audit/decision-log.md#d-137)), están hechas: se puede crear un botón, observar un `id` incorrecto (`NoEffect`), corregirlo y encender el panel de luz. Falta el `div` con y sin material.
+Avance de S3: la primera pieza, el Scanner ([D-136](../07-audit/decision-log.md#d-136)), y la segunda, el editor de HTML con el `button` ([D-137](../07-audit/decision-log.md#d-137)), están hechas: se puede crear un botón, observar un `id` incorrecto (`NoEffect`), corregirlo y encender el panel de luz. La tercera pieza ([D-138](../07-audit/decision-log.md#d-138)) deja crear varios botones sin reemplazar y suma el `div` sin material (sin cuerpo, apilable). Falta el `div` con material (`data-material`), que depende de los materiales del frente de Arturo.
 
 Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación completa, hub ni MVP. Registrar cambios de alcance en el [decision log](../07-audit/decision-log.md).
 
