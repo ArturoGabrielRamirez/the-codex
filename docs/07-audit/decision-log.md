@@ -889,3 +889,12 @@
 - Decisión: el panel y la pista del Hacker Mode usan un estilo de terminal de fósforo verde (fondo casi negro, borde fino, barra de título, filas `clave: valor` y línea `> entrada_`) construido con `bevy_ui`, para diferenciarlo del mundo en pixel art. La fuente es JetBrains Mono (SIL OFL 1.1, licencia en `crates/codex_hack/assets/fonts/OFL.txt`). Las animaciones (escaneo, parpadeo, tipeo, lluvia de caracteres) se deciden aparte.
 - Motivo: que el cambio de mundo al abrir el modo se note. Decisión de Horacio; la [dirección de arte](../00-overview/art-direction.md) sigue como `PROPUESTA`.
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [art-direction](../00-overview/art-direction.md).
+
+<a id="d-134"></a>
+
+## D-134 — `Tab` abre el Hacker Mode y solo `Esc` lo cierra
+- Fecha: 2026-12-18
+- Responde: Q-121
+- Decisión: `Tab` abre el Hacker Mode. Con el panel abierto solo `Esc` lo cierra; `Tab` no cierra ni escribe en la línea de entrada. Esto confirma lo que ya hace el código de S0 y la [spec de controles](../06-production/vertical-slice-spec.md#controles). La prueba conjunta en ambas máquinas al integrar la entrega D la hace Horacio a mano.
+- Motivo: con la línea de entrada activa todas las teclas escriben salvo `Esc`; si `Tab` cerrara, se perdería lo tipeado. Decisión de Horacio.
+- Documentos: [hacker-mode](../03-systems/hacker-mode.md), [team-plan](../06-production/team-plan.md).

@@ -170,7 +170,7 @@
 | Q-115 | ¿Puede una intervención válida acabar en muerte? | ✅ Resuelta → [D-130](decision-log.md#d-130) |
 | Q-116 | ¿Cuándo empezó el temor humano a las IA? | ✅ Resuelta → [D-131](decision-log.md#d-131) |
 | Q-117 | ¿Naranjoso ya era hostil antes de corromperse? | ✅ Resuelta → [D-132](decision-log.md#d-132) |
-| Q-121 | ¿`Tab` también cierra el Hacker Mode, o solo `Esc` como dice la [spec de controles](../06-production/vertical-slice-spec.md#controles)? El código de S0 acepta ambas como propuesta. | `PENDIENTE` |
+| Q-121 | ¿`Tab` también cierra el Hacker Mode, o solo `Esc` como dice la [spec de controles](../06-production/vertical-slice-spec.md#controles)? El código de S0 acepta ambas como propuesta. | ✅ Resuelta → [D-134](decision-log.md#d-134) |
 
 ## Propuestas para la revisión en papel
 
