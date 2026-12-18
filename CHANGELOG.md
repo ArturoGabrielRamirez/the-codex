@@ -7,6 +7,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- Plan de S1 (`docs/06-production/s1-simulation-plan.md`): simulación de agua, fuego y humo en seis pasos, con la medición de FPS y resolución al final.
+
+### Agregado
 - Flujo de trabajo del arte (`docs/06-production/art-workflow.md`): herramientas, reparto entre Claude y Arturo, y una mini guía de LibreSprite.
 
 ## [0.5.0] - 2026-12-18
