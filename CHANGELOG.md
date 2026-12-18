@@ -6,6 +6,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- `FLOOR_TOP` pasa de −93 a −96, que es donde está el borde del piso en `chamber.png` (fila 122 de 180): el jugador y la grilla flotaban 3 px sobre el piso.
+
+### Agregado
+- S1, paso 1: crate `codex_sim` con la grilla de celdas (`Grid`, `Cell`: vacío, pared, arena, agua), sin dependencias; vista en `codex_world` (`SimViewPlugin`) que dibuja la grilla en una sola textura sin suavizado, con arena y agua de muestra apoyadas en el piso.
+- Medición de rendimiento en `codex_game`: FPS en el título de la ventana, y `CODEX_GRID=ANCHOxALTO` y `CODEX_BENCH=SEGUNDOS` para medir sin límite de FPS. Resultados en `docs/06-production/s1-simulation-plan.md`.
+
 ### Agregado
 - Piskel anotado como herramienta de pruebas en `docs/06-production/art-workflow.md`.
 - Plan de S1 (`docs/06-production/s1-simulation-plan.md`): simulación de agua, fuego y humo en seis pasos, con la medición de FPS y resolución al final.

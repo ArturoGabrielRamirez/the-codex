@@ -1,0 +1,120 @@
+//! Medición de rendimiento de S1: FPS en el título y modo de prueba automática.
+//!
+//! Variables de entorno (todas opcionales):
+//! - `CODEX_GRID=ANCHOxALTO`: resolución de la grilla en celdas (por defecto 320x180).
+//! - `CODEX_BENCH=SEGUNDOS`: mide ese tiempo sin límite de FPS, redibujando toda la grilla en cada
+//!   cuadro, escribe el resultado en el log y cierra el juego.
+
+use bevy::{app::AppExit, prelude::*};
+use std::time::Duration;
+
+pub const DEFAULT_GRID: (usize, usize) = (320, 180);
+/// Cuadros iniciales que no cuentan: la carga de recursos los vuelve lentos.
+const WARMUP_FRAMES: u32 = 120;
+
+/// Lee `CODEX_GRID`. Un valor mal escrito cae al tamaño por defecto.
+pub fn grid_size_from_env() -> (usize, usize) {
+    std::env::var("CODEX_GRID")
+        .ok()
+        .and_then(|v| parse_grid(&v))
+        .unwrap_or(DEFAULT_GRID)
+}
+
+/// Lee `CODEX_BENCH`: los segundos que dura la medición, si se pidió.
+pub fn bench_seconds_from_env() -> Option<f32> {
+    std::env::var("CODEX_BENCH")
+        .ok()?
+        .parse()
+        .ok()
+        .filter(|s: &f32| *s > 0.)
+}
+
+fn parse_grid(text: &str) -> Option<(usize, usize)> {
+    let (w, h) = text.split_once('x')?;
+    let (w, h) = (w.trim().parse().ok()?, h.trim().parse().ok()?);
+    (w > 0 && h > 0).then_some((w, h))
+}
+
+#[derive(Resource)]
+struct Measure {
+    grid: (usize, usize),
+    bench_seconds: Option<f32>,
+    frames: u32,
+    measured: Duration,
+    measured_frames: u32,
+    worst: Duration,
+    title_clock: Timer,
+}
+
+pub struct MeasurePlugin {
+    pub grid: (usize, usize),
+    pub bench_seconds: Option<f32>,
+}
+
+impl Plugin for MeasurePlugin {
+    fn build(&self, app: &mut App) {
+        app.insert_resource(Measure {
+            grid: self.grid,
+            bench_seconds: self.bench_seconds,
+            frames: 0,
+            measured: Duration::ZERO,
+            measured_frames: 0,
+            worst: Duration::ZERO,
+            title_clock: Timer::from_seconds(0.5, TimerMode::Repeating),
+        })
+        .add_systems(Update, measure_frames);
+    }
+}
+
+fn measure_frames(
+    time: Res<Time<Real>>,
+    mut measure: ResMut<Measure>,
+    mut windows: Query<&mut Window>,
+    mut exit: MessageWriter<AppExit>,
+) {
+    let dt = time.delta();
+    measure.frames += 1;
+    if measure.frames > WARMUP_FRAMES {
+        measure.measured += dt;
+        measure.measured_frames += 1;
+        measure.worst = measure.worst.max(dt);
+    }
+    if measure.title_clock.tick(dt).just_finished() && dt > Duration::ZERO {
+        let (w, h) = measure.grid;
+        for mut window in &mut windows {
+            window.title = format!(
+                "THE CODEX | S1 | grilla {w}x{h} | {:.0} FPS",
+                1. / dt.as_secs_f32()
+            );
+        }
+    }
+    if let Some(seconds) = measure.bench_seconds
+        && measure.measured.as_secs_f32() >= seconds
+    {
+        let secs = measure.measured.as_secs_f32();
+        let (w, h) = measure.grid;
+        info!(
+            "BENCH grilla={w}x{h} celdas={} cuadros={} fps_medio={:.1} cuadro_medio_ms={:.2} peor_cuadro_ms={:.2}",
+            w * h,
+            measure.measured_frames,
+            measure.measured_frames as f32 / secs,
+            secs * 1000. / measure.measured_frames as f32,
+            measure.worst.as_secs_f32() * 1000.,
+        );
+        exit.write(AppExit::Success);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn grid_sizes_are_parsed_and_bad_ones_rejected() {
+        assert_eq!(parse_grid("512x288"), Some((512, 288)));
+        assert_eq!(parse_grid(" 320 x 180 "), Some((320, 180)));
+        assert_eq!(parse_grid("0x180"), None);
+        assert_eq!(parse_grid("320"), None);
+        assert_eq!(parse_grid("axb"), None);
+    }
+}
