@@ -1,8 +1,14 @@
 //! Interfaz del Hacker Mode: una pista con el modo cerrado y un panel con el modo abierto.
 
 use crate::HackMode;
-use bevy::prelude::*;
+use bevy::{
+    input::{ButtonState, keyboard::KeyboardInput},
+    prelude::*,
+};
 use codex_core::Inspectable;
+
+/// Máximo de caracteres de la línea de entrada.
+const MAX_LINE: usize = 40;
 
 /// Valores y texto principal.
 const VALUE: Color = Color::srgb_u8(166, 255, 224);
@@ -32,14 +38,30 @@ pub(crate) enum Field {
 #[derive(Component)]
 pub(crate) struct RowLabel;
 
+/// Línea de entrada del panel: el texto que se tipeó con el modo abierto.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct InputLine(pub String);
+
+/// Texto de la fila `> línea_` del panel.
+#[derive(Component)]
+pub(crate) struct InputText;
+
 pub(crate) struct PanelPlugin;
 
 impl Plugin for PanelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_ui).add_systems(
-            Update,
-            (show_for_mode.run_if(resource_changed::<HackMode>), fill_ui),
-        );
+        app.add_message::<KeyboardInput>()
+            .init_resource::<InputLine>()
+            .add_systems(Startup, spawn_ui)
+            .add_systems(PreUpdate, capture_input.after(crate::update_mode))
+            .add_systems(
+                Update,
+                (
+                    show_for_mode.run_if(resource_changed::<HackMode>),
+                    fill_ui,
+                    show_line.run_if(resource_changed::<InputLine>),
+                ),
+            );
     }
 }
 
@@ -116,9 +138,53 @@ fn spawn_ui(mut commands: Commands) {
                             ));
                         });
                 }
+                panel.spawn((
+                    InputText,
+                    label("> _", 20., VALUE),
+                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                    Node {
+                        max_width: Val::Percent(100.),
+                        ..default()
+                    },
+                ));
                 panel.spawn(label("[ESC] Reanudar", 20., LABEL));
             });
         });
+}
+
+/// Con el modo abierto, las teclas escriben en la línea; con el cerrado se descartan y la
+/// línea se vacía. Corre después de `update_mode`, así el `Tab` que abre no escribe.
+fn capture_input(
+    mode: Res<HackMode>,
+    mut events: MessageReader<KeyboardInput>,
+    mut line: ResMut<InputLine>,
+) {
+    if *mode != HackMode::Open {
+        events.clear();
+        if !line.0.is_empty() {
+            line.0.clear();
+        }
+        return;
+    }
+    for event in events.read() {
+        if event.state != ButtonState::Pressed {
+            continue;
+        }
+        if event.key_code == KeyCode::Backspace {
+            line.0.pop();
+            continue;
+        }
+        let Some(text) = &event.text else { continue };
+        for ch in text.chars().filter(|c| !c.is_control()) {
+            if line.0.chars().count() < MAX_LINE {
+                line.0.push(ch);
+            }
+        }
+    }
+}
+
+fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>) {
+    text.0 = format!("> {}_", line.0);
 }
 
 fn show_for_mode(
@@ -353,5 +419,155 @@ mod tests {
             .next()
             .unwrap();
         assert_eq!(node.max_width, Val::Percent(70.));
+    }
+
+    use bevy::input::{
+        ButtonState,
+        keyboard::{Key, KeyboardInput},
+    };
+
+    fn key_event(
+        key_code: KeyCode,
+        logical_key: Key,
+        text: Option<&str>,
+        state: ButtonState,
+    ) -> KeyboardInput {
+        KeyboardInput {
+            key_code,
+            logical_key,
+            state,
+            text: text.map(Into::into),
+            repeat: false,
+            window: Entity::PLACEHOLDER,
+        }
+    }
+
+    fn type_text(app: &mut App, text: &str) {
+        for ch in text.chars() {
+            let s = ch.to_string();
+            app.world_mut().write_message(key_event(
+                KeyCode::KeyA,
+                Key::Character(s.as_str().into()),
+                Some(&s),
+                ButtonState::Pressed,
+            ));
+        }
+        app.update();
+    }
+
+    fn press_backspace(app: &mut App) {
+        app.world_mut().write_message(key_event(
+            KeyCode::Backspace,
+            Key::Backspace,
+            None,
+            ButtonState::Pressed,
+        ));
+        app.update();
+    }
+
+    fn line(app: &App) -> String {
+        app.world().resource::<InputLine>().0.clone()
+    }
+
+    #[test]
+    fn typing_while_open_fills_the_line() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "ls");
+        assert_eq!(line(&app), "ls");
+        assert_eq!(text::<InputText>(&mut app), "> ls_");
+    }
+
+    #[test]
+    fn typing_while_closed_is_ignored() {
+        let mut app = app();
+        type_text(&mut app, "ls");
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "");
+        assert_eq!(text::<InputText>(&mut app), "> _");
+    }
+
+    #[test]
+    fn opening_tab_does_not_type() {
+        let mut app = app();
+        app.world_mut().write_message(key_event(
+            KeyCode::Tab,
+            Key::Tab,
+            Some("\t"),
+            ButtonState::Pressed,
+        ));
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn tab_while_open_does_not_type() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().write_message(key_event(
+            KeyCode::Tab,
+            Key::Tab,
+            Some("\t"),
+            ButtonState::Pressed,
+        ));
+        app.update();
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn backspace_removes_last_char() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "ab");
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "a");
+        press_backspace(&mut app);
+        press_backspace(&mut app);
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn line_is_cleared_on_close() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, "ls");
+        tap(&mut app, KeyCode::Escape);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "");
+        assert_eq!(text::<InputText>(&mut app), "> _");
+    }
+
+    #[test]
+    fn line_is_capped_at_40_chars() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, &"x".repeat(50));
+        assert_eq!(line(&app).chars().count(), 40);
+    }
+
+    #[test]
+    fn released_keys_do_not_type() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().write_message(key_event(
+            KeyCode::KeyA,
+            Key::Character("a".into()),
+            Some("a"),
+            ButtonState::Released,
+        ));
+        app.update();
+        assert_eq!(line(&app), "");
+    }
+
+    #[test]
+    fn long_line_wraps_inside_the_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (node, layout) = world
+            .query_filtered::<(&Node, &TextLayout), With<InputText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.max_width, Val::Percent(100.));
+        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
     }
 }

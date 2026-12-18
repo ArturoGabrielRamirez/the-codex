@@ -40,7 +40,7 @@ fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
 }
 
 /// Aplica `Tab` y `Esc` al modo. Solo escribe si cambió, para no marcar el recurso sin motivo.
-fn update_mode(keys: Res<ButtonInput<KeyCode>>, mut mode: ResMut<HackMode>) {
+pub(crate) fn update_mode(keys: Res<ButtonInput<KeyCode>>, mut mode: ResMut<HackMode>) {
     let next = next_mode(
         *mode,
         keys.just_pressed(KeyCode::Tab),

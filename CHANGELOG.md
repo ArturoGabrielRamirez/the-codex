@@ -9,7 +9,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Agregado
 - `CHANGELOG.md` y la descripción del flujo de ramas y versiones en `CLAUDE.md`.
 - Movimiento del jugador en S0 (`codex_world`, entrega D): caminar con A/D o flechas, saltar con Espacio/W/flecha arriba, detección de suelo y colisión con el piso, el pedestal, la caja y las paredes. Es física a mano con cajas rectangulares (AABB), sin motor de física: la elección de motor queda para más adelante. Respeta la pausa de `Simulation` y no arrastra teclas pulsadas durante ella.
-- Hacker Mode con estado abierto/cerrado (`HackMode`, `codex_hack`): `Tab` alterna y `Esc` cierra; la pausa de `Simulation` se deriva de ese estado. Sin cambios en el contrato de `codex_core`.
+- Hacker Mode con estado abierto/cerrado (`HackMode`, `codex_hack`): `Tab` abre y `Esc` cierra (con el panel abierto `Tab` es una tecla más); la pausa de `Simulation` se deriva de ese estado. Sin cambios en el contrato de `codex_core`.
+- Línea de entrada en el panel del Hacker Mode: con el modo abierto lo que se tipea aparece como `> texto_` (hasta 40 caracteres, `Backspace` borra, se vacía al cerrar). El texto todavía no se ejecuta.
 - Panel del Hacker Mode con `bevy_ui` (`codex_hack`): con el modo abierto muestra ID, material y dureza del objeto compartido, que se actualizan en vivo; con el modo cerrado queda una pista inferior. Reemplaza la lectura con `Text2d`. Va a la derecha de la pantalla, con borde menta, título violeta, etiquetas apagadas y valores en columna; la pista queda abajo a la derecha. Activa la feature `bevy_ui_render` de Bevy (dependencias nuevas en `Cargo.lock`).
 
 ## [0.1.0] - 2026-12-17

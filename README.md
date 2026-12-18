@@ -19,15 +19,16 @@ Las pruebas automáticas no necesitan ventana. Para comprobar la entrada y el re
 
 - Una ventana de 960 × 540 muestra una caja sobre una plataforma y puntos de luz que ascienden.
 - Pulsá **Tab**. Las luces se detienen, la pista inferior desaparece y aparece, a la derecha, un panel con las filas `ID` (`WOOD_BOX_001`), `Material` (`Madera`) y `Dureza` (`25`).
-- Pulsá **Tab** otra vez (o **Esc**). El panel se oculta, vuelve la pista y las luces siguen desde su posición anterior. **Esc** con el juego corriendo no hace nada. Cerrá la ventana para salir.
+- Escribí algo: aparece en la línea `> texto_` del panel (**Backspace** borra; **Tab** no escribe ni cierra).
+- Pulsá **Esc**. El panel se oculta, vuelve la pista y las luces siguen desde su posición anterior. **Esc** con el juego corriendo no hace nada. Cerrá la ventana para salir.
 - Un rectángulo naranja es el jugador. Caminá con **A / D** o las flechas y saltá con **Espacio**, **W** o la flecha arriba. Podés subir al pedestal y a la caja.
-- Saltá y pulsá **Tab** en el aire: el jugador queda quieto. Pulsá **Tab** otra vez y el salto continúa. Una tecla de salto pulsada durante la pausa no se arrastra al reanudar.
+- Saltá y pulsá **Tab** en el aire: el jugador queda quieto. Pulsá **Esc** y el salto continúa. Una tecla de salto pulsada durante la pausa no se arrastra al reanudar.
 
 ## Dónde trabajar
 
 - [`codex_core`](crates/codex_core/src/lib.rs): `Inspectable` y `Simulation` son el contrato compartido. Acordar sus cambios entre ambos.
 - [`codex_world`](crates/codex_world/src/lib.rs): Arturo crea los objetos y decide qué sistemas corren en `Simulation::Running`.
-- [`codex_hack`](crates/codex_hack/src/lib.rs): Horacio lee el único objeto de esta prueba y controla la pausa mediante `HackMode` (abierto/cerrado, `Tab` alterna y `Esc` cierra). El panel (`panel.rs`, `bevy_ui`) lee ese objeto en vivo; la selección y el foco de teclado quedan para después.
+- [`codex_hack`](crates/codex_hack/src/lib.rs): Horacio lee el único objeto de esta prueba y controla la pausa mediante `HackMode` (abierto/cerrado, `Tab` abre y `Esc` cierra). El panel (`panel.rs`, `bevy_ui`) lee ese objeto en vivo; el panel captura el teclado en una línea de entrada (todavía no ejecuta el texto); la selección con el mouse queda para después.
 - [`codex_game`](crates/codex_game/src/main.rs): montaje de los plugins, cámara y pruebas de integración. Mundo e inspección no se importan entre sí.
 
 El arte y la resolución son provisionales. Ver [diseño del juego](docs/README.md) y [plan de prototipado](docs/06-production/prototype-roadmap.md).
