@@ -95,6 +95,19 @@ pub struct ControlHandled {
     pub id: String,
 }
 
+/// Algo del juego le enseñó al jugador un concepto o un hallazgo. El Codex lo escucha y
+/// desbloquea la entrada con ese `id`. Quien lo emite no sabe nada del Codex (D-154).
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub struct Discovered {
+    pub id: Cow<'static, str>,
+}
+
+impl Discovered {
+    pub fn new(id: &'static str) -> Self {
+        Self { id: Cow::Borrowed(id) }
+    }
+}
+
 /// Material de la simulación que el jugador puede derramar escribiendo un `div` con
 /// `data-material` (I-23). Es el nombre del material, no una celda: `codex_world` lo traduce.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

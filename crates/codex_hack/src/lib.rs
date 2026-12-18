@@ -6,6 +6,8 @@ mod reveal;
 mod scan_command;
 mod scanner;
 
+pub use panel::HackFont;
+
 use codex_core::Simulation;
 
 pub struct HackPlugin;

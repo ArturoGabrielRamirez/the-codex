@@ -43,7 +43,7 @@ const SECTION_GAP: f32 = 14.;
 
 /// Fuente de toda la interfaz del Hacker Mode.
 #[derive(Resource)]
-pub(crate) struct HackFont(pub Handle<Font>);
+pub struct HackFont(pub Handle<Font>);
 
 /// Barra superior del panel, con el nombre del modo.
 #[derive(Component)]
