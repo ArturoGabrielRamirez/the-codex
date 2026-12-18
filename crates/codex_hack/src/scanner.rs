@@ -1,6 +1,6 @@
 //! Scanner: elige qué objeto inspecciona el Hacker Mode y lo dibuja con contorno.
 
-use crate::{HackMode, panel::BORDER};
+use crate::{HackMode, editor::Hollow, panel::BORDER};
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Player};
 
@@ -129,12 +129,16 @@ fn cycle(
     mark(&mut commands, Some(target), &current);
 }
 
-/// Deja un solo contorno en el objeto marcado y quita los de los que ya no lo están.
+/// Objetos marcados que llevan el contorno de relleno del Scanner.
+type Outlinable = (With<Inspected>, Without<Hollow>);
+
+/// Deja un solo contorno en el objeto marcado y quita los de los que ya no lo están. Un
+/// elemento `Hollow` no lleva este contorno: dibuja el suyo.
 /// Sin tamaño de sprite todavía (imagen sin cargar y sin `custom_size`), espera al siguiente fotograma.
 fn sync_outline(
     mut commands: Commands,
     images: Res<Assets<Image>>,
-    marked: Query<(Entity, &Sprite, &Transform), With<Inspected>>,
+    marked: Query<(Entity, &Sprite, &Transform), Outlinable>,
     outlines: Query<(Entity, &ChildOf), With<Outline>>,
 ) {
     let mut outlined = Vec::new();
@@ -304,6 +308,15 @@ mod tests {
             assert_eq!(sprite.color, BORDER);
             assert_eq!(sprite.custom_size, Some(outline_size(Vec2::new(20., 20.), 1.)));
             assert!(transform.translation.z < 0.);
+        }
+
+        #[test]
+        fn a_hollow_element_gets_no_filled_outline() {
+            let mut app = app();
+            let e = object(&mut app, "A", true);
+            app.world_mut().entity_mut(e).insert(Hollow);
+            run(&mut app, 3);
+            assert_eq!(outlines_of(&mut app, e), 0);
         }
 
         #[test]

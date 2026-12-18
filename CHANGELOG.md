@@ -17,7 +17,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Pruebas de integración en `codex_game` con los plugins reales: `id` equivocado da `NoEffect`, corregirlo crea otro botón (cuesta 1 y el viejo queda) y enciende la luz, y el camino directo.
 - El botón del jugador se apoya en lo primero sólido que hay debajo, delante del jugador, al crearlo: ya no queda flotando si se aplica en pleno salto o sobre la caja; queda apoyado y se alcanza bajando hasta él.
 - El panel muestra bajo `resultado:` el motivo del último error, en español, con el mensaje del parser; se borra al aplicar con éxito.
-- El Hacker Mode conserva la línea de código al cerrarse con `Esc` y la restaura al reabrir, así corregir un `id` no obliga a reescribir todo.
+- La línea de código se conserva al cerrar el Hacker Mode con `Esc` mientras no haya creado nada; al crear un elemento válido la línea queda libre, y un error la conserva para corregirla. Al cerrar el panel se olvidan el último resultado y su mensaje, así no describen el objeto que se inspeccione después.
+- El `div` sin material se dibuja solo con un borde menta brillante y translúcido, con el cuerpo casi invisible; el Scanner lo resalta encendiendo el borde, sin su contorno de relleno.
 - Un botón sin `id` se ve como `(sin id)` en el panel, en la pista y en el aviso `NoEffect`.
 - `Ctrl+NumpadEnter` también aplica el código.
 

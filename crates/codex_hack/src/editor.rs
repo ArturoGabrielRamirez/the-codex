@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use crate::{HackMode, panel::InputLine};
 use bevy::prelude::*;
-use codex_core::{Collider, Inspectable, Player, Solid};
+use codex_core::{Collider, Inspectable, Inspected, Player, Solid};
 use codex_html::{CodeError, parse};
 
 /// Resultado de aplicar código o de pulsar un control creado con código.
@@ -50,8 +50,37 @@ pub(crate) const APPLY_COST: u32 = 1;
 /// Tamaño del `div` en el mundo. Valor provisional, igual de alto que de ancho.
 pub(crate) const DIV_SIZE: Vec2 = Vec2::new(48., 48.);
 
-/// Color del `div` sin material: menta translúcido, para que se vea que no tiene cuerpo.
-pub(crate) const DIV_COLOR: Color = Color::srgba_u8(60, 200, 140, 70);
+/// Cuerpo del `div` sin material: casi transparente, para que se note que no tiene cuerpo.
+pub(crate) const DIV_COLOR: Color = Color::srgba_u8(60, 200, 140, 14);
+
+/// Borde del `div` sin material: menta más brillante que el del Scanner, translúcido.
+pub(crate) const EDGE_COLOR: Color = Color::srgba_u8(120, 240, 180, 150);
+
+/// Borde del `div` cuando es el objeto marcado por el Scanner.
+pub(crate) const EDGE_SELECTED_COLOR: Color = Color::srgba_u8(120, 240, 180, 255);
+
+/// Grosor del borde del `div`, en píxeles de mundo.
+const EDGE_PX: f32 = 2.;
+
+/// Elemento sin cuerpo (un `div` sin material): se dibuja solo con su borde y el Scanner no
+/// le pone su contorno de relleno.
+#[derive(Component)]
+pub(crate) struct Hollow;
+
+/// Uno de los cuatro lados del borde de un elemento `Hollow`.
+#[derive(Component)]
+struct Edge;
+
+/// Los cuatro lados del borde de una caja de tamaño `size`: (tamaño, posición local).
+fn frame_edges(size: Vec2) -> [(Vec2, Vec2); 4] {
+    let (w, h, t) = (size.x, size.y, EDGE_PX);
+    [
+        (Vec2::new(w, t), Vec2::new(0., (h - t) / 2.)),
+        (Vec2::new(w, t), Vec2::new(0., -(h - t) / 2.)),
+        (Vec2::new(t, h - 2. * t), Vec2::new(-(w - t) / 2., 0.)),
+        (Vec2::new(t, h - 2. * t), Vec2::new((w - t) / 2., 0.)),
+    ]
+}
 
 /// Qué tipo de elemento creó el jugador. Cada etiqueta nueva es una fila de esta tabla.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -304,11 +333,53 @@ impl Plugin for EditorPlugin {
             .add_systems(
                 Update,
                 (
+                    forget_on_close.run_if(resource_changed::<HackMode>),
+                    highlight_hollow,
                     track_facing,
                     apply_code.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                 )
                     .chain(),
             );
+    }
+}
+
+/// Al cerrar el Hacker Mode se olvida el último resultado y su mensaje: no describen lo que
+/// se vaya a inspeccionar después. Un `NoEffect` posterior llega con el modo ya cerrado y
+/// se ve al reabrir.
+fn forget_on_close(
+    mode: Res<HackMode>,
+    mut last: ResMut<LastResult>,
+    mut message: ResMut<LastMessage>,
+) {
+    if *mode != HackMode::Closed {
+        return;
+    }
+    if last.0.is_some() {
+        last.0 = None;
+    }
+    if message.0.is_some() {
+        message.0 = None;
+    }
+}
+
+/// Los bordes de un `div` sin material se encienden cuando el Scanner lo marca.
+fn highlight_hollow(
+    hollow: Query<(&Children, Has<Inspected>), With<Hollow>>,
+    mut edges: Query<&mut Sprite, With<Edge>>,
+) {
+    for (children, selected) in &hollow {
+        let color = if selected {
+            EDGE_SELECTED_COLOR
+        } else {
+            EDGE_COLOR
+        };
+        for child in children {
+            if let Ok(mut sprite) = edges.get_mut(*child)
+                && sprite.color != color
+            {
+                sprite.color = color;
+            }
+        }
     }
 }
 
@@ -346,7 +417,7 @@ type WorldSolids = (With<Solid>, Without<Player>);
 fn apply_code(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
-    line: Res<InputLine>,
+    mut line: ResMut<InputLine>,
     facing: Res<Facing>,
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
@@ -398,7 +469,10 @@ fn apply_code(
         &created,
     );
     next_serial.0 += 1;
-    commands.spawn((
+    // Lo escrito ya cumplió su función: la línea queda libre para lo siguiente. Si hubo un
+    // error se conserva, así se corrige sin reescribir.
+    line.0.clear();
+    let mut element = commands.spawn((
         Created {
             kind,
             serial: next_serial.0,
@@ -411,6 +485,17 @@ fn apply_code(
         Sprite::from_color(kind.color(), kind.size()),
         Transform::from_translation(position.extend(CREATED_Z)),
     ));
+    if kind == Kind::Div {
+        element.insert(Hollow).with_children(|parent| {
+            for (size, offset) in frame_edges(kind.size()) {
+                parent.spawn((
+                    Edge,
+                    Sprite::from_color(EDGE_COLOR, size),
+                    Transform::from_translation(offset.extend(0.1)),
+                ));
+            }
+        });
+    }
 }
 
 #[cfg(test)]
@@ -722,6 +807,94 @@ mod tests {
     }
 
     #[test]
+    fn a_valid_creation_clears_the_line_and_an_error_keeps_it() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+        apply(&mut app, "<div></div>");
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+        apply(&mut app, "<button id=\"a\"");
+        assert_eq!(app.world().resource::<InputLine>().0, "<button id=\"a\"");
+        apply(&mut app, "<p></p>");
+        assert_eq!(app.world().resource::<InputLine>().0, "<p></p>");
+    }
+
+    #[test]
+    fn denied_keeps_the_line() {
+        let mut app = app();
+        app.world_mut().resource_mut::<Energy>().0 = 0;
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(last(&app), Some(CodeResult::Denied));
+        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+    }
+
+    #[test]
+    fn closing_forgets_the_result_and_the_message() {
+        let mut app = app();
+        apply(&mut app, "<p></p>");
+        assert_eq!(last(&app), Some(CodeResult::Unsupported));
+        tap(&mut app, KeyCode::Escape);
+        assert_eq!(last(&app), None);
+        assert_eq!(app.world().resource::<LastMessage>().0, None);
+        // Un resultado que llega con el panel ya cerrado (`NoEffect`) no se pierde.
+        app.world_mut().resource_mut::<LastResult>().0 = Some(CodeResult::NoEffect);
+        app.update();
+        assert_eq!(last(&app), Some(CodeResult::NoEffect));
+    }
+
+    #[test]
+    fn a_div_is_drawn_as_a_bright_frame_around_an_almost_invisible_body() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        let (entity, _, _) = divs(&mut app)[0].clone();
+        let world = app.world();
+        let body = world.get::<Sprite>(entity).unwrap().color.to_srgba();
+        assert!(body.alpha < 0.1, "el cuerpo debe verse casi nada: {body:?}");
+        assert!(world.get::<Hollow>(entity).is_some());
+        let edges = world.get::<Children>(entity).unwrap();
+        assert_eq!(edges.len(), 4);
+        for edge in edges {
+            assert_eq!(world.get::<Sprite>(*edge).unwrap().color, EDGE_COLOR);
+        }
+        // Un botón no es hueco y no lleva bordes.
+        apply(&mut app, SPEC_EXAMPLE);
+        let (button, _, _) = buttons(&mut app)[0].clone();
+        assert!(app.world().get::<Hollow>(button).is_none());
+        assert!(app.world().get::<Children>(button).is_none());
+    }
+
+    #[test]
+    fn frame_edges_cover_the_box_without_overlapping_the_corners() {
+        let size = DIV_SIZE;
+        let edges = frame_edges(size);
+        let area: f32 = edges.iter().map(|(s, _)| s.x * s.y).sum();
+        let inner = (size.x - 2. * EDGE_PX) * (size.y - 2. * EDGE_PX);
+        assert_eq!(area, size.x * size.y - inner);
+    }
+
+    #[test]
+    fn the_marked_div_lights_its_frame() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        let (entity, _, _) = divs(&mut app)[0].clone();
+        app.world_mut().entity_mut(entity).insert(Inspected);
+        app.update();
+        let world = app.world();
+        for edge in world.get::<Children>(entity).unwrap() {
+            assert_eq!(
+                world.get::<Sprite>(*edge).unwrap().color,
+                EDGE_SELECTED_COLOR
+            );
+        }
+        app.world_mut().entity_mut(entity).remove::<Inspected>();
+        app.update();
+        let world = app.world();
+        for edge in world.get::<Children>(entity).unwrap() {
+            assert_eq!(world.get::<Sprite>(*edge).unwrap().color, EDGE_COLOR);
+        }
+    }
+
+    #[test]
     fn second_div_stacks_on_the_first() {
         let mut app = app();
         apply(&mut app, "<div></div>");
@@ -849,8 +1022,8 @@ mod tests {
         assert_eq!(last(&app), Some(CodeResult::Applied));
         assert_eq!(buttons(&mut app)[0].1, "light-btn");
         assert_eq!(energy(&app), 9);
-        // Aplicar no vacía la línea.
-        assert_eq!(app.world().resource::<InputLine>().0, LONG);
+        // Lo aplicado deja la línea libre.
+        assert_eq!(app.world().resource::<InputLine>().0, "");
     }
 
     #[test]
