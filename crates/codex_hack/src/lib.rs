@@ -2,6 +2,7 @@ use bevy::{input::InputSystems, prelude::*};
 mod button;
 mod editor;
 mod panel;
+mod reveal;
 mod scan_command;
 mod scanner;
 
@@ -18,6 +19,7 @@ impl Plugin for HackPlugin {
                 editor::EditorPlugin,
                 button::ButtonPlugin,
                 scan_command::ScanCommandPlugin,
+                reveal::RevealPlugin,
             ))
             .add_systems(
                 PreUpdate,

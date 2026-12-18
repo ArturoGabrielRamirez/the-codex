@@ -1,20 +1,23 @@
 //! Comandos del Hacker Mode: una línea que empieza con `/` no es HTML (I-24, D-148).
 //!
-//! Hoy hay uno, `/scan`: revela lo oculto que hay al alcance del Scanner. El objeto queda
-//! visible y su contorno hace un destello que se apaga. Es gratis. Se aplica con `Ctrl+Enter`,
-//! como el HTML.
+//! Hoy hay uno, `/scan`: ubica lo oculto que hay al alcance del Scanner. Su contorno hace un
+//! destello que se apaga, pero el objeto sigue oculto: hay que acercarse y accionarlo con `E`
+//! (`reveal.rs`). Es gratis. Se aplica con `Ctrl+Enter`, como el HTML.
 
 use crate::{
     HackMode,
     editor::{CodeResult, LastCost, LastMessage, LastResult, frame_edges},
     panel::{Caret, InputLine},
-    scanner::{SCAN_RADIUS, ScanFlash},
+    scanner::{Flash, Located, SCAN_RADIUS},
 };
 use bevy::prelude::*;
 use codex_core::{Player, Unscanned};
 
 /// Lo que dura el anillo del escaneo, en segundos.
 const RING_SECONDS: f32 = 0.6;
+
+/// Lo que dura el destello de contorno sobre lo ubicado, en segundos.
+const SCAN_FLASH_SECONDS: f32 = 1.5;
 
 /// Color del anillo al empezar: menta, como el resto del Scanner. Se desvanece al crecer.
 const RING_COLOR: Color = Color::srgb_u8(120, 240, 180);
@@ -99,8 +102,7 @@ fn run_command(
                 if origin.distance(transform.translation.truncate()) <= SCAN_RADIUS {
                     commands
                         .entity(entity)
-                        .remove::<Unscanned>()
-                        .insert((Visibility::Inherited, ScanFlash));
+                        .insert((Located, Flash(SCAN_FLASH_SECONDS)));
                 }
             }
             spawn_ring(&mut commands, origin);
@@ -254,9 +256,13 @@ mod tests {
             keys.clear();
         }
 
-        fn revealed(app: &App, entity: Entity) -> bool {
-            app.world().get::<Unscanned>(entity).is_none()
-                && app.world().get::<Visibility>(entity) == Some(&Visibility::Inherited)
+        fn located(app: &App, entity: Entity) -> bool {
+            app.world().get::<Located>(entity).is_some()
+        }
+
+        fn still_hidden(app: &App, entity: Entity) -> bool {
+            app.world().get::<Unscanned>(entity).is_some()
+                && app.world().get::<Visibility>(entity) == Some(&Visibility::Hidden)
         }
 
         fn rings(app: &mut App) -> usize {
@@ -269,33 +275,57 @@ mod tests {
             world.query::<&Ghost>().iter(world).count()
         }
 
+        fn run(app: &mut App, frames: usize) {
+            for _ in 0..frames {
+                app.update();
+            }
+        }
+
         #[test]
-        fn scan_reveals_what_is_hidden_within_range_and_nothing_beyond() {
+        fn scan_locates_what_is_hidden_within_range_and_nothing_beyond() {
             let mut app = app();
             let near = hidden(&mut app, 100.);
             let far = hidden(&mut app, 500.);
             run_line(&mut app, "/scan");
             app.update();
-            assert!(revealed(&app, near));
-            assert!(!revealed(&app, far));
+            assert!(located(&app, near));
+            assert!(!located(&app, far));
         }
 
         #[test]
-        fn scan_flashes_the_outline_and_it_goes_out_but_the_body_stays() {
+        fn scan_does_not_reveal_anything() {
             let mut app = app();
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
-            for _ in 0..3 {
-                app.update();
-            }
+            run(&mut app, 3);
+            assert!(still_hidden(&app, near));
+        }
+
+        #[test]
+        fn the_outline_flashes_and_goes_out_but_the_object_stays_located_and_hidden() {
+            let mut app = app();
+            let near = hidden(&mut app, 100.);
+            run_line(&mut app, "/scan");
+            run(&mut app, 3);
             assert_eq!(outlines(&mut app), 1);
             // 100 ms por fotograma: 1,5 s de destello son 15 fotogramas.
-            for _ in 0..20 {
-                app.update();
-            }
+            run(&mut app, 20);
             assert_eq!(outlines(&mut app), 0);
-            assert!(app.world().get::<ScanFlash>(near).is_none());
-            assert!(revealed(&app, near));
+            assert!(app.world().get::<Flash>(near).is_none());
+            assert!(located(&app, near));
+            assert!(still_hidden(&app, near));
+        }
+
+        #[test]
+        fn scanning_again_after_it_went_out_flashes_again() {
+            let mut app = app();
+            hidden(&mut app, 100.);
+            run_line(&mut app, "/scan");
+            run(&mut app, 20);
+            assert_eq!(outlines(&mut app), 0);
+            run_line(&mut app, "/scan");
+            run(&mut app, 3);
+            assert_eq!(outlines(&mut app), 1);
         }
 
         #[test]
@@ -325,7 +355,7 @@ mod tests {
             let message = app.world().resource::<LastMessage>().0.clone().unwrap();
             assert!(message.contains("/scan"), "{message}");
             assert_eq!(app.world().resource::<InputLine>().0, "/scna");
-            assert!(!revealed(&app, near));
+            assert!(!located(&app, near));
         }
 
         #[test]
@@ -349,7 +379,7 @@ mod tests {
                 .unwrap();
             world.entity_mut(player).despawn();
             run_line(&mut app, "/scan");
-            assert!(!revealed(&app, near));
+            assert!(!located(&app, near));
             assert_eq!(app.world().resource::<InputLine>().0, "/scan");
         }
 
@@ -359,10 +389,8 @@ mod tests {
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
             run_line(&mut app, "/scan");
-            for _ in 0..3 {
-                app.update();
-            }
-            assert!(revealed(&app, near));
+            run(&mut app, 3);
+            assert!(located(&app, near));
             assert_eq!(outlines(&mut app), 1);
         }
 
@@ -377,13 +405,14 @@ mod tests {
         }
 
         #[test]
-        fn after_scanning_with_the_panel_open_the_object_is_marked_without_reopening() {
+        fn a_located_object_is_still_not_pickable_until_it_is_revealed() {
             let mut app = app();
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
-            app.update();
-            app.update();
-            assert!(app.world().get::<Inspected>(near).is_some());
+            run(&mut app, 3);
+            tap(&mut app, KeyCode::Escape);
+            run(&mut app, 3);
+            assert!(app.world().get::<Inspected>(near).is_none());
         }
 
         #[test]

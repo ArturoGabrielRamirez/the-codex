@@ -549,15 +549,26 @@ mod tests {
                 .unwrap()
         }
 
-        /// Abre el Hacker Mode, escribe `/scan` y lo ejecuta. Deja el panel abierto y devuelve
-        /// el texto de la interfaz.
-        fn scan_with_the_panel_open(app: &mut App) -> String {
+        /// Abre el Hacker Mode, escribe `/scan`, lo ejecuta y cierra el modo. Devuelve el texto de
+        /// la interfaz tal como estaba con el panel abierto.
+        fn scan_and_close(app: &mut App) -> String {
             press_tab(app);
             type_text(app, "/scan");
             chord(app, &[KeyCode::ControlLeft, KeyCode::Enter]);
             app.update();
             app.update();
-            readout(app.world_mut())
+            let shown = readout(app.world_mut());
+            press_esc(app);
+            shown
+        }
+
+        /// Lee lo que muestra el Hacker Mode y lo cierra.
+        fn peek(app: &mut App) -> String {
+            press_tab(app);
+            app.update();
+            let shown = readout(app.world_mut());
+            press_esc(app);
+            shown
         }
 
         #[test]
@@ -566,25 +577,37 @@ mod tests {
             for _ in 0..3 {
                 app.update();
             }
-            press_tab(&mut app);
-            let shown = readout(app.world_mut());
+            let shown = peek(&mut app);
             assert!(!shown.contains("light-panel"), "{shown}");
             assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
         }
 
         #[test]
-        fn scan_reveals_the_panel_and_lets_the_hacker_mode_read_it() {
+        fn scanning_alone_neither_shows_nor_lets_the_hacker_mode_read_the_panel() {
             let mut app = scene();
             for _ in 0..3 {
                 app.update();
             }
-            let shown = scan_with_the_panel_open(&mut app);
-            // El panel ya se ve (y su contorno hace un destello), aunque la luz siga apagada.
+            let shown = scan_and_close(&mut app);
+            assert!(!shown.contains("light-panel"), "{shown}");
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+            let shown = peek(&mut app);
+            assert!(!shown.contains("light-panel"), "{shown}");
+        }
+
+        #[test]
+        fn e_after_scanning_reveals_the_panel_and_then_the_hacker_mode_reads_it() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            scan_and_close(&mut app);
+            press_e(&mut app);
             assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
             assert_eq!(light(&mut app), LightPanelState::Off);
+            let shown = peek(&mut app);
             assert!(shown.contains("light-panel"), "{shown}");
             assert!(shown.contains("light-btn"), "{shown}");
-            assert!(shown.contains("energy: 10"), "{shown}");
         }
 
         #[test]
@@ -597,12 +620,13 @@ mod tests {
         }
 
         #[test]
-        fn the_whole_route_works_scan_read_create_press() {
+        fn the_whole_route_works_scan_reveal_read_create_press() {
             let mut app = scene();
             for _ in 0..3 {
                 app.update();
             }
-            scan_with_the_panel_open(&mut app);
+            scan_and_close(&mut app);
+            press_e(&mut app);
             write_and_apply(&mut app, RIGHT_ID);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
@@ -611,15 +635,14 @@ mod tests {
         }
 
         #[test]
-        fn creating_the_right_button_without_scanning_still_lights_the_room() {
+        fn creating_the_right_button_without_scanning_still_lights_the_room_but_not_the_panel() {
             let mut app = scene();
             app.update();
             write_and_apply(&mut app, RIGHT_ID);
-            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
-            // Sin escanear, la luz igual hace visible el panel.
-            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
+            assert_eq!(veils(&mut app), 0);
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
         }
     }
 

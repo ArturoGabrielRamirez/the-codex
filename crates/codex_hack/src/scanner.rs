@@ -66,7 +66,6 @@ impl Plugin for ScannerPlugin {
                     select_created
                         .after(apply_code)
                         .run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
-                    rescan_on_locate.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     sync_flash,
                     fade_flash,
                     sync_outline,
@@ -129,22 +128,6 @@ fn scan(
     refresh(&mut commands, &mut selection, &player, &objects, &current);
 }
 
-/// Con el modo abierto, un objeto recién revelado con `/scan` entra a la lista y se marca si es
-/// el más cercano, así no hace falta cerrar y volver a abrir para leerlo.
-fn rescan_on_locate(
-    mut commands: Commands,
-    mut selection: ResMut<Selection>,
-    player: Query<&Transform, With<Player>>,
-    objects: Query<Pickable>,
-    current: Query<Entity, With<Inspected>>,
-    revealed: Query<(), Added<ScanFlash>>,
-) {
-    if revealed.is_empty() {
-        return;
-    }
-    refresh(&mut commands, &mut selection, &player, &objects, &current);
-}
-
 /// Con el modo abierto, `↑` y `↓` pasan al objeto anterior o siguiente de los que había al abrir.
 fn cycle(
     mut commands: Commands,
@@ -187,32 +170,37 @@ fn select_created(
     mark(&mut commands, Some(newest), &current);
 }
 
-/// Objeto que `/scan` acaba de revelar: lleva un destello de contorno hasta que se apaga
-/// (D-148). Lo quita `fade_flash`.
+/// Objeto que `/scan` ubicó: el jugador sabe que hay algo ahí, pero sigue oculto y el Scanner
+/// no lo elige hasta que lo revele con `E` (D-148). No se apaga: si el jugador se olvida de
+/// dónde estaba, vuelve a escanear.
 #[derive(Component)]
-pub(crate) struct ScanFlash;
+pub(crate) struct Located;
+
+/// Destello de contorno sobre un objeto, de tantos segundos. Lo pone `/scan` (sobre lo
+/// ubicado, que sigue oculto) y la revelación (sobre lo que acaba de aparecer). Lo quita
+/// `fade_flash` al apagarse.
+#[derive(Component)]
+pub(crate) struct Flash(pub f32);
 
 /// Contorno del destello: hijo del objeto, con sus cuatro lados como hijos.
 #[derive(Component)]
 pub(crate) struct Ghost {
     age: f32,
+    seconds: f32,
 }
-
-/// Lo que dura el destello, en segundos.
-const FLASH_SECONDS: f32 = 1.5;
 
 /// Menta, como el contorno del Scanner; se desvanece hasta apagarse.
 const GHOST_COLOR: Color = Color::srgba_u8(60, 200, 140, 200);
 
-/// Un solo contorno de destello por objeto revelado.
+/// Un solo contorno de destello por objeto marcado con `Flash`.
 fn sync_flash(
     mut commands: Commands,
     images: Res<Assets<Image>>,
-    flashing: Query<(Entity, &Sprite, &Transform), With<ScanFlash>>,
+    flashing: Query<(Entity, &Flash, &Sprite, &Transform)>,
     ghosts: Query<&ChildOf, With<Ghost>>,
 ) {
     let outlined: Vec<Entity> = ghosts.iter().map(ChildOf::parent).collect();
-    for (entity, sprite, transform) in &flashing {
+    for (entity, flash, sprite, transform) in &flashing {
         if outlined.contains(&entity) {
             continue;
         }
@@ -224,9 +212,13 @@ fn sync_flash(
         };
         commands
             .spawn((
-                Ghost { age: 0. },
+                Ghost {
+                    age: 0.,
+                    seconds: flash.0,
+                },
                 Transform::from_xyz(0., 0., -0.5),
-                Visibility::Inherited,
+                // Siempre visible: el objeto ubicado todavía está oculto.
+                Visibility::Visible,
                 ChildOf(entity),
             ))
             .with_children(|ghost| {
@@ -249,10 +241,10 @@ fn fade_flash(
 ) {
     for (entity, mut ghost, parent, children) in &mut ghosts {
         ghost.age += time.delta_secs();
-        let progress = (ghost.age / FLASH_SECONDS).min(1.);
+        let progress = (ghost.age / ghost.seconds).min(1.);
         if progress >= 1. {
             commands.entity(entity).despawn();
-            commands.entity(parent.parent()).remove::<ScanFlash>();
+            commands.entity(parent.parent()).remove::<Flash>();
             continue;
         }
         for child in children.iter() {
@@ -385,7 +377,7 @@ mod tests {
                 ))
                 .id();
             if flashing {
-                app.world_mut().entity_mut(entity).insert(ScanFlash);
+                app.world_mut().entity_mut(entity).insert(Flash(1.5));
             }
             entity
         }
@@ -445,7 +437,7 @@ mod tests {
                 app.update();
             }
             assert_eq!(ghosts_of(&mut app, e), 0);
-            assert!(app.world().get::<ScanFlash>(e).is_none());
+            assert!(app.world().get::<Flash>(e).is_none());
         }
     }
 

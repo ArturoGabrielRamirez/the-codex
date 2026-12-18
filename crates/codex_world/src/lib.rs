@@ -222,7 +222,7 @@ fn face_walk_direction(mut player: Query<(&Velocity, &mut Sprite), With<Player>>
 struct Darkness;
 
 /// Panel de luz de la zona segura. Arte provisional: un rectángulo de color. Nace oculto: el
-/// jugador lo ubica con `/scan` (solo su contorno) y la luz revela su cuerpo (D-148).
+/// jugador lo ubica con `/scan` y lo revela con `E` (D-148).
 fn spawn_light_panel(mut commands: Commands) {
     commands.spawn((
         Inspectable {
@@ -279,20 +279,16 @@ fn press_light_button(
     }
 }
 
-/// Al encenderse el panel, la sala oscura se revela y el panel se hace visible.
+/// Al encenderse el panel, la sala oscura se revela. El panel sigue oculto si el jugador no lo
+/// escaneó y accionó (D-148).
 fn reveal_room(
     mut commands: Commands,
-    mut panels: Query<(Entity, &LightPanelState, &mut Sprite), Changed<LightPanelState>>,
+    mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,
     darkness: Query<Entity, With<Darkness>>,
 ) {
-    for (panel, state, mut sprite) in &mut panels {
+    for (state, mut sprite) in &mut panels {
         if *state == LightPanelState::On {
             sprite.color = PANEL_ON;
-            // La luz también revela el cuerpo del panel, que `/scan` solo ubicaba (D-148).
-            commands
-                .entity(panel)
-                .remove::<Unscanned>()
-                .insert(Visibility::Inherited);
             for veil in &darkness {
                 commands.entity(veil).despawn();
             }
@@ -466,7 +462,7 @@ mod tests {
     }
 
     #[test]
-    fn lighting_the_room_reveals_the_panel_body() {
+    fn lighting_the_room_does_not_reveal_a_panel_nobody_scanned() {
         let mut app = app();
         press(&mut app, LIGHT_BUTTON_ID);
         let world = app.world_mut();
@@ -474,8 +470,8 @@ mod tests {
             .query_filtered::<&Visibility, With<LightPanelState>>()
             .single(world)
             .unwrap();
-        assert_eq!(visibility, Visibility::Inherited);
-        assert_eq!(world.query::<&Unscanned>().iter(world).count(), 0);
+        assert_eq!(visibility, Visibility::Hidden);
+        assert_eq!(world.query::<&Unscanned>().iter(world).count(), 1);
     }
 
     #[test]
