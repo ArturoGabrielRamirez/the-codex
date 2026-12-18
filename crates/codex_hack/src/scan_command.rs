@@ -41,6 +41,9 @@ pub(crate) fn parse_command(line: &str) -> Result<Command, String> {
     }
 }
 
+/// Lo oculto que todavía no se ubicó con `/scan`.
+type NotLocated = (With<Unscanned>, Without<Located>);
+
 /// Anillo que se expande desde donde estaba el jugador al escanear.
 #[derive(Component)]
 struct ScanRing {
@@ -78,7 +81,7 @@ fn run_command(
     mut last_cost: ResMut<LastCost>,
     mut message: ResMut<LastMessage>,
     player: Query<&Transform, With<Player>>,
-    hidden: Query<(Entity, &Transform), (With<Unscanned>, Without<Located>)>,
+    hidden: Query<(Entity, &Transform), NotLocated>,
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if !(ctrl && keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])) {
@@ -196,7 +199,9 @@ mod tests {
             app.add_plugins(MinimalPlugins)
                 .init_resource::<ButtonInput<KeyCode>>()
                 .init_resource::<Simulation>()
-                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(100)))
+                .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    100,
+                )))
                 .add_plugins(HackPlugin);
             app.world_mut().spawn((Player, Transform::default()));
             app.update();
@@ -273,7 +278,10 @@ mod tests {
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
             app.update();
-            assert_eq!(*app.world().get::<Visibility>(near).unwrap(), Visibility::Hidden);
+            assert_eq!(
+                *app.world().get::<Visibility>(near).unwrap(),
+                Visibility::Hidden
+            );
             assert!(app.world().get::<Unscanned>(near).is_some());
         }
 
@@ -283,7 +291,10 @@ mod tests {
             hidden(&mut app, 100.);
             run_line(&mut app, "/scan");
             assert_eq!(app.world().resource::<Energy>().0, 10);
-            assert_eq!(app.world().resource::<LastResult>().0, Some(CodeResult::Applied));
+            assert_eq!(
+                app.world().resource::<LastResult>().0,
+                Some(CodeResult::Applied)
+            );
             assert_eq!(app.world().resource::<LastCost>().0, 0);
             assert!(app.world().resource::<InputLine>().0.is_empty());
         }
@@ -294,7 +305,10 @@ mod tests {
             let near = hidden(&mut app, 100.);
             run_line(&mut app, "/scna");
             assert_eq!(app.world().resource::<Energy>().0, 10);
-            assert_eq!(app.world().resource::<LastResult>().0, Some(CodeResult::Unsupported));
+            assert_eq!(
+                app.world().resource::<LastResult>().0,
+                Some(CodeResult::Unsupported)
+            );
             let message = app.world().resource::<LastMessage>().0.clone().unwrap();
             assert!(message.contains("/scan"), "{message}");
             assert_eq!(app.world().resource::<InputLine>().0, "/scna");
@@ -305,7 +319,10 @@ mod tests {
         fn a_command_is_not_read_as_html() {
             let mut app = app();
             run_line(&mut app, "/scan");
-            assert_ne!(app.world().resource::<LastResult>().0, Some(CodeResult::SyntaxError));
+            assert_ne!(
+                app.world().resource::<LastResult>().0,
+                Some(CodeResult::SyntaxError)
+            );
         }
 
         #[test]

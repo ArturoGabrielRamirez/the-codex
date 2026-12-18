@@ -200,11 +200,14 @@ struct Ghost;
 /// Menta muy pálido: se adivina, no se lee.
 const GHOST_COLOR: Color = Color::srgba_u8(60, 200, 140, 90);
 
+/// Lo oculto que el jugador ya ubicó con `/scan`.
+type HiddenButLocated = (With<Unscanned>, With<Located>);
+
 /// Un solo borde tenue en cada objeto ubicado y todavía oculto; se quita cuando deja de estarlo.
 fn sync_ghost(
     mut commands: Commands,
     images: Res<Assets<Image>>,
-    hidden: Query<(Entity, &Sprite, &Transform), (With<Unscanned>, With<Located>)>,
+    hidden: Query<(Entity, &Sprite, &Transform), HiddenButLocated>,
     ghosts: Query<(Entity, &ChildOf), With<Ghost>>,
 ) {
     let mut shown = Vec::new();

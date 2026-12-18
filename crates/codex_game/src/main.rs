@@ -228,7 +228,16 @@ mod tests {
     #[test]
     fn inspection_reads_the_live_object() {
         let mut app = scene();
-        // El jugador nace junto al panel de luz: el Scanner lo marca al final del primer fotograma.
+        // El jugador nace junto al panel de luz, que está oculto hasta que lo ubica con `/scan`
+        // (D-148). Acá importa leer el objeto en vivo, así que ya viene ubicado.
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<Entity, With<codex_core::LightPanelState>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(panel).insert(codex_core::Located);
+        // El Scanner lo marca en el primer fotograma y la interfaz lo muestra en el siguiente.
+        app.update();
         app.update();
         assert!(readout(app.world_mut()).contains("light-panel"));
         press_tab(&mut app);
@@ -249,19 +258,11 @@ mod tests {
     #[test]
     fn tab_stops_motion_immediately_then_resumes() {
         fn positions(world: &mut World) -> Vec<Vec3> {
-            // Ordenadas: el orden de la consulta cambia si una entidad cambia de arquetipo
-            // (el panel de luz al revelarse), y eso no es movimiento.
-            let mut found: Vec<Vec3> = world
+            world
                 .query_filtered::<&Transform, With<Sprite>>()
                 .iter(world)
                 .map(|t| t.translation)
-                .collect();
-            found.sort_by(|a, b| {
-                a.x.total_cmp(&b.x)
-                    .then(a.y.total_cmp(&b.y))
-                    .then(a.z.total_cmp(&b.z))
-            });
-            found
+                .collect()
         }
         let mut app = scene();
         let before = positions(app.world_mut());
@@ -548,29 +549,51 @@ mod tests {
                 .unwrap()
         }
 
-        /// Pone al jugador lejos del panel, fuera del radio del Scanner.
-        fn walk_far_from_the_panel(app: &mut App) {
+        fn panel_is_located(app: &mut App) -> bool {
             let world = app.world_mut();
-            let mut player = world
-                .query_filtered::<&mut Transform, With<codex_core::Player>>()
-                .single_mut(world)
-                .unwrap();
-            player.translation.x = 400.;
+            world
+                .query_filtered::<(), (With<LightPanelState>, With<codex_core::Located>)>()
+                .iter(world)
+                .count()
+                == 1
+        }
+
+        /// Abre el Hacker Mode, escribe `/scan` y lo ejecuta. Deja el panel abierto y devuelve
+        /// el texto de la interfaz.
+        fn scan_with_the_panel_open(app: &mut App) -> String {
+            press_tab(app);
+            type_text(app, "/scan");
+            chord(app, &[KeyCode::ControlLeft, KeyCode::Enter]);
             app.update();
+            app.update();
+            readout(app.world_mut())
         }
 
         #[test]
-        fn the_light_panel_is_hidden_until_the_scanner_marks_it_with_the_mode_open() {
+        fn the_hacker_mode_does_not_read_the_hidden_panel_before_scanning() {
             let mut app = scene();
             for _ in 0..3 {
                 app.update();
             }
-            // Cerca del panel con el modo cerrado: el Scanner lo marca, pero sigue oculto.
-            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
             press_tab(&mut app);
-            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
-            let world = app.world_mut();
-            assert_eq!(world.query::<&codex_core::Unscanned>().iter(world).count(), 0);
+            let shown = readout(app.world_mut());
+            assert!(!shown.contains("light-panel"), "{shown}");
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+        }
+
+        #[test]
+        fn scan_shows_the_panel_outline_and_lets_the_hacker_mode_read_it() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            let shown = scan_with_the_panel_open(&mut app);
+            assert!(panel_is_located(&mut app));
+            // El cuerpo sigue oculto: solo se ve el contorno tenue.
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+            assert!(shown.contains("light-panel"), "{shown}");
+            assert!(shown.contains("light-btn"), "{shown}");
+            assert!(shown.contains("energy: 10"), "{shown}");
         }
 
         #[test]
@@ -583,28 +606,29 @@ mod tests {
         }
 
         #[test]
-        fn the_whole_route_works_scan_create_press() {
+        fn the_whole_route_works_scan_read_create_press() {
             let mut app = scene();
             for _ in 0..3 {
                 app.update();
             }
-            press_tab(&mut app);
-            press_esc(&mut app);
+            scan_with_the_panel_open(&mut app);
             write_and_apply(&mut app, RIGHT_ID);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
+            // La luz es lo que revela el cuerpo del panel.
             assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
+            assert_eq!(veils(&mut app), 0);
         }
 
         #[test]
         fn creating_the_right_button_without_scanning_still_lights_the_room() {
             let mut app = scene();
             app.update();
-            walk_far_from_the_panel(&mut app);
             write_and_apply(&mut app, RIGHT_ID);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
-            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+            assert!(!panel_is_located(&mut app));
+            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
         }
     }
 
