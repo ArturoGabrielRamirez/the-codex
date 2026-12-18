@@ -969,3 +969,13 @@
 - Alternativas descartadas: cambiar de objeto con `Tab`/`Mayús+Tab` (`Tab` ya abre y cierra el modo); `Ctrl+←/→` (menos descubrible); mantener ←/→ para objetos y mover el cursor con el mouse (no hay mouse en el prototipo).
 - Motivo: escribir código exige corregir un carácter sin borrar lo que sigue. Decisión de Horacio; las teclas ↑/↓ quedan por confirmar.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-142"></a>
+
+## D-142 — Las etiquetas sin cerrar y la sintaxis autocerrada se rechazan con pista
+- Fecha: 2026-12-18
+- Responde: [Q-122](open-questions.md#q-122).
+- Decisión: el editor de HTML **rechaza** una etiqueta sin cerrar (`<button>`) como `SyntaxError`, y también la forma autocerrada (`<button />`, `<div />`), que no es HTML válido para esas etiquetas. La pista actual se conserva: los botones se cierran con `</button>`, no con `/>`. No hay reparo automático.
+- Alternativas descartadas: autocerrar como un navegador (oculta el concepto de etiqueta de cierre); aceptar `<button />` (se aparta de [D-009](decision-log.md)).
+- Motivo: fidelidad al HTML real y la pista ya enseña la regla. Decisión de Horacio.
+- Documentos: [D-137](decision-log.md#d-137), [CHANGELOG](../../CHANGELOG.md).

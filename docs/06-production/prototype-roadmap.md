@@ -47,5 +47,4 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 | Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`, que se admiten) | [D-137](../07-audit/decision-log.md#d-137) |
 | Gravedad de los elementos creados | [I-10, I-11](../07-audit/ideas.md) |
 | Tope de elementos creados | [Q-123](../07-audit/open-questions.md#q-123) |
-| Etiqueta sin cerrar: ¿rechazo o autocierre? | [Q-122](../07-audit/open-questions.md) |
 | CSS y JS en el editor | S2 (JS) y fase CSS posterior |
