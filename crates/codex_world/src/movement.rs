@@ -32,7 +32,7 @@ pub const WATER_WALK_SLOW: f32 = 0.5;
 pub const WATER_BUOYANCY: f32 = 0.9;
 /// Frenado del agua sobre la velocidad vertical (por segundo, con el cuerpo entero sumergido).
 pub const WATER_DRAG: f32 = 6.;
-/// Aceleración hacia arriba al nadar (mantener salto), en px/s² con el cuerpo entero sumergido.
+/// Aceleración hacia arriba al nadar (mantener salto), en px/s²: la misma con poca o mucha agua.
 pub const SWIM_ACCEL: f32 = 1500.;
 
 /// Mitad del ancho y del alto del jugador (36 × 66 px de rectángulo provisional).
@@ -53,6 +53,8 @@ pub struct Footing {
     pub on_sand: bool,
     /// Fracción del cuerpo cubierta por agua, de 0 a 1.
     pub water: f32,
+    /// Hay agua justo bajo los pies (está sobre la superficie).
+    pub water_below: bool,
 }
 
 pub struct MovementPlugin;
@@ -97,10 +99,15 @@ fn control(
         1.
     } * (1. - WATER_WALK_SLOW * footing.water);
     velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * slow;
-    if footing.water > 0.2 && keys.any_pressed(jump_keys) {
-        velocity.0.y += SWIM_ACCEL * footing.water * time.delta_secs().min(MAX_STEP);
-    } else if grounded.0 && keys.any_just_pressed(jump_keys) {
+    let in_water = footing.water > 0. || footing.water_below;
+    if (grounded.0 || in_water) && keys.any_just_pressed(jump_keys) {
+        // También desde el fondo de un charco o sobre la superficie del agua (sin piso abajo): es lo
+        // que permite salir por la orilla. Saltar repetido dentro del agua también sirve de brazada.
         velocity.0.y = JUMP_SPEED;
+    } else if footing.water > 0.2 && keys.any_pressed(jump_keys) {
+        // La brazada no depende de cuánto cuerpo esté sumergido: en aguas poco profundas, con medio
+        // cuerpo adentro, el empuje es poco y una brazada proporcional no vencería a la gravedad.
+        velocity.0.y += SWIM_ACCEL * time.delta_secs().min(MAX_STEP);
     }
 }
 
@@ -142,6 +149,7 @@ fn physics(
     *footing = Footing {
         on_sand: false,
         water,
+        water_below: false,
     };
     if let Some(grid) = grid {
         let mut touch = contact::sample(&grid.0, body.pos, body.half);
@@ -162,6 +170,7 @@ fn physics(
             footing.on_sand = true;
         }
         footing.water = touch.water;
+        footing.water_below = touch.water_below;
     }
     transform.translation.x = body.pos.x;
     transform.translation.y = body.pos.y;

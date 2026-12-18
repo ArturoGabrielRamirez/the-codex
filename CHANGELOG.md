@@ -39,15 +39,27 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Contrato de `codex_core` ampliado para el editor de HTML de S3: `Player` se mueve ahí desde `codex_world` (que lo re-exporta), se suma el mensaje `ControlHandled` (el panel de luz lo emite al recibir su id) e `Inspectable.id` pasa a `Cow<'static, str>` para admitir ids creados en tiempo de ejecución. `codex_hack` deja de depender de `codex_world`. `codex_hack` lo usa para el editor y el botón ([D-138](docs/07-audit/decision-log.md#d-138)).
 - Tabla de controles de la [especificación](docs/06-production/vertical-slice-spec.md#controles): seleccionar objeto en el Hacker Mode pasa a ser por cercanía automática, con `↓`/`↑` para cambiar ([D-137](docs/07-audit/decision-log.md#d-137), teclas por [D-142](docs/07-audit/decision-log.md#d-142)).
 
-## [0.11.0] - 2026-12-18
+## [0.12.1] - 2026-12-18
 
-S1 paso 6 y escala de ventana: medición con las reglas completas, resolución 320×180 (D-136) y pantalla completa con `F11`.
+Se puede salir del agua: saltar desde el fondo y desde la superficie.
+
+### Corregido
+- En el agua poco profunda (el charco de la demo) el jugador no podía salir: la brazada era proporcional a cuánto cuerpo estaba sumergido y con medio cuerpo no vencía a la gravedad. Ahora saltar desde el fondo funciona y la brazada es la misma con poca o mucha agua; así se sale por la orilla.
+- Tampoco se podía saltar desde la superficie del agua cuando no hay piso bajo los pies (cuerpo casi seco, agua debajo): ahora hay un salto también ahí. Saltar repetido dentro del agua sirve de brazada.
+
+## [0.12.0] - 2026-12-18
+
+El jugador pisa la arena y flota o se hunde en el agua en vez de apartarlos.
 
 ### Agregado
 - El jugador pisa la arena en lugar de apartarla: la arena es suelo (sube escalones de hasta 4 celdas, una pared más alta lo frena, camina al 60 % sobre ella) y desde ella se puede saltar. En el agua el empuje lo hace hundirse de a poco, el agua lo frena y mantener salto nada hacia arriba. `contact.rs` mide lo que toca el cuerpo en la grilla; `Grid::count_in` y `Grid::first_row_with` consultan rectángulos.
 
 ### Cambiado
 - El jugador ya no se marca como sólido en la grilla (no empuja el material) y nace en x = −400, fuera del montículo de arena de la demo.
+
+## [0.11.0] - 2026-12-18
+
+S1 paso 6 y escala de ventana: medición con las reglas completas, resolución 320×180 (D-136) y pantalla completa con `F11`.
 
 ### Agregado
 - I-19 en ideas: quemarse con el fuego (depende del HP; se diseña junto con I-15 e I-18).
