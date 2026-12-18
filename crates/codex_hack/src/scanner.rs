@@ -116,7 +116,7 @@ fn cycle(
     current: Query<Entity, With<Inspected>>,
     alive: Query<(), With<Inspectable>>,
 ) {
-    // `←`/`→` mueven el cursor de la línea (D-141): el objeto se cambia con `↓`/`↑`.
+    // `←`/`→` mueven el cursor de la línea (D-142): el objeto se cambia con `↓`/`↑`.
     let delta = i32::from(keys.just_pressed(KeyCode::ArrowDown))
         - i32::from(keys.just_pressed(KeyCode::ArrowUp));
     if delta == 0 {

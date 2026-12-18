@@ -8,7 +8,7 @@
 
 **Tecnologías:** Rust 1.93, Bevy 0.17.3, `html5ever` (ya en `codex_html`).
 
-**Spec:** [2026-12-18-multi-element-design.md](../specs/2026-12-18-multi-element-design.md) · Decisión [D-138](../../07-audit/decision-log.md#d-138) (modifica D-137). Parte de la rama `feat/s3-button-editor`; trabajar en `feat/s3-multi-elements`.
+**Spec:** [2026-12-18-multi-element-design.md](../specs/2026-12-18-multi-element-design.md) · Decisión [D-139](../../07-audit/decision-log.md#d-139) (modifica D-138). Parte de la rama `feat/s3-button-editor`; trabajar en `feat/s3-multi-elements`.
 
 ## Restricciones globales
 
@@ -97,12 +97,12 @@ Entradas que la spec implica y que ningún test de tarea cubre solo:
 
 ### Tarea 4: integración, documentos y cierre
 
-**Archivos:** Modificar `crates/codex_game/src/main.rs` (pruebas de integración), `docs/07-audit/decision-log.md` (nota en D-137), `docs/06-production/vertical-slice-spec.md` (fila de controles), `docs/06-production/prototype-roadmap.md`, `CHANGELOG.md`.
+**Archivos:** Modificar `crates/codex_game/src/main.rs` (pruebas de integración), `docs/07-audit/decision-log.md` (nota en D-138), `docs/06-production/vertical-slice-spec.md` (fila de controles), `docs/06-production/prototype-roadmap.md`, `CHANGELOG.md`.
 
 - [ ] **Paso 1: pruebas de integración que fallan** (plugins reales, estilo de las 3 existentes): `the_wrong_id_costs_one_and_the_old_button_stays` (escribir `lightbtn`, aplicar → Energy 9; `E` → `NoEffect`; escribir `light-btn`, aplicar → Energy 8 y dos `Created`; con el jugador cerca solo del nuevo, `E` enciende la luz); `a_div_costs_nothing_and_can_be_walked_through` (aplicar `<div></div>`: Energy intacta; el jugador puede ocupar su posición sin que se mueva); reescribir `correcting_the_id_replaces_the_button_for_free_and_lights_the_room` en esa primera (borrar la antigua) y adaptar `the_right_id_first_try_lights_the_room` si cuenta entidades `Created`.
 - [ ] **Paso 2: verificar rojo.** `cargo test -p codex_game --locked`.
 - [ ] **Paso 3: arreglar lo que falte** (solo el helper de pruebas si hace falta; no tocar producción en esta tarea salvo un hallazgo real, registrado en el reporte).
-- [ ] **Paso 4: documentos.** D-137: agregar al final de su entrada «Nota: la regla de un único botón con reemplazo gratis fue sustituida por [D-138](decision-log.md#d-138).» `vertical-slice-spec.md`: en la tabla de controles, la fila «Abrir editor… | Enter» gana la nota de que el editor se aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez (D-137, D-138). `prototype-roadmap.md`: «Avance de S3» pasa a mencionar la tercera pieza (varios elementos y `div` sin material); queda pendiente `data-material`. `CHANGELOG.md`, `[Sin publicar]`: bajo *Cambiado*, que ya no se reemplaza el botón (D-138); bajo *Agregado*, `div` sin material, apilado, `E` al más cercano, Q-123 y D-138. Corregir si algún párrafo anterior de `[Sin publicar]` sigue diciendo «único botón» o «reemplazar sin cobrar».
+- [ ] **Paso 4: documentos.** D-138: agregar al final de su entrada «Nota: la regla de un único botón con reemplazo gratis fue sustituida por [D-139](decision-log.md#d-139).» `vertical-slice-spec.md`: en la tabla de controles, la fila «Abrir editor… | Enter» gana la nota de que el editor se aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez (D-138, D-139). `prototype-roadmap.md`: «Avance de S3» pasa a mencionar la tercera pieza (varios elementos y `div` sin material); queda pendiente `data-material`. `CHANGELOG.md`, `[Sin publicar]`: bajo *Cambiado*, que ya no se reemplaza el botón (D-139); bajo *Agregado*, `div` sin material, apilado, `E` al más cercano, Q-123 y D-139. Corregir si algún párrafo anterior de `[Sin publicar]` sigue diciendo «único botón» o «reemplazar sin cobrar».
 - [ ] **Paso 5: suite completa.** `cargo test --workspace --locked` y `cargo clippy --workspace --all-targets --locked` sin advertencias nuevas.
 - [ ] **Paso 6: commit.** `git commit -m "Pruebas de integracion y documentos de los elementos multiples"` con el pie.
 
@@ -110,6 +110,6 @@ Entradas que la spec implica y que ningún test de tarea cubre solo:
 
 ## Autorrevisión del plan
 
-- **Cobertura de la spec:** creación múltiple y costo (T2), `div` sin material (T1, T2), atravesable (T2: sin `Solid`), apilado (T2), `E` al más cercano (T3), Energy 8 al equivocarse (T4), D-138/Q-123 (ya registrados), documentos (T4).
+- **Cobertura de la spec:** creación múltiple y costo (T2), `div` sin material (T1, T2), atravesable (T2: sin `Solid`), apilado (T2), `E` al más cercano (T3), Energy 8 al equivocarse (T4), D-139/Q-123 (ya registrados), documentos (T4).
 - **Consistencia de tipos:** `Kind`, `Created`, `NewElement`, `decide(&str, u32)`, `stack_base`, `element_position`, `nearest_pressable` se definen una vez y se usan igual en T3 y T4.
 - **Proporción:** las pruebas están nombradas con sus aserciones clave y los cuerpos los escribe el implementador.

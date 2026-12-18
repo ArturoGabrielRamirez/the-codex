@@ -235,7 +235,7 @@ git commit -m "Pulsar el boton con E y mostrar NoEffect cuando nadie lo escucha"
 
 **Files:**
 - Modify: `crates/codex_game/src/main.rs` (pruebas de integración con `WorldPlugin` + `HackPlugin` reales)
-- Modify: `docs/07-audit/decision-log.md` (D-137), `docs/07-audit/README.md` (contador), `CHANGELOG.md`, `docs/06-production/vertical-slice-spec.md` (tabla de controles), `docs/06-production/prototype-roadmap.md`
+- Modify: `docs/07-audit/decision-log.md` (D-138), `docs/07-audit/README.md` (contador), `CHANGELOG.md`, `docs/06-production/vertical-slice-spec.md` (tabla de controles), `docs/06-production/prototype-roadmap.md`
 
 - [ ] **Step 1: Pruebas de integración** en `codex_game` (helpers existentes `scene`, `press_tab`, `press_esc`):
   - `the_wrong_id_gives_no_effect_and_the_light_stays_off`: abrir con `Tab`, escribir `<button id="lightbtn">Luz</button>`, `Ctrl+Enter` → `resultado: Applied`; `Esc`; `E`; avanzar fotogramas → `LightPanelState::Off` y `LastResult == NoEffect`.
@@ -246,19 +246,19 @@ git commit -m "Pulsar el boton con E y mostrar NoEffect cuando nadie lo escucha"
 
 - [ ] **Step 3: Verificación a mano.** Run: `cargo run -p codex_game` · Expected: `Tab`, escribir el botón, `Ctrl+Enter` (`resultado: Applied`, `energy: 9`), `Esc`, acercarse y `E`: la sala se revela. Con `lightbtn`: el botón parpadea en el color de fallo y la pista dice `lightbtn: NoEffect`.
 
-- [ ] **Step 4: Registro.** D-137 (editor de `button` con `codex_html`, `ControlHandled`, Energy provisional, reemplazar gratis, `Ctrl+Enter` sobre la sala) con el formato de D-136; contador de decisiones 137; CHANGELOG (`Agregado`: el editor, el botón y `codex_html`; `Cambiado`: el contrato de `codex_core`); en la tabla de controles de la spec, la fila "Seleccionar objeto en Hacker Mode" pasa a "cercanía automática, `←`/`→` para cambiar (D-136)"; en el roadmap, anotar que la segunda pieza de S3 está hecha y falta el `div`.
+- [ ] **Step 4: Registro.** D-138 (editor de `button` con `codex_html`, `ControlHandled`, Energy provisional, reemplazar gratis, `Ctrl+Enter` sobre la sala) con el formato de D-137; contador de decisiones 137; CHANGELOG (`Agregado`: el editor, el botón y `codex_html`; `Cambiado`: el contrato de `codex_core`); en la tabla de controles de la spec, la fila "Seleccionar objeto en Hacker Mode" pasa a "cercanía automática, `←`/`→` para cambiar (D-137)"; en el roadmap, anotar que la segunda pieza de S3 está hecha y falta el `div`.
 
 - [ ] **Step 5: Correr y commit.** Run: `cargo test --workspace --locked` · Expected: todo en verde.
 
 ```bash
 git add crates/codex_game docs CHANGELOG.md
-git commit -m "Registrar D-137: editor de button, ControlHandled y Energy provisional"
+git commit -m "Registrar D-138: editor de button, ControlHandled y Energy provisional"
 ```
 
 ---
 
 ## Self-review
 
-- **Cobertura del diseño:** Entrega 0 (T1); parser con `Unsupported`/`SyntaxError`, una sola etiqueta y atributos permitidos (T2); `Ctrl+Enter`, validar-cobrar-crear, reemplazar gratis, Energy provisional, `Denied`, botón delante, no sólido, uno solo (T3); filas de resultado y Energy (T4); `E`, `ControlPressed`, `ControlHandled`, `NoEffect`, parpadeo y aviso (T5); recorrido completo, D-137 y la tabla de controles (T6). Queda fuera, como dice el diseño: `div`, bloques, NAVI, sonido, recarga de Energy y que el Scanner revele el panel.
+- **Cobertura del diseño:** Entrega 0 (T1); parser con `Unsupported`/`SyntaxError`, una sola etiqueta y atributos permitidos (T2); `Ctrl+Enter`, validar-cobrar-crear, reemplazar gratis, Energy provisional, `Denied`, botón delante, no sólido, uno solo (T3); filas de resultado y Energy (T4); `E`, `ControlPressed`, `ControlHandled`, `NoEffect`, parpadeo y aviso (T5); recorrido completo, D-138 y la tabla de controles (T6). Queda fuera, como dice el diseño: `div`, bloques, NAVI, sonido, recarga de Energy y que el Scanner revele el panel.
 - **Tipos consistentes:** `CodeResult`, `LastResult`, `Energy`, `CreatedButton`, `Facing`, `Pending`, `Notice` y `ControlHandled` se definen en la tarea que los produce y se usan con esos nombres después.
 - **Riesgos conocidos:** (1) las versiones de `html5ever` y `markup5ever_rcdom` y su API de fragmentos pueden requerir ajustes; la Task 2 dice qué hacer si no compilan. (2) La Task 1 depende de que Arturo revise `movement.rs` y `press_light_button`; si cambia algo, las Tasks 2 a 6 se ajustan a lo que quede integrado. (3) `PRESS_RESOLVE_FRAMES = 2` asume el orden actual de sistemas entre `codex_world` y `codex_hack`; la prueba `a_handled_id_resolves_without_no_effect` lo vigila.

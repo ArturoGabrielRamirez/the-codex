@@ -1,7 +1,7 @@
 //! Editor de HTML del Hacker Mode: con `Ctrl+Enter` se aplica la línea de entrada a la sala.
 //!
 //! El orden es siempre **validar, cobrar, crear**: [`decide`] valida y calcula el costo sin
-//! tocar el mundo, y `apply_code` cobra y crea un elemento nuevo (D-138): nada se reemplaza.
+//! tocar el mundo, y `apply_code` cobra y crea un elemento nuevo (D-139): nada se reemplaza.
 
 use std::borrow::Cow;
 
@@ -115,7 +115,7 @@ impl Kind {
         }
     }
 
-    /// Energy que cuesta crearlo. Un `div` sin material no cuesta nada (D-138).
+    /// Energy que cuesta crearlo. Un `div` sin material no cuesta nada (D-139).
     pub(crate) fn cost(self) -> u32 {
         match self {
             Kind::Button => APPLY_COST,
@@ -242,7 +242,7 @@ pub(crate) fn shown_id(id: &str) -> &str {
     if id.is_empty() { "(sin id)" } else { id }
 }
 
-/// Marca un elemento que el jugador creó con HTML. Puede haber tantos como quiera (D-138).
+/// Marca un elemento que el jugador creó con HTML. Puede haber tantos como quiera (D-139).
 #[derive(Component)]
 pub(crate) struct Created {
     pub kind: Kind,

@@ -1,6 +1,6 @@
 # Editor de HTML y botón del mundo (S3, segunda pieza)
 
-> Estado: implementado; **partes sustituidas** por [D-138](../../07-audit/decision-log.md#d-138) (varios elementos, sin reemplazo gratis) y [D-140](../../07-audit/decision-log.md#d-140) (el panel abre sin objeto), y la línea se vacía al crear ([D-139](../../07-audit/decision-log.md#d-139)) · Antes: `PROPUESTA` · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (la primera creación, errores didácticos, controles), [editor-grammar](../../05-technical/editor-grammar.md), [engine-evaluation](../../05-technical/engine-evaluation.md) (E4), [D-008, D-009, D-084](../../07-audit/decision-log.md) · Continúa [el Scanner](2026-12-18-scanner-selection-design.md).
+> Estado: implementado; **partes sustituidas** por [D-139](../../07-audit/decision-log.md#d-139) (varios elementos, sin reemplazo gratis) y [D-141](../../07-audit/decision-log.md#d-141) (el panel abre sin objeto), y la línea se vacía al crear ([D-140](../../07-audit/decision-log.md#d-140)) · Antes: `PROPUESTA` · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (la primera creación, errores didácticos, controles), [editor-grammar](../../05-technical/editor-grammar.md), [engine-evaluation](../../05-technical/engine-evaluation.md) (E4), [D-008, D-009, D-084](../../07-audit/decision-log.md) · Continúa [el Scanner](2026-12-18-scanner-selection-design.md).
 
 ## Intención
 
@@ -54,7 +54,7 @@ Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [
 
 **Metas:** que el error de `id` se vea y se corrija sin frustración; HTML real con errores claros; que el parser sirva tal cual para el `div` y los demás elementos de W1; que el contrato nuevo lo use la compuerta de S1 sin rehacerlo.
 
-**No metas:** el `div` y los materiales; bloques o editor visual; CSS y JS; NAVI, sonido y Codex (los otros dos niveles de feedback de D-084); hacer que el Scanner revele el panel; la recarga de Energy; el layout (el botón no se coloca por reglas, I-10).
+**No metas:** el `div` y los materiales; bloques o editor visual; CSS y JS; NAVI, sonido y Codex (los otros dos niveles de feedback de D-084); hacer que el Scanner revele el panel; la recarga de Energy; el layout (el botón no se coloca por reglas, I-21).
 
 **Anti-metas:** cobrar por corregir un `id`; que `SyntaxError` aparezca para HTML válido; que el parser acepte en silencio lo que el navegador rechazaría; que el panel se rompa o quede en un estado raro con texto basura o muy largo; que `E` o `Ctrl+Enter` actúen cuando no corresponde (`E` con el panel abierto es una letra más).
 
@@ -69,7 +69,7 @@ Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [
 
 ## Enfoques considerados
 
-**Dónde aparece el botón.** (1) Junto al objeto seleccionado. (2) Delante del jugador. (3) En un lugar fijo de la sala. **Elegido: 2**, decisión de Horacio. La regla "lo que se crea depende de dónde se crea" queda como [I-10](../../07-audit/ideas.md).
+**Dónde aparece el botón.** (1) Junto al objeto seleccionado. (2) Delante del jugador. (3) En un lugar fijo de la sala. **Elegido: 2**, decisión de Horacio. La regla "lo que se crea depende de dónde se crea" queda como [I-21](../../07-audit/ideas.md).
 
 **Parser.** (1) Crate `codex_html` con `html5ever`. (2) Tokenizador a mano en el mismo crate. (3) Todo dentro de `codex_hack`. **Elegido: 1**, decisión de Horacio: sintaxis real, probado sin Bevy y reutilizable para el `div`.
 
@@ -102,4 +102,4 @@ Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [
 
 ## Registro posterior
 
-Al aprobarse: registrar `D-xxx` en el [decision log](../../07-audit/decision-log.md), anotar I-10 como derivada y actualizar la tabla de controles de la spec (la selección ya no es por mouse, D-136).
+Al aprobarse: registrar `D-xxx` en el [decision log](../../07-audit/decision-log.md), anotar I-21 como derivada y actualizar la tabla de controles de la spec (la selección ya no es por mouse, D-137).

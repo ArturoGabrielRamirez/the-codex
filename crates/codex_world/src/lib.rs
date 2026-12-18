@@ -132,7 +132,7 @@ fn spawn_light_panel(mut commands: Commands) {
         // El panel dice qué `id` espera; el `html:` esconde cómo se arma hasta que el jugador lo crea.
         Listens(LIGHT_BUTTON_ID.into()),
         // Muestra `???` hasta que el jugador crea el botón que el panel escucha; entonces se
-        // completa y queda así, con la estructura entera de un panel de luz (D-139).
+        // completa y queda así, con la estructura entera de un panel de luz (D-140).
         HtmlSource(r#"<div id="light-panel">???</div>"#.into()),
         HtmlReveal {
             when_button_id: LIGHT_BUTTON_ID,

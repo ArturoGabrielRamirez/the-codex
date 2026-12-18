@@ -35,9 +35,9 @@ PC primero ([D-014](../07-audit/decision-log.md)): teclado + mouse y joystick.
 | Saltar | `Espacio` | `A` / ✕ |
 | Interactuar / agarrar / soltar | `E` | `X` / ▢ |
 | Patadita (mantener = patada cargada, cuesta Energy) | `F` | `B` / ◯ |
-| **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md)); se abre aunque no haya objeto cerca, para escribir ([D-140](../07-audit/decision-log.md#d-140)) | `Tab` | `Y` / △ |
-| Seleccionar objeto en Hacker Mode | Cercanía automática, `↓`/`↑` para cambiar ([D-136](../07-audit/decision-log.md#d-136), teclas por [D-141](../07-audit/decision-log.md#d-141), firmes por [D-143](../07-audit/decision-log.md#d-143)) | Stick + `A` |
-| Abrir editor sobre lo seleccionado | `Enter` (el prototipo S3 aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez; [D-137](../07-audit/decision-log.md#d-137), [D-138](../07-audit/decision-log.md#d-138)) | `A` |
+| **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md)); se abre aunque no haya objeto cerca, para escribir ([D-141](../07-audit/decision-log.md#d-141)) | `Tab` | `Y` / △ |
+| Seleccionar objeto en Hacker Mode | Cercanía automática, `↓`/`↑` para cambiar ([D-137](../07-audit/decision-log.md#d-137), teclas por [D-142](../07-audit/decision-log.md#d-142), firmes por [D-144](../07-audit/decision-log.md#d-144)) | Stick + `A` |
+| Abrir editor sobre lo seleccionado | `Enter` (el prototipo S3 aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez; [D-138](../07-audit/decision-log.md#d-138), [D-139](../07-audit/decision-log.md#d-139)) | `A` |
 | Ejecutar código | `Ctrl + Enter` | Botón en pantalla |
 | Salir del editor / del Hacker Mode | `Esc` | `B` |
 | Inventario | `I` | `Select` |

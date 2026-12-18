@@ -92,7 +92,7 @@ mod tests {
             html_of(world, "WOOD_BOX_001"),
             r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#
         );
-        // El panel dice qué `id` espera, pero esconde su estructura hasta que se crea (D-139).
+        // El panel dice qué `id` espera, pero esconde su estructura hasta que se crea (D-140).
         let listens = world
             .query::<(&Inspectable, &codex_core::Listens)>()
             .iter(world)

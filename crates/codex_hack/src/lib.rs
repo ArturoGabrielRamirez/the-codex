@@ -39,7 +39,7 @@ pub enum HackMode {
 
 /// `Tab` solo abre y `Esc` solo cierra: con el panel abierto, `Tab` es una tecla más del teclado.
 /// Con ambas a la vez, gana cerrar si estaba abierto. Se abre aunque no haya objeto que inspeccionar:
-/// con el editor de HTML hace falta poder escribir también en un lugar vacío (D-140).
+/// con el editor de HTML hace falta poder escribir también en un lugar vacío (D-141).
 fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
     match mode {
         HackMode::Closed if tab => HackMode::Open,
