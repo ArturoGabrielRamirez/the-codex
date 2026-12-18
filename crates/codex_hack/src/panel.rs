@@ -10,13 +10,25 @@ use codex_core::Inspectable;
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 40;
 
-/// Valores y texto principal.
-const VALUE: Color = Color::srgb_u8(166, 255, 224);
+/// JetBrains Mono Regular (SIL OFL 1.1, licencia en `assets/fonts/OFL.txt`).
+const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
+
+/// Valores y texto principal: verde fósforo.
+const VALUE: Color = Color::srgb_u8(150, 255, 210);
 /// Etiquetas y ayudas, más apagadas que los valores.
-const LABEL: Color = Color::srgb_u8(96, 160, 142);
-const BORDER: Color = Color::srgb_u8(96, 220, 180);
-const TITLE: Color = Color::srgb_u8(214, 130, 255);
-const BACKDROP: Color = Color::srgba_u8(8, 16, 20, 240);
+const LABEL: Color = Color::srgb_u8(70, 140, 110);
+const BORDER: Color = Color::srgb_u8(60, 200, 140);
+/// Texto oscuro sobre la barra de título.
+const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
+const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
+
+/// Fuente de toda la interfaz del Hacker Mode.
+#[derive(Resource)]
+pub(crate) struct HackFont(pub Handle<Font>);
+
+/// Barra superior del panel, con el nombre del modo.
+#[derive(Component)]
+pub(crate) struct TitleBar;
 
 /// Caja con los datos del objeto; visible solo con el modo abierto.
 #[derive(Component)]
@@ -52,7 +64,8 @@ impl Plugin for PanelPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<KeyboardInput>()
             .init_resource::<InputLine>()
-            .add_systems(Startup, spawn_ui)
+            .init_resource::<Assets<Font>>()
+            .add_systems(Startup, (load_font, spawn_ui).chain())
             .add_systems(PreUpdate, capture_input.after(crate::update_mode))
             .add_systems(
                 Update,
@@ -65,24 +78,30 @@ impl Plugin for PanelPlugin {
     }
 }
 
-fn label(text: &str, size: f32, color: Color) -> impl Bundle {
+fn load_font(mut commands: Commands, mut fonts: ResMut<Assets<Font>>) {
+    let font = Font::try_from_bytes(FONT_BYTES.to_vec()).expect("fuente embebida inválida");
+    commands.insert_resource(HackFont(fonts.add(font)));
+}
+
+fn label(text: &str, size: f32, color: Color, font: &Handle<Font>) -> impl Bundle {
     (
         Text::new(text),
-        TextFont::from_font_size(size),
+        TextFont::from(font.clone()).with_font_size(size),
         TextColor(color),
     )
 }
 
-fn spawn_ui(mut commands: Commands) {
+fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
+    let font = &font.0;
     commands.spawn((
         Hint,
-        label("", 20., VALUE),
+        label("", 18., VALUE, font),
         Node {
             position_type: PositionType::Absolute,
             right: Val::Px(16.),
             bottom: Val::Px(16.),
             padding: UiRect::axes(Val::Px(10.), Val::Px(6.)),
-            border: UiRect::all(Val::Px(2.)),
+            border: UiRect::all(Val::Px(1.)),
             ..default()
         },
         BackgroundColor(BACKDROP),
@@ -105,49 +124,66 @@ fn spawn_ui(mut commands: Commands) {
                     display: Display::None,
                     width: Val::Px(280.),
                     flex_direction: FlexDirection::Column,
-                    padding: UiRect::all(Val::Px(12.)),
-                    border: UiRect::all(Val::Px(2.)),
-                    row_gap: Val::Px(4.),
+                    border: UiRect::all(Val::Px(1.)),
                     ..default()
                 },
                 BackgroundColor(BACKDROP),
                 BorderColor::all(BORDER),
             ))
             .with_children(|panel| {
-                panel.spawn(label("HACKER MODE", 24., TITLE));
-                for (field, name) in [
-                    (Field::Id, "ID"),
-                    (Field::Material, "Material"),
-                    (Field::Hardness, "Dureza"),
-                ] {
-                    panel
-                        .spawn(Node {
-                            justify_content: JustifyContent::SpaceBetween,
-                            column_gap: Val::Px(12.),
+                panel
+                    .spawn((
+                        TitleBar,
+                        Node {
+                            padding: UiRect::axes(Val::Px(8.), Val::Px(2.)),
                             ..default()
-                        })
-                        .with_children(|row| {
-                            row.spawn((RowLabel, label(name, 20., LABEL)));
-                            row.spawn((
-                                field,
-                                label("", 20., VALUE),
-                                Node {
-                                    max_width: Val::Percent(70.),
-                                    ..default()
-                                },
-                            ));
-                        });
-                }
-                panel.spawn((
-                    InputText,
-                    label("> _", 20., VALUE),
-                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
-                    Node {
-                        max_width: Val::Percent(100.),
+                        },
+                        BackgroundColor(BORDER),
+                    ))
+                    .with_children(|bar| {
+                        bar.spawn(label("HACKER_MODE", 18., ON_BAR, font));
+                    });
+                panel
+                    .spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        padding: UiRect::all(Val::Px(12.)),
+                        row_gap: Val::Px(4.),
                         ..default()
-                    },
-                ));
-                panel.spawn(label("[ESC] Reanudar", 20., LABEL));
+                    })
+                    .with_children(|body| {
+                        for (field, name) in [
+                            (Field::Id, "id:"),
+                            (Field::Material, "material:"),
+                            (Field::Hardness, "dureza:"),
+                        ] {
+                            body.spawn(Node {
+                                justify_content: JustifyContent::SpaceBetween,
+                                column_gap: Val::Px(12.),
+                                ..default()
+                            })
+                            .with_children(|row| {
+                                row.spawn((RowLabel, label(name, 18., LABEL, font)));
+                                row.spawn((
+                                    field,
+                                    label("", 18., VALUE, font),
+                                    Node {
+                                        max_width: Val::Percent(70.),
+                                        ..default()
+                                    },
+                                ));
+                            });
+                        }
+                        body.spawn((
+                            InputText,
+                            label("> _", 18., VALUE, font),
+                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                            Node {
+                                max_width: Val::Percent(100.),
+                                ..default()
+                            },
+                        ));
+                        body.spawn(label("[ESC] Reanudar", 18., LABEL, font));
+                    });
             });
         });
 }
@@ -406,7 +442,7 @@ mod tests {
             .map(|t| t.0.clone())
             .collect();
         labels.sort();
-        assert_eq!(labels, ["Dureza", "ID", "Material"]);
+        assert_eq!(labels, ["dureza:", "id:", "material:"]);
     }
 
     #[test]
@@ -569,5 +605,56 @@ mod tests {
             .unwrap();
         assert_eq!(node.max_width, Val::Percent(100.));
         assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
+    }
+
+    #[test]
+    fn all_text_uses_the_hack_font() {
+        let mut app = app();
+        let font = app.world().resource::<HackFont>().0.clone();
+        assert_ne!(font, Handle::<Font>::default());
+        let world = app.world_mut();
+        let fonts: Vec<_> = world
+            .query::<&TextFont>()
+            .iter(world)
+            .map(|f| f.font.clone())
+            .collect();
+        assert!(!fonts.is_empty());
+        assert!(fonts.iter().all(|f| *f == font));
+    }
+
+    #[test]
+    fn font_file_is_a_valid_font() {
+        assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
+    }
+
+    #[test]
+    fn panel_has_a_title_bar() {
+        let mut app = app();
+        let world = app.world_mut();
+        let (bar, parent) = world
+            .query_filtered::<(Entity, &ChildOf), With<TitleBar>>()
+            .single(world)
+            .map(|(bar, parent)| (bar, parent.parent()))
+            .unwrap();
+        let panel = world
+            .query_filtered::<Entity, With<Panel>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(parent, panel);
+        let children = world.get::<Children>(bar).unwrap();
+        let text = world.get::<Text>(children[0]).unwrap();
+        assert_eq!(text.0, "HACKER_MODE");
+    }
+
+    #[test]
+    fn panel_border_is_one_pixel() {
+        let mut app = app();
+        let world = app.world_mut();
+        for node in world
+            .query_filtered::<&Node, Or<(With<Panel>, With<Hint>)>>()
+            .iter(world)
+        {
+            assert_eq!(node.border, UiRect::all(Val::Px(1.)));
+        }
     }
 }
