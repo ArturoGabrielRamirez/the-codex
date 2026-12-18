@@ -23,6 +23,23 @@ pub(crate) const BORDER: Color = Color::srgb_u8(60, 200, 140);
 /// Texto oscuro sobre la barra de título.
 const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
 const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
+/// Sección de datos del elemento: fondo verde apagado y borde del mismo verde.
+const DATA_BG: Color = Color::srgb_u8(8, 26, 20);
+const DATA_BORDER: Color = Color::srgb_u8(40, 110, 80);
+/// Sección de código: azul, para distinguir lo que se escribe de lo que se lee.
+const CODE_BG: Color = Color::srgb_u8(6, 14, 26);
+const CODE_BORDER: Color = Color::srgb_u8(70, 140, 230);
+const CODE_TAG: Color = Color::srgb_u8(120, 175, 255);
+/// Texto que escribe el jugador: el más claro de todo el panel.
+const INPUT: Color = Color::srgb_u8(235, 255, 245);
+/// Mensaje de error del parser.
+const ERROR: Color = Color::srgb_u8(255, 130, 120);
+/// Energy: ámbar, el único color cálido del panel.
+const ENERGY_BG: Color = Color::srgb_u8(26, 18, 6);
+const ENERGY_BORDER: Color = Color::srgb_u8(200, 140, 40);
+const ENERGY: Color = Color::srgb_u8(255, 200, 90);
+/// Espacio entre secciones del panel.
+const SECTION_GAP: f32 = 14.;
 
 /// Fuente de toda la interfaz del Hacker Mode.
 #[derive(Resource)]
@@ -39,6 +56,22 @@ pub(crate) struct Panel;
 /// Línea de ayuda; visible solo con el modo cerrado.
 #[derive(Component)]
 pub(crate) struct Hint;
+
+/// Sección con los datos del elemento (id, material, dureza, escucha, html).
+#[derive(Component)]
+pub(crate) struct DataSection;
+
+/// Sección con la línea de código, el resultado y el error.
+#[derive(Component)]
+pub(crate) struct CodeSection;
+
+/// Sección con la Energy.
+#[derive(Component)]
+pub(crate) struct EnergySection;
+
+/// Fila de ayudas de teclas, al pie del panel.
+#[derive(Component)]
+pub(crate) struct HelpRow;
 
 /// Cada dato del objeto que muestra el panel.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
@@ -165,7 +198,7 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                 Panel,
                 Node {
                     display: Display::None,
-                    width: Val::Px(440.),
+                    width: Val::Px(520.),
                     flex_direction: FlexDirection::Column,
                     border: UiRect::all(Val::Px(1.)),
                     ..default()
@@ -190,98 +223,128 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                     .spawn(Node {
                         flex_direction: FlexDirection::Column,
                         padding: UiRect::all(Val::Px(12.)),
-                        row_gap: Val::Px(4.),
+                        row_gap: Val::Px(SECTION_GAP),
                         ..default()
                     })
                     .with_children(|body| {
-                        for (field, name) in [
-                            (Field::Id, "id:"),
-                            (Field::Material, "material:"),
-                            (Field::Hardness, "dureza:"),
-                        ] {
-                            body.spawn(Node {
-                                justify_content: JustifyContent::SpaceBetween,
-                                column_gap: Val::Px(12.),
-                                ..default()
-                            })
-                            .with_children(|row| {
-                                row.spawn((RowLabel, label(name, 18., LABEL, font)));
-                                row.spawn((
-                                    field,
-                                    label("", 18., VALUE, font),
+                        body.spawn((DataSection, section(DATA_BG, DATA_BORDER)))
+                            .with_children(|data| {
+                                data.spawn(label("ELEMENTO", 14., LABEL, font));
+                                for (field, name) in [
+                                    (Field::Id, "id:"),
+                                    (Field::Material, "material:"),
+                                    (Field::Hardness, "dureza:"),
+                                ] {
+                                    data.spawn(Node {
+                                        justify_content: JustifyContent::SpaceBetween,
+                                        column_gap: Val::Px(12.),
+                                        ..default()
+                                    })
+                                    .with_children(|row| {
+                                        row.spawn((RowLabel, label(name, 18., LABEL, font)));
+                                        row.spawn((
+                                            field,
+                                            label("", 18., VALUE, font),
+                                            Node {
+                                                max_width: Val::Percent(70.),
+                                                ..default()
+                                            },
+                                        ));
+                                    });
+                                }
+                                data.spawn((
+                                    ListensRow,
                                     Node {
-                                        max_width: Val::Percent(70.),
+                                        justify_content: JustifyContent::SpaceBetween,
+                                        column_gap: Val::Px(12.),
+                                        display: Display::None,
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|row| {
+                                    row.spawn((RowLabel, label("escucha:", 18., LABEL, font)));
+                                    row.spawn((ListensText, label("", 18., VALUE, font)));
+                                });
+                                data.spawn((
+                                    HtmlRow,
+                                    Node {
+                                        flex_direction: FlexDirection::Column,
+                                        display: Display::None,
+                                        ..default()
+                                    },
+                                ))
+                                .with_children(|row| {
+                                    row.spawn((RowLabel, label("html:", 18., LABEL, font)));
+                                    row.spawn((
+                                        HtmlText,
+                                        label("", 18., VALUE, font),
+                                        TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                        Node {
+                                            max_width: Val::Percent(100.),
+                                            ..default()
+                                        },
+                                    ));
+                                });
+                            });
+                        body.spawn((CodeSection, section(CODE_BG, CODE_BORDER)))
+                            .with_children(|code| {
+                                code.spawn(label("CÓDIGO", 14., CODE_TAG, font));
+                                code.spawn((
+                                    InputText,
+                                    label("> _", 20., INPUT, font),
+                                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                    Node {
+                                        max_width: Val::Percent(100.),
+                                        ..default()
+                                    },
+                                ));
+                                code.spawn((ResultText, label("resultado: -", 18., VALUE, font)));
+                                code.spawn((
+                                    ErrorText,
+                                    label("", 16., ERROR, font),
+                                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                                    Node {
+                                        max_width: Val::Percent(100.),
+                                        display: Display::None,
                                         ..default()
                                     },
                                 ));
                             });
-                        }
+                        body.spawn((EnergySection, section(ENERGY_BG, ENERGY_BORDER)))
+                            .with_children(|energy| {
+                                energy.spawn((EnergyText, label("energy: 10", 18., ENERGY, font)));
+                            });
                         body.spawn((
-                            ListensRow,
+                            HelpRow,
                             Node {
-                                justify_content: JustifyContent::SpaceBetween,
-                                column_gap: Val::Px(12.),
-                                display: Display::None,
+                                column_gap: Val::Px(16.),
+                                flex_wrap: FlexWrap::Wrap,
                                 ..default()
                             },
                         ))
-                        .with_children(|row| {
-                            row.spawn((RowLabel, label("escucha:", 18., LABEL, font)));
-                            row.spawn((ListensText, label("", 18., VALUE, font)));
-                        });
-                        body.spawn((
-                            HtmlRow,
-                            Node {
-                                flex_direction: FlexDirection::Column,
-                                display: Display::None,
-                                ..default()
-                            },
-                        ))
-                        .with_children(|row| {
-                            row.spawn((RowLabel, label("html:", 18., LABEL, font)));
-                            row.spawn((
-                                HtmlText,
-                                label("", 18., VALUE, font),
-                                TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
-                                Node {
-                                    max_width: Val::Percent(100.),
-                                    ..default()
-                                },
-                            ));
-                        });
-                        body.spawn((
-                            InputText,
-                            label("> _", 18., VALUE, font),
-                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
-                            Node {
-                                max_width: Val::Percent(100.),
-                                ..default()
-                            },
-                        ));
-                        body.spawn((ResultText, label("resultado: -", 18., VALUE, font)));
-                        body.spawn((
-                            ErrorText,
-                            label("", 16., LABEL, font),
-                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
-                            Node {
-                                max_width: Val::Percent(100.),
-                                display: Display::None,
-                                ..default()
-                            },
-                        ));
-                        body.spawn((EnergyText, label("energy: 10", 18., VALUE, font)));
-                        body.spawn(Node {
-                            column_gap: Val::Px(16.),
-                            flex_wrap: FlexWrap::Wrap,
-                            ..default()
-                        })
                         .with_children(|help| {
-                            help.spawn(label("[CTRL+ENTER] Aplicar", 18., LABEL, font));
-                            help.spawn(label("[ESC] Reanudar", 18., LABEL, font));
+                            help.spawn(label("[CTRL+ENTER] Aplicar", 14., LABEL, font));
+                            help.spawn(label("[ESC] Reanudar", 14., LABEL, font));
+                            help.spawn(label("[↑/↓] Objeto", 14., LABEL, font));
                         });
                     });
             });
         });
+}
+
+/// Caja de una sección del panel: fondo y borde propios, con aire adentro.
+fn section(bg: Color, border: Color) -> impl Bundle {
+    (
+        Node {
+            flex_direction: FlexDirection::Column,
+            padding: UiRect::axes(Val::Px(10.), Val::Px(8.)),
+            row_gap: Val::Px(4.),
+            border: UiRect::all(Val::Px(1.)),
+            ..default()
+        },
+        BackgroundColor(bg),
+        BorderColor::all(border),
+    )
 }
 
 /// Con el modo abierto, las teclas escriben en la línea; con el cerrado se descartan y la
@@ -717,7 +780,7 @@ mod tests {
             .query_filtered::<(&Node, &ChildOf), With<Panel>>()
             .single(world)
             .unwrap();
-        assert_eq!(node.width, Val::Px(440.));
+        assert_eq!(node.width, Val::Px(520.));
         let container = world.get::<Node>(parent.parent()).unwrap();
         assert_eq!(container.position_type, PositionType::Absolute);
         assert_eq!(container.right, Val::Px(16.));
@@ -1023,6 +1086,69 @@ mod tests {
         assert!(texts.iter().any(|(t, _)| t == "[CTRL+ENTER] Aplicar"));
         assert!(texts.iter().any(|(t, _)| t == "[ESC] Reanudar"));
         assert_eq!(texts[0].1, texts[1].1);
+    }
+
+    #[test]
+    fn help_row_names_how_to_change_object() {
+        let mut app = app();
+        let world = app.world_mut();
+        let help = world
+            .query_filtered::<Entity, With<HelpRow>>()
+            .single(world)
+            .unwrap();
+        let texts: Vec<String> = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .filter(|(_, c)| c.parent() == help)
+            .map(|(t, _)| t.0.clone())
+            .collect();
+        assert!(texts.iter().any(|t| t == "[↑/↓] Objeto"), "{texts:?}");
+    }
+
+    /// El ancestro, `levels` niveles arriba, de la primera entidad con el componente `C`.
+    fn up<C: Component>(app: &mut App, levels: usize) -> Entity {
+        let world = app.world_mut();
+        let mut e = world.query_filtered::<Entity, With<C>>().iter(world).next().unwrap();
+        for _ in 0..levels {
+            e = world.get::<ChildOf>(e).unwrap().parent();
+        }
+        e
+    }
+
+    #[test]
+    fn each_part_of_the_panel_has_its_own_section() {
+        let mut app = app();
+        let data = up::<Field>(&mut app, 2);
+        let code = up::<InputText>(&mut app, 1);
+        let energy = up::<EnergyText>(&mut app, 1);
+        let world = app.world_mut();
+        assert!(world.get::<DataSection>(data).is_some());
+        assert!(world.get::<CodeSection>(code).is_some());
+        assert!(world.get::<EnergySection>(energy).is_some());
+        // El resultado y el error van con el código, no con los datos.
+        assert_eq!(up::<ResultText>(&mut app, 1), code);
+        assert_eq!(up::<ErrorText>(&mut app, 1), code);
+        // Las filas opcionales van con los datos.
+        assert_eq!(up::<HtmlRow>(&mut app, 1), data);
+        assert_eq!(up::<ListensRow>(&mut app, 1), data);
+    }
+
+    #[test]
+    fn sections_are_separated_by_a_gap_and_differ_in_color() {
+        let mut app = app();
+        let data = up::<Field>(&mut app, 2);
+        let code = up::<InputText>(&mut app, 1);
+        let energy = up::<EnergyText>(&mut app, 1);
+        let world = app.world_mut();
+        let body = world.get::<ChildOf>(data).unwrap().parent();
+        assert_eq!(world.get::<ChildOf>(code).unwrap().parent(), body);
+        assert_eq!(world.get::<ChildOf>(energy).unwrap().parent(), body);
+        let gap = world.get::<Node>(body).unwrap().row_gap;
+        assert!(matches!(gap, Val::Px(g) if g >= 12.), "{gap:?}");
+        let border = |e| world.get::<BorderColor>(e).unwrap().top;
+        assert_ne!(border(data), border(code));
+        assert_ne!(border(code), border(energy));
+        assert_ne!(border(data), border(energy));
     }
 
     #[test]

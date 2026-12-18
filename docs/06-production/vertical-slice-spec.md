@@ -42,7 +42,7 @@ PC primero ([D-014](../07-audit/decision-log.md)): teclado + mouse y joystick.
 | Salir del editor / del Hacker Mode | `Esc` | `B` |
 | Inventario | `I` | `Select` |
 | Hablar con NAVI (pedir pista) | `Q` | `LB` |
-| Restaurar backup de sala ([D-016](../07-audit/decision-log.md)) | Mantener `R` 1 segundo (dentro de Hacker Mode) | Mantener `RB` |
+| Restaurar backup de sala ([D-016](../07-audit/decision-log.md)) | Mantener `R` 1 segundo (dentro de Hacker Mode; choca con escribir en la línea, ver [Q-125](../07-audit/open-questions.md#q-125)) | Mantener `RB` |
 | The Codex | `C` | `Start` → Codex |
 
 Reglas:
