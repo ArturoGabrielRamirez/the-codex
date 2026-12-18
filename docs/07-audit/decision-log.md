@@ -899,6 +899,8 @@
 - Motivo: con la línea de entrada activa todas las teclas escriben salvo `Esc`; si `Tab` cerrara, se perdería lo tipeado. Decisión de Horacio.
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [team-plan](../06-production/team-plan.md).
 
+<a id="d-135"></a>
+
 ## D-135 — Estilo de arte y escala de la slice
 - Fecha: 2026-12-18
 - Responde: Q-87 (Q-16 sigue parcial)
