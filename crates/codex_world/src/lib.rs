@@ -10,10 +10,8 @@ use codex_core::{
 
 mod movement;
 
-pub use movement::{
-    Collider, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Solid, Velocity, WALK_SPEED,
-};
-pub use codex_core::Player;
+pub use codex_core::{Collider, Player, Solid};
+pub use movement::{Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Velocity, WALK_SPEED};
 
 /// Alto de la cara superior del piso de la sala, en píxeles del mundo (medido sobre `chamber.png`).
 pub const FLOOR_TOP: f32 = -93.;

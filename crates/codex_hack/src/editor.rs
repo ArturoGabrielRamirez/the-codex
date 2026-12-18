@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use crate::{HackMode, panel::InputLine};
 use bevy::prelude::*;
-use codex_core::{Inspectable, Player};
+use codex_core::{Collider, Inspectable, Player, Solid};
 use codex_html::{CodeError, parse};
 
 /// Resultado de aplicar código o de pulsar un control creado con código.
@@ -126,13 +126,30 @@ pub(crate) const BUTTON_COLOR: Color = Color::srgb_u8(0xee, 0x9d, 0x53);
 /// Altura del botón sobre el resto de la sala.
 const BUTTON_Z: f32 = 0.5;
 
-/// Centro del botón: delante del jugador según `facing` y apoyado en el piso que pisa.
-pub(crate) fn button_position(player: Vec2, player_half_height: f32, facing: f32) -> Vec2 {
+/// Altura de la base donde se apoya un botón centrado en `x`: la cara superior más alta,
+/// entre las cajas sólidas bajo su ancho, que no pase de los pies del jugador (`feet`). Sin
+/// ninguna, los pies. `solids` son pares (centro, mitad de la caja).
+pub(crate) fn drop_base(feet: f32, x: f32, solids: &[(Vec2, Vec2)]) -> f32 {
+    solids
+        .iter()
+        .filter(|(center, half)| (center.x - x).abs() < half.x + BUTTON_SIZE.x / 2.)
+        .map(|(center, half)| center.y + half.y)
+        .filter(|top| *top <= feet + 0.001)
+        .reduce(f32::max)
+        .unwrap_or(feet)
+}
+
+/// Centro del botón: delante del jugador según `facing`, apoyado en lo primero sólido que hay
+/// debajo (o a la altura de los pies). No depende de si el jugador está saltando.
+pub(crate) fn button_position(
+    player_x: f32,
+    feet: f32,
+    facing: f32,
+    solids: &[(Vec2, Vec2)],
+) -> Vec2 {
     let side = if facing < 0. { -1. } else { 1. };
-    Vec2::new(
-        player.x + side * BUTTON_DISTANCE,
-        player.y - player_half_height + BUTTON_SIZE.y / 2.,
-    )
+    let x = player_x + side * BUTTON_DISTANCE;
+    Vec2::new(x, drop_base(feet, x, solids) + BUTTON_SIZE.y / 2.)
 }
 
 /// Hacia dónde mira el jugador: `1.` derecha, `-1.` izquierda. Sale del último movimiento horizontal.
@@ -199,7 +216,11 @@ fn apply_code(
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
     player: Query<(&Transform, &Sprite), With<Player>>,
-    mut buttons: Query<&mut Inspectable, With<CreatedButton>>,
+    solids: Query<(&Transform, &Collider), (With<Solid>, Without<Player>)>,
+    mut buttons: Query<
+        (&mut Inspectable, &mut Transform),
+        (With<CreatedButton>, Without<Player>, Without<Solid>),
+    >,
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if !(ctrl && keys.just_pressed(KeyCode::Enter)) {
@@ -220,15 +241,22 @@ fn apply_code(
         return;
     };
     let id = Cow::Owned(button.id);
-    if let Some(mut existing) = buttons.iter_mut().next() {
-        existing.id = id;
-        return;
-    }
-    // Sin `custom_size` (imagen sin tamaño fijo) el botón queda a la altura del centro.
+    // Sin `custom_size` (imagen sin tamaño fijo) los pies quedan a la altura del centro.
     let half_height = sprite
         .custom_size
         .map_or(0., |size| size.y * transform.scale.y / 2.);
-    let position = button_position(transform.translation.truncate(), half_height, facing.0);
+    let feet = transform.translation.y - half_height;
+    let solids: Vec<(Vec2, Vec2)> = solids
+        .iter()
+        .map(|(t, c)| (t.translation.truncate(), c.half))
+        .collect();
+    let position = button_position(transform.translation.x, feet, facing.0, &solids);
+    if let Some((mut existing, mut at)) = buttons.iter_mut().next() {
+        existing.id = id;
+        at.translation.x = position.x;
+        at.translation.y = position.y;
+        return;
+    }
     commands.spawn((
         CreatedButton,
         Inspectable {
@@ -249,7 +277,7 @@ mod tests {
         ButtonState,
         keyboard::{Key, KeyboardInput},
     };
-    use codex_core::{Inspectable, Player, Simulation};
+    use codex_core::{Collider, Inspectable, Player, Simulation, Solid};
     use std::{any::TypeId, collections::HashSet};
 
     const SPEC_EXAMPLE: &str = "<button id=\"light-btn\">Luz</button>";
@@ -346,10 +374,10 @@ mod tests {
 
     #[test]
     fn button_position_goes_in_front_and_on_the_floor() {
-        let right = button_position(Vec2::new(0., 0.), 33., 1.);
+        let right = button_position(0., -33., 1., &[]);
         assert_eq!(right.x, 48.);
         assert_eq!(right.y, -33. + BUTTON_SIZE.y / 2.);
-        let left = button_position(Vec2::new(0., 0.), 33., -1.);
+        let left = button_position(0., -33., -1., &[]);
         assert_eq!(left.x, -48.);
         assert_eq!(left.y, right.y);
     }
@@ -619,5 +647,75 @@ mod tests {
         assert!(buttons(&mut app).is_empty());
         assert_eq!(energy(&app), 10);
         assert_eq!(last(&app), None);
+    }
+
+    fn spawn_solid(app: &mut App, center: Vec2, half: Vec2) {
+        app.world_mut().spawn((
+            Solid,
+            Collider { half },
+            Transform::from_translation(center.extend(0.)),
+        ));
+    }
+
+    fn move_player(app: &mut App, position: Vec2) {
+        let world = app.world_mut();
+        let mut transform = world
+            .query_filtered::<&mut Transform, With<Player>>()
+            .single_mut(world)
+            .unwrap();
+        transform.translation.x = position.x;
+        transform.translation.y = position.y;
+    }
+
+    #[test]
+    fn a_button_made_in_mid_air_drops_to_the_floor() {
+        let mut app = app();
+        // Piso con la cara superior en y = -33.
+        spawn_solid(&mut app, Vec2::new(0., -43.), Vec2::new(500., 10.));
+        move_player(&mut app, Vec2::new(0., 150.));
+        app.update();
+        apply(&mut app, SPEC_EXAMPLE);
+        let pos = buttons(&mut app)[0].2;
+        assert_eq!(pos.x, 48.);
+        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2.);
+    }
+
+    #[test]
+    fn a_button_made_over_a_box_rests_on_the_box() {
+        let mut app = app();
+        spawn_solid(&mut app, Vec2::new(0., -43.), Vec2::new(500., 10.));
+        // Caja con la cara superior en y = 7, justo donde cae el botón.
+        spawn_solid(&mut app, Vec2::new(48., -13.), Vec2::new(20., 20.));
+        move_player(&mut app, Vec2::new(0., 100.));
+        app.update();
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(buttons(&mut app)[0].2.y, 7. + BUTTON_SIZE.y / 2.);
+    }
+
+    #[test]
+    fn replacing_moves_the_button_in_front_of_the_player_again() {
+        let mut app = app();
+        spawn_solid(&mut app, Vec2::new(0., -43.), Vec2::new(500., 10.));
+        apply(&mut app, SPEC_EXAMPLE);
+        let (first, _, _) = buttons(&mut app)[0].clone();
+        move_player(&mut app, Vec2::new(-200., 150.));
+        app.update();
+        apply(&mut app, "<button id=\"other\">Otro</button>");
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].0, first);
+        assert_eq!(found[0].2.x, -200. - 48.);
+        assert_eq!(found[0].2.y, -33. + BUTTON_SIZE.y / 2.);
+        assert_eq!(energy(&app), 9);
+    }
+
+    #[test]
+    fn drop_base_ignores_solids_above_the_feet_or_out_of_the_span() {
+        let wide = (Vec2::new(0., -43.), Vec2::new(500., 10.)); // cara superior -33
+        let tall = (Vec2::new(48., 40.), Vec2::new(20., 20.)); // cara superior 60, sobre los pies
+        let far = (Vec2::new(300., -20.), Vec2::new(20., 20.)); // fuera del ancho del botón
+        assert_eq!(drop_base(0., 48., &[wide, tall, far]), -33.);
+        assert_eq!(drop_base(0., 48., &[]), 0.);
+        assert_eq!(drop_base(100., 48., &[tall, wide]), 60.);
     }
 }

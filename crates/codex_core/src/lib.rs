@@ -14,6 +14,17 @@ pub struct Inspectable {
 #[derive(Component)]
 pub struct Player;
 
+/// Caja de colisión, centrada en el `Transform` de la entidad.
+#[derive(Component, Clone, Copy, Debug)]
+pub struct Collider {
+    /// Mitad del ancho y del alto.
+    pub half: Vec2,
+}
+
+/// Marca a las entidades con `Collider` que el jugador no puede atravesar.
+#[derive(Component)]
+pub struct Solid;
+
 /// Marca al `Inspectable` que muestra el panel del Hacker Mode.
 ///
 /// Hay un solo objeto marcado a la vez. La selección de S3 mueve la marca de uno a otro.

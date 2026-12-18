@@ -8,7 +8,7 @@
 //! `+y` es hacia arriba.
 
 use bevy::prelude::*;
-use codex_core::{Player, Simulation};
+use codex_core::{Collider, Player, Simulation, Solid};
 
 /// Velocidad al caminar, en píxeles por segundo.
 pub const WALK_SPEED: f32 = 240.;
@@ -32,17 +32,6 @@ pub struct Velocity(pub Vec2);
 /// `true` si en el último paso el cuerpo quedó apoyado sobre algo sólido.
 #[derive(Component, Default, Debug)]
 pub struct Grounded(pub bool);
-
-/// Caja de colisión, centrada en el `Transform` de la entidad.
-#[derive(Component, Clone, Copy, Debug)]
-pub struct Collider {
-    /// Mitad del ancho y del alto.
-    pub half: Vec2,
-}
-
-/// Marca a las entidades con `Collider` que el jugador no puede atravesar.
-#[derive(Component)]
-pub struct Solid;
 
 pub struct MovementPlugin;
 
