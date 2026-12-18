@@ -6,7 +6,7 @@ use crate::{
     panel::BORDER,
 };
 use bevy::prelude::*;
-use codex_core::{Inspectable, Inspected, Player};
+use codex_core::{Inspectable, Inspected, Player, Unscanned};
 
 /// Distancia máxima, en píxeles de mundo, a la que el Scanner alcanza un objeto (R-04, D-012).
 /// Valor provisional: se afina jugando.
@@ -66,6 +66,7 @@ impl Plugin for ScannerPlugin {
                     select_created
                         .after(apply_code)
                         .run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                    reveal_scanned.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     sync_outline,
                 )
                     .chain(),
@@ -148,6 +149,19 @@ fn select_created(
     selection.ranked.insert(0, newest);
     selection.cursor = 0;
     mark(&mut commands, Some(newest), &current);
+}
+
+/// Con el modo abierto, el objeto marcado que estaba oculto se revela y queda así (D-148).
+fn reveal_scanned(
+    mut commands: Commands,
+    hidden: Query<Entity, (With<Inspected>, With<Unscanned>)>,
+) {
+    for entity in &hidden {
+        commands
+            .entity(entity)
+            .remove::<Unscanned>()
+            .insert(Visibility::Inherited);
+    }
 }
 
 /// Objetos marcados que llevan el contorno de relleno del Scanner.

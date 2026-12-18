@@ -51,6 +51,11 @@ pub struct Solid;
 #[derive(Component)]
 pub struct Inspected;
 
+/// Objeto oculto hasta que el Scanner lo marca con el Hacker Mode abierto (D-148). Quien lo
+/// crea le pone también `Visibility::Hidden`; al escanearlo se quitan los dos y no vuelven.
+#[derive(Component)]
+pub struct Unscanned;
+
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub enum Simulation {
     #[default]
