@@ -120,6 +120,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [vertical-slice-spec.md](06-production/vertical-slice-spec.md) — Especificación de la vertical slice (2 pantallas)
 - [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo (dos frentes en paralelo)
 - [prototype-roadmap.md](06-production/prototype-roadmap.md)
+- [art-workflow.md](06-production/art-workflow.md) — Flujo de trabajo del arte (herramientas, reparto, mini guía de LibreSprite)
 - [validation-metrics.md](06-production/validation-metrics.md)
 
 ### 07 — Auditoría
