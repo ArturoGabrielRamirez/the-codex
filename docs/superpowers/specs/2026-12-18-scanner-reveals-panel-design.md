@@ -1,4 +1,4 @@
-# `/scan` ubica lo oculto y la luz revela el panel: diseño
+# `/scan` revela lo oculto: diseño
 
 > Estado: `PROPUESTA` implementada · Frente B, Horacio · Registrada como [D-148](../../07-audit/decision-log.md#d-148) · Nace de [I-24](../../07-audit/ideas.md)
 
@@ -10,9 +10,9 @@ La [primera creación](../../06-production/vertical-slice-spec.md#la-primera-cre
 
 - El panel de luz nace oculto y el Scanner no lo elige hasta que el jugador lo ubica.
 - Ubicarlo es una acción deliberada: el comando `/scan` en la línea del Hacker Mode.
-- `/scan` muestra el **contorno tenue** de lo oculto en el radio del Scanner (280 px); el cuerpo sigue oculto.
-- Una secuencia breve (anillo menta que crece y se desvanece) acompaña al comando.
-- Lo ubicado queda ubicado. La luz revela el cuerpo del panel.
+- `/scan` **revela** lo oculto en el radio del Scanner (280 px): queda visible para siempre.
+- Una secuencia breve acompaña al comando: un anillo menta que crece y se desvanece, y un destello de contorno de 1,5 s sobre lo revelado.
+- Escanear es ver; el HTML es actuar: crear `light-btn` hace reaccionar al panel, no hace que aparezca.
 - El mecanismo es genérico: `SIGN_01` y otros secretos lo reutilizan.
 
 ## No objetivos
@@ -35,24 +35,26 @@ La [primera creación](../../06-production/vertical-slice-spec.md#la-primera-cre
 | Revelar al acercarse | Sin acción del jugador; el Scanner sigue siendo un adorno |
 | Revelar al abrir el modo con el panel marcado (primera versión, descartada) | No da ninguna pista de que hay algo que escanear; depende de NAVI |
 | Contorno tenue siempre visible al estar cerca | Es pasivo: el Scanner no gana un verbo |
-| **`/scan` en el Hacker Mode** (elegido) | Dos pasos más y una segunda gramática antes del primer HTML: se mide con V-8 en el playtest |
+| Contorno tenue persistente que solo ubica, con el cuerpo revelado por la luz (primera versión de `/scan`, descartada) | El panel quedaba invisible justo cuando había que actuar, y su aparición con la luz no tenía relación con lo que el jugador hacía |
+| **`/scan` revela y deja un destello** (elegido) | Dos pasos más y una segunda gramática antes del primer HTML: se mide con V-8 en el playtest |
 
 ## Diseño
 
-- **Contrato** (`codex_core`): `Unscanned` (oculto; quien lo crea pone también `Visibility::Hidden`) y `Located` (ubicado con `/scan`).
-- **Comando** (`codex_hack`, `scan_command.rs`): una línea que empieza con `/` no es HTML (`editor.rs` la deja pasar). `parse_command` reconoce `/scan` sin distinguir mayúsculas ni espacios; otro valor es `Unsupported` («comando desconocido… Por ahora: /scan»), gratis y conserva la línea. `/scan` marca `Located` a los `Unscanned` a 280 px o menos, vacía la línea y lanza el anillo (marco cuadrado de 0,6 s, de interfaz).
-- **Scanner** (`scanner.rs`): no elige un `Unscanned` sin `Located`; con el panel abierto, al ubicar algo vuelve a ordenar y marca el más cercano. Un contorno tenue (`Ghost`, siempre visible aunque el padre esté oculto) rodea a los ubicados y se quita al revelarse.
+- **Contrato** (`codex_core`): `Unscanned` (oculto; quien lo crea pone también `Visibility::Hidden`).
+- **Comando** (`codex_hack`, `scan_command.rs`): una línea que empieza con `/` no es HTML (`editor.rs` la deja pasar). `parse_command` reconoce `/scan` sin distinguir mayúsculas ni espacios; otro valor es `Unsupported` («comando desconocido… Por ahora: /scan»), gratis y conserva la línea. `/scan` revela a los `Unscanned` a 280 px o menos (les quita `Unscanned` y pone `Visibility::Inherited` y `ScanFlash`), vacía la línea y lanza el anillo (marco cuadrado de 0,6 s).
+- **Scanner** (`scanner.rs`): no elige un `Unscanned`; con el panel abierto, al revelar algo vuelve a ordenar y marca el más cercano. Un destello de contorno (`Ghost`, cuatro lados) rodea a lo revelado, se desvanece y se quita a los 1,5 s junto con `ScanFlash`.
 - **Ayuda** (`panel.rs`): `[/scan] Escanear` en el pie.
-- **Mundo** (`codex_world`): el panel nace con `Unscanned` y `Visibility::Hidden`; al encenderse la luz se le quitan ambos.
+- **Mundo** (`codex_world`): el panel nace con `Unscanned` y `Visibility::Hidden`; si se enciende la luz sin haberlo escaneado, se le quitan ambos.
 
 ## Llamadas mías, a revisar
 
-- La luz revela el cuerpo (no hay otra causa en la slice; encaja con `SIGN_01`, que la luz revela).
 - Anillo cuadrado, no circular (un círculo pide malla o shader).
-- `/scan` solo ubica lo que aún no está ubicado; repetirlo es inofensivo.
+- El cuerpo aparece de golpe junto con el anillo, sin esperar a que este lo alcance.
+- `/scan` solo actúa sobre lo que sigue oculto; repetirlo es inofensivo y no repite el destello.
 - Marca solo si es lo más cercano; si no, el jugador usa `↓`/`↑`.
 
 ## Riesgos y pendientes
 
 - V-8 mide si los dos pasos extra cansan; si sí, `/scan` puede marcar solo.
 - Con secretos que no deban spoilearse (`SIGN_01`) hará falta costo o espera.
+- El botón creado junto a la arena queda enterrado: [Q-127](../../07-audit/open-questions.md#q-127), fuera de esta rama.
