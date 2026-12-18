@@ -11,6 +11,7 @@ use codex_core::{
 
 mod combustion;
 mod contact;
+mod health;
 mod movement;
 mod pour;
 mod sim_view;
@@ -36,7 +37,7 @@ pub struct WorldPlugin;
 
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(MovementPlugin)
+        app.add_plugins((MovementPlugin, health::HealthPlugin))
             .add_message::<ControlPressed>()
             .add_message::<ControlHandled>()
             .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
