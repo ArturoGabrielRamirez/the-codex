@@ -67,11 +67,7 @@ impl Plugin for ScannerPlugin {
 }
 
 /// Deja `Inspected` solo en `target`. No reinserta si ya la tiene.
-fn mark(
-    commands: &mut Commands,
-    target: Option<Entity>,
-    current: &Query<Entity, With<Inspected>>,
-) {
+fn mark(commands: &mut Commands, target: Option<Entity>, current: &Query<Entity, With<Inspected>>) {
     for entity in current {
         if Some(entity) != target {
             commands.entity(entity).remove::<Inspected>();
@@ -216,10 +212,7 @@ mod tests {
     #[test]
     fn outline_size_compensates_the_parent_scale() {
         assert_eq!(outline_size(Vec2::splat(32.), 3.), Vec2::splat(34.));
-        assert_eq!(
-            outline_size(Vec2::new(36., 54.), 1.),
-            Vec2::new(42., 60.)
-        );
+        assert_eq!(outline_size(Vec2::new(36., 54.), 1.), Vec2::new(42., 60.));
     }
 
     mod outline {
@@ -307,7 +300,10 @@ mod tests {
                 .single(world)
                 .unwrap();
             assert_eq!(sprite.color, BORDER);
-            assert_eq!(sprite.custom_size, Some(outline_size(Vec2::new(20., 20.), 1.)));
+            assert_eq!(
+                sprite.custom_size,
+                Some(outline_size(Vec2::new(20., 20.), 1.))
+            );
             assert!(transform.translation.z < 0.);
         }
 
@@ -421,7 +417,11 @@ mod tests {
             object(&mut app, "LEFT", -100.);
             object(&mut app, "RIGHT", 100.);
             app.update();
-            app.world_mut().get_mut::<Transform>(who).unwrap().translation.x = 90.;
+            app.world_mut()
+                .get_mut::<Transform>(who)
+                .unwrap()
+                .translation
+                .x = 90.;
             app.update();
             assert_eq!(marked(&mut app), vec!["RIGHT"]);
         }
@@ -464,7 +464,11 @@ mod tests {
                 .query_filtered::<Entity, With<Player>>()
                 .single(app.world())
                 .unwrap();
-            app.world_mut().get_mut::<Transform>(who).unwrap().translation.x = 1000.;
+            app.world_mut()
+                .get_mut::<Transform>(who)
+                .unwrap()
+                .translation
+                .x = 1000.;
             app.update();
             assert_eq!(marked(&mut app), vec!["A"]);
         }

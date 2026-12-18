@@ -106,10 +106,7 @@ mod tests {
 
     #[test]
     fn tab_opens_even_without_a_target() {
-        assert_eq!(
-            next_mode(HackMode::Closed, true, false),
-            HackMode::Open
-        );
+        assert_eq!(next_mode(HackMode::Closed, true, false), HackMode::Open);
     }
 
     #[test]

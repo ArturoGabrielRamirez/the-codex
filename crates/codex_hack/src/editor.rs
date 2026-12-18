@@ -318,7 +318,10 @@ pub(crate) fn element_position(
 ) -> Vec2 {
     let side = if facing < 0. { -1. } else { 1. };
     let x = player_x + side * BUTTON_DISTANCE;
-    Vec2::new(x, stack_base(feet, x, size.x / 2., solids, created) + size.y / 2.)
+    Vec2::new(
+        x,
+        stack_base(feet, x, size.x / 2., solids, created) + size.y / 2.,
+    )
 }
 
 /// Hacia dónde mira el jugador: `1.` derecha, `-1.` izquierda. Sale del último movimiento horizontal.
@@ -896,7 +899,11 @@ mod tests {
         let (first, _, _) = buttons(&mut app)[0].clone();
         apply(&mut app, SPEC_EXAMPLE);
         let found = buttons(&mut app);
-        assert!(found.iter().any(|(e, id, _)| *e == first && id == "lightbtn"));
+        assert!(
+            found
+                .iter()
+                .any(|(e, id, _)| *e == first && id == "lightbtn")
+        );
         assert!(found.iter().any(|(_, id, _)| id == "light-btn"));
     }
 
@@ -1141,7 +1148,10 @@ mod tests {
     fn a_line_over_80_chars_is_cut_without_panic_and_does_not_apply() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, &format!("<button id=\"{}\">Luz</button>", "a".repeat(90)));
+        type_text(
+            &mut app,
+            &format!("<button id=\"{}\">Luz</button>", "a".repeat(90)),
+        );
         assert_eq!(app.world().resource::<InputLine>().0.chars().count(), 80);
         ctrl_enter(&mut app);
         assert!(matches!(

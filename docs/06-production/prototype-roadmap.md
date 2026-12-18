@@ -41,7 +41,7 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 | `div` con material (`data-material`): espera la definición de `Material` de Arturo | [D-138](../07-audit/decision-log.md#d-138) |
 | Etiquetas `p` y `span` | [vertical-slice-spec](vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md) |
 | Modo bloques / completar, además de la escritura libre | [editor-grammar](../05-technical/editor-grammar.md) |
-| Recoger, desarmar o borrar lo creado | [Q-124](../07-audit/open-questions.md#q-124) |
+| Recoger, desarmar o borrar lo creado (se decide con Arturo) | [Q-124](../07-audit/open-questions.md#q-124) |
 | Historial de líneas escritas (↑ ya no está libre: ver D-141) | [D-141](../07-audit/decision-log.md#d-141) |
 | Energy real (recarga, tope por sala) | [D-137](../07-audit/decision-log.md#d-137) |
 | Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`, que se admiten) | [D-137](../07-audit/decision-log.md#d-137) |

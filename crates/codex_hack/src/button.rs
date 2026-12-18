@@ -415,10 +415,7 @@ mod tests {
     fn nearest_pressable_picks_the_closest_horizontally() {
         let near = Entity::from_raw_u32(1).unwrap();
         let far = Entity::from_raw_u32(2).unwrap();
-        let candidates = [
-            (far, Vec2::new(60., 0.), 5),
-            (near, Vec2::new(10., 0.), 1),
-        ];
+        let candidates = [(far, Vec2::new(60., 0.), 5), (near, Vec2::new(10., 0.), 1)];
         assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(near));
     }
 
@@ -454,10 +451,7 @@ mod tests {
     fn nearest_pressable_equal_serials_pick_the_lowest_entity() {
         let low = Entity::from_raw_u32(1).unwrap();
         let high = Entity::from_raw_u32(2).unwrap();
-        let candidates = [
-            (high, Vec2::new(0., 20.), 3),
-            (low, Vec2::new(0., -20.), 3),
-        ];
+        let candidates = [(high, Vec2::new(0., 20.), 3), (low, Vec2::new(0., -20.), 3)];
         assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(low));
     }
 
@@ -611,8 +605,9 @@ mod tests {
     #[test]
     fn no_effect_replaces_an_old_parser_message() {
         let mut app = app_with_button("lightbtn", near(), false);
-        app.world_mut().resource_mut::<crate::editor::LastMessage>().0 =
-            Some("HTML roto".to_string());
+        app.world_mut()
+            .resource_mut::<crate::editor::LastMessage>()
+            .0 = Some("HTML roto".to_string());
         press_and_resolve(&mut app);
         assert_eq!(last(&app), Some(CodeResult::NoEffect));
         assert_eq!(app.world().resource::<crate::editor::LastMessage>().0, None);

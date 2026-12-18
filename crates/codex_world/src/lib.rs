@@ -136,8 +136,10 @@ fn spawn_light_panel(mut commands: Commands) {
         HtmlSource(r#"<div id="light-panel">???</div>"#.into()),
         HtmlReveal {
             when_button_id: LIGHT_BUTTON_ID,
-            then: format!(r#"<div id="light-panel"><button id="{LIGHT_BUTTON_ID}"></button></div>"#)
-                .into(),
+            then: format!(
+                r#"<div id="light-panel"><button id="{LIGHT_BUTTON_ID}"></button></div>"#
+            )
+            .into(),
         },
         LightPanelState::Off,
         Sprite::from_color(PANEL_OFF, Vec2::new(36., 54.)),

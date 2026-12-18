@@ -142,9 +142,8 @@ impl Plugin for PanelPlugin {
                     show_for_mode.run_if(resource_changed::<HackMode>),
                     fill_ui,
                     show_line.run_if(resource_changed::<InputLine>.or(resource_changed::<Caret>)),
-                    show_result.run_if(
-                        resource_changed::<LastResult>.or(resource_changed::<LastCost>),
-                    ),
+                    show_result
+                        .run_if(resource_changed::<LastResult>.or(resource_changed::<LastCost>)),
                     show_listens,
                     show_html,
                     show_error.run_if(resource_changed::<LastMessage>),
@@ -245,9 +244,7 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                         row.spawn((
                                             field,
                                             label("", 18., VALUE, font),
-                                            TextLayout::new_with_linebreak(
-                                                LineBreak::AnyCharacter,
-                                            ),
+                                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
                                             Node {
                                                 max_width: Val::Percent(70.),
                                                 ..default()
@@ -496,10 +493,7 @@ fn show_html(
     }
 }
 
-fn show_error(
-    message: Res<LastMessage>,
-    mut row: Single<(&mut Text, &mut Node), With<ErrorText>>,
-) {
+fn show_error(message: Res<LastMessage>, mut row: Single<(&mut Text, &mut Node), With<ErrorText>>) {
     let (text, node) = &mut *row;
     text.0 = message.0.clone().unwrap_or_default();
     node.display = if message.0.is_some() {
@@ -833,7 +827,10 @@ mod tests {
             .map(|l| l.linebreak)
             .collect();
         assert_eq!(layouts.len(), 4);
-        assert!(layouts.iter().all(|b| *b == LineBreak::AnyCharacter), "{layouts:?}");
+        assert!(
+            layouts.iter().all(|b| *b == LineBreak::AnyCharacter),
+            "{layouts:?}"
+        );
     }
 
     #[test]
@@ -1132,7 +1129,11 @@ mod tests {
     /// El ancestro, `levels` niveles arriba, de la primera entidad con el componente `C`.
     fn up<C: Component>(app: &mut App, levels: usize) -> Entity {
         let world = app.world_mut();
-        let mut e = world.query_filtered::<Entity, With<C>>().iter(world).next().unwrap();
+        let mut e = world
+            .query_filtered::<Entity, With<C>>()
+            .iter(world)
+            .next()
+            .unwrap();
         for _ in 0..levels {
             e = world.get::<ChildOf>(e).unwrap().parent();
         }
@@ -1367,7 +1368,10 @@ mod tests {
         assert!(!shown.is_empty());
         assert_eq!(
             Some(shown),
-            app.world().resource::<crate::editor::LastMessage>().0.clone()
+            app.world()
+                .resource::<crate::editor::LastMessage>()
+                .0
+                .clone()
         );
         let world = app.world_mut();
         let layout = world
