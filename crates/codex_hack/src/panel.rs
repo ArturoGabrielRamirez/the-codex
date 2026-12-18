@@ -10,7 +10,7 @@ use bevy::{
 use codex_core::{Inspectable, Inspected};
 
 /// Máximo de caracteres de la línea de entrada.
-const MAX_LINE: usize = 40;
+const MAX_LINE: usize = 80;
 
 /// JetBrains Mono Regular (SIL OFL 1.1, licencia en `assets/fonts/OFL.txt`).
 const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
@@ -139,7 +139,7 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                 Panel,
                 Node {
                     display: Display::None,
-                    width: Val::Px(280.),
+                    width: Val::Px(440.),
                     flex_direction: FlexDirection::Column,
                     border: UiRect::all(Val::Px(1.)),
                     ..default()
@@ -211,14 +211,23 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                             },
                         ));
                         body.spawn((EnergyText, label("energy: 10", 18., VALUE, font)));
-                        body.spawn(label("[ESC] Reanudar", 18., LABEL, font));
+                        body.spawn(Node {
+                            column_gap: Val::Px(16.),
+                            flex_wrap: FlexWrap::Wrap,
+                            ..default()
+                        })
+                        .with_children(|help| {
+                            help.spawn(label("[CTRL+ENTER] Aplicar", 18., LABEL, font));
+                            help.spawn(label("[ESC] Reanudar", 18., LABEL, font));
+                        });
                     });
             });
         });
 }
 
 /// Con el modo abierto, las teclas escriben en la línea; con el cerrado se descartan y la
-/// línea se vacía. Corre después de `update_mode`, así el `Tab` que abre no escribe.
+/// línea se conserva, así al reabrir se sigue donde se dejó. Corre después de `update_mode`,
+/// así el `Tab` que abre no escribe.
 fn capture_input(
     mode: Res<HackMode>,
     mut events: MessageReader<KeyboardInput>,
@@ -226,9 +235,6 @@ fn capture_input(
 ) {
     if *mode != HackMode::Open {
         events.clear();
-        if !line.0.is_empty() {
-            line.0.clear();
-        }
         return;
     }
     for event in events.read() {
@@ -517,7 +523,7 @@ mod tests {
             .query_filtered::<(&Node, &ChildOf), With<Panel>>()
             .single(world)
             .unwrap();
-        assert_eq!(node.width, Val::Px(280.));
+        assert_eq!(node.width, Val::Px(440.));
         let container = world.get::<Node>(parent.parent()).unwrap();
         assert_eq!(container.position_type, PositionType::Absolute);
         assert_eq!(container.right, Val::Px(16.));
@@ -667,22 +673,43 @@ mod tests {
     }
 
     #[test]
-    fn line_is_cleared_on_close() {
+    fn line_survives_closing_and_reopening() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
         type_text(&mut app, "ls");
         tap(&mut app, KeyCode::Escape);
         tap(&mut app, KeyCode::Tab);
-        assert_eq!(line(&app), "");
-        assert_eq!(text::<InputText>(&mut app), "> _");
+        assert_eq!(line(&app), "ls");
+        assert_eq!(text::<InputText>(&mut app), "> ls_");
+        // Con el modo cerrado las teclas siguen sin escribir.
+        tap(&mut app, KeyCode::Escape);
+        type_text(&mut app, "zz");
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(line(&app), "ls");
     }
 
     #[test]
-    fn line_is_capped_at_40_chars() {
+    fn help_row_names_apply_and_resume() {
+        let mut app = app();
+        let world = app.world_mut();
+        let texts: Vec<(String, Entity)> = world
+            .query::<(&Text, &ChildOf)>()
+            .iter(world)
+            .filter(|(t, _)| t.0.starts_with("[CTRL+ENTER]") || t.0.starts_with("[ESC]"))
+            .map(|(t, c)| (t.0.clone(), c.parent()))
+            .collect();
+        assert_eq!(texts.len(), 2, "{texts:?}");
+        assert!(texts.iter().any(|(t, _)| t == "[CTRL+ENTER] Aplicar"));
+        assert!(texts.iter().any(|(t, _)| t == "[ESC] Reanudar"));
+        assert_eq!(texts[0].1, texts[1].1);
+    }
+
+    #[test]
+    fn line_is_capped_at_80_chars() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, &"x".repeat(50));
-        assert_eq!(line(&app).chars().count(), 40);
+        type_text(&mut app, &"x".repeat(100));
+        assert_eq!(line(&app).chars().count(), 80);
     }
 
     #[test]

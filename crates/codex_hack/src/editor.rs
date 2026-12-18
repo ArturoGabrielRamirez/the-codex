@@ -637,32 +637,41 @@ mod tests {
     }
 
     #[test]
-    fn a_line_longer_than_the_limit_is_cut_without_panic_and_the_spec_example_fits() {
+    fn a_49_char_button_applies_fully() {
+        const LONG: &str = "<button id=\"light-btn\" type=\"button\">Luz</button>";
+        assert_eq!(LONG.chars().count(), 49);
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, &format!("{SPEC_EXAMPLE}{}", "x".repeat(20)));
-        assert_eq!(app.world().resource::<InputLine>().0.chars().count(), 40);
-        ctrl_enter(&mut app);
-        assert!(last(&app).is_some());
-        assert!(buttons(&mut app).is_empty());
-        assert_eq!(energy(&app), 10);
-
-        write_line(&mut app, "");
-        type_text(&mut app, SPEC_EXAMPLE);
-        assert_eq!(SPEC_EXAMPLE.chars().count(), 35);
-        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+        type_text(&mut app, LONG);
+        assert_eq!(app.world().resource::<InputLine>().0, LONG);
         ctrl_enter(&mut app);
         assert_eq!(last(&app), Some(CodeResult::Applied));
         assert_eq!(buttons(&mut app)[0].1, "light-btn");
+        assert_eq!(energy(&app), 9);
         // Aplicar no vacía la línea.
-        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<InputLine>().0, LONG);
+    }
+
+    #[test]
+    fn a_line_over_80_chars_is_cut_without_panic_and_does_not_apply() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, &format!("<button id=\"{}\">Luz</button>", "a".repeat(90)));
+        assert_eq!(app.world().resource::<InputLine>().0.chars().count(), 80);
+        ctrl_enter(&mut app);
+        assert!(matches!(
+            last(&app),
+            Some(CodeResult::SyntaxError | CodeResult::Unsupported)
+        ));
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
     }
 
     #[test]
     fn ctrl_enter_does_nothing_while_closed() {
         let mut app = app();
-        // Con el modo cerrado, `capture_input` vacía la línea en `PreUpdate`. Se la vuelve a
-        // escribir justo antes de `apply_code`, así lo único que lo frena es que el modo esté cerrado.
+        // Se escribe la línea justo antes de `apply_code`, así lo único que lo frena es que el modo
+        // esté cerrado.
         app.add_systems(
             Update,
             (|mut line: ResMut<InputLine>| line.0 = SPEC_EXAMPLE.to_string()).before(apply_code),

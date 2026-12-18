@@ -168,6 +168,17 @@ mod tests {
         /// Devuelve el texto de la interfaz con el panel todavía abierto.
         fn write_and_apply(app: &mut App, line: &str) -> String {
             press_tab(app);
+            // La línea anterior se conserva al reabrir: se borra para escribir la nueva.
+            for _ in 0..80 {
+                app.world_mut().write_message(KeyboardInput {
+                    key_code: KeyCode::Backspace,
+                    logical_key: Key::Backspace,
+                    state: ButtonState::Pressed,
+                    text: None,
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            }
             type_text(app, line);
             chord(app, &[KeyCode::ControlLeft, KeyCode::Enter]);
             app.update();
