@@ -1,5 +1,6 @@
 use bevy::{input::InputSystems, prelude::*};
 mod panel;
+mod scanner;
 
 use codex_core::Simulation;
 
@@ -8,7 +9,7 @@ pub struct HackPlugin;
 impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HackMode>()
-            .add_plugins(panel::PanelPlugin)
+            .add_plugins((panel::PanelPlugin, scanner::ScannerPlugin))
             .add_systems(
                 PreUpdate,
                 (
