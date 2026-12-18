@@ -82,9 +82,9 @@ Las celdas ocupadas incluyen las del piso sólido. La escena "lluvia" tiene un d
 
 **Límites de esta medición:** un solo equipo (el de Arturo); escenas sintéticas, no una sala jugada; todavía sin otros enemigos ni sistemas del juego; y la PC objetivo sigue sin definirse en los docs. Conviene repetirla en el equipo de Horacio y en uno más modesto.
 
-**Propuesta para la Q-16** (sin decidir; la decisión es de Arturo y Horacio): quedarse con **320×180** (una celda por píxel de arte, el mismo que usa el escenario): rinde de sobra, divide exacto las pantallas 16:9 comunes y simplifica la escala de ventana con factor entero. 512×288 también rinde, pero no divide 1920 y las celdas no coinciden con los píxeles del arte. Si se confirma, se registra como `D-xxx` y se marca la Q-16 como resuelta.
+**Decisión para la Q-16** ([D-136](../07-audit/decision-log.md), provisoria hasta repetir la medición en el equipo de Horacio): quedarse con **320×180** (una celda por píxel de arte, el mismo que usa el escenario): rinde de sobra, divide exacto las pantallas 16:9 comunes y simplifica la escala de ventana con factor entero. 512×288 también rinde, pero no divide 1920 y las celdas no coinciden con los píxeles del arte. Si se confirma, se registra como `D-xxx` y se marca la Q-16 como resuelta.
 
-Cuando termine el paso 6, se arregla la **escala de la ventana** ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
+La **escala de la ventana** ya está arreglada: la escena se dibuja con el mayor factor entero del lienzo 320×180 que entre en la ventana, centrada y con barras negras, y `F11` alterna pantalla completa (antes: se arreglaba tras el paso 6) ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
 
 ## Pendiente: el jugador y el material
 

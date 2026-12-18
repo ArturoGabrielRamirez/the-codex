@@ -7,6 +7,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- D-136: la grilla de simulación queda en 320×180 (Q-16, resolución; provisoria hasta medir en el equipo de Horacio).
+- Escala de ventana: la ventana se puede redimensionar; la escena se dibuja con el mayor factor entero del lienzo 320×180 (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras, y la interfaz escala con ella. `F11` alterna pantalla completa sin bordes.
 - S1, paso 6: medición de rendimiento con las reglas completas. `cargo run --release -p codex_sim --example bench` mide el costo de cada paso de la simulación sin Bevy; `CODEX_STRESS=1` (junto con `CODEX_BENCH`) mide el juego con lluvia continua de agua y arena. Resultados y propuesta para la Q-16 en `docs/06-production/s1-simulation-plan.md`: a 512×288 la simulación usa menos del 9 % del presupuesto de un paso.
 
 ## [0.10.0] - 2026-12-18
