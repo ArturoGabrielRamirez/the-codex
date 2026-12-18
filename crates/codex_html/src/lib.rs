@@ -10,7 +10,7 @@
 use std::cell::Cell;
 
 use html5ever::tendril::{StrTendril, TendrilSink};
-use html5ever::tokenizer::{BufferQueue, Token, TokenSink, TokenSinkResult, Tokenizer};
+use html5ever::tokenizer::{BufferQueue, TagKind, Token, TokenSink, TokenSinkResult, Tokenizer};
 use html5ever::tree_builder::TreeBuilderOpts;
 use html5ever::{ParseOpts, QualName, local_name, ns, parse_fragment};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
@@ -20,6 +20,14 @@ const ALLOWED_TAGS: &[&str] = &["button"];
 
 /// Atributos habilitados, además de los `data-*`.
 const ALLOWED_ATTRS: &[&str] = &["id", "class", "type"];
+
+/// Mensaje de `SyntaxError` para cualquier error de análisis. No se muestra el
+/// detalle de html5ever: está en inglés y con jerga interna del parser.
+const SYNTAX_ERROR_MESSAGE: &str =
+    "el HTML está mal formado: revisá que cada etiqueta y cada comilla se cierren";
+
+/// Pista para el error más probable: cerrar un botón con `/>`.
+const SELF_CLOSING_HINT: &str = "los botones se cierran con </button>, no con />";
 
 /// Un elemento de primer nivel ya validado.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -64,7 +72,9 @@ pub enum CodeError {
 /// `<p>x` sin cierre no da error (el cierre de `p` es opcional) y queda como
 /// `Unsupported`; `<button>x` sin cierre, una comilla sin cerrar, una etiqueta
 /// cortada al final, un atributo repetido, `<button/>` o botones anidados sí dan
-/// error y son `SyntaxError`.
+/// error y son `SyntaxError`. El mensaje es siempre en español y genérico
+/// ([`SYNTAX_ERROR_MESSAGE`]), salvo `<button/>`, que trae su propia pista
+/// ([`SELF_CLOSING_HINT`]).
 ///
 /// La excepción: un documento completo (`<!DOCTYPE>`, `<html>`, `<head>`,
 /// `<body>`) es HTML válido, pero dentro de un fragmento de `<body>` el parser
@@ -87,14 +97,19 @@ pub fn parse(source: &str) -> Result<Vec<Element>, CodeError> {
     )
     .one(source);
 
-    if let Some(first) = dom.errors.borrow().first() {
+    if !dom.errors.borrow().is_empty() {
         let scan = scan_tokens(source);
         if !scan.lexical_error && scan.document_tag {
             return Err(CodeError::Unsupported(
                 "un documento completo no está habilitado: escribí solo el elemento".into(),
             ));
         }
-        return Err(CodeError::SyntaxError(format!("HTML mal formado: {first}")));
+        let message = if scan.self_closing_button {
+            SELF_CLOSING_HINT
+        } else {
+            SYNTAX_ERROR_MESSAGE
+        };
+        return Err(CodeError::SyntaxError(message.into()));
     }
 
     // El fragmento queda dentro de un `<html>` raíz que crea el parser.
@@ -176,11 +191,14 @@ struct TokenScan {
     lexical_error: Cell<bool>,
     /// Alguna marca de documento completo: DOCTYPE, `html`, `head` o `body`.
     document_tag: Cell<bool>,
+    /// Un `<button ... />`: el navegador lo deja abierto, así que es error.
+    self_closing_button: Cell<bool>,
 }
 
 struct ScanResult {
     lexical_error: bool,
     document_tag: bool,
+    self_closing_button: bool,
 }
 
 impl TokenSink for TokenScan {
@@ -190,6 +208,13 @@ impl TokenSink for TokenScan {
         match token {
             Token::ParseError(_) => self.lexical_error.set(true),
             Token::DoctypeToken(_) => self.document_tag.set(true),
+            Token::TagToken(tag)
+                if tag.kind == TagKind::StartTag
+                    && tag.self_closing
+                    && tag.name == local_name!("button") =>
+            {
+                self.self_closing_button.set(true);
+            }
             Token::TagToken(tag)
                 if matches!(
                     tag.name,
@@ -215,6 +240,7 @@ fn scan_tokens(source: &str) -> ScanResult {
     ScanResult {
         lexical_error: tokenizer.sink.lexical_error.get(),
         document_tag: tokenizer.sink.document_tag.get(),
+        self_closing_button: tokenizer.sink.self_closing_button.get(),
     }
 }
 
@@ -329,5 +355,31 @@ mod tests {
     fn comments_are_ignored_and_text_is_trimmed() {
         let element = one("<!-- luz --><button id=\"a\">\n  Luz <!-- x --> \n</button>");
         assert_eq!(element.text, "Luz");
+    }
+
+    // Variantes correctas que un jugador escribe de verdad: no deben dar error.
+
+    #[test]
+    fn benign_variants_are_not_errors() {
+        assert_eq!(one("<button  id=a  >x</button>").attr("id"), Some("a"));
+        assert_eq!(one("<button id=\"a\">x</BUTTON>").text, "x");
+        assert_eq!(one("<button id=\"a\">Luz\n</button>").text, "Luz");
+        assert_eq!(
+            one("<button DATA-X=\"1\">x</button>").attr("data-x"),
+            Some("1")
+        );
+        assert!(is_unsupported("<button disabled>x</button>"));
+    }
+
+    #[test]
+    fn syntax_errors_are_explained_in_spanish() {
+        assert_eq!(
+            parse(r#"<button id="light-btn"/>"#),
+            Err(CodeError::SyntaxError(SELF_CLOSING_HINT.into()))
+        );
+        assert_eq!(
+            parse(r#"<button id="a""#),
+            Err(CodeError::SyntaxError(SYNTAX_ERROR_MESSAGE.into()))
+        );
     }
 }
