@@ -10,6 +10,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Contrato del panel de luz en `codex_core`: `LIGHT_BUTTON_ID` (`"light-btn"`), el mensaje `ControlPressed { id }` que emite el frente de código (S3), el componente `LightPanelState` (`Off`/`On`) y el marcador `Inspected`, que indica qué objeto muestra el panel del Hacker Mode. Todavía nada los usa: el panel llega en el PR siguiente.
 - I-06 (apps del Hacker Mode como poderes, con las mejoras como actualizaciones), I-07 (elegir personaje jugable) e I-08 (hackear el juego para cambiar de personaje) en ideas, y la regla en `CLAUDE.md` de anotar ahí las ideas de mecánica que surjan.
 - Pendientes del panel de luz en el roadmap de prototipado.
+- Panel de luz en el mundo (`codex_world`): entidad `light-panel` en la zona segura, con arte provisional y estado inicial `Off`. La sala empieza oscura; `ControlPressed` con el id `light-btn` enciende el panel, quita el velo oscuro y se queda `On`. Cualquier otro id no hace nada.
 - Guía de estilo de arte (`docs/00-overview/art-style-guide.md`) y D-135: estilo, paleta, escala de personajes (~24–32 px sobre un canvas de 320×180) y proceso para los casos sin assets. Resuelve Q-87.
 - I-05 en ideas: Hacker Mode como libro de magia, tableta o dispositivo digital.
 

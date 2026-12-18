@@ -63,7 +63,7 @@ fn sync_simulation(mode: Res<HackMode>, mut simulation: ResMut<Simulation>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codex_core::Inspectable;
+    use codex_core::{Inspectable, Inspected};
 
     #[test]
     fn closed_opens_with_tab() {
@@ -108,11 +108,14 @@ mod tests {
             .init_resource::<ButtonInput<KeyCode>>()
             .init_resource::<Simulation>()
             .add_plugins(HackPlugin);
-        app.world_mut().spawn(Inspectable {
-            id: "TEST_001",
-            material: "Madera",
-            hardness: 25,
-        });
+        app.world_mut().spawn((
+            Inspectable {
+                id: "TEST_001",
+                material: "Madera",
+                hardness: 25,
+            },
+            Inspected,
+        ));
         app.update();
         app
     }
