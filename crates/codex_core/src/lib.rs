@@ -16,6 +16,11 @@ pub struct Inspectable {
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub struct HtmlSource(pub Cow<'static, str>);
 
+/// El `id` del botón que el objeto espera que el jugador cree (su listener, D-008). El panel del
+/// Hacker Mode lo muestra en la fila `escucha:`. Es opcional: sin él la fila no aparece.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct Listens(pub Cow<'static, str>);
+
 /// El `HtmlSource` de un objeto se completa cuando el jugador crea un botón con ese `id`: hasta
 /// entonces muestra lo que tenga (por ejemplo `???`). Al cumplirse, el texto pasa a `then` y este
 /// componente se quita: lo descubierto queda descubierto.

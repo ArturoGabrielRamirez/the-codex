@@ -92,7 +92,13 @@ mod tests {
             html_of(world, "WOOD_BOX_001"),
             r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#
         );
-        // El panel esconde su estructura hasta que se crea el botón que escucha (D-139).
+        // El panel dice qué `id` espera, pero esconde su estructura hasta que se crea (D-139).
+        let listens = world
+            .query::<(&Inspectable, &codex_core::Listens)>()
+            .iter(world)
+            .find(|(inspectable, _)| inspectable.id == "light-panel")
+            .map(|(_, listens)| listens.0.to_string());
+        assert_eq!(listens.as_deref(), Some(codex_core::LIGHT_BUTTON_ID));
         assert_eq!(
             html_of(world, "light-panel"),
             r#"<div id="light-panel">???</div>"#

@@ -28,6 +28,6 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 | Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md)) | Parser y Scanner |
 | Zona segura definida, posición final del panel y arte definitivo | Mapa de las dos pantallas; [guía de estilo](../00-overview/art-style-guide.md) |
 | Luz real en vez del velo plano, si se quiere | Simulación (S1) |
-| Pista para descubrir el `id` `light-btn`: la fila `html:` del panel muestra `???` hasta crear el botón ([D-139](../07-audit/decision-log.md#d-139)), así que hoy el jugador no tiene cómo saberlo | Diálogos de NAVI o inscripciones |
+| Pistas del mundo para el `id` `light-btn`: hoy lo da la fila `escucha:` del panel ([D-139](../07-audit/decision-log.md#d-139)); más adelante pueden venir de NAVI o de inscripciones | Diálogos de NAVI o inscripciones |
 | Decidir si `ControlPressed` se procesa con la simulación en pausa: hoy sí | — |
 

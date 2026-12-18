@@ -7,7 +7,7 @@ use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::{HtmlSource, Inspectable, Inspected};
+use codex_core::{HtmlSource, Inspectable, Inspected, Listens};
 
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 80;
@@ -68,6 +68,14 @@ pub(crate) struct ResultText;
 #[derive(Component)]
 pub(crate) struct ErrorText;
 
+/// La fila `escucha:` completa; se oculta si el objeto no tiene `Listens`.
+#[derive(Component)]
+pub(crate) struct ListensRow;
+
+/// El valor de la fila `escucha:`: `id "light-btn"`.
+#[derive(Component)]
+pub(crate) struct ListensText;
+
 /// La fila `html:` completa (etiqueta y valor); se oculta si el objeto no tiene `HtmlSource`.
 #[derive(Component)]
 pub(crate) struct HtmlRow;
@@ -98,6 +106,7 @@ impl Plugin for PanelPlugin {
                     show_result.run_if(
                         resource_changed::<LastResult>.or(resource_changed::<LastCost>),
                     ),
+                    show_listens,
                     show_html,
                     show_error.run_if(resource_changed::<LastMessage>),
                     show_energy.run_if(resource_changed::<Energy>),
@@ -202,6 +211,19 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                             });
                         }
                         body.spawn((
+                            ListensRow,
+                            Node {
+                                justify_content: JustifyContent::SpaceBetween,
+                                column_gap: Val::Px(12.),
+                                display: Display::None,
+                                ..default()
+                            },
+                        ))
+                        .with_children(|row| {
+                            row.spawn((RowLabel, label("escucha:", 18., LABEL, font)));
+                            row.spawn((ListensText, label("", 18., VALUE, font)));
+                        });
+                        body.spawn((
                             HtmlRow,
                             Node {
                                 flex_direction: FlexDirection::Column,
@@ -303,6 +325,27 @@ fn show_result(
         Some(CodeResult::Applied) => format!("resultado: {label} (sin costo)"),
         _ => format!("resultado: {label}"),
     };
+}
+
+/// Muestra qué `id` espera el objeto marcado, o esconde la fila si no espera ninguno.
+fn show_listens(
+    selected: Query<&Listens, With<Inspected>>,
+    mut row: Single<&mut Node, With<ListensRow>>,
+    mut text: Single<&mut Text, With<ListensText>>,
+) {
+    let listens = selected.single().ok();
+    let display = if listens.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if row.display != display {
+        row.display = display;
+    }
+    let content = listens.map_or(String::new(), |listens| format!("id \"{}\"", listens.0));
+    if text.0 != content {
+        text.0 = content;
+    }
 }
 
 /// Muestra el elemento HTML del objeto marcado, o esconde la fila si no tiene.
@@ -616,7 +659,7 @@ mod tests {
             .map(|t| t.0.clone())
             .collect();
         labels.sort();
-        assert_eq!(labels, ["dureza:", "html:", "id:", "material:"]);
+        assert_eq!(labels, ["dureza:", "escucha:", "html:", "id:", "material:"]);
     }
 
     #[test]
@@ -863,6 +906,28 @@ mod tests {
         app.update();
         assert_eq!(display_of::<HtmlRow>(&mut app), Display::None);
         assert_eq!(text::<HtmlText>(&mut app), "");
+    }
+
+    #[test]
+    fn listens_row_shows_the_expected_id_and_hides_without_it() {
+        let mut app = app();
+        app.update();
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
+        let world = app.world_mut();
+        let marked = world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap();
+        app.world_mut()
+            .entity_mut(marked)
+            .insert(Listens("light-btn".into()));
+        app.update();
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::Flex);
+        assert_eq!(text::<ListensText>(&mut app), "id \"light-btn\"");
+        app.world_mut().entity_mut(marked).remove::<Listens>();
+        app.update();
+        assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
+        assert_eq!(text::<ListensText>(&mut app), "");
     }
 
     #[test]

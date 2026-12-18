@@ -5,7 +5,7 @@ use bevy::{
 };
 use codex_core::{
     ControlHandled, ControlPressed, HtmlReveal, HtmlSource, Inspectable, Inspected,
-    LIGHT_BUTTON_ID, LightPanelState, Simulation,
+    LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation,
 };
 
 mod movement;
@@ -129,6 +129,8 @@ fn spawn_light_panel(mut commands: Commands) {
             material: "Circuito",
             hardness: 10,
         },
+        // El panel dice qué `id` espera; el `html:` esconde cómo se arma hasta que el jugador lo crea.
+        Listens(LIGHT_BUTTON_ID.into()),
         // Muestra `???` hasta que el jugador crea el botón que el panel escucha; entonces se
         // completa y queda así, con la estructura entera de un panel de luz (D-139).
         HtmlSource(r#"<div id="light-panel">???</div>"#.into()),
