@@ -31,7 +31,7 @@ Cada paso es una rama corta desde `dev` con su PR, como en S0. Primero el paso 1
 | **2 · Caer y fluir** (hecho; el agua se nivela en superficies parejas y el montículo de arena tiene ~34°) | Reglas de arena y agua: caer, apilar y desparramarse; el paso se detiene con `Simulation::Paused` | Tests de las reglas, resultado repetible con la misma semilla y el agua llena un hueco |
 | **3 · Sólidos y jugador** (hecho; el jugador empuja el material, no lo frena ni flota: eso queda para después) | Las celdas respetan el piso, el pedestal, la caja y las paredes; el jugador y la caja no atraviesan el agua sin más | El agua se acumula contra la caja y el piso, y no los traspasa |
 | **4 · Fuego, madera y humo** (hecho; la madera es un objeto rígido que arde, no celdas de madera) | Fuego que se propaga, calienta y consume lo combustible; la caja de madera arde a 300°; el agua apaga y moja; el fuego produce humo que sube | Criterio 1 de S1: con agua alrededor la caja no arde; seca, sí |
-| **5 · Humo y visibilidad** | El humo oscurece la zona según su densidad, de forma parecida al velo del panel de luz | Criterio 2 de S1 |
+| **5 · Humo y visibilidad** (hecho; las constantes de opacidad se ajustan a ojo) | El humo oscurece la zona según su densidad, de forma parecida al velo del panel de luz | Criterio 2 de S1 |
 | **6 · Medir** | Tabla de FPS por resolución y por cantidad de celdas activas, en `release`. Si no alcanza: regiones activas ([D-089](../07-audit/decision-log.md)), bloques que se saltan si están quietos, o varios hilos | Criterio 3 de S1 y una decisión sobre [Q-16](../07-audit/open-questions.md) |
 
 ## Mediciones

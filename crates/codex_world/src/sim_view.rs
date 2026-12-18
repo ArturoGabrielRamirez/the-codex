@@ -34,6 +34,16 @@ pub struct RedrawEveryFrame(pub bool);
 #[derive(Resource)]
 struct SimTexture(Handle<Image>);
 
+/// La neblina del humo: una textura chica, un píxel por bloque de celdas, que se estira sobre la
+/// escena con filtro suave para que el humo tape la vista sin mostrar los bloques.
+#[derive(Resource)]
+struct HazeTexture(Handle<Image>);
+
+/// Lado del bloque de celdas que resume un píxel de la neblina.
+const HAZE_BLOCK: usize = 6;
+/// Profundidad de la neblina: delante del jugador y la caja, detrás del velo del panel de luz.
+const HAZE_Z: f32 = 1.5;
+
 /// Plugin de la vista. `width` y `height` son la resolución de la grilla en celdas.
 pub struct SimViewPlugin {
     pub width: usize,
@@ -111,6 +121,33 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
             ..default()
         },
         Transform::from_xyz(0., 0., VIEW_Z),
+    ));
+
+    let (bw, bh) = grid.0.haze_size(HAZE_BLOCK);
+    let mut haze = vec![0; bw * bh * 4];
+    grid.0.write_haze(HAZE_BLOCK, &mut haze);
+    let mut haze_image = Image::new(
+        Extent3d {
+            width: bw as u32,
+            height: bh as u32,
+            depth_or_array_layers: 1,
+        },
+        TextureDimension::D2,
+        haze,
+        TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::default(),
+    );
+    // Suave a propósito: es una sombra, no un píxel de arte.
+    haze_image.sampler = ImageSampler::linear();
+    let haze_handle = images.add(haze_image);
+    commands.insert_resource(HazeTexture(haze_handle.clone()));
+    commands.spawn((
+        Sprite {
+            image: haze_handle,
+            custom_size: Some(SCENE),
+            ..default()
+        },
+        Transform::from_xyz(0., 0., HAZE_Z),
     ));
 }
 
@@ -208,9 +245,12 @@ fn upload_grid(
     grid: Res<SimGrid>,
     redraw: Res<RedrawEveryFrame>,
     texture: Option<Res<SimTexture>>,
+    haze: Option<Res<HazeTexture>>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    let Some(texture) = texture else { return };
+    let (Some(texture), Some(haze)) = (texture, haze) else {
+        return;
+    };
     if !(grid.is_changed() || redraw.0) {
         return;
     }
@@ -219,6 +259,12 @@ fn upload_grid(
         .and_then(|image| image.data.as_mut())
     {
         grid.0.write_rgba(data);
+    }
+    if let Some(data) = images
+        .get_mut(&haze.0)
+        .and_then(|image| image.data.as_mut())
+    {
+        grid.0.write_haze(HAZE_BLOCK, data);
     }
 }
 
@@ -263,13 +309,20 @@ mod tests {
     }
 
     #[test]
-    fn the_view_is_one_sprite_with_one_texture_of_the_grid_size() {
+    fn the_view_is_the_grid_texture_plus_the_haze() {
         let mut app = app(64, 36);
         let sprites = app.world_mut().query::<&Sprite>().iter(app.world()).count();
-        assert_eq!(sprites, 1);
+        assert_eq!(sprites, 2, "la grilla y la neblina");
         let images = app.world().resource::<Assets<Image>>();
-        let (_, image) = images.iter().next().expect("falta la textura");
-        assert_eq!((image.width(), image.height()), (64, 36));
+        let sizes: Vec<_> = images
+            .iter()
+            .map(|(_, i)| (i.width(), i.height()))
+            .collect();
+        assert!(sizes.contains(&(64, 36)), "textura de la grilla: {sizes:?}");
+        assert!(
+            sizes.contains(&(11, 6)),
+            "neblina de bloques de 6 celdas: {sizes:?}"
+        );
     }
 
     #[test]
@@ -385,5 +438,21 @@ mod tests {
             app.update();
         }
         assert_eq!(app.world().resource::<SimGrid>().0.get(3, 7), Cell::Sand);
+    }
+
+    #[test]
+    fn smoke_in_the_grid_darkens_the_haze_texture() {
+        let mut app = app(64, 36);
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        {
+            let mut sim = app.world_mut().resource_mut::<SimGrid>();
+            sim.0.fill_rect(0, 0, 6, 6, Cell::Smoke);
+        }
+        app.update();
+        let handle = app.world().resource::<HazeTexture>().0.clone();
+        let images = app.world().resource::<Assets<Image>>();
+        let data = images.get(&handle).unwrap().data.as_ref().unwrap();
+        assert!(data[3] > 100, "el bloque con humo se oscurece: {}", data[3]);
+        assert_eq!(data[7], 0, "el vecino sin humo sigue claro");
     }
 }
