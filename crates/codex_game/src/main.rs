@@ -56,8 +56,14 @@ mod tests {
             .reset(KeyCode::Tab);
     }
 
-    fn readout(world: &mut World) -> &str {
-        &world.query::<&Text2d>().single(world).unwrap().0
+    /// Todo el texto de la interfaz, junto.
+    fn readout(world: &mut World) -> String {
+        world
+            .query::<&Text>()
+            .iter(world)
+            .map(|t| t.0.as_str())
+            .collect::<Vec<_>>()
+            .join("\n")
     }
 
     #[test]
