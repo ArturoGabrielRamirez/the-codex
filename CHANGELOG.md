@@ -7,14 +7,21 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
-- Scanner de S3, primera pieza ([D-136](docs/07-audit/decision-log.md#d-136)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `←`/`→`. Vive en `codex_hack` (`scanner.rs`); `codex_hack` ahora depende de `codex_world` para leer `Player`.
+- Scanner de S3, primera pieza ([D-136](docs/07-audit/decision-log.md#d-136)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `←`/`→`. Vive en `codex_hack` (`scanner.rs`). Para leer `Player` usa `codex_core`, no `codex_world`.
 - I-09 en ideas: el mundo entero cambia de estilo al abrir el Hacker Mode.
 - Crate `codex_html` (sin Bevy, sobre `html5ever`): parsea una línea de HTML real y valida el subconjunto de esta pieza, la etiqueta `button` con `id`, `class`, `type` y `data-*`. Lo válido pero no habilitado da `Unsupported`; el HTML roto, `SyntaxError` con mensaje en español ([D-137](docs/07-audit/decision-log.md#d-137)).
 - Editor de HTML en el Hacker Mode (`codex_hack`, `editor.rs`), segunda pieza de S3 ([D-137](docs/07-audit/decision-log.md#d-137)): `Ctrl+Enter` aplica la línea a la sala en el orden validar, cobrar, crear. Crea un único botón del jugador delante de él o lo reemplaza gratis; los errores no cobran. Energy provisional: base 10, crear cuesta 1, sin recarga. El panel suma las filas `resultado:` y `energy:`.
 - Botón del mundo (`codex_hack`, `button.rs`): con el modo cerrado, `E` a 80 px o menos lo pulsa y emite `ControlPressed`. Si el mundo responde con `ControlHandled` parpadea en menta; si no, el resultado es `NoEffect`, parpadea en el color de fallo y la pista muestra `<id>: NoEffect` dos segundos. Con `light-btn` enciende el panel de luz y revela la sala; con un `id` equivocado no pasa nada más.
 - Pruebas de integración en `codex_game` con los plugins reales: `id` equivocado da `NoEffect`, corregirlo reemplaza el botón sin cobrar y enciende la luz, y el camino directo.
+- El botón del jugador se apoya en lo primero sólido que hay debajo, delante del jugador, al crearlo y al reemplazarlo: ya no queda flotando si se aplica en pleno salto o sobre la caja y siempre queda al alcance de `E`.
+- El panel muestra bajo `resultado:` el motivo del último error, en español, con el mensaje del parser; se borra al aplicar con éxito.
+- El Hacker Mode conserva la línea de código al cerrarse con `Esc` y la restaura al reabrir, así corregir un `id` no obliga a reescribir todo.
+- Un botón sin `id` se ve como `(sin id)` en el panel, en la pista y en el aviso `NoEffect`.
+- `Ctrl+NumpadEnter` también aplica el código.
 
 ### Cambiado
+- La línea de entrada admite hasta 80 caracteres (antes 40) y el panel del Hacker Mode se ensancha a 440 px; la ayuda suma `[CTRL+ENTER] Aplicar`.
+- `Collider` y `Solid` pasan de `codex_world` a `codex_core` (`codex_world` los re-exporta) para que `codex_hack` pueda apoyar el botón sin depender de `codex_world`.
 - `Tab` ya no abre el Hacker Mode si no hay un objeto al alcance; la pista dice "nada que inspeccionar aquí".
 - La pista y el panel siguen al objeto marcado aunque su `Inspectable` no cambie.
 - Contrato de `codex_core` ampliado para el editor de HTML de S3: `Player` se mueve ahí desde `codex_world` (que lo re-exporta), se suma el mensaje `ControlHandled` (el panel de luz lo emite al recibir su id) e `Inspectable.id` pasa a `Cow<'static, str>` para admitir ids creados en tiempo de ejecución. `codex_hack` deja de depender de `codex_world`. `codex_hack` lo usa para el editor y el botón ([D-137](docs/07-audit/decision-log.md#d-137)).
