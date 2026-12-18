@@ -7,7 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
-- Plan de vida, daño y muerte del jugador (`docs/06-production/health-plan.md`, `PROPUESTA`): tres pasos (corazones, muerte y reaparición, daño del entorno) y cinco preguntas abiertas (Q-127 a Q-131, más Q-132). D-148 (período sin daño ~1 s) y D-149 (fundido al morir). Ideas I-24 a I-27 (empuje según el ataque, Naranjoso que rueda y muerde, curación escasa, vida en cuartos) y ampliadas I-18 e I-19.
+- Plan de vida, daño y muerte del jugador (`docs/06-production/health-plan.md`, `PROPUESTA`): tres pasos (corazones, muerte y reaparición, daño del entorno) y cinco preguntas abiertas (Q-127 a Q-131, más Q-132). D-148 (período sin daño ~1 s) y D-149 (fundido al morir). Ideas I-24 a I-28 (empuje según el ataque, Naranjoso que rueda y muerde, curación escasa, vida en cuartos, Mímico que imita a otros) y ampliadas I-18 e I-19.
 
 ## [0.13.0] - 2026-12-18
 
