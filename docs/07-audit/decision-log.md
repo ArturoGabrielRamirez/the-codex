@@ -1026,3 +1026,10 @@
 - Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
 
+## D-148 — El Scanner revela el panel de luz
+- Fecha: 2026-12-18
+- Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125).
+- Decisión: el panel de luz **nace oculto** y se revela cuando el jugador abre el Hacker Mode (`Tab`) con el panel como objeto marcado, o llega a él con `↓`/`↑` con el modo ya abierto. Una vez revelado **queda revelado**: alejarse, cerrar el modo o morir no lo vuelven a ocultar. Acercarse con el modo cerrado marca el objeto, pero no lo revela. Crear `light-btn` sin haber escaneado el panel enciende la luz igual: la visibilidad es una pista, no una puerta. Volver a ocultarlo al reiniciar la práctica o descansar en el santuario queda para la Integración.
+- Alternativas descartadas: revelar al acercarse (se revela sin acción del jugador, el Scanner seguiría sin ser un paso); una tecla de escaneo aparte (suma una mecánica cuando `Tab` ya cumple el papel).
+- Motivo: es la acción más parecida a «escanear» y hace que V-8 (cuándo ocurre el primer Scanner) mida algo real. El contrato es un componente marcador `Unscanned` en `codex_core`, reutilizable para la inscripción `SIGN_01`. Decisión de Horacio.
+- Documentos: [diseño](../superpowers/specs/2026-12-18-scanner-reveals-panel-design.md), [plan](../superpowers/plans/2026-12-18-scanner-reveals-panel.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [CHANGELOG](../../CHANGELOG.md).

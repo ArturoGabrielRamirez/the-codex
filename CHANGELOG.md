@@ -6,6 +6,12 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- El Scanner revela el panel de luz ([D-148](docs/07-audit/decision-log.md#d-148)): el panel nace oculto y aparece al abrir el Hacker Mode (`Tab`) con el panel marcado; queda revelado aunque el jugador se aleje o cierre el modo. Componente marcador `Unscanned` en `codex_core` (contrato nuevo, no modifica nada existente), reutilizable para otros objetos ocultos. Crear `light-btn` sin haberlo escaneado enciende la luz igual.
+
+### Cambiado
+- El panel de luz ya no se ve desde el inicio de la sala.
+
 ## [0.13.0] - 2026-12-18
 
 S3: el Scanner y el editor de HTML del Hacker Mode, con botones, `div` y `div` de agua o arena que se derraman en la simulación.

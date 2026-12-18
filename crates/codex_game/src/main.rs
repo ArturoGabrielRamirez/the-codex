@@ -249,11 +249,19 @@ mod tests {
     #[test]
     fn tab_stops_motion_immediately_then_resumes() {
         fn positions(world: &mut World) -> Vec<Vec3> {
-            world
+            // Ordenadas: el orden de la consulta cambia si una entidad cambia de arquetipo
+            // (el panel de luz al revelarse), y eso no es movimiento.
+            let mut found: Vec<Vec3> = world
                 .query_filtered::<&Transform, With<Sprite>>()
                 .iter(world)
                 .map(|t| t.translation)
-                .collect()
+                .collect();
+            found.sort_by(|a, b| {
+                a.x.total_cmp(&b.x)
+                    .then(a.y.total_cmp(&b.y))
+                    .then(a.z.total_cmp(&b.z))
+            });
+            found
         }
         let mut app = scene();
         let before = positions(app.world_mut());
@@ -530,6 +538,73 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
             assert!(readout(app.world_mut()).contains("energy: 9"));
+        }
+
+        fn panel_visibility(app: &mut App) -> Visibility {
+            let world = app.world_mut();
+            *world
+                .query_filtered::<&Visibility, With<LightPanelState>>()
+                .single(world)
+                .unwrap()
+        }
+
+        /// Pone al jugador lejos del panel, fuera del radio del Scanner.
+        fn walk_far_from_the_panel(app: &mut App) {
+            let world = app.world_mut();
+            let mut player = world
+                .query_filtered::<&mut Transform, With<codex_core::Player>>()
+                .single_mut(world)
+                .unwrap();
+            player.translation.x = 400.;
+            app.update();
+        }
+
+        #[test]
+        fn the_light_panel_is_hidden_until_the_scanner_marks_it_with_the_mode_open() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            // Cerca del panel con el modo cerrado: el Scanner lo marca, pero sigue oculto.
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+            press_tab(&mut app);
+            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
+            let world = app.world_mut();
+            assert_eq!(world.query::<&codex_core::Unscanned>().iter(world).count(), 0);
+        }
+
+        #[test]
+        fn pressing_e_before_scanning_does_nothing_and_leaves_the_panel_hidden() {
+            let mut app = scene();
+            app.update();
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+        }
+
+        #[test]
+        fn the_whole_route_works_scan_create_press() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            press_tab(&mut app);
+            press_esc(&mut app);
+            write_and_apply(&mut app, RIGHT_ID);
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
+        }
+
+        #[test]
+        fn creating_the_right_button_without_scanning_still_lights_the_room() {
+            let mut app = scene();
+            app.update();
+            walk_far_from_the_panel(&mut app);
+            write_and_apply(&mut app, RIGHT_ID);
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
         }
     }
 
