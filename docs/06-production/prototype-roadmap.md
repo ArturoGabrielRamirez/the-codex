@@ -13,3 +13,18 @@ Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificació
 | Playtest | Observar al menos cinco partidas sin guiar la ruta. | Revisar [V-1 a V-10](validation-metrics.md) y decidir qué ajustar. |
 
 Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación completa, hub ni MVP. Registrar cambios de alcance en el [decision log](../07-audit/decision-log.md).
+
+## Pendientes del panel de luz
+
+`PROPUESTA`. El panel de luz de S0 cubre solo lo que pidió el frente de código (contrato, entidad, `On`/`Off` y velo oscuro). Estas piezas de la [primera creación](vertical-slice-spec.md#la-primera-creación-d-114-d-125) y de la [pista para volver](vertical-slice-spec.md#una-pista-para-volver-d-126) quedan para cuando el plan llegue a la **Integración**:
+
+| Pendiente | Depende de |
+|---|---|
+| Revelar el panel con el Scanner: hoy se ve desde el inicio | Scanner (S3) |
+| Reiniciar la práctica o descansar en el santuario: hoy el estado no vuelve a `Off` | Santuario, muerte y reaparición (S0) |
+| Registrar la primera creación en el Codex al encenderse y señalar el regreso al riesgo normal | Codex mínimo |
+| Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md)) | Parser y Scanner |
+| Zona segura definida, posición final del panel y arte definitivo | Mapa de las dos pantallas; [guía de estilo](../00-overview/art-style-guide.md) |
+| Luz real en vez del velo plano, si se quiere | Simulación (S1) |
+| Decidir si `ControlPressed` se procesa con la simulación en pausa: hoy sí | — |
+
