@@ -26,6 +26,8 @@ pub struct Contact {
     pub snap_down: f32,
     /// Fracción del cuerpo cubierta por agua, de 0 a 1.
     pub water: f32,
+    /// Hay agua justo bajo los pies: el jugador está sobre la superficie y puede dar una brazada.
+    pub water_below: bool,
 }
 
 /// Las columnas `[x0, x1)` y las filas `[top, feet)` que cubre un cuerpo, más el alto de una celda.
@@ -70,6 +72,9 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
             0.
         },
         water,
+        water_below: grid
+            .first_row_with(x0, x1, feet, feet + 1, Cell::Water)
+            .is_some(),
     }
 }
 
@@ -141,6 +146,17 @@ mod tests {
             contact.water
         );
         assert!(!contact.sand_below);
+    }
+
+    #[test]
+    fn water_right_under_the_feet_is_detected_even_with_the_body_dry() {
+        let mut grid = grid();
+        // Agua profunda, desde la altura de los pies hacia abajo (sobre el piso).
+        grid.fill_rect(100, 120, 220, 122, Cell::Water);
+        let center = Vec2::new(0., -90. + HALF.y);
+        let contact = sample(&grid, center, HALF);
+        assert_eq!(contact.water, 0.);
+        assert!(contact.water_below);
     }
 
     #[test]

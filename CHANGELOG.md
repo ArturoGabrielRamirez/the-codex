@@ -8,6 +8,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Corregido
 - En el agua poco profunda (el charco de la demo) el jugador no podía salir: la brazada era proporcional a cuánto cuerpo estaba sumergido y con medio cuerpo no vencía a la gravedad. Ahora saltar desde el fondo funciona y la brazada es la misma con poca o mucha agua; así se sale por la orilla.
+- Tampoco se podía saltar desde la superficie del agua cuando no hay piso bajo los pies (cuerpo casi seco, agua debajo): ahora hay un salto también ahí. Saltar repetido dentro del agua sirve de brazada.
 
 ## [0.12.0] - 2026-12-18
 

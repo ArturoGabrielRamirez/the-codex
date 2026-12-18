@@ -57,6 +57,8 @@ pub struct Footing {
     pub on_sand: bool,
     /// Fracción del cuerpo cubierta por agua, de 0 a 1.
     pub water: f32,
+    /// Hay agua justo bajo los pies (está sobre la superficie).
+    pub water_below: bool,
 }
 
 /// Caja de colisión, centrada en el `Transform` de la entidad.
@@ -112,8 +114,10 @@ fn control(
         1.
     } * (1. - WATER_WALK_SLOW * footing.water);
     velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * slow;
-    if grounded.0 && keys.any_just_pressed(jump_keys) {
-        // También desde el fondo de un charco: es lo que permite salir por la orilla.
+    let in_water = footing.water > 0. || footing.water_below;
+    if (grounded.0 || in_water) && keys.any_just_pressed(jump_keys) {
+        // También desde el fondo de un charco o sobre la superficie del agua (sin piso abajo): es lo
+        // que permite salir por la orilla. Saltar repetido dentro del agua también sirve de brazada.
         velocity.0.y = JUMP_SPEED;
     } else if footing.water > 0.2 && keys.any_pressed(jump_keys) {
         // La brazada no depende de cuánto cuerpo esté sumergido: en aguas poco profundas, con medio
@@ -160,6 +164,7 @@ fn physics(
     *footing = Footing {
         on_sand: false,
         water,
+        water_below: false,
     };
     if let Some(grid) = grid {
         let mut touch = contact::sample(&grid.0, body.pos, body.half);
@@ -180,6 +185,7 @@ fn physics(
             footing.on_sand = true;
         }
         footing.water = touch.water;
+        footing.water_below = touch.water_below;
     }
     transform.translation.x = body.pos.x;
     transform.translation.y = body.pos.y;
