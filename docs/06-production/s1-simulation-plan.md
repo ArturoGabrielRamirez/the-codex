@@ -30,7 +30,7 @@ Cada paso es una rama corta desde `dev` con su PR, como en S0. Primero el paso 1
 | **1 · Grilla y render** (hecho, ver Mediciones) | Crate nuevo `codex_sim` con la grilla (un vector plano) y reglas puras, sin Bevy, para poder probarlas y medirlas. En `codex_world`, una capa que dibuja la grilla en una sola textura con filtro `nearest` | Se ve una grilla con arena y agua puestas a mano; hay un contador de FPS y la resolución se cambia con una constante |
 | **2 · Caer y fluir** (hecho; el agua se nivela en superficies parejas y el montículo de arena tiene ~34°) | Reglas de arena y agua: caer, apilar y desparramarse; el paso se detiene con `Simulation::Paused` | Tests de las reglas, resultado repetible con la misma semilla y el agua llena un hueco |
 | **3 · Sólidos y jugador** (hecho; el jugador empuja el material, no lo frena ni flota: eso queda para después) | Las celdas respetan el piso, el pedestal, la caja y las paredes; el jugador y la caja no atraviesan el agua sin más | El agua se acumula contra la caja y el piso, y no los traspasa |
-| **4 · Fuego, madera y humo** | Fuego que se propaga, calienta y consume lo combustible; la caja de madera arde a 300°; el agua apaga y moja; el fuego produce humo que sube | Criterio 1 de S1: con agua alrededor la caja no arde; seca, sí |
+| **4 · Fuego, madera y humo** (hecho; la madera es un objeto rígido que arde, no celdas de madera) | Fuego que se propaga, calienta y consume lo combustible; la caja de madera arde a 300°; el agua apaga y moja; el fuego produce humo que sube | Criterio 1 de S1: con agua alrededor la caja no arde; seca, sí |
 | **5 · Humo y visibilidad** | El humo oscurece la zona según su densidad, de forma parecida al velo del panel de luz | Criterio 2 de S1 |
 | **6 · Medir** | Tabla de FPS por resolución y por cantidad de celdas activas, en `release`. Si no alcanza: regiones activas ([D-089](../07-audit/decision-log.md)), bloques que se saltan si están quietos, o varios hilos | Criterio 3 de S1 y una decisión sobre [Q-16](../07-audit/open-questions.md) |
 
@@ -50,6 +50,16 @@ Lectura: dibujar la grilla no es el cuello de botella en ninguna de las dos reso
 Sobre cuál elegir, además del rendimiento: 320×180 divide exacto las pantallas 16:9 más comunes (×4 en 1280×720, ×6 en 1920×1080, ×8 en 2560×1440, ×12 en 3840×2160), mientras que 512×288 no (1920 / 512 = 3,75). Eso favorece a 320×180 para la escala de ventana con factor entero.
 
 Cuando termine el paso 6, se arregla la **escala de la ventana** ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
+
+## Pendiente: el jugador y el material
+
+Observado el 2026-12-18 con el paso 3: el jugador no pisa la arena ni flota en el agua; al caminar **aparta** el material hacia arriba, como si lo atravesara, y arma montículos a su alrededor. Es lo esperado del paso 3 (solo empuja), pero no es lo que se quiere. Ver [I-15](../07-audit/ideas.md).
+
+`PROPUESTA` (sin decidir, para un paso aparte después del paso 5 o 6):
+- **Arena:** cuenta como suelo para el jugador, no como aire. Puede subir escalones de pocas celdas (`STEP_UP`) y camina más lento sobre ella.
+- **Agua:** flota si el jugador la toca (empuje hacia arriba y arrastre); si no nada, se hunde de a poco. La barra de aire y el ahogo de la [tabla de materiales](../03-systems/materials-matrix.md) quedan para después.
+- **Cómo:** el movimiento del jugador ([movement.rs](../../crates/codex_world/src/movement.rs)) hoy choca solo con cajas (`Solid`). Habría que consultar la grilla (`SimGrid`) en su colisión, y dejar de marcar al jugador como sólido para el material.
+- **Cuidado:** puede romper saltos y rutas de la slice, y cuesta rendimiento. Revisar contra [game-breaking-risks](../07-audit/game-breaking-risks.md) antes de decidir.
 
 ## Cuidados
 

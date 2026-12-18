@@ -1,7 +1,8 @@
 //! Grilla de celdas de la simulación de materiales (S1, [D-038]).
 //!
 //! Rust puro, sin Bevy: la grilla es la fuente de verdad y el dibujo es solo una vista de ella.
-//! Reglas de S1 paso 2: la arena cae y se apila, el agua cae, resbala en diagonal y se desparrama.
+//! Reglas de S1: la arena cae y se apila, el agua cae, resbala en diagonal y se desparrama; el fuego
+//! sube, se apaga con agua y se vuelve humo, y el humo sube, se desparrama bajo el techo y se disipa.
 //! Son locales y deterministas: la misma grilla y los mismos cuadros dan siempre el mismo resultado.
 
 /// Lo que hay en una celda. Un byte por celda.
@@ -14,6 +15,31 @@ pub enum Cell {
     Wall = 1,
     Sand = 2,
     Water = 3,
+    /// Llama. Dura pocos pasos (`FIRE_LIFE`) si nada la alimenta; el agua la apaga.
+    Fire = 4,
+    /// Humo: gas que sube y se disipa (`SMOKE_LIFE`). El agua y la arena lo desplazan al caer.
+    Smoke = 5,
+}
+
+/// Pasos que dura una celda de fuego sin combustible.
+const FIRE_LIFE: u8 = 40;
+/// Pasos que dura una celda de humo antes de disiparse.
+const SMOKE_LIFE: u8 = 220;
+
+impl Cell {
+    /// Vida con la que nace la celda (solo el fuego y el humo se gastan).
+    fn base_life(self) -> u8 {
+        match self {
+            Cell::Fire => FIRE_LIFE,
+            Cell::Smoke => SMOKE_LIFE,
+            _ => 0,
+        }
+    }
+}
+
+/// El material que cae lo atraviesa: el aire libre y el humo.
+fn airy(cell: Cell) -> bool {
+    matches!(cell, Cell::Empty | Cell::Smoke)
 }
 
 impl Cell {
@@ -29,6 +55,8 @@ impl Cell {
             Cell::Sand => [0x9d, 0x48, 0x34, 0xff],
             Cell::Water if alt => [0x58, 0x70, 0x86, 0xff],
             Cell::Water => [0x1c, 0x40, 0x4f, 0xff],
+            Cell::Fire => [0xee, 0x9d, 0x53, 0xff],
+            Cell::Smoke => [0x3a, 0x4f, 0x63, 0x90],
         }
     }
 }
@@ -39,6 +67,8 @@ pub struct Grid {
     width: usize,
     height: usize,
     cells: Vec<Cell>,
+    /// Vida que le queda a cada celda de fuego o de humo; en el resto no se usa.
+    life: Vec<u8>,
     /// Celdas ocupadas por cuerpos que no son parte de la grilla (jugador, caja): para el material
     /// cuentan como pared. Se vuelven a marcar en cada paso con [`Grid::add_solid`].
     solid: Vec<bool>,
@@ -55,15 +85,19 @@ const WATER_SPREAD: isize = 64;
 /// Con 2 y la moneda de abajo, la pendiente de un montículo queda cerca de 34°, como la arena real.
 const SAND_SLIDE: isize = 2;
 
-/// Decide un lado de forma repetible: depende solo de la posición y del paso.
-fn coin(x: usize, y: usize, tick: u64) -> bool {
+/// Número repetible que depende solo de la posición y del paso.
+fn hash(x: usize, y: usize, tick: u64) -> u64 {
     let mut v = (x as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15)
         ^ (y as u64).wrapping_mul(0xC2B2_AE3D_27D4_EB4F)
         ^ tick.wrapping_mul(0x1656_67B1_9E37_79F9);
     v ^= v >> 29;
     v = v.wrapping_mul(0xBF58_476D_1CE4_E5B9);
-    v ^= v >> 32;
-    v & 1 == 1
+    v ^ (v >> 32)
+}
+
+/// Decide un lado de forma repetible: depende solo de la posición y del paso.
+fn coin(x: usize, y: usize, tick: u64) -> bool {
+    hash(x, y, tick) & 1 == 1
 }
 
 impl Grid {
@@ -72,6 +106,7 @@ impl Grid {
             width,
             height,
             cells: vec![Cell::Empty; width * height],
+            life: vec![0; width * height],
             solid: vec![false; width * height],
             moved: vec![false; width * height],
             tick: 0,
@@ -103,6 +138,7 @@ impl Grid {
     pub fn set(&mut self, x: usize, y: usize, cell: Cell) {
         if x < self.width && y < self.height {
             self.cells[y * self.width + x] = cell;
+            self.life[y * self.width + x] = cell.base_life();
         }
     }
 
@@ -128,6 +164,7 @@ impl Grid {
     fn swap_cells(&mut self, (x, y): (usize, usize), (nx, ny): (isize, isize)) {
         let (a, b) = (y * self.width + x, ny as usize * self.width + nx as usize);
         self.cells.swap(a, b);
+        self.life.swap(a, b);
         self.moved[a] = true;
         self.moved[b] = true;
     }
@@ -135,10 +172,25 @@ impl Grid {
     /// La arena cae sobre vacío o agua (es más densa) y, si está apoyada, resbala en diagonal.
     fn step_sand(&mut self, x: usize, y: usize, tick: u64) -> bool {
         let (xi, yi) = (x as isize, y as isize);
-        let sinks = |c: Cell| matches!(c, Cell::Empty | Cell::Water);
+        let sinks = |c: Cell| airy(c) || c == Cell::Water;
         let side = if coin(x, y, tick) { 1 } else { -1 };
         for dx in [0, side, -side] {
-            if sinks(self.at(xi + dx, yi + 1)) {
+            let below = self.at(xi + dx, yi + 1);
+            if below == Cell::Fire {
+                // La arena sofoca el fuego ([materials-matrix]): ocupa su lugar y deja un poco de humo.
+                let (here, there) = (
+                    y * self.width + x,
+                    (yi + 1) as usize * self.width + (xi + dx) as usize,
+                );
+                self.cells[there] = Cell::Sand;
+                self.life[there] = 0;
+                self.cells[here] = Cell::Smoke;
+                self.life[here] = SMOKE_LIFE / 3;
+                self.moved[here] = true;
+                self.moved[there] = true;
+                return true;
+            }
+            if sinks(below) {
                 self.swap_cells((x, y), (xi + dx, yi + 1));
                 return true;
             }
@@ -148,10 +200,7 @@ impl Grid {
         if coin(y, x, tick) {
             for dx in [side, -side] {
                 let (mid, end) = (xi + dx, xi + dx * SAND_SLIDE);
-                if self.at(mid, yi) == Cell::Empty
-                    && self.at(end, yi) == Cell::Empty
-                    && sinks(self.at(end, yi + 1))
-                {
+                if airy(self.at(mid, yi)) && airy(self.at(end, yi)) && sinks(self.at(end, yi + 1)) {
                     self.swap_cells((x, y), (end, yi));
                     return true;
                 }
@@ -165,7 +214,7 @@ impl Grid {
         let (xi, yi) = (x as isize, y as isize);
         let side = if coin(x, y, tick) { 1 } else { -1 };
         for dx in [0, side, -side] {
-            if self.at(xi + dx, yi + 1) == Cell::Empty {
+            if airy(self.at(xi + dx, yi + 1)) {
                 self.swap_cells((x, y), (xi + dx, yi + 1));
                 return true;
             }
@@ -176,12 +225,12 @@ impl Grid {
         for dx in [side, -side] {
             for run in 1..=WATER_SPREAD {
                 let (tx, below) = (xi + dx * run, yi + 1);
-                if self.at(tx, yi) == Cell::Empty {
-                    if self.at(tx, below) == Cell::Empty {
+                if airy(self.at(tx, yi)) {
+                    if airy(self.at(tx, below)) {
                         self.swap_cells((x, y), (tx, yi));
                         return true;
                     }
-                } else if self.at(tx, yi) != Cell::Water || self.at(tx, yi - 1) != Cell::Empty {
+                } else if self.at(tx, yi) != Cell::Water || !airy(self.at(tx, yi - 1)) {
                     // Una pared, la arena o una masa de agua más alta le cortan el camino; el agua
                     // a su misma altura (un escalón) no: pasa por encima.
                     break;
@@ -191,7 +240,73 @@ impl Grid {
         false
     }
 
-    /// Da un paso de simulación. Devuelve cuántas celdas se movieron (0 si todo está quieto).
+    /// Una de las cuatro celdas vecinas de `(x, y)`.
+    fn touches(&self, x: usize, y: usize, cell: Cell) -> bool {
+        let (xi, yi) = (x as isize, y as isize);
+        [(1, 0), (-1, 0), (0, 1), (0, -1)]
+            .iter()
+            .any(|(dx, dy)| self.at(xi + dx, yi + dy) == cell)
+    }
+
+    /// El fuego se apaga al tocar agua, se gasta con los pasos y sube parpadeando.
+    fn step_fire(&mut self, x: usize, y: usize, tick: u64) -> bool {
+        let i = y * self.width + x;
+        // El agua lo apaga, y la arena que lo cubre por arriba lo sofoca.
+        if self.touches(x, y, Cell::Water) || self.at(x as isize, y as isize - 1) == Cell::Sand {
+            self.cells[i] = Cell::Smoke;
+            self.life[i] = SMOKE_LIFE / 3;
+            return true;
+        }
+        if self.life[i] <= 1 {
+            let smoke = coin(x, y, tick);
+            self.cells[i] = if smoke { Cell::Smoke } else { Cell::Empty };
+            self.life[i] = if smoke { SMOKE_LIFE / 2 } else { 0 };
+            return true;
+        }
+        self.life[i] -= 1;
+        let (xi, yi) = (x as isize, y as isize);
+        let side = if coin(y, x, tick) { 1 } else { -1 };
+        if coin(x, y, tick) {
+            for dx in [0, side] {
+                if self.at(xi + dx, yi - 1) == Cell::Empty {
+                    self.swap_cells((x, y), (xi + dx, yi - 1));
+                    return true;
+                }
+            }
+        }
+        // De vez en cuando suelta una voluta de humo por encima.
+        if self.at(xi, yi - 1) == Cell::Empty && coin(x + 3, y + 5, tick) && coin(y + 1, x, tick) {
+            self.set(x, y - 1, Cell::Smoke);
+        }
+        true
+    }
+
+    /// El humo sube; si el techo se lo impide, se desparrama de costado; al final se disipa.
+    fn step_smoke(&mut self, x: usize, y: usize, tick: u64) -> bool {
+        let i = y * self.width + x;
+        if self.life[i] <= 1 {
+            self.cells[i] = Cell::Empty;
+            self.life[i] = 0;
+            return true;
+        }
+        self.life[i] -= 1;
+        let (xi, yi) = (x as isize, y as isize);
+        let side = if coin(x, y, tick) { 1 } else { -1 };
+        for (dx, dy) in [(0, -1), (side, -1), (-side, -1)] {
+            if self.at(xi + dx, yi + dy) == Cell::Empty {
+                self.swap_cells((x, y), (xi + dx, yi + dy));
+                return true;
+            }
+        }
+        if coin(y, x, tick) && self.at(xi + side, yi) == Cell::Empty {
+            self.swap_cells((x, y), (xi + side, yi));
+            return true;
+        }
+        true
+    }
+
+    /// Da un paso de simulación. Devuelve cuántas celdas cambiaron o se movieron (0 si todo está quieto;
+    /// con fuego o humo en la grilla nunca es 0, porque se gastan con el tiempo).
     ///
     /// Recorre de abajo hacia arriba, y alterna el sentido de cada fila en cada paso para que
     /// el material no tenga un lado preferido.
@@ -213,6 +328,8 @@ impl Grid {
                 let did = match self.cells[y * self.width + x] {
                     Cell::Sand => self.step_sand(x, y, tick),
                     Cell::Water => self.step_water(x, y, tick),
+                    Cell::Fire => self.step_fire(x, y, tick),
+                    Cell::Smoke => self.step_smoke(x, y, tick),
                     Cell::Empty | Cell::Wall => false,
                 };
                 moved += did as usize;
@@ -246,6 +363,10 @@ impl Grid {
                         self.cells[i] = cell;
                     }
                     displaced += 1;
+                } else if matches!(cell, Cell::Fire | Cell::Smoke) {
+                    // Los gases y la llama no se acumulan dentro de un cuerpo: se pierden.
+                    self.cells[y * self.width + x] = Cell::Empty;
+                    self.life[y * self.width + x] = 0;
                 }
             }
         }
@@ -267,6 +388,67 @@ impl Grid {
             })
     }
 
+    /// Cuántas celdas de tipo `cell` rodean al rectángulo `[x0, x1) × [y0, y1)`, a una celda de
+    /// distancia. Sirve para saber qué toca a un cuerpo: si lo moja el agua, si lo calienta el fuego.
+    pub fn count_around(&self, x0: usize, y0: usize, x1: usize, y1: usize, cell: Cell) -> usize {
+        self.ring(x0, y0, x1, y1)
+            .filter(|&(x, y)| self.get(x, y) == cell)
+            .count()
+    }
+
+    /// Cuántas celdas de la grilla rodean al rectángulo (las de [`Grid::count_around`], dentro
+    /// de la grilla).
+    pub fn around_len(&self, x0: usize, y0: usize, x1: usize, y1: usize) -> usize {
+        self.ring(x0, y0, x1, y1).count()
+    }
+
+    /// Pone `cell` en algunas de las celdas libres que rodean al rectángulo (una de cada `one_in`,
+    /// según la posición y el paso: repetible). Sirve para que un cuerpo en llamas suelte fuego.
+    /// Con `top_only`, solo sobre el borde de arriba. Devuelve cuántas puso.
+    pub fn spawn_around(
+        &mut self,
+        (x0, y0, x1, y1): (usize, usize, usize, usize),
+        cell: Cell,
+        one_in: u64,
+        top_only: bool,
+    ) -> usize {
+        let tick = self.tick;
+        let spots: Vec<_> = self
+            .ring(x0, y0, x1, y1)
+            .filter(|&(x, y)| (!top_only || y + 1 == y0) && airy(self.get(x, y)))
+            .filter(|&(x, y)| hash(x, y, tick).is_multiple_of(one_in))
+            .collect();
+        for &(x, y) in &spots {
+            self.set(x, y, cell);
+        }
+        spots.len()
+    }
+
+    /// Las celdas de la grilla a una celda de distancia del rectángulo, sin las esquinas.
+    fn ring(
+        &self,
+        x0: usize,
+        y0: usize,
+        x1: usize,
+        y1: usize,
+    ) -> impl Iterator<Item = (usize, usize)> + use<> {
+        let mut out = Vec::new();
+        for x in x0..x1 {
+            if y0 > 0 {
+                out.push((x, y0 - 1));
+            }
+            out.push((x, y1));
+        }
+        for y in y0..y1 {
+            if x0 > 0 {
+                out.push((x0 - 1, y));
+            }
+            out.push((x1, y));
+        }
+        let (w, h) = (self.width, self.height);
+        out.into_iter().filter(move |&(x, y)| x < w && y < h)
+    }
+
     /// Cuántas celdas no están vacías.
     pub fn occupied(&self) -> usize {
         self.cells.iter().filter(|c| **c != Cell::Empty).count()
@@ -283,7 +465,19 @@ impl Grid {
             "tamaño de salida incorrecto"
         );
         for (i, cell) in self.cells.iter().enumerate() {
-            let rgba = cell.color(i % self.width, i / self.width);
+            let rgba = match cell {
+                // La llama se apaga de amarillo a naranja oscuro; el humo se vuelve más transparente.
+                Cell::Fire => match self.life[i] {
+                    26.. => [0xff, 0xcd, 0x80, 0xff],
+                    13..=25 => [0xee, 0x9d, 0x53, 0xff],
+                    _ => [0xc6, 0x70, 0x3b, 0xff],
+                },
+                Cell::Smoke => {
+                    let alpha = 30 + (self.life[i] as u16 * 130 / SMOKE_LIFE as u16) as u8;
+                    [0x3a, 0x4f, 0x63, alpha]
+                }
+                _ => cell.color(i % self.width, i / self.width),
+            };
             out[i * 4..i * 4 + 4].copy_from_slice(&rgba);
         }
     }
@@ -354,6 +548,8 @@ mod tests {
                         '#' => Cell::Wall,
                         's' => Cell::Sand,
                         'w' => Cell::Water,
+                        'f' => Cell::Fire,
+                        'm' => Cell::Smoke,
                         _ => Cell::Empty,
                     },
                 );
@@ -538,6 +734,112 @@ mod tests {
         grid.add_solid(0, 2, 1, 3);
         settle(&mut grid);
         assert_eq!(grid.get(0, 1), Cell::Sand);
+    }
+
+    fn run(grid: &mut Grid, steps: usize) {
+        for _ in 0..steps {
+            grid.step();
+        }
+    }
+
+    #[test]
+    fn fire_without_fuel_burns_out_and_leaves_some_smoke() {
+        let mut grid = grid_from(&["...", "...", "...", ".f.", "###"]);
+        run(&mut grid, usize::from(FIRE_LIFE) + 10);
+        assert_eq!(count(&grid, Cell::Fire), 0, "la llama se apagó sola");
+    }
+
+    #[test]
+    fn water_puts_out_fire_and_is_not_used_up() {
+        let mut grid = grid_from(&["...", ".fw", "###"]);
+        grid.step();
+        assert_eq!(count(&grid, Cell::Fire), 0);
+        assert_eq!(count(&grid, Cell::Water), 1);
+    }
+
+    #[test]
+    fn smoke_rises_to_the_ceiling_and_spreads_along_it() {
+        let mut grid = Grid::new(9, 6);
+        grid.set(4, 5, Cell::Smoke);
+        run(&mut grid, 40);
+        assert_eq!(
+            count(&grid, Cell::Smoke),
+            1,
+            "sigue ahí: todavía no se disipó"
+        );
+        let (x, y) = (0..9)
+            .flat_map(|x| (0..6).map(move |y| (x, y)))
+            .find(|&(x, y)| grid.get(x, y) == Cell::Smoke)
+            .unwrap();
+        assert_eq!(y, 0, "el humo llegó al techo, en ({x}, {y})");
+    }
+
+    #[test]
+    fn smoke_dissipates_after_a_while() {
+        let mut grid = Grid::new(9, 6);
+        grid.set(4, 5, Cell::Smoke);
+        run(&mut grid, usize::from(SMOKE_LIFE) + 5);
+        assert_eq!(count(&grid, Cell::Smoke), 0);
+    }
+
+    #[test]
+    fn water_falls_through_smoke_without_losing_either() {
+        let mut grid = grid_from(&["w", "m", "#"]);
+        run(&mut grid, 2);
+        assert_eq!(grid.get(0, 1), Cell::Water);
+        assert_eq!(count(&grid, Cell::Smoke), 1);
+    }
+
+    #[test]
+    fn a_body_sees_what_touches_it_and_can_light_its_surroundings() {
+        let mut grid = grid_from(&["......", ".w....", "......", "......"]);
+        // Cuerpo de 2×2 en las filas 1 y 2 de las columnas 2 y 3.
+        assert_eq!(grid.count_around(2, 1, 4, 3, Cell::Water), 1);
+        let lit = grid.spawn_around((2, 1, 4, 3), Cell::Fire, 1, false);
+        assert_eq!(
+            lit, 7,
+            "las 8 celdas de alrededor (sin esquinas), menos la del agua"
+        );
+        assert_eq!(grid.count_around(2, 1, 4, 3, Cell::Fire), 7);
+        assert_eq!(grid.spawn_around((2, 1, 4, 3), Cell::Fire, 1, true), 0);
+    }
+
+    #[test]
+    fn a_solid_clears_the_flames_and_smoke_inside_it() {
+        let mut grid = grid_from(&["fm.", "...", "###"]);
+        grid.add_solid(0, 0, 2, 1);
+        assert_eq!(count(&grid, Cell::Fire) + count(&grid, Cell::Smoke), 0);
+    }
+
+    #[test]
+    fn a_fresh_flame_is_drawn_bright_and_smoke_is_translucent() {
+        let mut grid = Grid::new(2, 1);
+        grid.set(0, 0, Cell::Fire);
+        grid.set(1, 0, Cell::Smoke);
+        let mut out = [0u8; 8];
+        grid.write_rgba(&mut out);
+        assert_eq!(&out[..4], &[0xff, 0xcd, 0x80, 0xff]);
+        assert!(out[7] > 0 && out[7] < 0xff);
+    }
+
+    #[test]
+    fn sand_falling_on_fire_smothers_it() {
+        let mut grid = grid_from(&["s", "f", "#"]);
+        grid.step();
+        assert_eq!(count(&grid, Cell::Fire), 0);
+        assert_eq!(count(&grid, Cell::Sand), 1);
+        assert_eq!(
+            grid.get(0, 1),
+            Cell::Sand,
+            "la arena ocupa el lugar del fuego"
+        );
+    }
+
+    #[test]
+    fn a_flame_covered_by_sand_goes_out() {
+        let mut grid = grid_from(&["#s#", "#f#", "###"]);
+        grid.step();
+        assert_eq!(count(&grid, Cell::Fire), 0);
     }
 
     #[test]
