@@ -44,6 +44,7 @@ Respuestas de Arturo y lo que se propone con ellas (`PROPUESTA`; lo decidido tie
 
 **Decidido**
 - Período sin daño tras un golpe: ~1 s, también para el fuego ([D-148](../07-audit/decision-log.md#d-148)).
+- Vida en cuartos mostrada con corazones ([D-150](../07-audit/decision-log.md#d-150)); se mantiene el roguelite y la sala se reinicia al morir ([D-151](../07-audit/decision-log.md#d-151)); asfixia con medidor de aire que aparece solo cuando falta ([D-152](../07-audit/decision-log.md#d-152)).
 - La muerte se muestra con un fundido breve ([D-149](../07-audit/decision-log.md#d-149)).
 
 **Unidad de vida (Q-127, [I-27](../07-audit/ideas.md)).** Se guardaría en **cuartos de corazón** (3 corazones = 12 cuartos) y se dibujaría con corazones: el fuego y la asfixia sacan de a un cuarto, un golpe normal de a medio o uno, una explosión un tercio de la vida inicial (4 cuartos). Los corazones se leen rápido y encajan con "subir medio corazón" y los corazones que solo curan; una barra con porcentaje escala mejor si más adelante hay mucha diferencia entre enemigos. Con cuartos se puede cambiar la vista a barra sin tocar las reglas. A confirmar.
