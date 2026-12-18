@@ -6,6 +6,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- I-14 (terreno hecho de materiales que se ablanda como tierra floja) e I-15 (el jugador interactúa distinto según lo que pisa) en ideas.
+- S1, paso 3: el piso, el pedestal, la caja y el jugador son sólidos para la grilla (`Grid::add_solid`): el agua y la arena no los atraviesan, se apoyan y se acumulan contra ellos. Si un cuerpo se mueve hacia el material, lo empuja hacia arriba sin perderlo. Todo cuerpo con `Collider` cuenta, así que lo que cambie el Hacker Mode también empuja el material.
+
+### Cambiado
+- El piso y el pedestal ya no son paredes escritas en la grilla: salen de sus `Collider`, igual que la caja y el jugador.
+
 ## [0.7.0] - 2026-12-18
 
 S1 paso 2: la arena y el agua caen, se apilan y fluyen con reglas propias, y el jugador queda apoyado en el piso.
