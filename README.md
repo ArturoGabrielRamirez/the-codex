@@ -18,7 +18,7 @@ cargo run --locked -p codex_game
 Las pruebas automáticas no necesitan ventana. Para comprobar la entrada y el renderizado, Horacio y Arturo deben repetir el último comando en sus propias máquinas y comparar:
 
 - Una ventana de 960 × 540 muestra una caja sobre una plataforma y puntos de luz que ascienden.
-- Pulsá **Tab**. Las luces se detienen, la pista inferior desaparece y aparece un panel con `ID: WOOD_BOX_001`, `Material: Madera` y `Dureza: 25`.
+- Pulsá **Tab**. Las luces se detienen, la pista inferior desaparece y aparece, a la derecha, un panel con las filas `ID` (`WOOD_BOX_001`), `Material` (`Madera`) y `Dureza` (`25`).
 - Pulsá **Tab** otra vez (o **Esc**). El panel se oculta, vuelve la pista y las luces siguen desde su posición anterior. **Esc** con el juego corriendo no hace nada. Cerrá la ventana para salir.
 - Un rectángulo naranja es el jugador. Caminá con **A / D** o las flechas y saltá con **Espacio**, **W** o la flecha arriba. Podés subir al pedestal y a la caja.
 - Saltá y pulsá **Tab** en el aire: el jugador queda quieto. Pulsá **Tab** otra vez y el salto continúa. Una tecla de salto pulsada durante la pausa no se arrastra al reanudar.

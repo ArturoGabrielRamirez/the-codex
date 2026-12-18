@@ -28,6 +28,10 @@ pub(crate) enum Field {
     Hardness,
 }
 
+/// Etiqueta fija de una fila del panel ("ID", "Material", "Dureza").
+#[derive(Component)]
+pub(crate) struct RowLabel;
+
 pub(crate) struct PanelPlugin;
 
 impl Plugin for PanelPlugin {
@@ -89,8 +93,28 @@ fn spawn_ui(mut commands: Commands) {
             ))
             .with_children(|panel| {
                 panel.spawn(label("HACKER MODE", 24., TITLE));
-                for field in [Field::Id, Field::Material, Field::Hardness] {
-                    panel.spawn((field, label("", 20., VALUE)));
+                for (field, name) in [
+                    (Field::Id, "ID"),
+                    (Field::Material, "Material"),
+                    (Field::Hardness, "Dureza"),
+                ] {
+                    panel
+                        .spawn(Node {
+                            justify_content: JustifyContent::SpaceBetween,
+                            column_gap: Val::Px(12.),
+                            ..default()
+                        })
+                        .with_children(|row| {
+                            row.spawn((RowLabel, label(name, 20., LABEL)));
+                            row.spawn((
+                                field,
+                                label("", 20., VALUE),
+                                Node {
+                                    max_width: Val::Percent(70.),
+                                    ..default()
+                                },
+                            ));
+                        });
                 }
                 panel.spawn(label("[TAB / ESC] Reanudar", 20., LABEL));
             });
@@ -123,9 +147,9 @@ fn fill_ui(
     hint.0 = format!("{}    [TAB] Inspeccionar", object.id);
     for (field, mut text) in &mut fields {
         text.0 = match field {
-            Field::Id => format!("ID: {}", object.id),
-            Field::Material => format!("Material: {}", object.material),
-            Field::Hardness => format!("Dureza: {}", object.hardness),
+            Field::Id => object.id.to_string(),
+            Field::Material => object.material.to_string(),
+            Field::Hardness => object.hardness.to_string(),
         };
     }
 }
@@ -234,9 +258,9 @@ mod tests {
     fn fields_show_the_shared_object() {
         let mut app = app();
         tap(&mut app, KeyCode::Tab);
-        assert_eq!(field(&mut app, Field::Id), "ID: TEST_001");
-        assert_eq!(field(&mut app, Field::Material), "Material: Madera");
-        assert_eq!(field(&mut app, Field::Hardness), "Dureza: 25");
+        assert_eq!(field(&mut app, Field::Id), "TEST_001");
+        assert_eq!(field(&mut app, Field::Material), "Madera");
+        assert_eq!(field(&mut app, Field::Hardness), "25");
     }
 
     #[test]
@@ -251,7 +275,7 @@ mod tests {
         tap(&mut app, KeyCode::Tab);
         set_hardness(&mut app, 40);
         app.update();
-        assert_eq!(field(&mut app, Field::Hardness), "Dureza: 40");
+        assert_eq!(field(&mut app, Field::Hardness), "40");
     }
 
     #[test]
@@ -261,7 +285,7 @@ mod tests {
         tap(&mut app, KeyCode::Escape);
         set_hardness(&mut app, 60);
         tap(&mut app, KeyCode::Tab);
-        assert_eq!(field(&mut app, Field::Hardness), "Dureza: 60");
+        assert_eq!(field(&mut app, Field::Hardness), "60");
     }
 
     #[test]
@@ -304,5 +328,30 @@ mod tests {
         assert_eq!(node.position_type, PositionType::Absolute);
         assert_eq!(node.right, Val::Px(16.));
         assert_eq!(node.bottom, Val::Px(16.));
+    }
+
+    #[test]
+    fn labels_name_each_row() {
+        let mut app = app();
+        let world = app.world_mut();
+        let mut labels: Vec<String> = world
+            .query_filtered::<&Text, With<RowLabel>>()
+            .iter(world)
+            .map(|t| t.0.clone())
+            .collect();
+        labels.sort();
+        assert_eq!(labels, ["Dureza", "ID", "Material"]);
+    }
+
+    #[test]
+    fn long_values_stay_inside_the_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let node = world
+            .query_filtered::<&Node, With<Field>>()
+            .iter(world)
+            .next()
+            .unwrap();
+        assert_eq!(node.max_width, Val::Percent(70.));
     }
 }

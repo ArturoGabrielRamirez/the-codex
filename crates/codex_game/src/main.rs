@@ -77,7 +77,7 @@ mod tests {
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());
-        assert!(text.contains("Madera") && text.contains("Dureza: 40"));
+        assert!(text.contains("Madera") && text.contains("40") && !text.contains("25"));
     }
 
     #[test]
