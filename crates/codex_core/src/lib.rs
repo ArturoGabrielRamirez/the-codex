@@ -16,6 +16,15 @@ pub struct Inspectable {
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub struct HtmlSource(pub Cow<'static, str>);
 
+/// El `HtmlSource` de un objeto se completa cuando el jugador crea un botón con ese `id`: hasta
+/// entonces muestra lo que tenga (por ejemplo `???`). Al cumplirse, el texto pasa a `then` y este
+/// componente se quita: lo descubierto queda descubierto.
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct HtmlReveal {
+    pub when_button_id: &'static str,
+    pub then: Cow<'static, str>,
+}
+
 /// Marca al personaje controlado por el teclado.
 #[derive(Component)]
 pub struct Player;

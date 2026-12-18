@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use crate::{HackMode, panel::InputLine};
 use bevy::prelude::*;
-use codex_core::{Collider, HtmlSource, Inspectable, Inspected, Player, Solid};
+use codex_core::{Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Player, Solid};
 use codex_html::{CodeError, parse};
 
 /// Resultado de aplicar código o de pulsar un control creado con código.
@@ -345,6 +345,7 @@ impl Plugin for EditorPlugin {
                     highlight_hollow,
                     track_facing,
                     apply_code.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                    reveal_html,
                 )
                     .chain(),
             );
@@ -367,6 +368,26 @@ fn forget_on_close(
     }
     if message.0.is_some() {
         message.0 = None;
+    }
+}
+
+/// Completa el `HtmlSource` de los objetos con `HtmlReveal` cuando existe un botón creado con
+/// el `id` que esperan. Solo cuenta un botón: un `div` con ese `id` no revela nada.
+fn reveal_html(
+    mut commands: Commands,
+    waiting: Query<(Entity, &HtmlReveal)>,
+    created: Query<(&Created, &Inspectable)>,
+) {
+    for (entity, reveal) in &waiting {
+        let found = created
+            .iter()
+            .any(|(c, i)| c.kind == Kind::Button && i.id == reveal.when_button_id);
+        if found {
+            commands
+                .entity(entity)
+                .insert(HtmlSource(reveal.then.clone()))
+                .remove::<HtmlReveal>();
+        }
     }
 }
 
@@ -778,6 +799,50 @@ mod tests {
         assert!(buttons(&mut app).is_empty());
         assert_eq!(energy(&app), 10);
         assert_eq!(last(&app), None);
+    }
+
+    fn spawn_waiting(app: &mut App) -> Entity {
+        app.world_mut()
+            .spawn((
+                HtmlSource("???".into()),
+                HtmlReveal {
+                    when_button_id: "x-btn",
+                    then: "listo".into(),
+                },
+            ))
+            .id()
+    }
+
+    fn html_of(app: &App, entity: Entity) -> String {
+        app.world().get::<HtmlSource>(entity).unwrap().0.to_string()
+    }
+
+    #[test]
+    fn an_object_stays_unrevealed_until_its_button_is_created() {
+        let mut app = app();
+        let waiting = spawn_waiting(&mut app);
+        app.update();
+        assert_eq!(html_of(&app, waiting), "???");
+        // Otro `id`, o un `div` con el `id` correcto, no lo revelan.
+        apply(&mut app, "<button id=\"other\">a</button>");
+        apply(&mut app, "<div id=\"x-btn\"></div>");
+        assert_eq!(html_of(&app, waiting), "???");
+        apply(&mut app, "<button id=\"x-btn\">a</button>");
+        app.update();
+        assert_eq!(html_of(&app, waiting), "listo");
+        assert!(app.world().get::<HtmlReveal>(waiting).is_none());
+    }
+
+    #[test]
+    fn a_revealed_object_stays_revealed() {
+        let mut app = app();
+        let waiting = spawn_waiting(&mut app);
+        apply(&mut app, "<button id=\"x-btn\">a</button>");
+        app.update();
+        assert_eq!(html_of(&app, waiting), "listo");
+        // Aunque después se cree otra cosa, lo descubierto no vuelve a ocultarse.
+        apply(&mut app, "<div></div>");
+        assert_eq!(html_of(&app, waiting), "listo");
     }
 
     #[test]

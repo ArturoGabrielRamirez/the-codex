@@ -92,13 +92,10 @@ mod tests {
             html_of(world, "WOOD_BOX_001"),
             r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#
         );
-        // El panel revela el botón que escucha (D-008).
+        // El panel esconde su estructura hasta que se crea el botón que escucha (D-139).
         assert_eq!(
             html_of(world, "light-panel"),
-            format!(
-                r#"<div id="light-panel"><button id="{}"></button></div>"#,
-                codex_core::LIGHT_BUTTON_ID
-            )
+            r#"<div id="light-panel">???</div>"#
         );
     }
 
@@ -293,6 +290,29 @@ mod tests {
             assert_eq!(created_count(&mut app), 3);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
+        }
+
+        #[test]
+        fn the_light_panel_completes_its_html_when_its_button_is_created() {
+            let mut app = scene();
+            app.update();
+            let html = |app: &mut App| -> String {
+                let world = app.world_mut();
+                world
+                    .query::<(&Inspectable, &codex_core::HtmlSource)>()
+                    .iter(world)
+                    .find(|(i, _)| i.id == "light-panel")
+                    .map(|(_, h)| h.0.to_string())
+                    .unwrap()
+            };
+            write_and_apply(&mut app, WRONG_ID);
+            assert_eq!(html(&mut app), r#"<div id="light-panel">???</div>"#);
+            write_and_apply(&mut app, RIGHT_ID);
+            app.update();
+            assert_eq!(
+                html(&mut app),
+                r#"<div id="light-panel"><button id="light-btn"></button></div>"#
+            );
         }
 
         #[test]
