@@ -10,6 +10,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - S1, paso 4: fuego y humo en la grilla. La llama sube, dura poco sin combustible, se apaga al tocar agua y se vuelve humo; el humo sube, se desparrama bajo el techo y se disipa; el agua y la arena lo atraviesan al caer.
 - Combustión de objetos rígidos (`Burnable`, en `codex_world`): el agua que toca a un objeto lo moja; el fuego lo calienta (primero evapora la humedad); seco y a 300° arde, suelta llamas y se consume hasta desaparecer; el agua lo apaga. La caja `WOOD_BOX_001` es de madera: arde si está seca y no arde si el agua la rodea.
 - La arena sofoca el fuego ([materials-matrix]): si cae sobre una llama o la cubre por arriba, la apaga; un objeto en llamas se apaga si la arena cubre al menos un tercio de su contorno (proporción propuesta).
+- I-16 en ideas: qué le pasa a un objeto consumido (ceniza, quebrarse, desintegrarse o partirse por píxeles).
 - Pendiente anotado en el plan de S1: el jugador pisa la arena y flota en el agua en vez de apartar el material (ampliación de I-15).
 - Herramienta de prueba: el botón del medio del mouse enciende fuego.
 
