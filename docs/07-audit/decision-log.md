@@ -1026,6 +1026,40 @@
 - Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
 
+## D-148 — Período sin daño tras un golpe: ~1 s, también para el fuego
+- Fecha: 2026-12-18
+- Responde: Q-128
+- Decisión: tras recibir daño el jugador queda ~1 s sin recibir más (con parpadeo del sprite). El fuego también respeta ese período. La duración es provisional y se ajusta jugando.
+- Motivo: sin ese margen dos golpes seguidos matan antes de poder reaccionar ([health-plan](../06-production/health-plan.md)).
+- Documentos: [health-plan](../06-production/health-plan.md).
+
+## D-149 — La muerte se muestra con un fundido breve
+- Fecha: 2026-12-18
+- Responde: Q-129
+- Decisión: al morir hay un fundido breve en vez de un corte seco. La animación de muerte llega con el arte.
+- Motivo: un corte desorienta ([health-plan](../06-production/health-plan.md)).
+- Documentos: [health-plan](../06-production/health-plan.md).
+
+## D-150 — La vida del jugador se guarda en cuartos de corazón y se muestra con corazones
+- Fecha: 2026-12-18
+- Responde: Q-127 ([I-27](ideas.md))
+- Decisión: la vida se guarda en **cuartos de corazón** (3 corazones = 12 cuartos) y se dibuja con corazones. El daño continuo (fuego, asfixia) saca de a un cuarto; los golpes normales, de a medio corazón o más. Cambiar la vista a una barra no obliga a cambiar las reglas.
+- Alternativas descartadas: barra con porcentaje y cantidad (escala mejor entre enemigos muy distintos, pero se lee peor y no encaja con "subir medio corazón"); corazones enteros (demasiado grueso para el daño continuo).
+- Documentos: [health-plan](../06-production/health-plan.md).
+
+## D-151 — Se mantiene el roguelite y la sala se reinicia al morir
+- Fecha: 2026-12-18
+- Responde: Q-130
+- Decisión: se mantiene lo ya definido en [runs-and-death](../03-systems/runs-and-death.md): al morir se vuelve al último santuario, se conserva lo aprendido y lo confirmado y el tramo se regenera; la sala vuelve a su estado inicial, materiales incluidos. La protección contra morir de golpe está en el colchón de vida, el período sin daño ([D-148](#d-148)) y el santuario, no en evitar la muerte. Regla de diseño: en la slice nada mata de un golpe desde la vida llena.
+- Motivo: ya es un roguelite con progresión pedagógica; el Hacker Mode pausa el mundo, así que inspeccionar es seguro.
+- Documentos: [health-plan](../06-production/health-plan.md).
+
+## D-152 — Asfixia con un medidor de aire que aparece solo cuando falta
+- Fecha: 2026-12-18
+- Responde: Q-131 ([I-18](ideas.md))
+- Decisión: si el jugador se queda sin corazones, muere, también por asfixia. Un **medidor de aire** aparece solo cuando falta oxígeno: se vacía bajo el agua o bajo materiales que lo tapan y se llena al volver al aire. Con el medidor vacío hace daño en cuartos, como el fuego, y un filtro de color leve en pantalla avisa. Hasta que haya oxígeno en la simulación, "falta aire" se mide con las celdas de la cabeza. Se construye en H3, no antes.
+- Documentos: [health-plan](../06-production/health-plan.md).
+
 ## D-153 — `/scan` ubica lo oculto y `E` lo revela
 - Fecha: 2026-12-18
 - Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md), el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125) y la idea [I-33](ideas.md).

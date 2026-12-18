@@ -1,0 +1,86 @@
+# Plan de vida, daño y muerte del jugador
+
+> Estado: `PROPUESTA` (sin decidir). Lo que ya es firme sale de [player](../03-systems/player.md), [runs-and-death](../03-systems/runs-and-death.md), la [especificación de la slice](vertical-slice-spec.md) y la [matriz de materiales](../03-systems/materials-matrix.md); lo nuevo está marcado como `PROPUESTA` o como pregunta.
+
+Después de S1 (materiales y colisión del jugador) lo que más destraba es que el jugador tenga **vida**: de ahí salen Naranjoso (muerde, 1 corazón), el fuego que quema ([I-19](../07-audit/ideas.md)), la asfixia ([I-18](../07-audit/ideas.md)) y la reaparición.
+
+## Lo que ya está definido
+
+| Regla | Fuente |
+|---|---|
+| El jugador tiene vida y puede morir | [player](../03-systems/player.md) |
+| La vida está **sellada**: no se modifica por código | [player](../03-systems/player.md), [property-permissions](../03-systems/property-permissions.md) |
+| La vida se muestra como **corazones**, arriba a la izquierda | [especificación de la slice](vertical-slice-spec.md#interfaz-en-pantalla) |
+| Se parte con **3 corazones** | quests de mesa ([growing-bridge](../04-content/quests/growing-bridge.md), [the-way-home](../04-content/quests/the-way-home.md)) |
+| Naranjoso muerde: **1 corazón** | [especificación de la slice](vertical-slice-spec.md) |
+| El fuego hace "daño por segundo mientras toca" | [matriz de materiales](../03-systems/materials-matrix.md) |
+| En W0, si se muere antes del santuario, se vuelve **al inicio**; en W1 se reaparece en el santuario | [especificación de la slice](vertical-slice-spec.md#muerte-en-la-slice) |
+| La muerte no exige repetir el tutorial ni borra lo confirmado | [especificación de la slice](vertical-slice-spec.md#muerte-en-la-slice) |
+
+Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuarios y la regeneración del tramo, la pérdida de consumibles (no hay inventario todavía).
+
+## Alcance de la primera versión
+
+`PROPUESTA`. Tres pasos chicos, cada uno con su PR:
+
+| Paso | Qué construir | Cómo saber que anda |
+|---|---|---|
+| **H1 · Vida y corazones** | Componente `Health` (3 corazones máximos) en el jugador, evento de daño y curación, corazones arriba a la izquierda. Una tecla de prueba que hace daño. | Perder un corazón se ve en pantalla y la vida no baja de 0 ni pasa del máximo. |
+| **H2 · Muerte y reaparición** | Al llegar a 0: se reinicia al punto inicial con la vida llena y la escena como al empezar. Breve pausa o fundido para que se entienda. | Morir no deja el juego en un estado raro (ni material suelto ni el jugador atrapado). |
+| **H3 · Daño del entorno** | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
+
+## Decisiones propuestas
+
+`PROPUESTA`, para revisar antes de programar:
+
+- **Corazón entero o medio corazón.** El fuego hace daño continuo y el corazón es una unidad grande. Se propone guardar la vida en **medios corazones** (6 en total al empezar) y mostrar corazones enteros: así un golpe de Naranjoso son 2 y el fuego puede sacar de a 1.
+- **Ritmo del fuego.** Medio corazón cada ~0,7 s tocando una llama, con un **período de gracia** de ~1 s tras cualquier golpe (parpadeo del sprite). Los números se ajustan jugando.
+- **Los golpes empujan.** Un golpe da un pequeño empujón, igual que la patada ([D-015](../07-audit/decision-log.md)); en H1–H3 solo el fuego, sin empujón.
+- **La vida es un componente propio.** Vive en `codex_world` (o en `codex_core` si Horacio lo necesita para el Scanner) y **no** se expone como propiedad editable. Si el Scanner la muestra, es de solo lectura.
+
+## Lo conversado el 2026-12-18
+
+Respuestas de Arturo y lo que se propone con ellas (`PROPUESTA`; lo decidido tiene su `D-xxx`).
+
+**Decidido**
+- Período sin daño tras un golpe: ~1 s, también para el fuego ([D-148](../07-audit/decision-log.md#d-148)).
+- Vida en cuartos mostrada con corazones ([D-150](../07-audit/decision-log.md#d-150)); se mantiene el roguelite y la sala se reinicia al morir ([D-151](../07-audit/decision-log.md#d-151)); asfixia con medidor de aire que aparece solo cuando falta ([D-152](../07-audit/decision-log.md#d-152)).
+- La muerte se muestra con un fundido breve ([D-149](../07-audit/decision-log.md#d-149)).
+
+**Unidad de vida (Q-127, [I-27](../07-audit/ideas.md)).** Se guardaría en **cuartos de corazón** (3 corazones = 12 cuartos) y se dibujaría con corazones: el fuego y la asfixia sacan de a un cuarto, un golpe normal de a medio o uno, una explosión un tercio de la vida inicial (4 cuartos). Los corazones se leen rápido y encajan con "subir medio corazón" y los corazones que solo curan; una barra con porcentaje escala mejor si más adelante hay mucha diferencia entre enemigos. Con cuartos se puede cambiar la vista a barra sin tocar las reglas. A confirmar.
+
+**Regla de diseño propuesta:** en la slice **nada mata de un golpe desde la vida llena**. El peligro es acumular golpes con poca vida, no un golpe suelto. Por eso la mordida de Naranjoso no debería ser un corazón entero si se puede quedar acorralado: se propone **medio corazón (2 cuartos)**, con un breve retroceso tras morder y el período sin daño de [D-148](../07-audit/decision-log.md#d-148). Esto cambia lo que dicen la [especificación](vertical-slice-spec.md) y [the-way-home](../04-content/quests/the-way-home.md) ("1 corazón", "quedan 2 corazones"); si se acepta, se registra como decisión y se actualizan esos textos.
+
+**Naranjoso ([I-25](../07-audit/ideas.md)).** Dos ataques: la **mordida** (no empuja) y **rodar** (empuja y molesta). Se propone: si te alcanza, muerde; si te esquivás o estás lejos, rueda para alcanzarte y, si te toca, empuja y quita medio cuarto o un cuarto. Rodar necesita un aviso visual antes de arrancar. La patada le hace poco daño pero no lo mata en la slice ([D-132](../07-audit/decision-log.md)). El enemigo necesita su propia vida.
+
+**Mímico.** La pregunta sobre su daño quedó sin responder ([Q-132](../07-audit/open-questions.md#q-132)); la respuesta sobre "un corazón entero" era sobre Naranjoso. Hoy el Mímico es solo un cofre que muerde; Arturo propone que imite también a otros según el contexto ([I-28](../07-audit/ideas.md)), con variantes que dan premio y quizá más fuertes. Se propone más que Naranjoso (porque no se ve venir y castiga no inspeccionar), sin matar de golpe.
+
+**Empuje ([I-24](../07-audit/ideas.md)).** Cada fuente de daño lleva su empuje: mordida y manotazo, ninguno; golpe o escopetazo, poco; explosión, mucho.
+
+**Muerte y reinicio de la sala (Q-130).** Lo que se tiene definido es un roguelite: al morir se vuelve al último santuario, se conserva lo aprendido y lo confirmado, y el tramo se regenera ([runs-and-death](../03-systems/runs-and-death.md)). Eso ya responde "una sola vida con logros guardados". Para que no se sienta injusto en un juego que enseña a programar, la protección está en tres cosas: el **colchón de vida** (3 corazones, nada mata de golpe, período sin daño), el **Hacker Mode que pausa el mundo** (inspeccionar es seguro) y el **santuario**. Se propone mantener eso y reiniciar la sala al morir; la penalidad la pone la regeneración del tramo, no morir rápido.
+
+**Asfixia ([I-18](../07-audit/ideas.md), Q-131).** Si se queda sin corazones, muere. Un **medidor de aire aparece solo cuando falta oxígeno**; se vacía bajo el agua o bajo materiales que tapan la cabeza y se llena al volver al aire. Con el medidor vacío hace daño en cuartos, como el fuego, y un filtro de color leve sobre la pantalla avisa. El filtro puede reutilizar la neblina del humo. Hasta tener oxígeno en la simulación, "falta aire" se mediría con las celdas de la cabeza.
+
+**Curación ([I-26](../07-audit/ideas.md)).** Pocas formas y descubribles: el santuario cura una cantidad razonable, no todo; objetos que se encuentran, combinan o cocinan; corazones que suben el máximo (quests, cofres, escondidos) y otros que solo curan. La slice solo necesita el santuario. Hay que revisar que no se vuelva una espiral de vida baja sin cura ni castigue a quien inspecciona mucho.
+
+**Fuego sobre el jugador ([I-19](../07-audit/ideas.md)).** Estado "en llamas" que **empeora** si seguís en el fuego y, al salir, dura un rato salvo que lo apagues con agua o arena; aceite o madera lo empeoran. Un jugador mojado no prende, igual que la caja de madera: refuerza la lección de S1. Se puede reutilizar `Burnable`.
+
+**Vida máxima ([I-26](../07-audit/ideas.md)).** Se parte con 3 corazones; los aumentos se ganan (quests, cofres, escondidos).
+
+## Lo que se queda afuera (por ahora)
+
+Caídas con daño (no están en la slice), ácido y electricidad, ahogo y asfixia ([I-18](../07-audit/ideas.md)), curación (comida, bayas), Energy, santuarios, pérdida de objetos, jefes. Cada uno entra cuando exista lo que lo necesita.
+
+## Preguntas abiertas
+
+| Pregunta | Texto | Propuesta |
+|---|---|---|
+| [Q-127](../07-audit/open-questions.md#q-127) | ¿Medios corazones o corazones enteros? | Medios por dentro, enteros a la vista |
+| [Q-128](../07-audit/open-questions.md#q-128) | ¿Cuánto dura la invulnerabilidad tras un golpe? ¿Aplica al fuego? | ~1 s; el fuego también respeta el período de gracia |
+| [Q-129](../07-audit/open-questions.md#q-129) | ¿Se muestra la muerte (animación, fundido) o es un corte? | Fundido breve; la animación de muerte llega con el arte |
+| [Q-130](../07-audit/open-questions.md#q-130) | ¿Los materiales de la sala (arena, agua) se reinician al morir? | Sí, la sala vuelve a su estado inicial como en la plantilla de W0 |
+| [Q-131](../07-audit/open-questions.md#q-131) | Si el jugador queda atrapado (rodeado de arena) sin poder moverse, ¿muere? | No en H1–H3; revisar con la barra de aire |
+
+## Revisión contra los riesgos
+
+A revisar contra [game-breaking-risks](../07-audit/game-breaking-risks.md) antes de decidir: morir en bucle (reaparecer dentro del fuego o encerrado), perder progreso confirmado al reiniciar la sala, y que el daño de un material no se entienda (necesita feedback, [D-087](../07-audit/decision-log.md)).
