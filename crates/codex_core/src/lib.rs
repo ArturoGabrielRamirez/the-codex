@@ -77,6 +77,27 @@ pub struct ControlHandled {
     pub id: String,
 }
 
+/// Material de la simulación que el jugador puede derramar escribiendo un `div` con
+/// `data-material` (I-23). Es el nombre del material, no una celda: `codex_world` lo traduce.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PourMaterial {
+    Water,
+    Sand,
+}
+
+/// El jugador pidió derramar un material en una zona del mundo: la grilla de simulación se
+/// llena con él en las celdas libres de esa zona y, desde ahí, el material se comporta como
+/// cualquier otro (D-004: solo la simulación mueve el material).
+///
+/// Lo emite el frente de código (S3); el mundo lo atiende. `center` y `size` están en píxeles
+/// de mundo, como el `Transform` y el `Collider` de un objeto.
+#[derive(Message, Clone, Copy, Debug, PartialEq)]
+pub struct SpawnMaterial {
+    pub center: Vec2,
+    pub size: Vec2,
+    pub material: PourMaterial,
+}
+
 /// Estado del panel de luz. Una vez `On`, no vuelve a `Off`.
 #[derive(Component, Default, Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LightPanelState {

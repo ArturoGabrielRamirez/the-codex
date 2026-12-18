@@ -10,7 +10,10 @@ use crate::{
     panel::{Caret, InputLine},
 };
 use bevy::prelude::*;
-use codex_core::{Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Player, Solid};
+use codex_core::{
+    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Player, PourMaterial, Solid,
+    SpawnMaterial,
+};
 use codex_html::{CodeError, parse};
 
 /// Resultado de aplicar código o de pulsar un control creado con código.
@@ -49,6 +52,10 @@ impl Default for Energy {
 
 /// Costo de crear un botón. Cada creación cuesta, también la que corrige un `id` equivocado.
 pub(crate) const APPLY_COST: u32 = 1;
+
+/// Energy que cuesta derramar un material con un `div` (`data-material`). Provisional (Q-126):
+/// un `div` de 48×48 px llena unas 250 celdas de la grilla, y el material no sale de la nada.
+pub(crate) const MATERIAL_COST: u32 = 3;
 
 /// Tamaño del `div` en el mundo. Valor provisional, igual de alto que de ancho.
 pub(crate) const DIV_SIZE: Vec2 = Vec2::new(48., 48.);
@@ -170,6 +177,9 @@ pub(crate) struct NewElement {
     pub id: String,
     /// El elemento escrito de nuevo como HTML, para la fila `html:` del panel.
     pub html: String,
+    /// El material que el `div` derrama (`data-material`). Con material no queda ningún
+    /// elemento en el mundo: el `div` se disuelve en la simulación (I-23).
+    pub material: Option<PourMaterial>,
     // Todavía no se dibuja en el mundo; queda para cuando el botón muestre su texto.
     #[allow(dead_code)]
     pub text: String,
@@ -217,11 +227,36 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
             Some(format!("la etiqueta <{}> no está habilitada", element.tag)),
         );
     };
-    let cost = kind.cost();
+    // `data-material` solo tiene efecto en un `div`; en un botón se ignora como cualquier
+    // otro `data-*`.
+    let material = match (kind, element.attr("data-material")) {
+        (Kind::Div, Some(value)) => match pour_material(value) {
+            Some(material) => Some(material),
+            None => {
+                return refuse(
+                    CodeResult::Unsupported,
+                    Some(format!(
+                        "el material \"{value}\" no está habilitado: por ahora water o sand"
+                    )),
+                );
+            }
+        },
+        _ => None,
+    };
+    let cost = if material.is_some() {
+        MATERIAL_COST
+    } else {
+        kind.cost()
+    };
     if energy < cost {
+        let what = if material.is_some() {
+            "el material"
+        } else {
+            "el botón"
+        };
         return refuse(
             CodeResult::Denied,
-            Some("No alcanza la Energy para crear el botón.".to_string()),
+            Some(format!("No alcanza la Energy para crear {what}.")),
         );
     }
     Decision {
@@ -230,10 +265,20 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
             kind,
             id: element.attr("id").unwrap_or_default().to_string(),
             html: element.to_html(),
+            material,
             text: element.text.clone(),
         }),
         cost,
         message: None,
+    }
+}
+
+/// El material de la simulación que nombra el valor de `data-material`, si está habilitado.
+fn pour_material(value: &str) -> Option<PourMaterial> {
+    match value {
+        "water" => Some(PourMaterial::Water),
+        "sand" => Some(PourMaterial::Sand),
+        _ => None,
     }
 }
 
@@ -338,7 +383,9 @@ pub(crate) struct EditorPlugin;
 
 impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
-        app.init_resource::<Energy>()
+        // `add_message` no duplica nada si el mundo ya lo registró.
+        app.add_message::<SpawnMaterial>()
+            .init_resource::<Energy>()
             .init_resource::<LastResult>()
             .init_resource::<LastCost>()
             .init_resource::<LastMessage>()
@@ -460,6 +507,7 @@ pub(crate) fn apply_code(
     mut last_cost: ResMut<LastCost>,
     mut message: ResMut<LastMessage>,
     mut next_serial: ResMut<NextSerial>,
+    mut pour: MessageWriter<SpawnMaterial>,
     player: Query<(&Transform, &Sprite), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
     existing: Query<(&Transform, &Created), Without<Player>>,
@@ -506,11 +554,20 @@ pub(crate) fn apply_code(
         &solids,
         &created,
     );
-    next_serial.0 += 1;
     // Lo escrito ya cumplió su función: la línea queda libre para lo siguiente. Si hubo un
     // error se conserva, así se corrige sin reescribir.
     line.0.clear();
     caret.0 = 0;
+    // Un `div` con material no crea ningún elemento: se disuelve en la simulación.
+    if let Some(material) = new.material {
+        pour.write(SpawnMaterial {
+            center: position,
+            size: kind.size(),
+            material,
+        });
+        return;
+    }
+    next_serial.0 += 1;
     let mut element = commands.spawn((
         Created {
             kind,
@@ -574,6 +631,51 @@ mod tests {
             assert_eq!(decision.cost, 0);
             assert_eq!(decision.element.unwrap().kind, Kind::Div);
         }
+    }
+
+    #[test]
+    fn decide_div_with_a_material_costs_energy_and_carries_the_material() {
+        for (value, material) in [("water", PourMaterial::Water), ("sand", PourMaterial::Sand)] {
+            let source = format!("<div data-material=\"{value}\"></div>");
+            let decision = decide(&source, 10);
+            assert_eq!(decision.result, Some(CodeResult::Applied), "{value}");
+            assert_eq!(decision.cost, MATERIAL_COST, "{value}");
+            let element = decision.element.unwrap();
+            assert_eq!(element.kind, Kind::Div);
+            assert_eq!(element.material, Some(material));
+        }
+    }
+
+    #[test]
+    fn decide_div_with_a_material_without_energy_is_denied() {
+        let decision = decide("<div data-material=\"water\"></div>", MATERIAL_COST - 1);
+        assert_eq!(decision.result, Some(CodeResult::Denied));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.element.is_none());
+        assert!(decision.message.unwrap().contains("material"));
+    }
+
+    #[test]
+    fn decide_an_unknown_material_is_unsupported_and_free() {
+        for value in ["wood", "lava", "", "WATER"] {
+            let source = format!("<div data-material=\"{value}\"></div>");
+            let decision = decide(&source, 10);
+            assert_eq!(decision.result, Some(CodeResult::Unsupported), "{value:?}");
+            assert_eq!(decision.cost, 0, "{value:?}");
+            assert!(decision.element.is_none(), "{value:?}");
+            let message = decision.message.unwrap();
+            assert!(
+                message.contains("water") && message.contains("sand"),
+                "{message}"
+            );
+        }
+    }
+
+    #[test]
+    fn decide_a_button_ignores_data_material() {
+        let decision = decide("<button data-material=\"lava\">x</button>", 10);
+        assert_eq!(decision.result, Some(CodeResult::Applied));
+        assert_eq!(decision.element.unwrap().material, None);
     }
 
     #[test]
@@ -962,6 +1064,50 @@ mod tests {
         app.world_mut().resource_mut::<LastResult>().0 = Some(CodeResult::NoEffect);
         app.update();
         assert_eq!(last(&app), Some(CodeResult::NoEffect));
+    }
+
+    fn poured(app: &mut App) -> Vec<SpawnMaterial> {
+        let mut cursor = app
+            .world_mut()
+            .resource_mut::<Messages<SpawnMaterial>>()
+            .get_cursor();
+        let messages = app.world().resource::<Messages<SpawnMaterial>>();
+        cursor.read(messages).copied().collect()
+    }
+
+    #[test]
+    fn a_div_with_material_pours_it_in_front_of_the_player_and_leaves_no_element() {
+        let mut app = app();
+        apply(&mut app, "<div data-material=\"water\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        // El material se derrama: no queda ningún `div` en el mundo.
+        assert!(divs(&mut app).is_empty());
+        let messages = poured(&mut app);
+        assert_eq!(messages.len(), 1, "{messages:?}");
+        let pour = messages[0];
+        assert_eq!(pour.material, PourMaterial::Water);
+        assert_eq!(pour.size, DIV_SIZE);
+        // Delante del jugador (mira a la derecha), a la misma distancia que un botón.
+        assert_eq!(pour.center.x, BUTTON_DISTANCE);
+        // La línea queda libre para lo siguiente.
+        assert_eq!(app.world().resource::<InputLine>().0, "");
+    }
+
+    #[test]
+    fn sand_and_a_failed_pour_do_not_confuse_each_other() {
+        let mut app = app();
+        apply(&mut app, "<div data-material=\"sand\"></div>");
+        assert_eq!(poured(&mut app)[0].material, PourMaterial::Sand);
+        // Un material desconocido no derrama nada ni cobra, y conserva la línea.
+        app.world_mut()
+            .resource_mut::<Messages<SpawnMaterial>>()
+            .clear();
+        apply(&mut app, "<div data-material=\"lava\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Unsupported));
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        assert!(poured(&mut app).is_empty());
+        assert!(!app.world().resource::<InputLine>().0.is_empty());
     }
 
     #[test]

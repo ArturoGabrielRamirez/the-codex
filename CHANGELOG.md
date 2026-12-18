@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- `div` con material ([D-147](docs/07-audit/decision-log.md#d-147), I-23, Q-126): `<div data-material="water">` o `"sand"` derrama agua o arena en una caja de 48×48 px delante del jugador (solo en celdas libres) y el `div` se disuelve; desde ahí manda la simulación. Cuesta 3 de Energy, provisional; otro material da `Unsupported`. El editor emite `SpawnMaterial` (`codex_core`) y `codex_world` lo atiende (`pour.rs`).
 - Scanner de S3, primera pieza ([D-137](docs/07-audit/decision-log.md#d-137)): el Hacker Mode inspecciona el objeto más cercano al jugador dentro de un radio provisional de 280 px, lo resalta con un contorno menta y permite cambiar de objeto con `↓`/`↑` ([D-142](docs/07-audit/decision-log.md#d-142), [D-144](docs/07-audit/decision-log.md#d-144)). Vive en `codex_hack` (`scanner.rs`). Para leer `Player` usa `codex_core`, no `codex_world`.
 - Elementos múltiples y `div` sin material, tercera pieza de S3 ([D-139](docs/07-audit/decision-log.md#d-139)): cada `Ctrl+Enter` crea un elemento nuevo, sin reemplazar ni borrar. El `div` es estructura sin cuerpo: se ve, se escanea, se atraviesa y no cuesta Energy. Los elementos creados se apilan sobre sólidos y sobre otros elementos creados, y `E` pulsa un solo botón: el más cercano en horizontal y, en una pila, el más reciente. `codex_html` acepta `div`.
 - I-20 en ideas: el mundo entero cambia de estilo al abrir el Hacker Mode.

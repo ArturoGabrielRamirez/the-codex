@@ -12,6 +12,7 @@ use codex_core::{
 mod combustion;
 mod contact;
 mod movement;
+mod pour;
 mod sim_view;
 
 pub use codex_core::{Collider, Player, Solid};

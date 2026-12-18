@@ -1015,3 +1015,14 @@
 - Decisión: **modifica D-137**. Al crear un elemento con el panel abierto, ese elemento pasa a ser el seleccionado (el panel y el contorno lo muestran) y entra primero en la lista de objetos; `↓` lleva al siguiente (el que estaba marcado antes) y `↑` vuelve a él. Un objeto que aparezca por otra vía con el panel abierto no roba la selección.
 - Motivo: se escribe, se crea y se quiere ver el resultado enseguida. Decisión de Horacio.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
+
+<a id="d-147"></a>
+
+## D-147 — Un `div` con `data-material` derrama agua o arena y se disuelve
+- Fecha: 2026-12-18
+- Responde: la propuesta de Horacio de que los `div` tomen los materiales nuevos de la simulación ([I-23](ideas.md)).
+- Decisión: `<div data-material="water">` y `<div data-material="sand">` **derraman** su material en vez de crear un objeto. Al aplicar, las celdas **libres** de una caja de 48×48 px delante del jugador (16×16 celdas de la grilla de 320×180) se llenan del material, y el `div` desaparece: no queda ningún elemento en el mundo. Desde ahí manda la simulación: el agua cae y se esparce, la arena cae y se apila ([D-004](decision-log.md)). El costo es de **3 de Energy**, provisional ([Q-126](open-questions.md#q-126)). Cualquier otro valor de `data-material` (`wood`, `stone`, una errata) es `Unsupported` con el mensaje "por ahora water o sand", sin cobrar y sin crear nada; `wood` y `stone` esperan la definición de `Material` de Arturo. `data-material` en un botón se ignora, como cualquier `data-*`.
+- Alternativas descartadas: un bloque fijo de agua o arena (rompe D-004: sería un objeto rígido que finge ser material, y no se podría nadar ni apilar); que el `div` quede como emisor (acumula elementos, Q-124); derramar sobre celdas ocupadas (pisa paredes y objetos).
+- Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
+- Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
+

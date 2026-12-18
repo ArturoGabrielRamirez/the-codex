@@ -465,6 +465,59 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::Off);
         }
 
+        /// Celdas de `cell` que hay en la grilla de la simulación.
+        fn cells_of(app: &App, cell: codex_sim::Cell) -> usize {
+            app.world()
+                .resource::<SimGrid>()
+                .0
+                .cells()
+                .iter()
+                .filter(|c| **c == cell)
+                .count()
+        }
+
+        #[test]
+        fn a_div_of_water_pours_into_the_simulation_and_then_spreads() {
+            let mut app = scene();
+            app.update();
+            let before = cells_of(&app, codex_sim::Cell::Water);
+            let shown = write_and_apply(&mut app, "<div data-material=\"water\"></div>");
+            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
+            assert!(shown.contains("energy: 7"), "{shown}");
+            // Se derramó una caja de 48 px (16 × 16 celdas de la grilla de 320 × 180) menos lo
+            // que ya ocupaba un sólido: el panel de luz está justo ahí.
+            let poured = cells_of(&app, codex_sim::Cell::Water) - before;
+            assert!((100..=16 * 16).contains(&poured), "{poured}");
+            // No queda ningún elemento `div` en el mundo: el material es lo que hay.
+            assert_eq!(created_count(&mut app), 0);
+            // Con el mundo en marcha el agua se mueve, y no se crea ni se pierde.
+            let poured = cells_of(&app, codex_sim::Cell::Water);
+            let snapshot = app.world().resource::<SimGrid>().0.cells().to_vec();
+            press_esc(&mut app);
+            for _ in 0..40 {
+                app.update();
+            }
+            assert_eq!(cells_of(&app, codex_sim::Cell::Water), poured);
+            assert_ne!(
+                app.world().resource::<SimGrid>().0.cells(),
+                snapshot.as_slice()
+            );
+        }
+
+        #[test]
+        fn a_div_of_sand_costs_the_same_and_an_unknown_material_costs_nothing() {
+            let mut app = scene();
+            app.update();
+            let before = cells_of(&app, codex_sim::Cell::Sand);
+            let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
+            assert!(shown.contains("energy: 7"), "{shown}");
+            let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
+            assert!((100..=16 * 16).contains(&poured), "{poured}");
+            let shown = write_and_apply(&mut app, "<div data-material=\"lava\"></div>");
+            assert!(shown.contains("resultado: Unsupported"), "{shown}");
+            assert!(shown.contains("energy: 7"), "{shown}");
+        }
+
         #[test]
         fn the_right_id_first_try_lights_the_room() {
             let mut app = scene();

@@ -67,6 +67,7 @@
 | Interactivos: `button`, `a`, `input` | Un **objeto** que aparece en el mundo y se puede usar | **Poca Energy** ([D-102](../07-audit/decision-log.md)) |
 | `<div data-material="wood">` | **Objeto de madera** con sus propiedades ([materials-matrix](../03-systems/materials-matrix.md)) | La madera del inventario, según tamaño |
 | `<div data-material="stone">`, `"metal"`, `"glass"`… | Objeto de ese material | Ese material |
+| `<div data-material="water">` / `"sand"` | **Se derrama** en la simulación y el `div` desaparece ([D-147](../07-audit/decision-log.md#d-147)) | 3 de Energy, provisional ([Q-126](../07-audit/open-questions.md#q-126)) |
 
 `data-*` es un atributo **real** de HTML, así que la sintaxis sigue siendo válida en un navegador ([D-009](../07-audit/decision-log.md)). Lo que se construye con material es **coleccionable**: se puede desarmar y recuperar como máximo el material usado, nunca la Energy ([D-098](../07-audit/decision-log.md), [D-103](../07-audit/decision-log.md)).
 
