@@ -62,11 +62,11 @@ Boceto del resultado:
 - Consumes: `Panel`, `Hint`, `Field`, `RowLabel`, `InputText`, `InputLine`, `spawn_ui`, `label` de T2/T4 (mismos marcadores).
 - Produces: `pub(crate) struct HackFont(pub Handle<Font>)` (Resource) y marcador `TitleBar` (Component) en `panel.rs`. `label(text, size, color, font: &Handle<Font>) -> impl Bundle`.
 
-- [ ] **Step 1: Conseguir la fuente.** Descargar `JetBrainsMono-2.304.zip` del release oficial de JetBrains en GitHub y copiar `fonts/ttf/JetBrainsMono-Regular.ttf` y `OFL.txt` a `crates/codex_hack/assets/fonts/`. No se versiona el zip ni el resto de la familia.
+- [x] **Step 1: Conseguir la fuente.** Descargar `JetBrainsMono-2.304.zip` del release oficial de JetBrains en GitHub y copiar `fonts/ttf/JetBrainsMono-Regular.ttf` y `OFL.txt` a `crates/codex_hack/assets/fonts/`. No se versiona el zip ni el resto de la familia.
 
-- [ ] **Step 2: Captura "antes".** Con `shot_type.ps1`, guardar cerrado y abierto con texto en el scratchpad.
+- [x] **Step 2: Captura "antes".** Con `shot_type.ps1`, guardar cerrado y abierto con texto en el scratchpad.
 
-- [ ] **Step 3: Tests primero** (deben fallar) en `panel.rs`:
+- [x] **Step 3: Tests primero** (deben fallar) en `panel.rs`:
   - `all_text_uses_the_hack_font`: todo `TextFont` de `Panel` (y descendientes) y de `Hint` tiene `font == HackFont.0` y ese handle no es el por defecto.
   - `font_file_is_a_valid_font`: `Font::try_from_bytes(include_bytes!(..).to_vec())` es `Ok`.
   - `panel_has_a_title_bar`: existe una entidad `TitleBar` hija del `Panel`, con texto `"HACKER_MODE"`.
@@ -75,20 +75,20 @@ Boceto del resultado:
   Run: `cargo test -p codex_hack --locked panel`
   Expected: fallan por no existir `HackFont`/`TitleBar` (error de compilación) y luego por aserción.
 
-- [ ] **Step 4: Implementar** en `panel.rs`:
+- [x] **Step 4: Implementar** en `panel.rs`:
   - `PanelPlugin` hace `init_resource::<Assets<Font>>()` si falta y un sistema de `Startup`, antes de `spawn_ui`, crea `HackFont` con `Font::try_from_bytes(include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf").to_vec())`. `spawn_ui` toma `Res<HackFont>` y pasa el handle a `label`.
   - Constantes nuevas según Global Constraints; `BORDER` y `BACKDROP` cambian de valor, `VALUE` y `LABEL` también.
   - Barra de título: nodo `TitleBar` con `BackgroundColor(BORDER)`, padding 2 × 8, y texto `"HACKER_MODE"` oscuro, 18 px, que reemplaza al título violeta. El violeta se usa en el prompt `>` de la línea de entrada solo si se puede sin romper `"> texto_"` (si no, queda para el plan de animaciones: `Ruling:`).
   - Borde de 1 px en `Panel` y `Hint`. Filas con etiquetas `"id:"`, `"material:"`, `"dureza:"` en `LABEL`; tamaño de texto 18 px en filas y línea de entrada.
   - Cualquier ajuste de la API de `bevy_text` 0.17.3 (por ejemplo `TextFont::from(handle)`) se confirma al compilar y va como `Ruling:`.
 
-- [ ] **Step 5: Verificar.**
+- [x] **Step 5: Verificar.**
   Run: `cargo test --workspace --locked`, `cargo fmt --all -- --check`, `cargo check --workspace --locked`
   Expected: todo en verde (61 + los tests nuevos).
 
-- [ ] **Step 6: Captura "después".** Con `shot_type.ps1`, abrir y tipear `ls -la`. Revisar: fuente JetBrains Mono, barra verde con texto oscuro, el panel y la línea de 40 caracteres (escribir 45 `x`) dentro de los 280 px, nada solapado con la caja ni el jugador. Si algo no entra, ajustar tamaño de texto o ancho con `Ruling:`.
+- [x] **Step 6: Captura "después".** Con `shot_type.ps1`, abrir y tipear `ls -la`. Revisar: fuente JetBrains Mono, barra verde con texto oscuro, el panel y la línea de 40 caracteres (escribir 45 `x`) dentro de los 280 px, nada solapado con la caja ni el jugador. Si algo no entra, ajustar tamaño de texto o ancho con `Ruling:`.
 
-- [ ] **Step 7: Commit.** "Dar al Hacker Mode un estilo de terminal con JetBrains Mono".
+- [x] **Step 7: Commit.** "Dar al Hacker Mode un estilo de terminal con JetBrains Mono".
 
 ---
 
@@ -101,15 +101,15 @@ Boceto del resultado:
 - Consumes: el resultado de la Task 1.
 - Produces: la entrada `D-xxx` del estilo, y el renumerado de la pregunta de `Tab`/`Esc`.
 
-- [ ] **Step 1: Renumerar la pregunta de `Tab`/`Esc`.** El `Q-118` agregado en T1 choca con otro `Q-118` que ya existe en `open-questions.md` ("Propuestas para la revisión en papel", viene de `upstream/dev`). Con `git fetch upstream` y `Grep`, buscar el primer `Q-xxx` libre en `dev` y `upstream/dev`; renombrar la fila propia y actualizar cada referencia a ella (`README.md`, `CHANGELOG.md`, planes en `docs/superpowers/plans/`, comentarios en `crates/`). Dejar el otro `Q-118` intacto. Registrar `Ruling:` con el número elegido.
+- [x] **Step 1: Renumerar la pregunta de `Tab`/`Esc`.** El `Q-118` agregado en T1 choca con otro `Q-118` que ya existe en `open-questions.md` ("Propuestas para la revisión en papel", viene de `upstream/dev`). Con `git fetch upstream` y `Grep`, buscar el primer `Q-xxx` libre en `dev` y `upstream/dev`; renombrar la fila propia y actualizar cada referencia a ella (`README.md`, `CHANGELOG.md`, planes en `docs/superpowers/plans/`, comentarios en `crates/`). Dejar el otro `Q-118` intacto. Registrar `Ruling:` con el número elegido.
   Run: `Grep "Q-118"` en todo el repo.
   Expected: las únicas apariciones son las del Q-118 original de revisión en papel.
 
-- [ ] **Step 2: Registrar la decisión de estilo.** Agregar al final de `decision-log.md` la entrada `D-xxx` (siguiente libre, mismo formato que las vecinas): el Hacker Mode usa estilo terminal de fósforo verde en `bevy_ui`, con JetBrains Mono (OFL 1.1) como fuente del panel; las animaciones se deciden aparte. Citar que es decisión de Horacio y que `art-direction.md` sigue como `PROPUESTA`, sin cambios en ese documento.
+- [x] **Step 2: Registrar la decisión de estilo.** Agregar al final de `decision-log.md` la entrada `D-xxx` (siguiente libre, mismo formato que las vecinas): el Hacker Mode usa estilo terminal de fósforo verde en `bevy_ui`, con JetBrains Mono (OFL 1.1) como fuente del panel; las animaciones se deciden aparte. Citar que es decisión de Horacio y que `art-direction.md` sigue como `PROPUESTA`, sin cambios en ese documento.
 
-- [ ] **Step 3: CHANGELOG y README.** CHANGELOG, `Cambiado`: panel y pista con estilo terminal y JetBrains Mono; `Agregado`: fuente JetBrains Mono con su licencia OFL. README, comprobación manual: describir el aspecto (barra verde, texto en menta, filas `id:`, `material:`, `dureza:`).
+- [x] **Step 3: CHANGELOG y README.** CHANGELOG, `Cambiado`: panel y pista con estilo terminal y JetBrains Mono; `Agregado`: fuente JetBrains Mono con su licencia OFL. README, comprobación manual: describir el aspecto (barra verde, texto en menta, filas `id:`, `material:`, `dureza:`).
 
-- [ ] **Step 4: Verificar y commit.**
+- [x] **Step 4: Verificar y commit.**
   Run: `cargo test --workspace --locked`
   Expected: todo en verde. Commit: "Registrar el estilo terminal del Hacker Mode y corregir el numero de la pregunta Tab/Esc".
 

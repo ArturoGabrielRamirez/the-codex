@@ -45,13 +45,13 @@
 - Consumes: `next_mode(mode, tab, esc) -> HackMode` de T1.
 - Produces: el mismo `next_mode`, ahora con `Open` cerrando solo con `esc`.
 
-- [ ] **Step 1: Tests primero.** En `lib.rs`, cambiar `open_closes_with_tab` por `tab_does_nothing_when_open` (`next_mode(Open, true, false) == Open`) y `tab_and_esc_together_close_when_open` se mantiene. Cambiar el test de plugin `tab_opens_and_pauses` / los que cierran con `Tab` para cerrar con `Esc`. Buscar con `Grep` todo test de `codex_game` y `panel.rs` que cierre con `Tab` y pasarlo a `Esc`.
+- [x] **Step 1: Tests primero.** En `lib.rs`, cambiar `open_closes_with_tab` por `tab_does_nothing_when_open` (`next_mode(Open, true, false) == Open`) y `tab_and_esc_together_close_when_open` se mantiene. Cambiar el test de plugin `tab_opens_and_pauses` / los que cierran con `Tab` para cerrar con `Esc`. Buscar con `Grep` todo test de `codex_game` y `panel.rs` que cierre con `Tab` y pasarlo a `Esc`.
   Run: `cargo test --workspace --locked`
   Expected: falla `tab_does_nothing_when_open` y al menos un test más de plugin que espera que `Tab` no cierre.
 
-- [ ] **Step 2: Implementar.** En `next_mode`, `HackMode::Open if esc => Closed`. Actualizar el comentario de la función y el texto de la línea final del panel a `"[ESC] Reanudar"`.
+- [x] **Step 2: Implementar.** En `next_mode`, `HackMode::Open if esc => Closed`. Actualizar el comentario de la función y el texto de la línea final del panel a `"[ESC] Reanudar"`.
 
-- [ ] **Step 3: Verificar y commit.**
+- [x] **Step 3: Verificar y commit.**
   Run: `cargo test --workspace --locked`
   Expected: todo en verde.
   Commit: "Cerrar el Hacker Mode solo con Esc".
@@ -67,7 +67,7 @@
 - Consumes: `HackMode` (Task 1), `Panel`, constantes de color de T2.
 - Produces: `pub struct InputLine(pub String)` (Resource, Default) y marcador `InputText` (Component) en `panel.rs`.
 
-- [ ] **Step 1: Tests primero** (con `MinimalPlugins`, `HackPlugin` y `add_message::<KeyboardInput>()`; helper `type_text(app, "ab")` que envía un `KeyboardInput` por carácter con `state: Pressed`, `text: Some(..)` y `repeat: false`):
+- [x] **Step 1: Tests primero** (con `MinimalPlugins`, `HackPlugin` y `add_message::<KeyboardInput>()`; helper `type_text(app, "ab")` que envía un `KeyboardInput` por carácter con `state: Pressed`, `text: Some(..)` y `repeat: false`):
   - `typing_while_open_fills_the_line`: abierto, escribir `"ls"` → `InputLine.0 == "ls"` y el texto del `InputText` es `"> ls_"`.
   - `typing_while_closed_is_ignored`: cerrado, escribir `"ls"`, abrir → línea vacía y texto `"> _"`.
   - `opening_tab_does_not_type`: enviar el evento de `Tab` (`text: Some("\t")`) junto con la apertura → línea vacía.
@@ -79,19 +79,19 @@
   Run: `cargo test -p codex_hack --locked panel`
   Expected: fallan por no existir `InputLine`/`InputText` (error de compilación esperado en el primer run; luego, fallos por aserción).
 
-- [ ] **Step 2: Implementar** en `panel.rs`:
+- [x] **Step 2: Implementar** en `panel.rs`:
   - `capture_input(mode: Res<HackMode>, mut events: MessageReader<KeyboardInput>, mut line: ResMut<InputLine>)` en `PreUpdate`, `.after(update_mode)` (exportar `update_mode` como `pub(crate)` o encadenar desde `lib.rs`). Con el modo cerrado, solo drena los eventos. Con el modo abierto y `state == Pressed`: `Backspace` hace `pop`; si `text` existe, se agregan sus caracteres no de control hasta 40.
   - Vaciar `InputLine` al pasar a `Closed` (dentro de `show_for_mode`, que ya corre en el cambio de modo).
   - Fila nueva en `spawn_ui`, antes de la línea final: un `Text` con marcador `InputText`, color `VALUE`, valor inicial `"> _"`. `fill_ui` (o un sistema aparte con `resource_changed::<InputLine>`) lo reescribe como `format!("> {}_", line.0)`.
   El orden con `update_mode` evita que el `Tab` que abre deje un `\t` (se descarta por ser carácter de control).
 
-- [ ] **Step 3: Verificar.**
+- [x] **Step 3: Verificar.**
   Run: `cargo test --workspace --locked`, `cargo fmt --all -- --check`, `cargo check --workspace --locked`
   Expected: todo en verde (51 + los tests nuevos).
 
-- [ ] **Step 4: Comprobación en ventana.** Con la captura de `shot.ps1`: abrir, enviar texto con SendKeys, capturar y revisar que la línea se ve dentro del panel; revisar que `Tab` con el panel abierto no lo cierra y que `Esc` sí.
+- [x] **Step 4: Comprobación en ventana.** Con la captura de `shot.ps1`: abrir, enviar texto con SendKeys, capturar y revisar que la línea se ve dentro del panel; revisar que `Tab` con el panel abierto no lo cierra y que `Esc` sí.
 
-- [ ] **Step 5: Docs y commit.** CHANGELOG (`Agregado`: línea de entrada; `Cambiado`: `Tab` ya no cierra) y README (comprobación manual: `Esc` cierra, escribir muestra texto). Commit: "Capturar el teclado en la línea de entrada del Hacker Mode".
+- [x] **Step 5: Docs y commit.** CHANGELOG (`Agregado`: línea de entrada; `Cambiado`: `Tab` ya no cierra) y README (comprobación manual: `Esc` cierra, escribir muestra texto). Commit: "Capturar el teclado en la línea de entrada del Hacker Mode".
 
 ---
 
