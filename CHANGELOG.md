@@ -11,6 +11,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 S1 paso 4: fuego, humo y combustión de la caja de madera, con la arena y el agua que la apagan.
 
 ### Agregado
+- I-18 en ideas: oxígeno y asfixia cuando el humo, la arena, el agua u otro material cubre al jugador.
+- S1, paso 5: el humo cambia la visibilidad. La grilla resume el humo en bloques de 6×6 celdas (`Grid::write_haze`) y una neblina oscura, con filtro suave y delante del jugador y la caja, se vuelve más opaca cuanto más humo hay, hasta casi tapar la escena. Detrás del velo del panel de luz.
+
+### Agregado
 - S1, paso 4: fuego y humo en la grilla. La llama sube, dura poco sin combustible, se apaga al tocar agua y se vuelve humo; el humo sube, se desparrama bajo el techo y se disipa; el agua y la arena lo atraviesan al caer.
 - Combustión de objetos rígidos (`Burnable`, en `codex_world`): el agua que toca a un objeto lo moja; el fuego lo calienta (primero evapora la humedad); seco y a 300° arde, suelta llamas y se consume hasta desaparecer; el agua lo apaga. La caja `WOOD_BOX_001` es de madera: arde si está seca y no arde si el agua la rodea.
 - La arena sofoca el fuego ([materials-matrix]): si cae sobre una llama o la cubre por arriba, la apaga; un objeto en llamas se apaga si la arena cubre al menos un tercio de su contorno (proporción propuesta).

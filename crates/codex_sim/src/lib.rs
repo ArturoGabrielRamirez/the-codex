@@ -25,6 +25,10 @@ pub enum Cell {
 const FIRE_LIFE: u8 = 40;
 /// Pasos que dura una celda de humo antes de disiparse.
 const SMOKE_LIFE: u8 = 220;
+/// Cuánto se multiplica la densidad de humo para sacar la opacidad de la neblina.
+const HAZE_GAIN: f32 = 8.;
+/// Opacidad máxima de la neblina (de 255): el humo más denso casi tapa la escena, no del todo.
+const HAZE_MAX_ALPHA: u8 = 215;
 
 impl Cell {
     /// Vida con la que nace la celda (solo el fuego y el humo se gastan).
@@ -449,6 +453,40 @@ impl Grid {
         out.into_iter().filter(move |&(x, y)| x < w && y < h)
     }
 
+    /// Tamaño, en bloques de `block × block` celdas, de la imagen de neblina de [`Grid::write_haze`].
+    pub fn haze_size(&self, block: usize) -> (usize, usize) {
+        (self.width.div_ceil(block), self.height.div_ceil(block))
+    }
+
+    /// Escribe la neblina del humo: un píxel RGBA por bloque de `block × block` celdas. El color
+    /// es el de la sombra de la escena y la opacidad crece con la densidad de humo del bloque
+    /// (su fracción de celdas de humo): un bloque sin humo es transparente y uno muy cargado
+    /// llega a `HAZE_MAX_ALPHA`. Así el humo tapa la vista según cuánto haya.
+    ///
+    /// # Panics
+    /// Si `out` no mide `4` bytes por bloque (ver [`Grid::haze_size`]).
+    pub fn write_haze(&self, block: usize, out: &mut [u8]) {
+        let (bw, bh) = self.haze_size(block);
+        assert_eq!(out.len(), bw * bh * 4, "tamaño de salida incorrecto");
+        let mut smoke = vec![0u32; bw * bh];
+        for (i, cell) in self.cells.iter().enumerate() {
+            if *cell == Cell::Smoke {
+                smoke[(i / self.width / block) * bw + (i % self.width) / block] += 1;
+            }
+        }
+        for by in 0..bh {
+            for bx in 0..bw {
+                let cells_in_block = (block.min(self.width - bx * block)
+                    * block.min(self.height - by * block))
+                    as f32;
+                let density = smoke[by * bw + bx] as f32 / cells_in_block;
+                let alpha = (density * HAZE_GAIN).min(1.) * HAZE_MAX_ALPHA as f32;
+                let o = (by * bw + bx) * 4;
+                out[o..o + 4].copy_from_slice(&[0x0b, 0x12, 0x23, alpha as u8]);
+            }
+        }
+    }
+
     /// Cuántas celdas no están vacías.
     pub fn occupied(&self) -> usize {
         self.cells.iter().filter(|c| **c != Cell::Empty).count()
@@ -840,6 +878,37 @@ mod tests {
         let mut grid = grid_from(&["#s#", "#f#", "###"]);
         grid.step();
         assert_eq!(count(&grid, Cell::Fire), 0);
+    }
+
+    #[test]
+    fn haze_is_clear_without_smoke_and_grows_with_the_smoke_in_each_block() {
+        let mut grid = Grid::new(16, 8);
+        let (bw, bh) = grid.haze_size(8);
+        assert_eq!((bw, bh), (2, 1));
+        let mut out = vec![9u8; bw * bh * 4];
+        grid.write_haze(8, &mut out);
+        assert_eq!((out[3], out[7]), (0, 0), "sin humo, transparente");
+        // Un poco de humo a la izquierda, una masa a la derecha.
+        for x in 0..2 {
+            grid.set(x, 0, Cell::Smoke);
+        }
+        grid.fill_rect(8, 0, 16, 8, Cell::Smoke);
+        grid.write_haze(8, &mut out);
+        assert!(
+            out[3] > 0 && out[3] < out[7],
+            "más humo, más opaco: {} < {}",
+            out[3],
+            out[7]
+        );
+        assert_eq!(out[7], HAZE_MAX_ALPHA, "la masa llega al tope");
+    }
+
+    #[test]
+    fn haze_covers_partial_blocks_at_the_edges() {
+        let grid = Grid::new(10, 5);
+        assert_eq!(grid.haze_size(4), (3, 2));
+        let mut out = vec![0u8; 3 * 2 * 4];
+        grid.write_haze(4, &mut out);
     }
 
     #[test]
