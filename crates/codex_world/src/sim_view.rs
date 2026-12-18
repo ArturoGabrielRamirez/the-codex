@@ -99,6 +99,12 @@ fn demo_grid(width: usize, height: usize) -> Grid {
     grid
 }
 
+/// Deja la grilla como al empezar: la demo de arena y agua, sin fuego ni humo.
+pub(crate) fn reset_grid(grid: &mut SimGrid) {
+    let (w, h) = (grid.0.width(), grid.0.height());
+    grid.0 = demo_grid(w, h);
+}
+
 fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Assets<Image>>) {
     let (w, h) = (grid.0.width(), grid.0.height());
     let mut data = vec![0; w * h * 4];

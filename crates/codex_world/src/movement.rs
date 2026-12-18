@@ -7,7 +7,7 @@
 //! Unidades: píxeles del mundo (la ventana de S0 mide 960 × 540) y segundos.
 //! `+y` es hacia arriba.
 
-use crate::{contact, sim_view::SimGrid};
+use crate::{contact, respawn::Dead, sim_view::SimGrid};
 use bevy::prelude::*;
 use codex_core::{Collider, Health, PLAYER_START_HEARTS, Player, Simulation, Solid};
 
@@ -34,6 +34,9 @@ pub const WATER_BUOYANCY: f32 = 0.9;
 pub const WATER_DRAG: f32 = 6.;
 /// Aceleración hacia arriba al nadar (mantener salto), en px/s²: la misma con poca o mucha agua.
 pub const SWIM_ACCEL: f32 = 1500.;
+
+/// Dónde nace el jugador, y adonde vuelve al morir.
+pub const PLAYER_START: Vec2 = Vec2::new(-400., crate::FLOOR_TOP + PLAYER_HALF.y);
 
 /// Mitad del ancho y del alto del jugador (36 × 66 px de rectángulo provisional).
 pub const PLAYER_HALF: Vec2 = Vec2::new(18., 33.);
@@ -79,7 +82,7 @@ fn spawn_player(mut commands: Commands) {
         Footing::default(),
         Collider { half: PLAYER_HALF },
         Sprite::from_color(Color::srgb_u8(255, 196, 94), PLAYER_HALF * 2.),
-        Transform::from_xyz(-400., crate::FLOOR_TOP + PLAYER_HALF.y, 1.),
+        Transform::from_translation(PLAYER_START.extend(1.)),
     ));
 }
 
@@ -88,9 +91,14 @@ fn spawn_player(mut commands: Commands) {
 fn control(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
-    player: Single<(&mut Velocity, &Grounded, &Footing), With<Player>>,
+    player: Single<(&mut Velocity, &Grounded, &Footing, Has<Dead>), With<Player>>,
 ) {
-    let (mut velocity, grounded, footing) = player.into_inner();
+    let (mut velocity, grounded, footing, dead) = player.into_inner();
+    if dead {
+        // Sin vida no se camina ni se salta: solo se cae donde se está.
+        velocity.0.x = 0.;
+        return;
+    }
     let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
     let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
     let jump_keys = [KeyCode::Space, KeyCode::KeyW, KeyCode::ArrowUp];
