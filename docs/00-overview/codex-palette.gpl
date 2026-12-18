@@ -1,0 +1,27 @@
+GIMP Palette
+Name: THE CODEX
+Columns: 4
+#
+# Paleta de docs/00-overview/art-style-guide.md, sacada de chamber.png y crate.png
+#
+ 11  18  35 #0b1223 base oscura 1
+ 12  18  36 #0c1224 base oscura 2
+ 16  29  51 #101d33 base oscura 3
+ 14  28  46 #0e1c2e base oscura 4
+ 21  46  65 #152e41 medio frio 1 / pantalon
+ 32  52  74 #20344a medio frio 2
+ 24  68  86 #184456 medio frio 3
+ 28  64  79 #1c404f medio frio 4
+ 88 112 134 #587086 acero
+ 34  29  48 #221d30 contorno
+ 37  25  44 #25192c contorno 2
+ 49  32  54 #312036 contorno 3
+ 80  38  54 #502636 marron oscuro
+113  52  53 #713435 marron
+184 227 203 #b8e3cb menta
+157  72  52 #9d4834 calido 1
+167  80  48 #a75030 calido 1b
+198 112  59 #c6703b calido 2
+238 157  83 #ee9d53 calido 3
+255 206 118 #ffce76 calido 3b
+255 205 128 #ffcd80 calido 4
