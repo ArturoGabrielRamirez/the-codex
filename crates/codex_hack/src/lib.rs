@@ -2,6 +2,7 @@ use bevy::{input::InputSystems, prelude::*};
 mod button;
 mod editor;
 mod panel;
+mod scan_command;
 mod scanner;
 
 use codex_core::Simulation;
@@ -16,6 +17,7 @@ impl Plugin for HackPlugin {
                 scanner::ScannerPlugin,
                 editor::EditorPlugin,
                 button::ButtonPlugin,
+                scan_command::ScanCommandPlugin,
             ))
             .add_systems(
                 PreUpdate,
@@ -72,7 +74,7 @@ fn sync_simulation(mode: Res<HackMode>, mut simulation: ResMut<Simulation>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codex_core::{Inspectable, Inspected, Unscanned};
+    use codex_core::{Inspectable, Inspected};
 
     #[test]
     fn closed_opens_with_tab() {
@@ -222,91 +224,5 @@ mod tests {
         *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
         app.update();
         assert_eq!(state(&app), (HackMode::Closed, &Simulation::Paused));
-    }
-
-    /// Quita la marca al objeto que trae `app()` y crea uno oculto, marcado o no.
-    fn hidden(app: &mut App, marked: bool) -> Entity {
-        let world = app.world_mut();
-        let existing = world
-            .query_filtered::<Entity, With<Inspected>>()
-            .single(world)
-            .unwrap();
-        world.entity_mut(existing).remove::<Inspected>();
-        let object = world
-            .spawn((
-                Inspectable {
-                    id: "HIDDEN_001".into(),
-                    material: "Circuito",
-                    hardness: 10,
-                },
-                Unscanned,
-                Visibility::Hidden,
-            ))
-            .id();
-        if marked {
-            world.entity_mut(object).insert(Inspected);
-        }
-        object
-    }
-
-    fn visibility(app: &App, object: Entity) -> Visibility {
-        *app.world().get::<Visibility>(object).unwrap()
-    }
-
-    #[test]
-    fn tab_reveals_the_marked_unscanned_object() {
-        let mut app = app();
-        let object = hidden(&mut app, true);
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(visibility(&app, object), Visibility::Inherited);
-        assert!(app.world().get::<Unscanned>(object).is_none());
-    }
-
-    #[test]
-    fn a_closed_mode_does_not_reveal_a_marked_object() {
-        let mut app = app();
-        let object = hidden(&mut app, true);
-        app.update();
-        assert_eq!(visibility(&app, object), Visibility::Hidden);
-        assert!(app.world().get::<Unscanned>(object).is_some());
-    }
-
-    #[test]
-    fn tab_does_not_reveal_an_unmarked_unscanned_object() {
-        let mut app = app();
-        let object = hidden(&mut app, false);
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(visibility(&app, object), Visibility::Hidden);
-        assert!(app.world().get::<Unscanned>(object).is_some());
-    }
-
-    #[test]
-    fn tab_with_nothing_marked_reveals_nothing() {
-        let mut app = app();
-        let object = hidden(&mut app, false);
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(app.world().resource::<HackMode>(), &HackMode::Open);
-        assert_eq!(visibility(&app, object), Visibility::Hidden);
-    }
-
-    #[test]
-    fn an_object_marked_while_open_is_revealed() {
-        let mut app = app();
-        let object = hidden(&mut app, false);
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().entity_mut(object).insert(Inspected);
-        app.update();
-        assert_eq!(visibility(&app, object), Visibility::Inherited);
-    }
-
-    #[test]
-    fn a_revealed_object_stays_revealed() {
-        let mut app = app();
-        let object = hidden(&mut app, true);
-        tap(&mut app, KeyCode::Tab);
-        tap(&mut app, KeyCode::Escape);
-        app.world_mut().entity_mut(object).remove::<Inspected>();
-        app.update();
-        assert_eq!(visibility(&app, object), Visibility::Inherited);
     }
 }

@@ -222,7 +222,7 @@ fn face_walk_direction(mut player: Query<(&Velocity, &mut Sprite), With<Player>>
 struct Darkness;
 
 /// Panel de luz de la zona segura. Arte provisional: un rectángulo de color. Nace oculto: el
-/// Scanner lo revela al abrir el Hacker Mode con el panel marcado (D-148).
+/// jugador lo ubica con `/scan` (solo su contorno) y la luz revela su cuerpo (D-148).
 fn spawn_light_panel(mut commands: Commands) {
     commands.spawn((
         Inspectable {
@@ -279,15 +279,20 @@ fn press_light_button(
     }
 }
 
-/// Al encenderse el panel, la sala oscura se revela.
+/// Al encenderse el panel, la sala oscura se revela y el panel se hace visible.
 fn reveal_room(
     mut commands: Commands,
-    mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,
+    mut panels: Query<(Entity, &LightPanelState, &mut Sprite), Changed<LightPanelState>>,
     darkness: Query<Entity, With<Darkness>>,
 ) {
-    for (state, mut sprite) in &mut panels {
+    for (panel, state, mut sprite) in &mut panels {
         if *state == LightPanelState::On {
             sprite.color = PANEL_ON;
+            // La luz también revela el cuerpo del panel, que `/scan` solo ubicaba (D-148).
+            commands
+                .entity(panel)
+                .remove::<Unscanned>()
+                .insert(Visibility::Inherited);
             for veil in &darkness {
                 commands.entity(veil).despawn();
             }
@@ -458,5 +463,30 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(*visibility, Visibility::Hidden);
+    }
+
+    #[test]
+    fn lighting_the_room_reveals_the_panel_body() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        let world = app.world_mut();
+        let visibility = *world
+            .query_filtered::<&Visibility, With<LightPanelState>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(visibility, Visibility::Inherited);
+        assert_eq!(world.query::<&Unscanned>().iter(world).count(), 0);
+    }
+
+    #[test]
+    fn a_wrong_id_leaves_the_panel_hidden() {
+        let mut app = app();
+        press(&mut app, "light-bnt");
+        let world = app.world_mut();
+        let visibility = *world
+            .query_filtered::<&Visibility, With<LightPanelState>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(visibility, Visibility::Hidden);
     }
 }

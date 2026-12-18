@@ -82,7 +82,7 @@ pub(crate) struct Hollow;
 struct Edge;
 
 /// Los cuatro lados del borde de una caja de tamaño `size`: (tamaño, posición local).
-fn frame_edges(size: Vec2) -> [(Vec2, Vec2); 4] {
+pub(crate) fn frame_edges(size: Vec2) -> [(Vec2, Vec2); 4] {
     let (w, h, t) = (size.x, size.y, EDGE_PX);
     [
         (Vec2::new(w, t), Vec2::new(0., (h - t) / 2.)),
@@ -514,6 +514,10 @@ pub(crate) fn apply_code(
 ) {
     let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
     if !(ctrl && keys.any_just_pressed([KeyCode::Enter, KeyCode::NumpadEnter])) {
+        return;
+    }
+    // Una línea que empieza con `/` es un comando, no HTML: la atiende `scan_command`.
+    if crate::scan_command::is_command(&line.0) {
         return;
     }
     let Ok((transform, sprite)) = player.single() else {

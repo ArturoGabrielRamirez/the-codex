@@ -51,10 +51,16 @@ pub struct Solid;
 #[derive(Component)]
 pub struct Inspected;
 
-/// Objeto oculto hasta que el Scanner lo marca con el Hacker Mode abierto (D-148). Quien lo
-/// crea le pone también `Visibility::Hidden`; al escanearlo se quitan los dos y no vuelven.
+/// Objeto oculto: no se ve y el Scanner no lo elige (D-148). Quien lo crea le pone también
+/// `Visibility::Hidden`; cuando su causa lo revela (la luz, para el panel) se quitan los dos.
+/// Mientras tanto el jugador lo ubica con `/scan`, que le agrega [`Located`].
 #[derive(Component)]
 pub struct Unscanned;
+
+/// Un [`Unscanned`] que el jugador ubicó con `/scan`: se ve su contorno tenue y el Scanner ya lo
+/// puede marcar, pero su cuerpo sigue oculto. No se quita: lo descubierto queda descubierto.
+#[derive(Component)]
+pub struct Located;
 
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub enum Simulation {
