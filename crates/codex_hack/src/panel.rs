@@ -1,6 +1,7 @@
 //! Interfaz del Hacker Mode: una pista con el modo cerrado y un panel con el modo abierto.
 
 use crate::HackMode;
+use crate::editor::{Energy, LastResult};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
@@ -58,6 +59,14 @@ pub(crate) struct InputLine(pub String);
 #[derive(Component)]
 pub(crate) struct InputText;
 
+/// Texto de la fila `resultado: ...` (último resultado de aplicar o pulsar).
+#[derive(Component)]
+pub(crate) struct ResultText;
+
+/// Texto de la fila `energy: n`.
+#[derive(Component)]
+pub(crate) struct EnergyText;
+
 pub(crate) struct PanelPlugin;
 
 impl Plugin for PanelPlugin {
@@ -73,6 +82,8 @@ impl Plugin for PanelPlugin {
                     show_for_mode.run_if(resource_changed::<HackMode>),
                     fill_ui,
                     show_line.run_if(resource_changed::<InputLine>),
+                    show_result.run_if(resource_changed::<LastResult>),
+                    show_energy.run_if(resource_changed::<Energy>),
                 ),
             );
     }
@@ -182,6 +193,8 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                 ..default()
                             },
                         ));
+                        body.spawn((ResultText, label("resultado: -", 18., VALUE, font)));
+                        body.spawn((EnergyText, label("energy: 10", 18., VALUE, font)));
                         body.spawn(label("[ESC] Reanudar", 18., LABEL, font));
                     });
             });
@@ -221,6 +234,14 @@ fn capture_input(
 
 fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>) {
     text.0 = format!("> {}_", line.0);
+}
+
+fn show_result(last: Res<LastResult>, mut text: Single<&mut Text, With<ResultText>>) {
+    text.0 = format!("resultado: {}", last.0.map_or("-", |result| result.label()));
+}
+
+fn show_energy(energy: Res<Energy>, mut text: Single<&mut Text, With<EnergyText>>) {
+    text.0 = format!("energy: {}", energy.0);
 }
 
 fn show_for_mode(
@@ -670,6 +691,82 @@ mod tests {
     #[test]
     fn font_file_is_a_valid_font() {
         assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
+    }
+
+    use crate::editor::{CodeResult, Energy, LastResult};
+
+    /// Aplicar necesita un jugador en la escena.
+    fn spawn_player(app: &mut App) {
+        app.world_mut().spawn((
+            codex_core::Player,
+            Transform::default(),
+            Sprite::from_color(Color::WHITE, Vec2::new(36., 66.)),
+        ));
+    }
+
+    #[test]
+    fn result_row_starts_empty_and_shows_the_last_result() {
+        let mut app = app();
+        spawn_player(&mut app);
+        assert_eq!(text::<ResultText>(&mut app), "resultado: -");
+        // Se aplica de verdad con Ctrl+Enter, como lo hace el jugador.
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 =
+            "<button id=\"light-btn\">Luz</button>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<ResultText>(&mut app), "resultado: Applied");
+        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
+    }
+
+    #[test]
+    fn energy_row_follows_the_energy() {
+        let mut app = app();
+        spawn_player(&mut app);
+        assert_eq!(text::<EnergyText>(&mut app), "energy: 10");
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 =
+            "<button id=\"light-btn\">Luz</button>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<EnergyText>(&mut app), "energy: 9");
+    }
+
+    #[test]
+    fn result_and_energy_rows_follow_the_resources() {
+        let mut app = app();
+        app.world_mut().resource_mut::<LastResult>().0 = Some(CodeResult::Denied);
+        app.world_mut().resource_mut::<Energy>().0 = 0;
+        app.update();
+        assert_eq!(text::<ResultText>(&mut app), "resultado: Denied");
+        assert_eq!(text::<EnergyText>(&mut app), "energy: 0");
+    }
+
+    #[test]
+    fn result_and_energy_rows_are_not_row_labels() {
+        let mut app = app();
+        let world = app.world_mut();
+        let count = world
+            .query_filtered::<Entity, (With<RowLabel>, Or<(With<ResultText>, With<EnergyText>)>)>()
+            .iter(world)
+            .count();
+        assert_eq!(count, 0);
+    }
+
+    fn ctrl_enter(app: &mut App) {
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::ControlLeft);
+            keys.press(KeyCode::Enter);
+        }
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::ControlLeft);
+        keys.release(KeyCode::Enter);
+        keys.clear();
     }
 
     #[test]

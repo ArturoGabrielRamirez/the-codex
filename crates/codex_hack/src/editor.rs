@@ -24,8 +24,6 @@ pub(crate) enum CodeResult {
 
 impl CodeResult {
     /// Nombre en inglés, tal cual, como se muestra en el panel.
-    // Lo usan las filas de resultado del panel, que llegan después.
-    #[allow(dead_code)]
     pub(crate) fn label(self) -> &'static str {
         match self {
             CodeResult::Applied => "Applied",

@@ -92,6 +92,8 @@ mod tests {
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());
+        // La fila `energy: 10` del panel también lleva un 10: no cuenta como dureza vieja.
+        let text = text.replace("energy: 10", "");
         assert!(text.contains("Circuito") && text.contains("40") && !text.contains("10"));
     }
 
