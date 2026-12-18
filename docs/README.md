@@ -121,6 +121,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo (dos frentes en paralelo)
 - [prototype-roadmap.md](06-production/prototype-roadmap.md)
 - [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Plan de S1: simulación de materiales (agua, fuego, humo)
+- [health-plan.md](06-production/health-plan.md) — Plan de vida, daño y muerte del jugador (`PROPUESTA`)
 - [art-workflow.md](06-production/art-workflow.md) — Flujo de trabajo del arte (herramientas, reparto, mini guía de LibreSprite)
 - [validation-metrics.md](06-production/validation-metrics.md)
 

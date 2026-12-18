@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Plan de vida, daño y muerte del jugador (`docs/06-production/health-plan.md`, `PROPUESTA`): tres pasos (corazones, muerte y reaparición, daño del entorno) y cinco preguntas abiertas (Q-127 a Q-131).
+
 ## [0.13.0] - 2026-12-18
 
 S3: el Scanner y el editor de HTML del Hacker Mode, con botones, `div` y `div` de agua o arena que se derraman en la simulación.
