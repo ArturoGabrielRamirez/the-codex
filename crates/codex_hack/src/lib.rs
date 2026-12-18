@@ -29,11 +29,12 @@ pub enum HackMode {
     Open,
 }
 
-/// `Tab` alterna; `Esc` solo cierra. Con ambas teclas a la vez, gana cerrar si estaba abierto.
+/// `Tab` solo abre y `Esc` solo cierra: con el panel abierto, `Tab` es una tecla más del teclado.
+/// Con ambas a la vez, gana cerrar si estaba abierto.
 fn next_mode(mode: HackMode, tab: bool, esc: bool) -> HackMode {
     match mode {
         HackMode::Closed if tab => HackMode::Open,
-        HackMode::Open if tab || esc => HackMode::Closed,
+        HackMode::Open if esc => HackMode::Closed,
         other => other,
     }
 }
@@ -70,8 +71,8 @@ mod tests {
     }
 
     #[test]
-    fn open_closes_with_tab() {
-        assert_eq!(next_mode(HackMode::Open, true, false), HackMode::Closed);
+    fn tab_does_nothing_when_open() {
+        assert_eq!(next_mode(HackMode::Open, true, false), HackMode::Open);
     }
 
     #[test]
@@ -136,6 +137,14 @@ mod tests {
     #[test]
     fn tab_opens_and_pauses() {
         let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(state(&app), (HackMode::Open, &Simulation::Paused));
+    }
+
+    #[test]
+    fn tab_while_open_keeps_it_open() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
         tap(&mut app, KeyCode::Tab);
         assert_eq!(state(&app), (HackMode::Open, &Simulation::Paused));
     }

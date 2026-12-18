@@ -116,7 +116,7 @@ fn spawn_ui(mut commands: Commands) {
                             ));
                         });
                 }
-                panel.spawn(label("[TAB / ESC] Reanudar", 20., LABEL));
+                panel.spawn(label("[ESC] Reanudar", 20., LABEL));
             });
         });
 }

@@ -56,6 +56,16 @@ mod tests {
             .reset(KeyCode::Tab);
     }
 
+    fn press_esc(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Escape);
+        app.update();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .reset(KeyCode::Escape);
+    }
+
     /// Todo el texto de la interfaz, junto.
     fn readout(world: &mut World) -> String {
         world
@@ -95,7 +105,7 @@ mod tests {
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Paused);
         app.update();
         assert_eq!(positions(app.world_mut()), before);
-        press_tab(&mut app);
+        press_esc(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
         assert_ne!(positions(app.world_mut()), before);
     }
@@ -281,7 +291,7 @@ mod tests {
             run(&mut app, 4);
             let rising = velocity(&mut app).y;
             press_tab(&mut app);
-            press_tab(&mut app);
+            press_esc(&mut app);
             assert!(velocity(&mut app).y < rising, "la caída debe retomarse");
             run(&mut app, 60);
             assert!(grounded(&mut app));
@@ -293,20 +303,10 @@ mod tests {
             run(&mut app, 3);
             press_tab(&mut app);
             tap(&mut app, KeyCode::Space);
-            press_tab(&mut app);
+            press_esc(&mut app);
             run(&mut app, 5);
             assert!(grounded(&mut app));
             assert!((pos(&mut app).y - STANDING_Y).abs() < 0.01);
-        }
-
-        fn press_esc(app: &mut App) {
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::Escape);
-            app.update();
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .reset(KeyCode::Escape);
         }
 
         fn world_things(app: &mut App) -> Vec<Vec3> {
