@@ -1,0 +1,620 @@
+//! Editor de HTML del Hacker Mode: con `Ctrl+Enter` se aplica la línea de entrada a la sala.
+//!
+//! El orden es siempre **validar, cobrar, crear**: [`decide`] valida y calcula el costo sin
+//! tocar el mundo, y `apply_code` cobra y crea o reemplaza el único botón del jugador.
+
+use std::borrow::Cow;
+
+use crate::{HackMode, panel::InputLine};
+use bevy::prelude::*;
+use codex_core::{Inspectable, Player};
+use codex_html::{CodeError, parse};
+
+/// Resultado de aplicar código o de pulsar un control creado con código.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum CodeResult {
+    Applied,
+    // Lo produce la pulsación del botón (`button.rs`), que llega después.
+    #[allow(dead_code)]
+    NoEffect,
+    Unsupported,
+    SyntaxError,
+    Denied,
+}
+
+impl CodeResult {
+    /// Nombre en inglés, tal cual, como se muestra en el panel.
+    // Lo usan las filas de resultado del panel, que llegan después.
+    #[allow(dead_code)]
+    pub(crate) fn label(self) -> &'static str {
+        match self {
+            CodeResult::Applied => "Applied",
+            CodeResult::NoEffect => "NoEffect",
+            CodeResult::Unsupported => "Unsupported",
+            CodeResult::SyntaxError => "SyntaxError",
+            CodeResult::Denied => "Denied",
+        }
+    }
+}
+
+/// Energy provisional del jugador: base 10, sin recarga. Privada de `codex_hack`.
+#[derive(Resource, Debug, PartialEq, Eq)]
+pub(crate) struct Energy(pub u32);
+
+impl Default for Energy {
+    fn default() -> Self {
+        Energy(10)
+    }
+}
+
+/// Costo de crear un botón nuevo. Reemplazar el que ya existe es gratis.
+pub(crate) const APPLY_COST: u32 = 1;
+
+/// Último resultado de aplicar o pulsar. `None` hasta el primer intento.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct LastResult(pub Option<CodeResult>);
+
+/// Lo que se decidió al aplicar una línea, antes de tocar el mundo.
+///
+/// `result` es `None` para la línea vacía (o solo espacios): no es un error ni un éxito,
+/// así que no cobra, no crea nada y deja `LastResult` como estaba.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct Decision {
+    pub result: Option<CodeResult>,
+    pub button: Option<NewButton>,
+    pub cost: u32,
+}
+
+/// El botón que hay que crear o con el que hay que reemplazar el anterior.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) struct NewButton {
+    pub id: String,
+    // Todavía no se dibuja en el mundo; queda para cuando el botón muestre su texto.
+    #[allow(dead_code)]
+    pub text: String,
+}
+
+/// Valida `source`, después calcula el costo y por último qué crear. No entra en pánico
+/// con ninguna entrada: todo lo que no es un `button` válido termina en un resultado.
+pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
+    let refuse = |result| Decision {
+        result: Some(result),
+        button: None,
+        cost: 0,
+    };
+    let elements = match parse(source) {
+        Ok(elements) => elements,
+        Err(CodeError::SyntaxError(_)) => return refuse(CodeResult::SyntaxError),
+        Err(CodeError::Unsupported(_)) => return refuse(CodeResult::Unsupported),
+    };
+    // Una creación por aplicación.
+    let element = match elements.as_slice() {
+        [] => {
+            return Decision {
+                result: None,
+                button: None,
+                cost: 0,
+            };
+        }
+        [element] if element.tag == "button" => element,
+        _ => return refuse(CodeResult::Unsupported),
+    };
+    let cost = if has_button { 0 } else { APPLY_COST };
+    if energy < cost {
+        return refuse(CodeResult::Denied);
+    }
+    Decision {
+        result: Some(CodeResult::Applied),
+        button: Some(NewButton {
+            id: element.attr("id").unwrap_or_default().to_string(),
+            text: element.text.clone(),
+        }),
+        cost,
+    }
+}
+
+/// Marca el botón que el jugador creó con HTML. Hay uno solo por sala.
+#[derive(Component)]
+pub(crate) struct CreatedButton;
+
+/// Distancia horizontal del centro del jugador al centro del botón. Valor provisional.
+pub(crate) const BUTTON_DISTANCE: f32 = 48.;
+
+/// Tamaño del botón en el mundo.
+pub(crate) const BUTTON_SIZE: Vec2 = Vec2::new(40., 20.);
+
+/// Color del botón: acento cálido `#ee9d53`.
+pub(crate) const BUTTON_COLOR: Color = Color::srgb_u8(0xee, 0x9d, 0x53);
+
+/// Altura del botón sobre el resto de la sala.
+const BUTTON_Z: f32 = 0.5;
+
+/// Centro del botón: delante del jugador según `facing` y apoyado en el piso que pisa.
+pub(crate) fn button_position(player: Vec2, player_half_height: f32, facing: f32) -> Vec2 {
+    let side = if facing < 0. { -1. } else { 1. };
+    Vec2::new(
+        player.x + side * BUTTON_DISTANCE,
+        player.y - player_half_height + BUTTON_SIZE.y / 2.,
+    )
+}
+
+/// Hacia dónde mira el jugador: `1.` derecha, `-1.` izquierda. Sale del último movimiento horizontal.
+#[derive(Resource, Debug, PartialEq)]
+pub(crate) struct Facing(pub f32);
+
+impl Default for Facing {
+    fn default() -> Self {
+        Facing(1.)
+    }
+}
+
+pub(crate) struct EditorPlugin;
+
+impl Plugin for EditorPlugin {
+    fn build(&self, app: &mut App) {
+        app.init_resource::<Energy>()
+            .init_resource::<LastResult>()
+            .init_resource::<Facing>()
+            .add_systems(
+                Update,
+                (
+                    track_facing,
+                    apply_code.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
+                )
+                    .chain(),
+            );
+    }
+}
+
+/// Compara la `x` del jugador con la del fotograma anterior. Quieto, conserva la dirección.
+fn track_facing(
+    player: Query<&Transform, With<Player>>,
+    mut previous: Local<Option<f32>>,
+    mut facing: ResMut<Facing>,
+) {
+    let Ok(transform) = player.single() else {
+        *previous = None;
+        return;
+    };
+    let x = transform.translation.x;
+    if let Some(before) = previous.replace(x) {
+        let next = if x > before {
+            1.
+        } else if x < before {
+            -1.
+        } else {
+            return;
+        };
+        if facing.0 != next {
+            facing.0 = next;
+        }
+    }
+}
+
+/// Con `Ctrl+Enter` aplica la línea de entrada a la sala. Sin jugador no hace nada.
+/// La línea no se vacía, así se puede corregir y volver a aplicar.
+#[allow(clippy::too_many_arguments)]
+fn apply_code(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    line: Res<InputLine>,
+    facing: Res<Facing>,
+    mut energy: ResMut<Energy>,
+    mut last: ResMut<LastResult>,
+    player: Query<(&Transform, &Sprite), With<Player>>,
+    mut buttons: Query<&mut Inspectable, With<CreatedButton>>,
+) {
+    let ctrl = keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight]);
+    if !(ctrl && keys.just_pressed(KeyCode::Enter)) {
+        return;
+    }
+    let Ok((transform, sprite)) = player.single() else {
+        return;
+    };
+    let decision = decide(&line.0, energy.0, !buttons.is_empty());
+    let Some(result) = decision.result else {
+        return;
+    };
+    // Cobrar.
+    energy.0 = energy.0.saturating_sub(decision.cost);
+    last.0 = Some(result);
+    // Crear o reemplazar.
+    let Some(button) = decision.button else {
+        return;
+    };
+    let id = Cow::Owned(button.id);
+    if let Some(mut existing) = buttons.iter_mut().next() {
+        existing.id = id;
+        return;
+    }
+    // Sin `custom_size` (imagen sin tamaño fijo) el botón queda a la altura del centro.
+    let half_height = sprite
+        .custom_size
+        .map_or(0., |size| size.y * transform.scale.y / 2.);
+    let position = button_position(transform.translation.truncate(), half_height, facing.0);
+    commands.spawn((
+        CreatedButton,
+        Inspectable {
+            id,
+            material: "Interfaz",
+            hardness: 0,
+        },
+        Sprite::from_color(BUTTON_COLOR, BUTTON_SIZE),
+        Transform::from_translation(position.extend(BUTTON_Z)),
+    ));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::HackPlugin;
+    use bevy::input::{
+        ButtonState,
+        keyboard::{Key, KeyboardInput},
+    };
+    use codex_core::{Inspectable, Player, Simulation};
+    use std::{any::TypeId, collections::HashSet};
+
+    const SPEC_EXAMPLE: &str = "<button id=\"light-btn\">Luz</button>";
+
+    // --- Pruebas puras ---
+
+    #[test]
+    fn decide_applies_a_valid_button_and_charges() {
+        let decision = decide(SPEC_EXAMPLE, 10, false);
+        assert_eq!(decision.result, Some(CodeResult::Applied));
+        assert_eq!(decision.cost, 1);
+        let button = decision.button.unwrap();
+        assert_eq!(button.id, "light-btn");
+        assert_eq!(button.text, "Luz");
+    }
+
+    #[test]
+    fn decide_replacing_is_free() {
+        let decision = decide(SPEC_EXAMPLE, 10, true);
+        assert_eq!(decision.result, Some(CodeResult::Applied));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.button.is_some());
+    }
+
+    #[test]
+    fn decide_errors_never_charge() {
+        for (source, expected) in [
+            ("<div></div>", CodeResult::Unsupported),
+            ("<button id=\"a\"", CodeResult::SyntaxError),
+        ] {
+            for has_button in [false, true] {
+                let decision = decide(source, 10, has_button);
+                assert_eq!(decision.result, Some(expected), "{source}");
+                assert_eq!(decision.cost, 0, "{source}");
+                assert!(decision.button.is_none(), "{source}");
+            }
+        }
+    }
+
+    #[test]
+    fn decide_without_energy_is_denied() {
+        let decision = decide(SPEC_EXAMPLE, 0, false);
+        assert_eq!(decision.result, Some(CodeResult::Denied));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.button.is_none());
+
+        let decision = decide(SPEC_EXAMPLE, 0, true);
+        assert_eq!(decision.result, Some(CodeResult::Applied));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.button.is_some());
+    }
+
+    #[test]
+    fn decide_blank_is_a_no_op() {
+        for source in ["", "   "] {
+            let decision = decide(source, 10, false);
+            assert_eq!(decision.result, None);
+            assert_eq!(decision.cost, 0);
+            assert!(decision.button.is_none());
+        }
+    }
+
+    #[test]
+    fn decide_two_elements_is_unsupported() {
+        let decision = decide("<button>a</button><button>b</button>", 10, false);
+        assert_eq!(decision.result, Some(CodeResult::Unsupported));
+        assert_eq!(decision.cost, 0);
+        assert!(decision.button.is_none());
+    }
+
+    #[test]
+    fn decide_does_not_panic_with_odd_input() {
+        for source in [
+            "<",
+            ">",
+            "</button>",
+            "<button",
+            "\"",
+            "ñ<button>á</button>",
+            "<!-- x -->",
+        ] {
+            let _ = decide(source, 10, false);
+        }
+    }
+
+    #[test]
+    fn labels_are_the_english_names() {
+        assert_eq!(CodeResult::Applied.label(), "Applied");
+        assert_eq!(CodeResult::NoEffect.label(), "NoEffect");
+        assert_eq!(CodeResult::Unsupported.label(), "Unsupported");
+        assert_eq!(CodeResult::SyntaxError.label(), "SyntaxError");
+        assert_eq!(CodeResult::Denied.label(), "Denied");
+    }
+
+    #[test]
+    fn button_position_goes_in_front_and_on_the_floor() {
+        let right = button_position(Vec2::new(0., 0.), 33., 1.);
+        assert_eq!(right.x, 48.);
+        assert_eq!(right.y, -33. + BUTTON_SIZE.y / 2.);
+        let left = button_position(Vec2::new(0., 0.), 33., -1.);
+        assert_eq!(left.x, -48.);
+        assert_eq!(left.y, right.y);
+    }
+
+    // --- Pruebas de ECS ---
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .add_plugins(HackPlugin);
+        app.world_mut().spawn((
+            Player,
+            Transform::default(),
+            Sprite::from_color(Color::WHITE, Vec2::new(36., 66.)),
+        ));
+        app.world_mut().spawn((
+            Inspectable {
+                id: "TEST_001".into(),
+                material: "Madera",
+                hardness: 25,
+            },
+            Transform::from_xyz(100., 0., 0.),
+        ));
+        app.update();
+        app
+    }
+
+    fn tap(app: &mut App, key: KeyCode) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(key);
+        keys.clear();
+    }
+
+    fn ctrl_enter(app: &mut App) {
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KeyCode::ControlLeft);
+            keys.press(KeyCode::Enter);
+        }
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::ControlLeft);
+        keys.release(KeyCode::Enter);
+        keys.clear();
+    }
+
+    fn write_line(app: &mut App, text: &str) {
+        app.world_mut().resource_mut::<InputLine>().0 = text.to_string();
+    }
+
+    /// Abre el panel, escribe la línea y la aplica con `Ctrl+Enter`.
+    fn apply(app: &mut App, text: &str) {
+        if *app.world().resource::<HackMode>() != HackMode::Open {
+            tap(app, KeyCode::Tab);
+        }
+        write_line(app, text);
+        ctrl_enter(app);
+    }
+
+    fn buttons(app: &mut App) -> Vec<(Entity, String, Vec3)> {
+        let world = app.world_mut();
+        world
+            .query_filtered::<(Entity, &Inspectable, &Transform), With<CreatedButton>>()
+            .iter(world)
+            .map(|(e, i, t)| (e, i.id.to_string(), t.translation))
+            .collect()
+    }
+
+    fn energy(app: &App) -> u32 {
+        app.world().resource::<Energy>().0
+    }
+
+    fn last(app: &App) -> Option<CodeResult> {
+        app.world().resource::<LastResult>().0
+    }
+
+    fn component_types(world: &World, entity: Entity) -> HashSet<TypeId> {
+        world
+            .inspect_entity(entity)
+            .unwrap()
+            .filter_map(|info| info.type_id())
+            .collect()
+    }
+
+    #[test]
+    fn ctrl_enter_creates_one_button_in_front_of_the_player() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 1);
+        let (entity, id, pos) = &found[0];
+        assert_eq!(id, "light-btn");
+        assert_eq!(pos.x, 48.);
+        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2.);
+        assert_eq!(pos.z, 0.5);
+        assert_eq!(energy(&app), 9);
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        // `Collider` vive en `codex_world` y no se puede nombrar acá: se comprueba que el
+        // botón no lleva nada más que lo que trae un botón recién creado, sin colisión.
+        let world = app.world_mut();
+        let reference = world
+            .spawn((
+                CreatedButton,
+                Inspectable {
+                    id: "ref".into(),
+                    material: "Interfaz",
+                    hardness: 0,
+                },
+                Sprite::from_color(BUTTON_COLOR, BUTTON_SIZE),
+                Transform::default(),
+            ))
+            .id();
+        assert_eq!(
+            component_types(world, *entity),
+            component_types(world, reference)
+        );
+        let inspectable = world.get::<Inspectable>(*entity).unwrap();
+        assert_eq!(inspectable.material, "Interfaz");
+        assert_eq!(inspectable.hardness, 0);
+    }
+
+    #[test]
+    fn enter_alone_does_nothing() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        write_line(&mut app, SPEC_EXAMPLE);
+        tap(&mut app, KeyCode::Enter);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), None);
+    }
+
+    #[test]
+    fn applying_again_replaces_the_button_in_place_without_charging() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        let (first, _, pos) = buttons(&mut app)[0].clone();
+        apply(&mut app, "<button id=\"other\">Otro</button>");
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].0, first);
+        assert_eq!(found[0].1, "other");
+        assert_eq!(found[0].2, pos);
+        assert_eq!(energy(&app), 9);
+    }
+
+    #[test]
+    fn errors_keep_the_previous_button_and_the_energy() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        for (source, expected) in [
+            ("<div></div>", CodeResult::Unsupported),
+            ("<button id=\"a\"", CodeResult::SyntaxError),
+        ] {
+            apply(&mut app, source);
+            assert_eq!(last(&app), Some(expected));
+            let found = buttons(&mut app);
+            assert_eq!(found.len(), 1);
+            assert_eq!(found[0].1, "light-btn");
+            assert_eq!(energy(&app), 9);
+        }
+        // La línea vacía no cambia nada, ni siquiera el último resultado.
+        apply(&mut app, "");
+        assert_eq!(last(&app), Some(CodeResult::SyntaxError));
+        assert_eq!(buttons(&mut app)[0].1, "light-btn");
+        assert_eq!(energy(&app), 9);
+    }
+
+    #[test]
+    fn without_energy_creating_is_denied() {
+        let mut app = app();
+        app.world_mut().resource_mut::<Energy>().0 = 0;
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(last(&app), Some(CodeResult::Denied));
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 0);
+    }
+
+    #[test]
+    fn facing_follows_the_last_horizontal_move() {
+        let mut app = app();
+        let world = app.world_mut();
+        world
+            .query_filtered::<&mut Transform, With<Player>>()
+            .single_mut(world)
+            .unwrap()
+            .translation
+            .x = -10.;
+        app.update();
+        apply(&mut app, SPEC_EXAMPLE);
+        let found = buttons(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].2.x, -10. - 48.);
+    }
+
+    #[test]
+    fn applying_without_a_player_does_nothing() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        let world = app.world_mut();
+        let player = world
+            .query_filtered::<Entity, With<Player>>()
+            .single(world)
+            .unwrap();
+        world.despawn(player);
+        write_line(&mut app, SPEC_EXAMPLE);
+        ctrl_enter(&mut app);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), None);
+    }
+
+    fn type_text(app: &mut App, text: &str) {
+        for ch in text.chars() {
+            let s = ch.to_string();
+            app.world_mut().write_message(KeyboardInput {
+                key_code: KeyCode::KeyA,
+                logical_key: Key::Character(s.as_str().into()),
+                state: ButtonState::Pressed,
+                text: Some(s.as_str().into()),
+                repeat: false,
+                window: Entity::PLACEHOLDER,
+            });
+        }
+        app.update();
+    }
+
+    #[test]
+    fn a_line_longer_than_the_limit_is_cut_without_panic_and_the_spec_example_fits() {
+        let mut app = app();
+        tap(&mut app, KeyCode::Tab);
+        type_text(&mut app, &format!("{SPEC_EXAMPLE}{}", "x".repeat(20)));
+        assert_eq!(app.world().resource::<InputLine>().0.chars().count(), 40);
+        ctrl_enter(&mut app);
+        assert!(last(&app).is_some());
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+
+        write_line(&mut app, "");
+        type_text(&mut app, SPEC_EXAMPLE);
+        assert_eq!(SPEC_EXAMPLE.chars().count(), 35);
+        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+        ctrl_enter(&mut app);
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(buttons(&mut app)[0].1, "light-btn");
+        // Aplicar no vacía la línea.
+        assert_eq!(app.world().resource::<InputLine>().0, SPEC_EXAMPLE);
+    }
+
+    #[test]
+    fn ctrl_enter_does_nothing_while_closed() {
+        let mut app = app();
+        write_line(&mut app, SPEC_EXAMPLE);
+        ctrl_enter(&mut app);
+        assert!(buttons(&mut app).is_empty());
+        assert_eq!(energy(&app), 10);
+        assert_eq!(last(&app), None);
+    }
+}

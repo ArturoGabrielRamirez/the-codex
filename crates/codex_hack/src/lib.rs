@@ -1,4 +1,5 @@
 use bevy::{input::InputSystems, prelude::*};
+mod editor;
 mod panel;
 mod scanner;
 
@@ -9,7 +10,11 @@ pub struct HackPlugin;
 impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HackMode>()
-            .add_plugins((panel::PanelPlugin, scanner::ScannerPlugin))
+            .add_plugins((
+                panel::PanelPlugin,
+                scanner::ScannerPlugin,
+                editor::EditorPlugin,
+            ))
             .add_systems(
                 PreUpdate,
                 (

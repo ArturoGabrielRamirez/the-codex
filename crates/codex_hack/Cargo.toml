@@ -8,3 +8,4 @@ publish.workspace = true
 [dependencies]
 bevy.workspace = true
 codex_core.workspace = true
+codex_html.workspace = true
