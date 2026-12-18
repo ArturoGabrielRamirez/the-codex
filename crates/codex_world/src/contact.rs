@@ -1,0 +1,155 @@
+//! Lo que toca el jugador en la grilla de material: arena bajo los pies y agua alrededor.
+//!
+//! La grilla es la fuente de verdad ([S1](../../../docs/06-production/s1-simulation-plan.md)); acá
+//! solo se la consulta desde la posición del cuerpo. Ver [I-15](../../../docs/07-audit/ideas.md).
+
+use crate::sim_view::SCENE;
+use bevy::prelude::*;
+use codex_sim::{Cell, Grid};
+
+/// Cuántas celdas de arena se pueden subir caminando sin saltar.
+pub const STEP_UP_CELLS: usize = 4;
+/// Hasta cuántas celdas por encima de los pies se busca arena para apoyarse (al caer sobre un montículo
+/// se entra en él hasta unas pocas celdas antes de notarlo).
+pub const LIFT_RANGE_CELLS: usize = 8;
+
+/// Qué toca un cuerpo en la grilla en un instante.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct Contact {
+    /// Cuánto hay que subir al cuerpo, en píxeles del mundo, para que quede sobre la arena.
+    pub lift: f32,
+    /// Cuántas celdas de arena hay que subir (`lift` en celdas): si pasa de [`STEP_UP_CELLS`] es una pared.
+    pub lift_cells: usize,
+    /// Hay arena justo bajo los pies: el cuerpo está parado sobre ella.
+    pub sand_below: bool,
+    /// Distancia, en píxeles del mundo, que hay que bajar al cuerpo para apoyarlo en esa arena.
+    pub snap_down: f32,
+    /// Fracción del cuerpo cubierta por agua, de 0 a 1.
+    pub water: f32,
+}
+
+/// Las columnas `[x0, x1)` y las filas `[top, feet)` que cubre un cuerpo, más el alto de una celda.
+fn cells_of(grid: &Grid, center: Vec2, half: Vec2) -> (usize, usize, usize, usize, f32) {
+    let (w, h) = (grid.width() as f32, grid.height() as f32);
+    let col = |x: f32| ((x + SCENE.x / 2.) / SCENE.x * w).round().clamp(0., w) as usize;
+    let row = |y: f32| ((SCENE.y / 2. - y) / SCENE.y * h).round().clamp(0., h) as usize;
+    (
+        col(center.x - half.x),
+        col(center.x + half.x),
+        row(center.y + half.y),
+        row(center.y - half.y),
+        SCENE.y / h,
+    )
+}
+
+/// Mide qué toca un cuerpo de centro `center` y mitad `half`.
+pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
+    let (x0, x1, top, feet, cell_h) = cells_of(grid, center, half);
+    let area = (x1 - x0) * (feet - top);
+    let water = if area == 0 {
+        0.
+    } else {
+        grid.count_in(x0, top, x1, feet, Cell::Water) as f32 / area as f32
+    };
+    let from = feet.saturating_sub(LIFT_RANGE_CELLS).max(top);
+    let sand_top = grid.first_row_with(x0, x1, from, feet, Cell::Sand);
+    let lift_cells = sand_top.map_or(0, |row| feet - row);
+    // Un cuerpo que flota apenas sobre la arena (a menos de una celda) también se apoya en ella.
+    let below = grid
+        .first_row_with(x0, x1, feet, feet + 1, Cell::Sand)
+        .is_some();
+    let bottom = center.y - half.y;
+    let surface = SCENE.y / 2. - feet as f32 * cell_h;
+    Contact {
+        lift: lift_cells as f32 * cell_h,
+        lift_cells,
+        sand_below: lift_cells > 0 || below,
+        snap_down: if lift_cells == 0 && below {
+            (bottom - surface).max(0.)
+        } else {
+            0.
+        },
+        water,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HALF: Vec2 = Vec2::new(18., 33.);
+
+    /// Una grilla de 320×180 (celdas de 3 px) con piso de pared desde la fila 122 (y = -96).
+    fn grid() -> Grid {
+        let mut grid = Grid::new(320, 180);
+        grid.fill_rect(0, 122, 320, 180, Cell::Wall);
+        grid
+    }
+
+    /// Centro del jugador de pie sobre el piso, en la columna `x` del mundo.
+    fn standing(x: f32) -> Vec2 {
+        Vec2::new(x, -96. + HALF.y)
+    }
+
+    #[test]
+    fn standing_on_bare_floor_touches_nothing() {
+        let contact = sample(&grid(), standing(0.), HALF);
+        assert_eq!(contact, Contact::default());
+    }
+
+    #[test]
+    fn sand_inside_the_feet_asks_to_lift_the_body_onto_it() {
+        let mut grid = grid();
+        // Dos celdas de arena (6 px) bajo el jugador, sobre el piso (filas 120 y 121).
+        grid.fill_rect(140, 120, 180, 122, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert_eq!(contact.lift_cells, 2);
+        assert!((contact.lift - 6.).abs() < 1e-3);
+        assert!(contact.sand_below);
+        assert!(contact.lift_cells <= STEP_UP_CELLS);
+    }
+
+    #[test]
+    fn a_tall_wall_of_sand_is_more_than_a_step() {
+        let mut grid = grid();
+        grid.fill_rect(140, 100, 180, 122, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert!(contact.lift_cells > STEP_UP_CELLS);
+    }
+
+    #[test]
+    fn sand_just_below_the_feet_supports_without_lifting() {
+        let mut grid = grid();
+        // La arena llena hasta el piso y el jugador, parado sobre ella (pies en la fila 120).
+        grid.fill_rect(100, 120, 220, 122, Cell::Sand);
+        let center = Vec2::new(0., -90. + HALF.y);
+        let contact = sample(&grid, center, HALF);
+        assert_eq!(contact.lift_cells, 0);
+        assert!(contact.sand_below);
+        assert!(contact.snap_down.abs() < 1e-3);
+    }
+
+    #[test]
+    fn water_around_the_body_is_counted_by_fraction() {
+        let mut grid = grid();
+        // Agua hasta la mitad de la altura del cuerpo (22 filas de alto: la mitad, 11).
+        grid.fill_rect(100, 111, 220, 122, Cell::Water);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert!(
+            (contact.water - 0.5).abs() < 0.05,
+            "fracción: {}",
+            contact.water
+        );
+        assert!(!contact.sand_below);
+    }
+
+    #[test]
+    fn sand_above_the_lift_range_is_ignored_for_support() {
+        let mut grid = grid();
+        // Granos en la cabeza (fila 100, muy arriba de los pies): no sostienen ni suben nada.
+        grid.fill_rect(140, 100, 180, 101, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert_eq!(contact.lift_cells, 0);
+        assert!(!contact.sand_below);
+    }
+}

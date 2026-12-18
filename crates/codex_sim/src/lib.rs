@@ -392,6 +392,30 @@ impl Grid {
             })
     }
 
+    /// Cuántas celdas de tipo `cell` hay dentro del rectángulo `[x0, x1) × [y0, y1)` (recortado a la
+    /// grilla). Sirve para saber cuánto de un cuerpo está sumergido en agua.
+    pub fn count_in(&self, x0: usize, y0: usize, x1: usize, y1: usize, cell: Cell) -> usize {
+        let (x1, y1) = (x1.min(self.width), y1.min(self.height));
+        (y0..y1)
+            .flat_map(|y| (x0..x1).map(move |x| (x, y)))
+            .filter(|&(x, y)| self.get(x, y) == cell)
+            .count()
+    }
+
+    /// La fila más alta (la de menor `y`) de `[y0, y1)` donde alguna columna de `[x0, x1)` tiene
+    /// una celda de tipo `cell`. Sirve para hallar la superficie de la arena bajo un cuerpo.
+    pub fn first_row_with(
+        &self,
+        x0: usize,
+        x1: usize,
+        y0: usize,
+        y1: usize,
+        cell: Cell,
+    ) -> Option<usize> {
+        let (x1, y1) = (x1.min(self.width), y1.min(self.height));
+        (y0..y1).find(|&y| (x0..x1).any(|x| self.get(x, y) == cell))
+    }
+
     /// Cuántas celdas de tipo `cell` rodean al rectángulo `[x0, x1) × [y0, y1)`, a una celda de
     /// distancia. Sirve para saber qué toca a un cuerpo: si lo moja el agua, si lo calienta el fuego.
     pub fn count_around(&self, x0: usize, y0: usize, x1: usize, y1: usize, cell: Cell) -> usize {
@@ -909,6 +933,22 @@ mod tests {
         assert_eq!(grid.haze_size(4), (3, 2));
         let mut out = vec![0u8; 3 * 2 * 4];
         grid.write_haze(4, &mut out);
+    }
+
+    #[test]
+    fn counting_and_finding_inside_a_rectangle() {
+        let mut grid = Grid::new(10, 10);
+        grid.fill_rect(2, 6, 5, 10, Cell::Sand);
+        grid.set(8, 3, Cell::Water);
+        assert_eq!(grid.count_in(0, 0, 10, 10, Cell::Sand), 12);
+        assert_eq!(
+            grid.count_in(0, 0, 20, 20, Cell::Water),
+            1,
+            "recorta a la grilla"
+        );
+        assert_eq!(grid.first_row_with(0, 10, 0, 10, Cell::Sand), Some(6));
+        assert_eq!(grid.first_row_with(5, 10, 0, 10, Cell::Sand), None);
+        assert_eq!(grid.first_row_with(0, 10, 7, 10, Cell::Sand), Some(7));
     }
 
     #[test]

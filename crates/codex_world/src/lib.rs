@@ -9,12 +9,13 @@ use codex_core::{
 };
 
 mod combustion;
+mod contact;
 mod movement;
 mod sim_view;
 
 pub use combustion::Burnable;
 pub use movement::{
-    Collider, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Player, Solid, Velocity,
+    Collider, Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, Player, Solid, Velocity,
     WALK_SPEED,
 };
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
