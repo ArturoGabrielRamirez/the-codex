@@ -17,8 +17,11 @@ pub use movement::{
 };
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
-/// Alto de la cara superior del piso de la sala, en píxeles del mundo (medido sobre `chamber.png`).
-pub const FLOOR_TOP: f32 = -93.;
+/// Alto de la cara superior del piso de la sala, en píxeles del mundo.
+///
+/// Medido sobre `chamber.png`: la línea clara del borde del piso está en la fila 122 de 180,
+/// o sea a 366 px desde arriba de la escena de 540: 270 − 366 = −96.
+pub const FLOOR_TOP: f32 = -96.;
 /// Alto de la cara superior del pedestal central, donde apoya la caja.
 pub const PEDESTAL_TOP: f32 = -60.;
 

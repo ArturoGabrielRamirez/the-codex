@@ -13,8 +13,8 @@ use codex_sim::{Cell, Grid};
 
 /// Tamaño de la escena en píxeles de pantalla; la grilla se estira para cubrirlo.
 const SCENE: Vec2 = Vec2::new(960., 540.);
-/// Alto del piso en la escena, medido desde arriba: 270 de la mitad + 93 de `FLOOR_TOP`.
-const FLOOR_FROM_TOP: f32 = 363.;
+/// Alto del piso medido desde arriba de la escena, en píxeles de pantalla.
+const FLOOR_FROM_TOP: f32 = SCENE.y / 2. - crate::FLOOR_TOP;
 /// Profundidad del sprite: delante del fondo y detrás de la caja y el jugador.
 const VIEW_Z: f32 = -0.5;
 
