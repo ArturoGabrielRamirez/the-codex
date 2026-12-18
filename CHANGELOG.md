@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- I-09 en ideas: homenaje a la cultura argentina (leyendas, lenguas, música) cuando sea coherente con el juego.
+- I-10 (Felipe, el gato), I-11 (los tres en el juego) e I-12 (curarse con mate) en ideas.
+
 ## [0.4.0] - 2026-12-18
 
 El panel de luz entra al mundo de S0, con el contrato que desbloquea el trabajo del frente de código, y se suma la guía de estilo de arte.
