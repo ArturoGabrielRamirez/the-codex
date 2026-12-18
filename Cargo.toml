@@ -11,7 +11,7 @@ publish = false
 [workspace.dependencies]
 bevy = { version = "=0.17.3", default-features = false, features = [
     "std", "async_executor", "multi_threaded", "bevy_log",
-    "bevy_winit", "x11", "bevy_sprite_render", "bevy_text", "default_font", "png",
+    "bevy_winit", "x11", "bevy_sprite_render", "bevy_ui_render", "bevy_text", "default_font", "png",
 ] }
 codex_core = { path = "crates/codex_core" }
 codex_world = { path = "crates/codex_world" }
