@@ -172,6 +172,7 @@
 | Q-117 | ¿Naranjoso ya era hostil antes de corromperse? | ✅ Resuelta → [D-132](decision-log.md#d-132) |
 | Q-121 | ¿`Tab` también cierra el Hacker Mode, o solo `Esc` como dice la [spec de controles](../06-production/vertical-slice-spec.md#controles)? El código de S0 acepta ambas como propuesta. | ✅ Resuelta → [D-134](decision-log.md#d-134) |
 | Q-122 | Si el jugador escribe `<button>` sin cerrarlo, ¿el juego lo rechaza como `SyntaxError` o lo autocierra como hace un navegador (`<button></button>`)? Hoy el parser del editor lo rechaza (D-137); `<button></button>` sí crea un botón inerte sin `id`. Tensión: fidelidad al HTML real (D-009) frente a no frustrar al principiante; el reparo automático podría ocultar el concepto de etiqueta de cierre. | Abierta |
+| Q-123 | <a id="q-123"></a>¿Hace falta un tope de elementos creados por sala o por jugador? Hoy no hay ([D-138](decision-log.md#d-138)): los botones cuestan Energy (base 10, sin recarga en el prototipo) pero los `div` sin material son gratis y pueden acumularse sin límite. Tensiones: rendimiento de la sala, apilado infinito, ensuciar la sala sin poder borrar, y [R-53](game-breaking-risks.md#r-53) (una sala que exige construir debe poder terminarse). Revisar contra [game-breaking-risks](game-breaking-risks.md) antes de decidir. | Abierta |
 
 ## Propuestas para la revisión en papel
 

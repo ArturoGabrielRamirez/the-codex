@@ -928,3 +928,13 @@
 - Alternativas descartadas: tokenizador a mano o el parser dentro de `codex_hack` (sin sintaxis real o sin poder probarlo ni reutilizarlo para el `div`); deducir `NoEffect` comparando con una lista de `id` conocidos (se desactualiza con cada listener nuevo); crear el botón junto al objeto seleccionado o en un lugar fijo de la sala (la regla "lo que se crea depende de dónde se crea" queda como [I-10](ideas.md)); cobrar también al corregir (distinguir una corrección de otra creación pide datos que esta pieza no necesita; se revisa con la Energy real).
 - Motivo: cerrar el recorrido de S3 de punta a punta (botón con `id` equivocado da `NoEffect`, corregirlo enciende la luz) con el contrato mínimo y sin que el código de `codex_hack` conozca a quién escucha cada `id`. Decisiones de Horacio.
 - Documentos: [diseño del editor](../superpowers/specs/2026-12-18-button-editor-design.md), [plan](../superpowers/plans/2026-12-18-button-editor.md), [especificación de la slice](../06-production/vertical-slice-spec.md#controles), [ideas](ideas.md) (I-10).
+
+<a id="d-138"></a>
+
+## D-138 — Los elementos creados se acumulan; el `div` sin material no tiene cuerpo
+- Fecha: 2026-12-18
+- Responde: la tercera pieza de S3 (`div` con y sin material) y el pedido de Horacio de crear sin tope, no reemplazar
+- Decisión: **modifica [D-137](decision-log.md#d-137)**. Cada `Ctrl+Enter` válido crea un elemento **nuevo**; nada se reemplaza ni se borra y lo creado queda donde se creó hasta que algo lo recoja, lo rompa o le pase algo (todavía no existe). Un `id` equivocado cuesta 1 de Energy como toda creación de botón; corregirlo es crear otro. Entra el **`div` sin material**: estructura sin cuerpo, se ve y se escanea, el jugador lo atraviesa, no cuesta Energy ([editor-grammar](../05-technical/editor-grammar.md#construir-con-materiales)). Todo elemento creado se apoya en lo primero que tenga debajo, sea un sólido o **otro elemento creado**, así los `div` se apilan aunque no sean sólidos. `E` pulsa el botón más cercano dentro de 80 px (empate: menor id de entidad). Sin tope por ahora; la pregunta queda en [Q-123](open-questions.md#q-123).
+- Alternativas descartadas: un tipo por etiqueta (duplica apilado y colocación); dejar el `div` para después (repite las reglas de apilado); mantener un solo botón con reemplazo gratis (D-137, no deja construir).
+- Motivo: la creación debe sentirse como construir y equivocarse debe costar algo. Decisión de Horacio.
+- Documentos: [diseño](../superpowers/specs/2026-12-18-multi-element-design.md), [plan](../superpowers/plans/2026-12-18-multi-element.md).
