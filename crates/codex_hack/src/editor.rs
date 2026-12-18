@@ -51,6 +51,11 @@ pub(crate) const APPLY_COST: u32 = 1;
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub(crate) struct LastResult(pub Option<CodeResult>);
 
+/// Por qué falló el último intento, en español (lo que dijo el parser). `None` si el
+/// último intento salió bien o todavía no hubo ninguno.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct LastMessage(pub Option<String>);
+
 /// Lo que se decidió al aplicar una línea, antes de tocar el mundo.
 ///
 /// `result` es `None` para la línea vacía (o solo espacios): no es un error ni un éxito,
@@ -60,6 +65,8 @@ pub(crate) struct Decision {
     pub result: Option<CodeResult>,
     pub button: Option<NewButton>,
     pub cost: u32,
+    /// Explicación del rechazo, si la hay.
+    pub message: Option<String>,
 }
 
 /// El botón que hay que crear o con el que hay que reemplazar el anterior.
@@ -74,15 +81,20 @@ pub(crate) struct NewButton {
 /// Valida `source`, después calcula el costo y por último qué crear. No entra en pánico
 /// con ninguna entrada: todo lo que no es un `button` válido termina en un resultado.
 pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
-    let refuse = |result| Decision {
+    let refuse = |result, message: Option<String>| Decision {
         result: Some(result),
         button: None,
         cost: 0,
+        message,
     };
     let elements = match parse(source) {
         Ok(elements) => elements,
-        Err(CodeError::SyntaxError(_)) => return refuse(CodeResult::SyntaxError),
-        Err(CodeError::Unsupported(_)) => return refuse(CodeResult::Unsupported),
+        Err(CodeError::SyntaxError(message)) => {
+            return refuse(CodeResult::SyntaxError, Some(message));
+        }
+        Err(CodeError::Unsupported(message)) => {
+            return refuse(CodeResult::Unsupported, Some(message));
+        }
     };
     // Una creación por aplicación.
     let element = match elements.as_slice() {
@@ -91,14 +103,23 @@ pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
                 result: None,
                 button: None,
                 cost: 0,
+                message: None,
             };
         }
         [element] if element.tag == "button" => element,
-        _ => return refuse(CodeResult::Unsupported),
+        _ => {
+            return refuse(
+                CodeResult::Unsupported,
+                Some("Solo se puede crear un elemento por vez.".to_string()),
+            );
+        }
     };
     let cost = if has_button { 0 } else { APPLY_COST };
     if energy < cost {
-        return refuse(CodeResult::Denied);
+        return refuse(
+            CodeResult::Denied,
+            Some("No alcanza la Energy para crear el botón.".to_string()),
+        );
     }
     Decision {
         result: Some(CodeResult::Applied),
@@ -107,6 +128,7 @@ pub(crate) fn decide(source: &str, energy: u32, has_button: bool) -> Decision {
             text: element.text.clone(),
         }),
         cost,
+        message: None,
     }
 }
 
@@ -168,6 +190,7 @@ impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<Energy>()
             .init_resource::<LastResult>()
+            .init_resource::<LastMessage>()
             .init_resource::<Facing>()
             .add_systems(
                 Update,
@@ -218,6 +241,7 @@ fn apply_code(
     facing: Res<Facing>,
     mut energy: ResMut<Energy>,
     mut last: ResMut<LastResult>,
+    mut message: ResMut<LastMessage>,
     player: Query<(&Transform, &Sprite), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
     mut buttons: Query<(&mut Inspectable, &mut Transform), ExistingButton>,
@@ -236,6 +260,7 @@ fn apply_code(
     // Cobrar.
     energy.0 = energy.0.saturating_sub(decision.cost);
     last.0 = Some(result);
+    message.0 = decision.message;
     // Crear o reemplazar.
     let Some(button) = decision.button else {
         return;
@@ -717,5 +742,34 @@ mod tests {
         assert_eq!(drop_base(0., 48., &[wide, tall, far]), -33.);
         assert_eq!(drop_base(0., 48., &[]), 0.);
         assert_eq!(drop_base(100., 48., &[tall, wide]), 60.);
+    }
+
+    #[test]
+    fn decide_keeps_the_parser_message_in_spanish() {
+        let broken = decide("<button id=\"a\"", 10, false);
+        assert_eq!(broken.result, Some(CodeResult::SyntaxError));
+        assert!(broken.message.as_deref().is_some_and(|m| !m.is_empty()));
+        let div = decide("<div></div>", 10, false);
+        assert_eq!(div.result, Some(CodeResult::Unsupported));
+        assert!(div.message.as_deref().is_some_and(|m| !m.is_empty()));
+        let two = decide("<button>a</button><button>b</button>", 10, false);
+        assert!(two.message.is_some());
+        assert_eq!(decide(SPEC_EXAMPLE, 10, false).message, None);
+    }
+
+    #[test]
+    fn the_message_follows_the_last_attempt_and_clears_on_success() {
+        let mut app = app();
+        apply(&mut app, "<div></div>");
+        let message = app.world().resource::<LastMessage>().0.clone();
+        assert!(message.is_some_and(|m| !m.is_empty()));
+        apply(&mut app, "<button id=\"a\"");
+        assert!(app.world().resource::<LastMessage>().0.is_some());
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(app.world().resource::<LastMessage>().0, None);
+        // La línea vacía no es un intento: no toca el mensaje.
+        apply(&mut app, "<div></div>");
+        apply(&mut app, "");
+        assert!(app.world().resource::<LastMessage>().0.is_some());
     }
 }

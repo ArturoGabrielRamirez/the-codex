@@ -2,7 +2,7 @@
 
 use crate::HackMode;
 use crate::button::Notice;
-use crate::editor::{Energy, LastResult};
+use crate::editor::{Energy, LastMessage, LastResult};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
@@ -64,6 +64,10 @@ pub(crate) struct InputText;
 #[derive(Component)]
 pub(crate) struct ResultText;
 
+/// Texto con el motivo del último error, en español, debajo de `resultado:`.
+#[derive(Component)]
+pub(crate) struct ErrorText;
+
 /// Texto de la fila `energy: n`.
 #[derive(Component)]
 pub(crate) struct EnergyText;
@@ -84,6 +88,7 @@ impl Plugin for PanelPlugin {
                     fill_ui,
                     show_line.run_if(resource_changed::<InputLine>),
                     show_result.run_if(resource_changed::<LastResult>),
+                    show_error.run_if(resource_changed::<LastMessage>),
                     show_energy.run_if(resource_changed::<Energy>),
                 ),
             );
@@ -195,6 +200,16 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                             },
                         ));
                         body.spawn((ResultText, label("resultado: -", 18., VALUE, font)));
+                        body.spawn((
+                            ErrorText,
+                            label("", 16., LABEL, font),
+                            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+                            Node {
+                                max_width: Val::Percent(100.),
+                                display: Display::None,
+                                ..default()
+                            },
+                        ));
                         body.spawn((EnergyText, label("energy: 10", 18., VALUE, font)));
                         body.spawn(label("[ESC] Reanudar", 18., LABEL, font));
                     });
@@ -239,6 +254,19 @@ fn show_line(line: Res<InputLine>, mut text: Single<&mut Text, With<InputText>>)
 
 fn show_result(last: Res<LastResult>, mut text: Single<&mut Text, With<ResultText>>) {
     text.0 = format!("resultado: {}", last.0.map_or("-", |result| result.label()));
+}
+
+fn show_error(
+    message: Res<LastMessage>,
+    mut row: Single<(&mut Text, &mut Node), With<ErrorText>>,
+) {
+    let (text, node) = &mut *row;
+    text.0 = message.0.clone().unwrap_or_default();
+    node.display = if message.0.is_some() {
+        Display::Flex
+    } else {
+        Display::None
+    };
 }
 
 fn show_energy(energy: Res<Energy>, mut text: Single<&mut Text, With<EnergyText>>) {
@@ -730,6 +758,34 @@ mod tests {
         ctrl_enter(&mut app);
         app.update();
         assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
+    }
+
+    #[test]
+    fn error_row_shows_the_parser_message_and_clears_on_success() {
+        let mut app = app();
+        spawn_player(&mut app);
+        assert_eq!(text::<ErrorText>(&mut app), "");
+        tap(&mut app, KeyCode::Tab);
+        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        let shown = text::<ErrorText>(&mut app);
+        assert!(!shown.is_empty());
+        assert_eq!(
+            Some(shown),
+            app.world().resource::<crate::editor::LastMessage>().0.clone()
+        );
+        let world = app.world_mut();
+        let layout = world
+            .query_filtered::<&TextLayout, With<ErrorText>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
+        app.world_mut().resource_mut::<InputLine>().0 =
+            "<button id=\"light-btn\">Luz</button>".to_string();
+        ctrl_enter(&mut app);
+        app.update();
+        assert_eq!(text::<ErrorText>(&mut app), "");
     }
 
     #[test]

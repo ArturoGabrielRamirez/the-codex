@@ -6,7 +6,7 @@
 
 use crate::{
     HackMode,
-    editor::{BUTTON_COLOR, CodeResult, CreatedButton, LastResult},
+    editor::{BUTTON_COLOR, CodeResult, CreatedButton, LastMessage, LastResult},
 };
 use bevy::prelude::*;
 use codex_core::{ControlHandled, ControlPressed, Inspectable, Player};
@@ -127,6 +127,7 @@ fn resolve_press(
     mut commands: Commands,
     mut pending: ResMut<Pending>,
     mut last: ResMut<LastResult>,
+    mut message: ResMut<LastMessage>,
     mut notice: ResMut<Notice>,
     mut button: Query<(Entity, &mut Sprite), With<CreatedButton>>,
 ) {
@@ -148,6 +149,8 @@ fn resolve_press(
         SUCCESS_COLOR
     } else {
         last.0 = Some(CodeResult::NoEffect);
+        // El resultado nuevo ya no es el del intento que falló.
+        message.0 = None;
         notice.0 = Some((
             format!("{}: NoEffect", press.id),
             Timer::from_seconds(NOTICE_SECS, TimerMode::Once),
@@ -417,6 +420,16 @@ mod tests {
         assert_eq!(notice(&app).as_deref(), Some("lightbtn: NoEffect"));
         app.update();
         assert_eq!(hint(&mut app), "lightbtn: NoEffect");
+    }
+
+    #[test]
+    fn no_effect_replaces_an_old_parser_message() {
+        let mut app = app_with_button("lightbtn", near(), false);
+        app.world_mut().resource_mut::<crate::editor::LastMessage>().0 =
+            Some("HTML roto".to_string());
+        press_and_resolve(&mut app);
+        assert_eq!(last(&app), Some(CodeResult::NoEffect));
+        assert_eq!(app.world().resource::<crate::editor::LastMessage>().0, None);
     }
 
     #[test]
