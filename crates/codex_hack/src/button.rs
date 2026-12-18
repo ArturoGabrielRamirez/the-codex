@@ -32,6 +32,8 @@ const FAILURE_COLOR: Color = Color::srgb_u8(0x9d, 0x48, 0x34);
 
 /// Pulsación emitida que todavía espera respuesta.
 struct PendingPress {
+    /// El botón que se pulsó: es el que parpadea al resolverse.
+    entity: Entity,
     id: String,
     handled: bool,
     frames: u32,
@@ -78,31 +80,48 @@ impl Plugin for ButtonPlugin {
     }
 }
 
-/// Con `E` recién pulsada, sin otra pulsación pendiente y el jugador a `PRESS_RADIUS` o menos
-/// del botón, emite `ControlPressed` con el `id` del botón y la guarda como pendiente.
+/// El botón más cercano al jugador dentro de `PRESS_RADIUS`; con distancias iguales, el de
+/// menor `Entity`. `candidates` son pares (botón, posición).
+pub(crate) fn nearest_pressable(player: Vec2, candidates: &[(Entity, Vec2)]) -> Option<Entity> {
+    candidates
+        .iter()
+        .map(|(entity, position)| (*entity, player.distance(*position)))
+        .filter(|(_, distance)| *distance <= PRESS_RADIUS)
+        .min_by(|a, b| a.1.total_cmp(&b.1).then(a.0.index().cmp(&b.0.index())))
+        .map(|(entity, _)| entity)
+}
+
+/// Con `E` recién pulsada y sin otra pulsación pendiente, emite `ControlPressed` con el `id`
+/// del botón más cercano a `PRESS_RADIUS` o menos y la guarda como pendiente. Un `div` no se
+/// pulsa.
 fn press_button(
     keys: Res<ButtonInput<KeyCode>>,
     mut pending: ResMut<Pending>,
     player: Query<&Transform, With<Player>>,
-    button: Query<(&Transform, &Inspectable), With<Created>>,
+    created: Query<(Entity, &Transform, &Inspectable, &Created)>,
     mut pressed: MessageWriter<ControlPressed>,
 ) {
     if !keys.just_pressed(KeyCode::KeyE) || pending.0.is_some() {
         return;
     }
-    let (Ok(player), Ok((transform, object))) = (player.single(), button.single()) else {
+    let Ok(player) = player.single() else {
         return;
     };
-    let distance = player
-        .translation
-        .truncate()
-        .distance(transform.translation.truncate());
-    if distance > PRESS_RADIUS {
+    let candidates: Vec<(Entity, Vec2)> = created
+        .iter()
+        .filter(|(_, _, _, created)| created.kind.pressable())
+        .map(|(entity, transform, _, _)| (entity, transform.translation.truncate()))
+        .collect();
+    let Some(entity) = nearest_pressable(player.translation.truncate(), &candidates) else {
         return;
-    }
+    };
+    let Ok((_, _, object, _)) = created.get(entity) else {
+        return;
+    };
     let id = object.id.to_string();
     pressed.write(ControlPressed { id: id.clone() });
     pending.0 = Some(PendingPress {
+        entity,
         id,
         handled: false,
         frames: 0,
@@ -129,7 +148,7 @@ fn resolve_press(
     mut last: ResMut<LastResult>,
     mut message: ResMut<LastMessage>,
     mut notice: ResMut<Notice>,
-    mut button: Query<(Entity, &mut Sprite), With<Created>>,
+    mut button: Query<&mut Sprite, With<Created>>,
 ) {
     let Some(press) = &mut pending.0 else {
         return;
@@ -158,10 +177,10 @@ fn resolve_press(
         FAILURE_COLOR
     };
     // Si el botón desapareció mientras esperaba, el resultado vale igual, sin parpadeo.
-    if let Ok((entity, mut sprite)) = button.single_mut() {
+    if let Ok(mut sprite) = button.get_mut(press.entity) {
         sprite.color = color;
         commands
-            .entity(entity)
+            .entity(press.entity)
             .insert(Flash(Timer::from_seconds(FLASH_SECS, TimerMode::Once)));
     }
 }
@@ -344,6 +363,26 @@ mod tests {
             .is_ok()
     }
 
+    fn spawn_created(app: &mut App, kind: Kind, id: &str, position: Vec2) -> Entity {
+        let size = kind.size();
+        app.world_mut()
+            .spawn((
+                Created { kind },
+                Inspectable {
+                    id: id.to_string().into(),
+                    material: "Interfaz",
+                    hardness: 0,
+                },
+                Sprite::from_color(kind.color(), size),
+                Transform::from_translation(position.extend(0.5)),
+            ))
+            .id()
+    }
+
+    fn color_of(app: &App, entity: Entity) -> Color {
+        app.world().get::<Sprite>(entity).unwrap().color
+    }
+
     fn hint(app: &mut App) -> String {
         let world = app.world_mut();
         world
@@ -352,6 +391,97 @@ mod tests {
             .unwrap()
             .0
             .clone()
+    }
+
+    #[test]
+    fn nearest_pressable_picks_the_closest() {
+        let near = Entity::from_raw_u32(1).unwrap();
+        let far = Entity::from_raw_u32(2).unwrap();
+        let candidates = [(far, Vec2::new(60., 0.)), (near, Vec2::new(10., 0.))];
+        assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(near));
+    }
+
+    #[test]
+    fn nearest_pressable_ignores_out_of_range() {
+        let e = Entity::from_raw_u32(1).unwrap();
+        assert_eq!(
+            nearest_pressable(Vec2::ZERO, &[(e, Vec2::new(PRESS_RADIUS + 1., 0.))]),
+            None
+        );
+        assert_eq!(
+            nearest_pressable(Vec2::ZERO, &[(e, Vec2::new(PRESS_RADIUS, 0.))]),
+            Some(e)
+        );
+    }
+
+    #[test]
+    fn nearest_pressable_ties_pick_the_lowest_entity() {
+        let low = Entity::from_raw_u32(1).unwrap();
+        let high = Entity::from_raw_u32(2).unwrap();
+        let candidates = [(high, Vec2::new(0., 20.)), (low, Vec2::new(0., -20.))];
+        assert_eq!(nearest_pressable(Vec2::ZERO, &candidates), Some(low));
+    }
+
+    #[test]
+    fn nearest_pressable_empty_is_none() {
+        assert_eq!(nearest_pressable(Vec2::ZERO, &[]), None);
+    }
+
+    #[test]
+    fn e_near_a_div_does_nothing() {
+        let mut app = base_app();
+        spawn_created(&mut app, Kind::Div, "d", Vec2::new(10., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert!(pressed(&app).is_empty());
+        assert_eq!(last(&app), None);
+    }
+
+    #[test]
+    fn e_picks_the_closest_of_two_buttons() {
+        let mut app = base_app();
+        spawn_created(&mut app, Kind::Button, "far", Vec2::new(60., 0.));
+        spawn_created(&mut app, Kind::Button, "near", Vec2::new(30., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(pressed(&app), ["near"]);
+    }
+
+    #[test]
+    fn only_the_pressed_button_flashes() {
+        let mut app = base_app();
+        app.add_systems(Update, listen.after(collect_handled).before(press_button));
+        let right = spawn_created(&mut app, Kind::Button, "light-btn", Vec2::new(30., 0.));
+        let other = spawn_created(&mut app, Kind::Button, "other", Vec2::new(60., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(color_of(&app, right), SUCCESS_COLOR);
+        assert_eq!(color_of(&app, other), BUTTON_COLOR);
+    }
+
+    #[test]
+    fn no_effect_flashes_the_pressed_button_not_another() {
+        let mut app = base_app();
+        let wrong = spawn_created(&mut app, Kind::Button, "lightbtn", Vec2::new(30., 0.));
+        let other = spawn_created(&mut app, Kind::Button, "light-btn", Vec2::new(60., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(last(&app), Some(CodeResult::NoEffect));
+        assert_eq!(color_of(&app, wrong), FAILURE_COLOR);
+        assert_eq!(color_of(&app, other), BUTTON_COLOR);
+    }
+
+    #[test]
+    fn same_id_buttons_both_work() {
+        let mut app = base_app();
+        app.add_systems(Update, listen.after(collect_handled).before(press_button));
+        let first = spawn_created(&mut app, Kind::Button, "light-btn", Vec2::new(70., 0.));
+        let second = spawn_created(&mut app, Kind::Button, "light-btn", Vec2::new(30., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(pressed(&app), ["light-btn"]);
+        assert_eq!(color_of(&app, second), SUCCESS_COLOR);
+        assert_eq!(color_of(&app, first), BUTTON_COLOR);
     }
 
     #[test]
