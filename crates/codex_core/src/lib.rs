@@ -8,9 +8,34 @@ pub struct Inspectable {
     pub hardness: u8,
 }
 
+/// Marca al `Inspectable` que muestra el panel del Hacker Mode.
+///
+/// Hay un solo objeto marcado a la vez. La selección de S3 mueve la marca de uno a otro.
+#[derive(Component)]
+pub struct Inspected;
+
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub enum Simulation {
     #[default]
     Running,
     Paused,
+}
+
+/// Id del control que el panel de luz espera (spec de la slice, D-114 y D-125).
+pub const LIGHT_BUTTON_ID: &str = "light-btn";
+
+/// El jugador pulsó en el mundo un control creado por HTML.
+///
+/// Lo emite el frente de código (S3); el mundo solo lo lee.
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub struct ControlPressed {
+    pub id: String,
+}
+
+/// Estado del panel de luz. Una vez `On`, no vuelve a `Off`.
+#[derive(Component, Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum LightPanelState {
+    #[default]
+    Off,
+    On,
 }
