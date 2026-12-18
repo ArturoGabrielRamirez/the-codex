@@ -1373,14 +1373,14 @@ dependencies = [
 
 [[package]]
 name = "codex_core"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "bevy",
 ]
 
 [[package]]
 name = "codex_game"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "bevy",
  "codex_core",
@@ -1390,7 +1390,7 @@ dependencies = [
 
 [[package]]
 name = "codex_hack"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "bevy",
  "codex_core",
@@ -1398,11 +1398,11 @@ dependencies = [
 
 [[package]]
 name = "codex_sim"
-version = "0.6.0"
+version = "0.7.0"
 
 [[package]]
 name = "codex_world"
-version = "0.6.0"
+version = "0.7.0"
 dependencies = [
  "bevy",
  "codex_core",
