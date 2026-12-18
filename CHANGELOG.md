@@ -6,15 +6,19 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
-## [0.11.0] - 2026-12-18
+## [0.12.0] - 2026-12-18
 
-S1 paso 6 y escala de ventana: medición con las reglas completas, resolución 320×180 (D-136) y pantalla completa con `F11`.
+El jugador pisa la arena y flota o se hunde en el agua en vez de apartarlos.
 
 ### Agregado
 - El jugador pisa la arena en lugar de apartarla: la arena es suelo (sube escalones de hasta 4 celdas, una pared más alta lo frena, camina al 60 % sobre ella) y desde ella se puede saltar. En el agua el empuje lo hace hundirse de a poco, el agua lo frena y mantener salto nada hacia arriba. `contact.rs` mide lo que toca el cuerpo en la grilla; `Grid::count_in` y `Grid::first_row_with` consultan rectángulos.
 
 ### Cambiado
 - El jugador ya no se marca como sólido en la grilla (no empuja el material) y nace en x = −400, fuera del montículo de arena de la demo.
+
+## [0.11.0] - 2026-12-18
+
+S1 paso 6 y escala de ventana: medición con las reglas completas, resolución 320×180 (D-136) y pantalla completa con `F11`.
 
 ### Agregado
 - I-19 en ideas: quemarse con el fuego (depende del HP; se diseña junto con I-15 e I-18).
