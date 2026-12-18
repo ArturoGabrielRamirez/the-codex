@@ -255,7 +255,8 @@ mod tests {
             grid.0.fill_rect(x0, y0 + 10, x1, y1, Cell::Water);
         }
         if scene.head_water {
-            grid.0.fill_rect(x0, y0.saturating_sub(30), x1, y1, Cell::Water);
+            grid.0
+                .fill_rect(x0, y0.saturating_sub(30), x1, y1, Cell::Water);
         }
     }
 
