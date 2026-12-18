@@ -1,6 +1,6 @@
 # Elementos múltiples y `div` sin material — diseño
 
-> Estado: `PROPUESTA` para aprobar · Tercera pieza de S3 · Cambia [D-137](../../07-audit/decision-log.md#d-137) (propuesto como D-138) · Parte de la rama `feat/s3-button-editor`.
+> Estado: aprobado por Horacio, registrado como [D-138](../../07-audit/decision-log.md#d-138) · Tercera pieza de S3 · Cambia [D-137](../../07-audit/decision-log.md#d-137) · Rama `feat/s3-multi-elements`, que sale de `feat/s3-button-editor`.
 
 ## Qué y por qué
 
@@ -15,7 +15,7 @@ Esto sustituye la regla de D-137 «un único botón; reemplazarlo es gratis». M
 - Un `id` equivocado cuesta como cualquier creación: **1 de Energy**. Corregirlo es crear otro botón (otro Energy); el equivocado queda en el mundo.
 - `div` sin material: el parser lo acepta (hoy `Unsupported`). Es **estructura sin cuerpo** ([editor-grammar](../../05-technical/editor-grammar.md#construir-con-materiales), V-6): se ve, se escanea, **se atraviesa**, y **no cuesta Energy** (un `div` suelto no la consume). Atributos admitidos: los mismos que el botón (`id`, `class`, `type`, `data-*`); `data-material` sigue sin efecto.
 - **Apilado:** todo elemento creado se apoya en lo primero que tenga debajo, sea un sólido del mundo **o cualquier elemento creado**. Los `div` se apilan entre sí aunque no sean sólidos; por eso no sirven para subirse (el jugador los atraviesa), pero se ven apilados.
-- `E` pulsa **el botón más cercano** dentro de 80 px (`PRESS_RADIUS`), no todos. Empate: menor `id` de entidad, como en el Scanner.
+- `E` pulsa **un solo botón** dentro de 80 px (`PRESS_RADIUS`): el más cercano **en horizontal** y, con la misma distancia (una pila de botones), **el más reciente**. No se mide la altura, porque los apilados quedan a distinta altura y el jugador los atraviesa; con la distancia normal, tras dos errores `E` pulsaba un botón viejo (hallazgo de la revisión final).
 
 **No entra:** borrar, recoger o romper elementos; `data-material`, inventario, solidez heredada de un contenedor ([D-100](../../07-audit/decision-log.md)); tope de elementos (queda en la pregunta Q-123); texto dibujado; recarga de Energy; CSS.
 
@@ -31,7 +31,7 @@ Esto sustituye la regla de D-137 «un único botón; reemplazarlo es gratis». M
 
 ## Cómo se ve para el jugador
 
-`<div>` → aparece un rectángulo menta tenue con contorno, de 48×48 px (provisional, igual al botón), delante del jugador y apoyado. Se ve el contorno del Scanner si es el más cercano. Pasa a través. Resultado `Applied`, Energy sin cambio.
+`<div>` → aparece un rectángulo menta translúcido de 48×48 px (provisional; el botón mide 40×20), delante del jugador y apoyado. Se ve el contorno del Scanner si es el más cercano. Pasa a través. Resultado `Applied`, Energy sin cambio.
 `<button id="light-btn">Luz</button>` → como hoy, cuesta 1, y ahora no borra otro botón.
 `<div>` y `<button>` en el mismo lugar: el segundo se apoya encima del primero.
 
@@ -46,7 +46,7 @@ Elijo la 1: cada etiqueta nueva futura (`p`, `span`) entra como una fila de una 
 ## Llamadas que hago yo (provisionales)
 - `div` de 48×48 px como el botón; color y contorno provisionales.
 - Apilado: el elemento nuevo se apoya en la **cara superior más alta** entre sólidos y elementos creados bajo su ancho; el jugador ya no se apoya en lo creado (los `div` no son sólidos; los botones tampoco lo eran).
-- `E` elige el más cercano (empate: menor `id`), emite una sola `ControlPressed`.
+- `E` elige un solo botón (más cercano en horizontal; empate: el más reciente) y emite una sola `ControlPressed`.
 - Sin tope ni límite de Energy por `div`; el riesgo de saturar la sala queda en **Q-123** y se revisa contra `game-breaking-risks.md`.
 
 ## Riesgos
