@@ -10,11 +10,14 @@ Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora
 |---|---|---|---|
 | **LibreSprite** (escritorio, v1.3) | Retocar a mano, animar con cuadros y exportar hojas de sprites | Gratis, GPL-2.0 | Recomendada |
 | **LibreSprite online** (`libresprite.github.io/online`, v1.2-dev) | Probar sin instalar | Gratis | Sirve para pruebas; ver límites abajo |
+| **Piskel** (`piskelapp.com/p/create/sprite`) | Herramienta de pruebas: Claude carga y dibuja un sprite por código en la página, y Arturo lo ve y lo retoca al instante | Gratis, sin cuenta; licencia sin revisar | Para pruebas; ver límites abajo |
 | **Claude Code** | Genera los cuadros base por código, los integra al juego y los prueba junto a la caja | — | En uso |
 | Aseprite | Lo mismo que LibreSprite, con más funciones | De pago (o compilar para uso personal, según su [EULA](https://github.com/aseprite/aseprite/blob/main/EULA.txt)) | No hace falta ahora |
 | Servidores MCP y generadores con IA | Generar sprites sin base | Créditos | Se decide al empezar la Integración ([roadmap](prototype-roadmap.md)) |
 
 **Límites de la versión online** (probados el 2026-12-18): corre en el navegador, sin cuentas ni edición compartida, así que no sirve para trabajar a la vez. Se maneja con el mouse. Su consola de scripts existe, pero no se le puede escribir de forma fiable desde una herramienta automática. Para trabajar en conjunto se usa git, no el navegador.
+
+**Piskel** (probado el 2026-12-18): editor de 32×32 por defecto, con cuadros, capas y paletas. Expone su API de JavaScript (`pskl`) en la página: pintar un píxel por código y leerlo de vuelta funcionó. Sin verificar: exportar un PNG desde la página, cargar `codex-palette.gpl` y si el proyecto sobrevive a recargar la pestaña (hay que exportar y guardar el PNG seguido). Revisar su licencia antes de depender de él.
 
 ## Reparto del trabajo
 

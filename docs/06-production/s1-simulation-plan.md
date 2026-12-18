@@ -1,0 +1,49 @@
+# Plan de S1: simulación de materiales
+
+> Estado: `PROPUESTA` · Frente A, Arturo ([D-107](../07-audit/decision-log.md)) · Alcance de la fila S1 del [roadmap](prototype-roadmap.md) · Criterio técnico de [engine-evaluation](../05-technical/engine-evaluation.md)
+
+## Objetivo
+
+Una sala con una grilla de celdas de **agua, fuego y humo** que convive con los objetos rígidos (piso, caja de madera, jugador), y medir cuánto aguanta. Es la prueba de que la simulación tipo Noita entra en Rust con Bevy ([D-038](../07-audit/decision-log.md)).
+
+**Cómo saber que S1 terminó** (roadmap):
+1. El agua impide que la madera arda; al secarse, puede arder.
+2. El humo cambia la visibilidad.
+3. Se registran FPS y resolución. Criterio de engine-evaluation: **≥ 60 FPS con 512×288 celdas activas** en la PC objetivo.
+
+La PC objetivo no está definida en los docs. `PROPUESTA`: la de Arturo (GPU GeForce GTX 1660 Ti, según el registro de arranque de Bevy), anotando el modelo en el resultado.
+
+## Decisiones abiertas
+
+| Tema | Propuesta | Dónde se cierra |
+|---|---|---|
+| Resolución de la grilla frente al arte (320×180 nativos, ×3) | Probar **320×180** (una celda por píxel de arte, se ve coherente con los sprites) y **512×288** (el criterio de engine-evaluation) y comparar | [Q-16](../07-audit/open-questions.md), con una decisión al terminar S1 |
+| Qué datos tiene una celda | Un byte de material y un byte de estado (vida del fuego, temperatura gruesa). Más datos solo si hace falta | Paso 1 |
+| Cómo se acopla un objeto rígido con la grilla | El objeto marca celdas sólidas; las celdas vecinas le suman calor o humedad | Paso 3 |
+
+## Pasos
+
+Cada paso es una rama corta desde `dev` con su PR, como en S0. Primero el paso 1; el resto se ajusta con lo que se mida.
+
+| Paso | Qué se construye | Cómo se sabe que está |
+|---|---|---|
+| **1 · Grilla y render** | Crate nuevo `codex_sim` con la grilla (un vector plano) y reglas puras, sin Bevy, para poder probarlas y medirlas. En `codex_world`, una capa que dibuja la grilla en una sola textura con filtro `nearest` | Se ve una grilla con arena y agua puestas a mano; hay un contador de FPS y la resolución se cambia con una constante |
+| **2 · Caer y fluir** | Reglas de arena y agua: caer, apilar y desparramarse; el paso se detiene con `Simulation::Paused` | Tests de las reglas, resultado repetible con la misma semilla y el agua llena un hueco |
+| **3 · Sólidos y jugador** | Las celdas respetan el piso, el pedestal, la caja y las paredes; el jugador y la caja no atraviesan el agua sin más | El agua se acumula contra la caja y el piso, y no los traspasa |
+| **4 · Fuego, madera y humo** | Fuego que se propaga, calienta y consume lo combustible; la caja de madera arde a 300°; el agua apaga y moja; el fuego produce humo que sube | Criterio 1 de S1: con agua alrededor la caja no arde; seca, sí |
+| **5 · Humo y visibilidad** | El humo oscurece la zona según su densidad, de forma parecida al velo del panel de luz | Criterio 2 de S1 |
+| **6 · Medir** | Tabla de FPS por resolución y por cantidad de celdas activas, en `release`. Si no alcanza: regiones activas ([D-089](../07-audit/decision-log.md)), bloques que se saltan si están quietos, o varios hilos | Criterio 3 de S1 y una decisión sobre [Q-16](../07-audit/open-questions.md) |
+
+Cuando termine el paso 6, se arregla la **escala de la ventana** ([pendiente del roadmap](prototype-roadmap.md#pendiente-escala-de-la-ventana)), ya con la resolución definitiva.
+
+## Cuidados
+
+- **Rendimiento:** no se usa una entidad de Bevy por celda. La grilla es un arreglo plano y se actualiza en un solo sistema; la textura se sube una vez por cuadro.
+- **Determinismo:** reglas locales sin azar escondido; el azar sale de una semilla guardada ([principios de simulación](../03-systems/simulation-and-materials.md#principios-de-simulación-y-rendimiento)).
+- **Estado lógico y visual separados:** la textura es solo el dibujo; la fuente de verdad es la grilla.
+- **Reacciones en cadena:** tope por segundo y borde de sala ([D-087](../07-audit/decision-log.md)); se tiene en cuenta desde el paso 4.
+- **Alcance:** nada de ácido, arena de uso jugable, electricidad ni datos. Quedan fuera de la slice ([D-093](../07-audit/decision-log.md), [D-128](../07-audit/decision-log.md)).
+
+## Contrato con el frente de código
+
+S1 no toca el contrato de S3. Si más adelante el Scanner debe poder leer una celda o la temperatura de un objeto, se acuerda con Horacio antes de cambiar `codex_core`, como con el panel de luz.
