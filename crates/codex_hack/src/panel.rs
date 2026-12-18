@@ -781,7 +781,7 @@ mod tests {
         ctrl_enter(&mut app);
         app.update();
         assert_eq!(text::<ResultText>(&mut app), "resultado: Applied");
-        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
+        app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
         ctrl_enter(&mut app);
         app.update();
         assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
@@ -807,7 +807,7 @@ mod tests {
         spawn_player(&mut app);
         assert_eq!(text::<ErrorText>(&mut app), "");
         tap(&mut app, KeyCode::Tab);
-        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
+        app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
         ctrl_enter(&mut app);
         app.update();
         let shown = text::<ErrorText>(&mut app);

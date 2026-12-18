@@ -335,7 +335,7 @@ mod tests {
     #[test]
     fn decide_errors_never_charge() {
         for (source, expected) in [
-            ("<div></div>", CodeResult::Unsupported),
+            ("<p></p>", CodeResult::Unsupported),
             ("<button id=\"a\"", CodeResult::SyntaxError),
         ] {
             for has_button in [false, true] {
@@ -565,7 +565,7 @@ mod tests {
         let mut app = app();
         apply(&mut app, SPEC_EXAMPLE);
         for (source, expected) in [
-            ("<div></div>", CodeResult::Unsupported),
+            ("<p></p>", CodeResult::Unsupported),
             ("<button id=\"a\"", CodeResult::SyntaxError),
         ] {
             apply(&mut app, source);
@@ -763,7 +763,7 @@ mod tests {
         let broken = decide("<button id=\"a\"", 10, false);
         assert_eq!(broken.result, Some(CodeResult::SyntaxError));
         assert!(broken.message.as_deref().is_some_and(|m| !m.is_empty()));
-        let div = decide("<div></div>", 10, false);
+        let div = decide("<p></p>", 10, false);
         assert_eq!(div.result, Some(CodeResult::Unsupported));
         assert!(div.message.as_deref().is_some_and(|m| !m.is_empty()));
         let two = decide("<button>a</button><button>b</button>", 10, false);
@@ -774,7 +774,7 @@ mod tests {
     #[test]
     fn the_message_follows_the_last_attempt_and_clears_on_success() {
         let mut app = app();
-        apply(&mut app, "<div></div>");
+        apply(&mut app, "<p></p>");
         let message = app.world().resource::<LastMessage>().0.clone();
         assert!(message.is_some_and(|m| !m.is_empty()));
         apply(&mut app, "<button id=\"a\"");
@@ -782,7 +782,7 @@ mod tests {
         apply(&mut app, SPEC_EXAMPLE);
         assert_eq!(app.world().resource::<LastMessage>().0, None);
         // La línea vacía no es un intento: no toca el mensaje.
-        apply(&mut app, "<div></div>");
+        apply(&mut app, "<p></p>");
         apply(&mut app, "");
         assert!(app.world().resource::<LastMessage>().0.is_some());
     }

@@ -3,8 +3,8 @@
 //!
 //! Se parsea HTML real con `html5ever` (D-009: lo que se escribe funciona igual
 //! en un navegador) como fragmento con contexto `<body>`, y después se valida el
-//! subconjunto habilitado en esta pieza: la etiqueta `button` con los atributos
-//! `id`, `class`, `type` y `data-*`. Lo válido pero no habilitado es
+//! subconjunto habilitado en esta pieza: las etiquetas `button` y `div` con los
+//! atributos `id`, `class`, `type` y `data-*`. Lo válido pero no habilitado es
 //! [`CodeError::Unsupported`]; el HTML roto es [`CodeError::SyntaxError`].
 
 use std::cell::Cell;
@@ -16,7 +16,7 @@ use html5ever::{ParseOpts, QualName, local_name, ns, parse_fragment};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
 
 /// Etiquetas habilitadas en esta pieza.
-const ALLOWED_TAGS: &[&str] = &["button"];
+const ALLOWED_TAGS: &[&str] = &["button", "div"];
 
 /// Atributos habilitados, además de los `data-*`.
 const ALLOWED_ATTRS: &[&str] = &["id", "class", "type"];
@@ -28,6 +28,9 @@ const SYNTAX_ERROR_MESSAGE: &str =
 
 /// Pista para el error más probable: cerrar un botón con `/>`.
 const SELF_CLOSING_HINT: &str = "los botones se cierran con </button>, no con />";
+
+/// Lo mismo para un `div`.
+const SELF_CLOSING_DIV_HINT: &str = "los div se cierran con </div>, no con />";
 
 /// Un elemento de primer nivel ya validado.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -104,10 +107,10 @@ pub fn parse(source: &str) -> Result<Vec<Element>, CodeError> {
                 "un documento completo no está habilitado: escribí solo el elemento".into(),
             ));
         }
-        let message = if scan.self_closing_button {
-            SELF_CLOSING_HINT
-        } else {
-            SYNTAX_ERROR_MESSAGE
+        let message = match scan.self_closing {
+            Some("button") => SELF_CLOSING_HINT,
+            Some(_) => SELF_CLOSING_DIV_HINT,
+            None => SYNTAX_ERROR_MESSAGE,
         };
         return Err(CodeError::SyntaxError(message.into()));
     }
@@ -191,14 +194,15 @@ struct TokenScan {
     lexical_error: Cell<bool>,
     /// Alguna marca de documento completo: DOCTYPE, `html`, `head` o `body`.
     document_tag: Cell<bool>,
-    /// Un `<button ... />`: el navegador lo deja abierto, así que es error.
-    self_closing_button: Cell<bool>,
+    /// Un `<button ... />` o `<div ... />`: el navegador lo deja abierto, así que es error.
+    /// Guarda la primera etiqueta que se cerró así.
+    self_closing: Cell<Option<&'static str>>,
 }
 
 struct ScanResult {
     lexical_error: bool,
     document_tag: bool,
-    self_closing_button: bool,
+    self_closing: Option<&'static str>,
 }
 
 impl TokenSink for TokenScan {
@@ -211,9 +215,16 @@ impl TokenSink for TokenScan {
             Token::TagToken(tag)
                 if tag.kind == TagKind::StartTag
                     && tag.self_closing
-                    && tag.name == local_name!("button") =>
+                    && matches!(tag.name, local_name!("button") | local_name!("div")) =>
             {
-                self.self_closing_button.set(true);
+                if self.self_closing.get().is_none() {
+                    let name = if tag.name == local_name!("button") {
+                        "button"
+                    } else {
+                        "div"
+                    };
+                    self.self_closing.set(Some(name));
+                }
             }
             Token::TagToken(tag)
                 if matches!(
@@ -240,7 +251,7 @@ fn scan_tokens(source: &str) -> ScanResult {
     ScanResult {
         lexical_error: tokenizer.sink.lexical_error.get(),
         document_tag: tokenizer.sink.document_tag.get(),
-        self_closing_button: tokenizer.sink.self_closing_button.get(),
+        self_closing: tokenizer.sink.self_closing.get(),
     }
 }
 
@@ -285,7 +296,7 @@ mod tests {
 
     #[test]
     fn unknown_tag_is_unsupported() {
-        assert!(is_unsupported("<div></div>"));
+        assert!(is_unsupported("<p></p>"));
         assert!(is_unsupported("<button><b>x</b></button>"));
     }
 
@@ -369,6 +380,51 @@ mod tests {
             Some("1")
         );
         assert!(is_unsupported("<button disabled>x</button>"));
+    }
+
+    #[test]
+    fn div_is_accepted() {
+        let element = one(r#"<div id="a"></div>"#);
+        assert_eq!(element.tag, "div");
+        assert_eq!(element.attr("id"), Some("a"));
+        assert_eq!(element.text, "");
+    }
+
+    #[test]
+    fn div_with_text_and_data_attrs() {
+        let element = one(r#"<div data-x="1" class="c">hola</div>"#);
+        assert_eq!(element.attr("data-x"), Some("1"));
+        assert_eq!(element.attr("class"), Some("c"));
+        assert_eq!(element.text, "hola");
+    }
+
+    #[test]
+    fn div_nested_elements_are_unsupported() {
+        assert!(is_unsupported("<div><b>x</b></div>"));
+        assert!(is_unsupported("<div><div></div></div>"));
+    }
+
+    #[test]
+    fn unclosed_div_is_a_syntax_error() {
+        assert!(is_syntax_error("<div>x"));
+    }
+
+    #[test]
+    fn self_closing_div_has_its_own_hint() {
+        assert_eq!(
+            parse("<div/>"),
+            Err(CodeError::SyntaxError(SELF_CLOSING_DIV_HINT.into()))
+        );
+        assert!(SELF_CLOSING_DIV_HINT.contains("</div>"));
+    }
+
+    #[test]
+    fn button_hint_unchanged() {
+        assert!(SELF_CLOSING_HINT.contains("</button>"));
+        assert_eq!(
+            parse("<button/>"),
+            Err(CodeError::SyntaxError(SELF_CLOSING_HINT.into()))
+        );
     }
 
     #[test]
