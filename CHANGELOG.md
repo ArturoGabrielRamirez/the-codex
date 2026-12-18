@@ -9,6 +9,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Agregado
 - I-09 en ideas: homenaje a la cultura argentina (leyendas, lenguas, música) cuando sea coherente con el juego.
 - I-10 (Felipe, el gato), I-11 (los tres en el juego) e I-12 (curarse con mate) en ideas.
+- Pendientes en el roadmap: escala de la ventana en pantalla completa, y arte que falta con el momento de evaluar herramientas de IA para sprites.
 
 ## [0.4.0] - 2026-12-18
 
