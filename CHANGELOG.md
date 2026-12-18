@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.6.0] - 2026-12-18
+
+Empieza S1: la grilla de celdas con arena y agua de muestra, dibujada en una textura, y la medición de FPS.
+
 ### Corregido
 - `FLOOR_TOP` pasa de −93 a −96, que es donde está el borde del piso en `chamber.png` (fila 122 de 180): el jugador y la grilla flotaban 3 px sobre el piso.
 
