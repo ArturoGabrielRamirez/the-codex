@@ -117,6 +117,136 @@ mod tests {
         assert_ne!(positions(app.world_mut()), before);
     }
 
+    /// Recorrido completo del editor: escribir el botón, aplicarlo, pulsarlo y ver la sala.
+    ///
+    /// `InputLine`, `Energy` y `LastResult` son privados de `codex_hack`: la línea se escribe
+    /// como la escribe el jugador (mensajes `KeyboardInput`) y el resultado y la Energy se leen
+    /// en las filas `resultado:` y `energy:` del panel.
+    mod editor {
+        use super::*;
+        use bevy::input::{
+            ButtonState,
+            keyboard::{Key, KeyboardInput},
+        };
+        use codex_core::LightPanelState;
+
+        const RIGHT_ID: &str = "<button id=\"light-btn\">Luz</button>";
+        const WRONG_ID: &str = "<button id=\"lightbtn\">Luz</button>";
+
+        /// Pulsa todas las teclas juntas durante un fotograma y las suelta.
+        fn chord(app: &mut App, keys: &[KeyCode]) {
+            {
+                let mut input = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+                for key in keys {
+                    input.press(*key);
+                }
+            }
+            app.update();
+            let mut input = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            for key in keys {
+                input.reset(*key);
+            }
+        }
+
+        /// Escribe `text` en la línea del panel, carácter por carácter.
+        fn type_text(app: &mut App, text: &str) {
+            for ch in text.chars() {
+                let s = ch.to_string();
+                app.world_mut().write_message(KeyboardInput {
+                    key_code: KeyCode::KeyA,
+                    logical_key: Key::Character(s.as_str().into()),
+                    state: ButtonState::Pressed,
+                    text: Some(s.as_str().into()),
+                    repeat: false,
+                    window: Entity::PLACEHOLDER,
+                });
+            }
+            app.update();
+        }
+
+        /// Abre el Hacker Mode, escribe la línea, la aplica con `Ctrl+Enter` y cierra con `Esc`.
+        /// Devuelve el texto de la interfaz con el panel todavía abierto.
+        fn write_and_apply(app: &mut App, line: &str) -> String {
+            press_tab(app);
+            type_text(app, line);
+            chord(app, &[KeyCode::ControlLeft, KeyCode::Enter]);
+            app.update();
+            let shown = readout(app.world_mut());
+            press_esc(app);
+            shown
+        }
+
+        /// Pulsa `E` y deja pasar los fotogramas hasta que la pulsación se resuelve.
+        fn press_e(app: &mut App) {
+            chord(app, &[KeyCode::KeyE]);
+            for _ in 0..4 {
+                app.update();
+            }
+        }
+
+        fn light(app: &mut App) -> LightPanelState {
+            let world = app.world_mut();
+            *world.query::<&LightPanelState>().single(world).unwrap()
+        }
+
+        /// Velos oscuros en la sala: el único sprite del tamaño de la ventana.
+        fn veils(app: &mut App) -> usize {
+            let world = app.world_mut();
+            world
+                .query::<&Sprite>()
+                .iter(world)
+                .filter(|s| s.custom_size == Some(Vec2::new(960., 540.)))
+                .count()
+        }
+
+        #[test]
+        fn the_wrong_id_gives_no_effect_and_the_light_stays_off() {
+            let mut app = scene();
+            app.update();
+            assert_eq!(veils(&mut app), 1);
+            let shown = write_and_apply(&mut app, WRONG_ID);
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+            assert_eq!(veils(&mut app), 1);
+            let text = readout(app.world_mut());
+            assert!(text.contains("resultado: NoEffect"), "{text}");
+            assert!(text.contains("lightbtn: NoEffect"), "{text}");
+        }
+
+        #[test]
+        fn correcting_the_id_replaces_the_button_for_free_and_lights_the_room() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, WRONG_ID);
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::Off);
+
+            let shown = write_and_apply(&mut app, RIGHT_ID);
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+            assert_eq!(veils(&mut app), 0);
+            let text = readout(app.world_mut());
+            assert!(text.contains("energy: 9"), "{text}");
+            assert!(!text.contains("NoEffect"), "{text}");
+        }
+
+        #[test]
+        fn the_right_id_first_try_lights_the_room() {
+            let mut app = scene();
+            app.update();
+            assert_eq!(light(&mut app), LightPanelState::Off);
+            let shown = write_and_apply(&mut app, RIGHT_ID);
+            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("energy: 9"), "{shown}");
+            press_e(&mut app);
+            assert_eq!(light(&mut app), LightPanelState::On);
+            assert_eq!(veils(&mut app), 0);
+            assert!(readout(app.world_mut()).contains("energy: 9"));
+        }
+    }
+
     mod player {
         use super::*;
         use codex_world::{

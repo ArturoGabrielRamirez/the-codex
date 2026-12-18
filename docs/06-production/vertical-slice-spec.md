@@ -36,7 +36,7 @@ PC primero ([D-014](../07-audit/decision-log.md)): teclado + mouse y joystick.
 | Interactuar / agarrar / soltar | `E` | `X` / ▢ |
 | Patadita (mantener = patada cargada, cuesta Energy) | `F` | `B` / ◯ |
 | **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md)) | `Tab` | `Y` / △ |
-| Seleccionar objeto en Hacker Mode | Mouse (clic) | Stick + `A` |
+| Seleccionar objeto en Hacker Mode | Cercanía automática, `←`/`→` para cambiar ([D-136](../07-audit/decision-log.md#d-136)) | Stick + `A` |
 | Abrir editor sobre lo seleccionado | `Enter` | `A` |
 | Ejecutar código | `Ctrl + Enter` | Botón en pantalla |
 | Salir del editor / del Hacker Mode | `Esc` | `B` |
