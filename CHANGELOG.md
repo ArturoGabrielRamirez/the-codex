@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.14.0] - 2026-12-18
+
+S3: el Scanner gana el comando `/scan` y el panel de luz se descubre en dos pasos del jugador: escanearlo y accionarlo con `E`.
+
 ### Agregado
 - Plan de vida, daño y muerte del jugador (`docs/06-production/health-plan.md`, `PROPUESTA`): tres pasos (corazones, muerte y reaparición, daño del entorno) y cinco preguntas abiertas (Q-127 a Q-131, más Q-132). D-148 (período sin daño ~1 s), D-149 (fundido al morir), D-150 (vida en cuartos mostrada con corazones), D-151 (se mantiene el roguelite y la sala se reinicia) y D-152 (asfixia con medidor de aire). Ideas I-24 a I-32 (empuje según el ataque, Naranjoso que rueda y muerde, curación escasa, vida en cuartos, Mímico que imita a otros, subespecie del Mímico que escapa, enemigos que huyen según su vida, cuerpos que quedan, IA con memoria y especie) y ampliadas I-18 e I-19.
 - Comando `/scan` en el Hacker Mode ([D-153](docs/07-audit/decision-log.md#d-153), I-33): una línea que empieza con `/` no es HTML. `/scan` (con `Ctrl+Enter`, gratis) **ubica** lo oculto en el radio del Scanner (280 px): un anillo menta crece y se desvanece, y sobre lo ubicado hace un destello de contorno de 1,5 s que se apaga. Se puede volver a escanear. Un comando desconocido da `Unsupported` («Por ahora: /scan») sin costo. La ayuda del panel suma `[/scan] Escanear`. Vive en `codex_hack` (`scan_command.rs`).
