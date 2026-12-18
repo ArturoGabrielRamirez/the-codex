@@ -121,7 +121,7 @@
 - [ ] **Step 4: Documentar.**
   - `README.md`: en la lista de comprobación manual, `Esc` también reanuda; en "Dónde trabajar", `codex_hack` ahora guarda `HackMode`.
   - `CHANGELOG.md`: línea en `[Sin publicar] / Agregado` sobre el estado abierto/cerrado del Hacker Mode y `Esc` para cerrar.
-  - `docs/07-audit/open-questions.md`: fila nueva `Q-118` en "Aclaraciones del cierre", estado pendiente: "¿`Tab` también cierra el Hacker Mode, o solo `Esc` como dice la spec de controles?" La implementación actual acepta ambas como propuesta.
+  - `docs/07-audit/open-questions.md`: fila nueva `Q-121` en "Aclaraciones del cierre", estado pendiente: "¿`Tab` también cierra el Hacker Mode, o solo `Esc` como dice la spec de controles?" La implementación actual acepta ambas como propuesta.
 
 - [ ] **Step 5: Verificación final.**
   Run: `cargo fmt --all -- --check && cargo check --workspace --locked && cargo test --workspace --locked`

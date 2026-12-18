@@ -8,7 +8,7 @@
 
 **Tech Stack:** Bevy 0.17.3. Los eventos de teclado se leen con `MessageReader<KeyboardInput>` (campos `text`, `key_code`, `state`); se confirma al compilar y cualquier ajuste va como `Ruling:`.
 
-**Spec:** [vertical-slice-spec](../../06-production/vertical-slice-spec.md): con el editor abierto todas las teclas escriben, salvo `Esc` y `Ctrl+Enter`. Decisión de la conversación del 2026-12-17: con la línea activa solo `Esc` cierra. Esa decisión se registra como resolución de `Q-118` en T6, no antes. Continúa [el aspecto del panel](2026-12-17-hack-panel-look.md).
+**Spec:** [vertical-slice-spec](../../06-production/vertical-slice-spec.md): con el editor abierto todas las teclas escriben, salvo `Esc` y `Ctrl+Enter`. Decisión de la conversación del 2026-12-17: con la línea activa solo `Esc` cierra. Esa decisión se registra como resolución de `Q-121` en T6, no antes. Continúa [el aspecto del panel](2026-12-17-hack-panel-look.md).
 
 ## Global Constraints
 
@@ -98,5 +98,5 @@
 ## Fuera de alcance
 
 - Interpretar o ejecutar el texto (S1/S2), historial, cursor movible, copiar y pegar, `Ctrl+Enter`.
-- Registrar la decisión de `Tab`/`Esc` y cerrar `Q-118`: va en T6, junto con la prueba conjunta con Arturo.
+- Registrar la decisión de `Tab`/`Esc` y cerrar `Q-121`: va en T6, junto con la prueba conjunta con Arturo.
 - Cambiar la fuente del texto.
