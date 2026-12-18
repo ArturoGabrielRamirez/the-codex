@@ -75,6 +75,28 @@ fn sync_simulation(mode: Res<HackMode>, mut simulation: ResMut<Simulation>) {
     };
 }
 
+/// Ayuda de pruebas: junta los `Discovered` que se emiten.
+#[cfg(test)]
+pub(crate) mod seen {
+    use bevy::prelude::*;
+    use codex_core::Discovered;
+
+    #[derive(Resource, Default)]
+    pub(crate) struct Seen(pub Vec<String>);
+
+    fn collect(mut found: MessageReader<Discovered>, mut seen: ResMut<Seen>) {
+        seen.0.extend(found.read().map(|d| d.id.to_string()));
+    }
+
+    pub(crate) fn watch(app: &mut App) {
+        app.init_resource::<Seen>().add_systems(Last, collect);
+    }
+
+    pub(crate) fn ids(app: &App) -> Vec<String> {
+        app.world().resource::<Seen>().0.clone()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

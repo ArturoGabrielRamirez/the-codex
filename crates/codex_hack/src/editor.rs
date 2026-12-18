@@ -402,6 +402,7 @@ impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
         // `add_message` no duplica nada si el mundo ya lo registró.
         app.add_message::<SpawnMaterial>()
+            .add_message::<codex_core::Discovered>()
             .add_message::<codex_core::RoomReset>()
             .init_resource::<Energy>()
             .init_resource::<LastResult>()
@@ -527,6 +528,7 @@ pub(crate) fn apply_code(
     mut message: ResMut<LastMessage>,
     mut next_serial: ResMut<NextSerial>,
     mut pour: MessageWriter<SpawnMaterial>,
+    mut discovered: MessageWriter<codex_core::Discovered>,
     player: Query<(&Transform, &Sprite), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
     existing: Query<(&Transform, &Created), Without<Player>>,
@@ -556,6 +558,14 @@ pub(crate) fn apply_code(
         return;
     };
     let kind = new.kind;
+    // Escribir un elemento le enseña al jugador ese concepto (Codex).
+    discovered.write(codex_core::Discovered::new(match kind {
+        Kind::Button => "html.button",
+        Kind::Div => "html.div",
+    }));
+    if new.material.is_some() {
+        discovered.write(codex_core::Discovered::new("html.data-attribute"));
+    }
     // Sin `custom_size` (imagen sin tamaño fijo) los pies quedan a la altura del centro.
     let half_height = sprite
         .custom_size
@@ -884,6 +894,34 @@ mod tests {
             .filter_map(|info| info.type_id())
             .filter(|id| !scanner.contains(id))
             .collect()
+    }
+
+    #[test]
+    fn applying_a_button_discovers_html_button() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(crate::seen::ids(&app), ["html.button"]);
+    }
+
+    #[test]
+    fn applying_a_div_discovers_div_and_a_material_also_the_data_attribute() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        apply(&mut app, "<div></div>");
+        assert_eq!(crate::seen::ids(&app), ["html.div"]);
+        apply(&mut app, "<div data-material=\"sand\"></div>");
+        let ids = crate::seen::ids(&app);
+        assert_eq!(ids.iter().filter(|i| *i == "html.div").count(), 2);
+        assert!(ids.contains(&"html.data-attribute".to_string()));
+    }
+
+    #[test]
+    fn a_syntax_error_discovers_nothing() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        apply(&mut app, "<button id=\"x\"");
+        assert!(crate::seen::ids(&app).is_empty());
     }
 
     #[test]
