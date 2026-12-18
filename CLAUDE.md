@@ -10,14 +10,6 @@ Fase de **diseño**. Todavía no hay código. Motor decidido: **Rust** (Bevy can
 
 Dos personas: **Horacio Gutierrez** (diseño y programación) y **Arturo Gabriel Ramirez** (programación). Al planificar implementación, separar el trabajo en frentes paralelos con contratos compartidos: ver [docs/06-production/team-plan.md](docs/06-production/team-plan.md).
 
-## Pendientes para Arturo
-
-Si quien trabaja es **Arturo** (dueño de personajes, lore y arte, [D-107](docs/07-audit/decision-log.md)), preguntarle al empezar:
-
-- **Referencias de arte** para la vertical slice: juegos, artistas o imágenes cuyo estilo le guste (pixel art, paleta, tamaño de sprite) — [Q-87](docs/07-audit/open-questions.md). Con eso se arma la guía de estilo para generar sprites con IA ([team-plan](docs/06-production/team-plan.md#arte-con-ia)).
-
-Al resolverlo, registrar la decisión y borrar el ítem de esta lista.
-
 ## Reglas de trabajo
 
 - Empezar por [docs/README.md](docs/README.md) (índice, leyenda de estados, convenciones).

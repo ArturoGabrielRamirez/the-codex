@@ -898,3 +898,13 @@
 - Decisión: `Tab` abre el Hacker Mode. Con el panel abierto solo `Esc` lo cierra; `Tab` no cierra ni escribe en la línea de entrada. Esto confirma lo que ya hace el código de S0 y la [spec de controles](../06-production/vertical-slice-spec.md#controles). La prueba conjunta en ambas máquinas al integrar la entrega D la hace Horacio a mano.
 - Motivo: con la línea de entrada activa todas las teclas escriben salvo `Esc`; si `Tab` cerrara, se perdería lo tipeado. Decisión de Horacio.
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [team-plan](../06-production/team-plan.md).
+
+<a id="d-135"></a>
+
+## D-135 — Estilo de arte y escala de la slice
+- Fecha: 2026-12-18
+- Responde: Q-87 (Q-16 sigue parcial)
+- Decisión: el arte de la slice sigue el estilo de la escena S0: pixel art oscuro y detallado, paleta fría con un solo acento cálido para lo interactuable. Canvas nativo de 320×180 px ampliado ×3 con filtro `nearest`; los personajes miden unos 24–32 px nativos de alto (el jugador, parecido a la caja de 32 px). Referencias: Ghost Warrior 3 y Satyr para paleta, ánimo y set de animaciones; Stringstar Fields para el ambiente. 32rogues queda fuera por su licencia contra IA generativa. Para lo que no tenga asset: usar CC0 tal cual, editar o redibujar sobre una base CC0, generar con IA con la guía y corregir a mano, o placeholder, en ese orden. Naranjoso parte de `Sprite Pack 6/4 - Orange` (CC0, 32×32). La resolución de la simulación queda en S1 (Q-16).
+- Alternativas descartadas: sprites de 40–60 px nativos (la primera medición tomó píxeles de pantalla y no nativos; en pantalla medirían 120–180 px, más que la caja y un tercio de la altura); packs de 22 px (demasiado simples frente al fondo).
+- Motivo: que sprites, fondo y simulación se vean como un solo juego antes de generar arte.
+- Documentos actualizados: [guía de estilo](../00-overview/art-style-guide.md), [dirección visual](../00-overview/art-direction.md), [plan del equipo](../06-production/team-plan.md#arte-con-ia), [especificación de la slice](../06-production/vertical-slice-spec.md#arte-pendiente).

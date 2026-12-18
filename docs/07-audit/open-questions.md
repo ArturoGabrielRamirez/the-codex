@@ -124,7 +124,7 @@
 |---|---|---|---|---|
 | Q-85 | ¿Te sirven los controles propuestos (teclado + mouse y joystick)? | G-02 | Los de [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles) | ✅ Resuelta → D-128 |
 | Q-86 | ¿Te gusta el tono y las líneas de NAVI? | — | Ajustar a tu gusto; son borrador | ✅ Resuelta → D-128 |
-| Q-87 | ¿Qué estilo de arte y resolución usa la slice? | Q-16, art-direction | Pixel art con la paleta de [art-direction](../00-overview/art-direction.md); resolución base a definir en el spike S1 | Abierta — **preguntar a Arturo** (D-107) |
+| Q-87 | ¿Qué estilo de arte y resolución usa la slice? | Q-16, art-direction | Pixel art con la paleta de [art-direction](../00-overview/art-direction.md); resolución base a definir en el spike S1 | ✅ Resuelta → D-135 (resolución de simulación sigue en Q-16) |
 | Q-88 | ¿La amnesia de NAVI es solo de identidad e historia (sigue sabiendo programar)? | C-23 | Sí | ✅ Resuelta → D-108 |
 
 ## Equipo
