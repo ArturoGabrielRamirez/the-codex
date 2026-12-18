@@ -22,7 +22,7 @@ Por qué así: las criaturas y el mundo son donde más se luce lo visual y el lo
 ### Arte con IA
 
 - Durante los spikes: **placeholders** (rectángulos de colores). No hace falta arte para validar.
-- Antes de generar sprites: una **guía de estilo** (paleta, tamaño de sprite, contorno, iluminación) basada en [art-direction](../00-overview/art-direction.md). Sin guía, los sprites generados por IA salen con estilos distintos entre sí.
+- Antes de generar sprites: la **guía de estilo** ([art-style-guide](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135)) fija paleta, tamaño de sprite, contorno e iluminación a partir de [art-direction](../00-overview/art-direction.md). Sin guía, los sprites generados por IA salen con estilos distintos entre sí.
 - Revisar licencias del generador y las reglas de las tiendas: por ejemplo, Steam pide **declarar** el contenido generado con IA.
 
 

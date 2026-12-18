@@ -19,6 +19,8 @@ Pixel art detallado, entornos oscuros y orgánicos, ruinas tecnológicas, partí
 | CSS | Transformación, capas y presentación |
 | JavaScript | Circuitos, señales y comportamiento |
 
+Guía de detalle (paleta, escala, contorno, estados, proceso sin assets): [art-style-guide](art-style-guide.md).
+
 ## Pendiente
 
 - Resolución base / tamaño de celda de simulación vs. tamaño de sprite (afecta directamente la simulación tipo Noita). Ver [Q-16](../07-audit/open-questions.md).

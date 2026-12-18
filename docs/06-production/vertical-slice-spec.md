@@ -201,4 +201,4 @@ CSS, JavaScript del jugador, generación procedural, hub, restauración regional
 
 ## Arte pendiente
 
-Q-87: Arturo aporta las referencias visuales. Validar la resolución y escala de la simulación en S1 (Q-16). Usar formas provisorias hasta entonces. Los controles iniciales y el tono se prueban sin reabrir el alcance (D-128).
+Q-87 resuelta ([D-135](../07-audit/decision-log.md#d-135), [guía de estilo](../00-overview/art-style-guide.md)). Validar la resolución y escala de la simulación en S1 (Q-16). Usar formas provisorias hasta que haya sprites. Los controles iniciales y el tono se prueban sin reabrir el alcance (D-128).
