@@ -83,7 +83,7 @@ fn read_object(
     label.0 = match *mode {
         Simulation::Running => format!("{}    [TAB] Inspeccionar", object.id),
         Simulation::Paused => format!(
-            "PAUSA  /  {}  /  {}  /  Dureza: {}\n[TAB] Reanudar",
+            "PAUSA  /  {}  /  {}  /  Dureza: {}\n[TAB / ESC] Reanudar",
             object.id, object.material, object.hardness
         ),
     };

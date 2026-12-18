@@ -292,5 +292,70 @@ mod tests {
             assert!(grounded(&mut app));
             assert!((pos(&mut app).y - STANDING_Y).abs() < 0.01);
         }
+
+        fn press_esc(app: &mut App) {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::Escape);
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset(KeyCode::Escape);
+        }
+
+        fn world_things(app: &mut App) -> Vec<Vec3> {
+            let world = app.world_mut();
+            world
+                .query_filtered::<&Transform, (With<Sprite>, Without<Player>)>()
+                .iter(world)
+                .map(|t| t.translation)
+                .collect()
+        }
+
+        #[test]
+        fn esc_resumes_the_world_like_tab() {
+            let mut app = scene();
+            press_tab(&mut app);
+            assert_eq!(*app.world().resource::<Simulation>(), Simulation::Paused);
+            let frozen = world_things(&mut app);
+            press_esc(&mut app);
+            assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
+            assert_ne!(world_things(&mut app), frozen);
+        }
+
+        #[test]
+        fn esc_in_the_air_keeps_the_jump() {
+            let mut app = scene();
+            run(&mut app, 3);
+            tap(&mut app, KeyCode::Space);
+            run(&mut app, 4);
+            let rising = velocity(&mut app).y;
+            press_tab(&mut app);
+            press_esc(&mut app);
+            assert!(velocity(&mut app).y < rising, "la caída debe retomarse");
+            run(&mut app, 60);
+            assert!(grounded(&mut app));
+        }
+
+        #[test]
+        fn keys_pressed_while_open_do_not_drag_into_the_world() {
+            let mut app = scene();
+            run(&mut app, 3);
+            let start = pos(&mut app);
+            press_tab(&mut app);
+            tap(&mut app, KeyCode::Space);
+            tap(&mut app, KeyCode::KeyD);
+            press_esc(&mut app);
+            run(&mut app, 5);
+            assert!(grounded(&mut app));
+            assert_eq!(pos(&mut app), start);
+        }
+
+        #[test]
+        fn esc_while_running_does_not_pause() {
+            let mut app = scene();
+            press_esc(&mut app);
+            assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
+        }
     }
 }

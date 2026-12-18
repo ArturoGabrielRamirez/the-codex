@@ -19,7 +19,7 @@ Las pruebas automáticas no necesitan ventana. Para comprobar la entrada y el re
 
 - Una ventana de 960 × 540 muestra una caja sobre una plataforma y puntos de luz que ascienden.
 - Pulsá **Tab**. Las luces se detienen y la lectura muestra `WOOD_BOX_001`, `Madera` y `Dureza: 25`.
-- Pulsá **Tab** otra vez. Las luces siguen desde su posición anterior. Cerrá la ventana para salir.
+- Pulsá **Tab** otra vez (o **Esc**). Las luces siguen desde su posición anterior. **Esc** con el juego corriendo no hace nada. Cerrá la ventana para salir.
 - Un rectángulo naranja es el jugador. Caminá con **A / D** o las flechas y saltá con **Espacio**, **W** o la flecha arriba. Podés subir al pedestal y a la caja.
 - Saltá y pulsá **Tab** en el aire: el jugador queda quieto. Pulsá **Tab** otra vez y el salto continúa. Una tecla de salto pulsada durante la pausa no se arrastra al reanudar.
 
@@ -27,7 +27,7 @@ Las pruebas automáticas no necesitan ventana. Para comprobar la entrada y el re
 
 - [`codex_core`](crates/codex_core/src/lib.rs): `Inspectable` y `Simulation` son el contrato compartido. Acordar sus cambios entre ambos.
 - [`codex_world`](crates/codex_world/src/lib.rs): Arturo crea los objetos y decide qué sistemas corren en `Simulation::Running`.
-- [`codex_hack`](crates/codex_hack/src/lib.rs): Horacio lee el único objeto de esta prueba y controla la pausa. El panel con selección y foco queda para D.
+- [`codex_hack`](crates/codex_hack/src/lib.rs): Horacio lee el único objeto de esta prueba y controla la pausa mediante `HackMode` (abierto/cerrado, `Tab` alterna y `Esc` cierra). El panel con selección y foco queda para D.
 - [`codex_game`](crates/codex_game/src/main.rs): montaje de los plugins, cámara y pruebas de integración. Mundo e inspección no se importan entre sí.
 
 El arte y la resolución son provisionales. Ver [diseño del juego](docs/README.md) y [plan de prototipado](docs/06-production/prototype-roadmap.md).
