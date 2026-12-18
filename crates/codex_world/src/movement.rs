@@ -8,7 +8,7 @@
 //! `+y` es hacia arriba.
 
 use bevy::prelude::*;
-use codex_core::Simulation;
+use codex_core::{Player, Simulation};
 
 /// Velocidad al caminar, en píxeles por segundo.
 pub const WALK_SPEED: f32 = 240.;
@@ -24,10 +24,6 @@ const EPSILON: f32 = 0.001;
 
 /// Mitad del ancho y del alto del jugador (36 × 66 px de rectángulo provisional).
 pub const PLAYER_HALF: Vec2 = Vec2::new(18., 33.);
-
-/// Marca al personaje controlado por el teclado.
-#[derive(Component)]
-pub struct Player;
 
 /// Velocidad actual en píxeles por segundo.
 #[derive(Component, Default, Debug)]

@@ -13,6 +13,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Cambiado
 - `Tab` ya no abre el Hacker Mode si no hay un objeto al alcance; la pista dice "nada que inspeccionar aquí".
 - La pista y el panel siguen al objeto marcado aunque su `Inspectable` no cambie.
+- Contrato de `codex_core` ampliado para el editor de HTML de S3: `Player` se mueve ahí desde `codex_world` (que lo re-exporta), se suma el mensaje `ControlHandled` (el panel de luz lo emite al recibir su id) e `Inspectable.id` pasa a `Cow<'static, str>` para admitir ids creados en tiempo de ejecución. `codex_hack` deja de depender de `codex_world`.
 
 ## [0.4.0] - 2026-12-18
 

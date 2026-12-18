@@ -1,12 +1,18 @@
+use std::borrow::Cow;
+
 use bevy::prelude::*;
 
 /// La identidad de diseño no depende del Entity que asigne Bevy al crear la sala.
 #[derive(Component)]
 pub struct Inspectable {
-    pub id: &'static str,
+    pub id: Cow<'static, str>,
     pub material: &'static str,
     pub hardness: u8,
 }
+
+/// Marca al personaje controlado por el teclado.
+#[derive(Component)]
+pub struct Player;
 
 /// Marca al `Inspectable` que muestra el panel del Hacker Mode.
 ///
@@ -29,6 +35,14 @@ pub const LIGHT_BUTTON_ID: &str = "light-btn";
 /// Lo emite el frente de código (S3); el mundo solo lo lee.
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
 pub struct ControlPressed {
+    pub id: String,
+}
+
+/// El mundo reaccionó a un `ControlPressed`: había algo que respondiera a ese id.
+///
+/// Lo emite el sistema que maneja el control; el frente de código lo usa para dar feedback.
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub struct ControlHandled {
     pub id: String,
 }
 

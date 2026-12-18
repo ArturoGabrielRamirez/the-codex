@@ -2,8 +2,7 @@
 
 use crate::{HackMode, panel::BORDER};
 use bevy::prelude::*;
-use codex_core::{Inspectable, Inspected};
-use codex_world::Player;
+use codex_core::{Inspectable, Inspected, Player};
 
 /// Distancia máxima, en píxeles de mundo, a la que el Scanner alcanza un objeto (R-04, D-012).
 /// Valor provisional: se afina jugando.
@@ -98,7 +97,7 @@ fn scan(
     };
     let items: Vec<_> = objects
         .iter()
-        .map(|(entity, transform, object)| (entity, transform.translation.truncate(), object.id))
+        .map(|(entity, transform, object)| (entity, transform.translation.truncate(), &*object.id))
         .collect();
     let ranked = rank(player.translation.truncate(), SCAN_RADIUS, &items);
     mark(&mut commands, ranked.first().copied(), &current);
@@ -237,7 +236,7 @@ mod tests {
                 .world_mut()
                 .spawn((
                     Inspectable {
-                        id,
+                        id: id.into(),
                         material: "Madera",
                         hardness: 1,
                     },
@@ -323,8 +322,7 @@ mod tests {
     mod systems {
         use super::*;
         use crate::{HackMode, HackPlugin};
-        use codex_core::{Inspectable, Inspected, Simulation};
-        use codex_world::Player;
+        use codex_core::{Inspectable, Inspected, Player, Simulation};
 
         fn app() -> App {
             let mut app = App::new();
@@ -345,7 +343,7 @@ mod tests {
             app.world_mut()
                 .spawn((
                     Inspectable {
-                        id,
+                        id: id.into(),
                         material: "Madera",
                         hardness: 1,
                     },
@@ -354,12 +352,12 @@ mod tests {
                 .id()
         }
 
-        fn marked(app: &mut App) -> Vec<&'static str> {
+        fn marked(app: &mut App) -> Vec<String> {
             let world = app.world_mut();
             let mut ids: Vec<_> = world
                 .query_filtered::<&Inspectable, With<Inspected>>()
                 .iter(world)
-                .map(|o| o.id)
+                .map(|o| o.id.to_string())
                 .collect();
             ids.sort();
             ids

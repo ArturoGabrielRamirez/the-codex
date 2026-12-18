@@ -88,7 +88,7 @@ mod tests {
             .query_filtered::<&mut Inspectable, With<Inspected>>()
             .single_mut(world)
             .unwrap();
-        assert_eq!(object.id, "light-panel");
+        assert_eq!(&*object.id, "light-panel");
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());

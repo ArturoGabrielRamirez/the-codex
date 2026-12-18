@@ -129,7 +129,7 @@ mod tests {
             .add_plugins(HackPlugin);
         app.world_mut().spawn((
             Inspectable {
-                id: "TEST_001",
+                id: "TEST_001".into(),
                 material: "Madera",
                 hardness: 25,
             },
