@@ -54,12 +54,14 @@
 
 En lugar de decidir en abstracto, propongo **3 prototipos descartables** que atacan los riesgos reales. Cada uno tiene criterio de éxito medible.
 
-| Spike | Qué construir | Éxito si… | Duración estimada |
-|---|---|---|---|
-| **S0 — Aprendizaje** | Leer *The Rust Book* (cap. 1–10), hacer los ejemplos oficiales de Bevy (2D, input, colisiones) y un mini plataformero de una pantalla | Entender ownership/borrowing lo suficiente para leer y modificar código Bevy sin bloquearse | 2–3 semanas |
-| **S1 — Simulación** | Grilla de celdas con arena, agua, fuego y roca en una sala; personaje que se mueve | ≥ 60 FPS con una sala de 512×288 celdas activas, en la PC objetivo | 1–2 semanas |
-| **S2 — Sandbox JS** | Embeber `rquickjs` o `boa`; exponer `world.getObject(id).setProperty(...)`; ejecutar `while(true){}` | El loop infinito se corta solo, devuelve `RuntimeError` y el juego no se congela; la API modifica una entidad del ECS | 1 semana |
-| **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo | 1–2 semanas |
+| Spike | Qué construir | Éxito si… |
+|---|---|---|
+| **S0 — Aprendizaje** | Leer *The Rust Book* (cap. 1–10), hacer los ejemplos oficiales de Bevy (2D, input, colisiones) y un mini plataformero de una pantalla | Entender ownership/borrowing lo suficiente para leer y modificar código Bevy sin bloquearse |
+| **S1 — Simulación** | Grilla de celdas con arena, agua, fuego y roca en una sala; personaje que se mueve | ≥ 60 FPS con una sala de 512×288 celdas activas, en la PC objetivo |
+| **S2 — Sandbox JS** | Embeber `rquickjs` o `boa`; exponer `world.getObject(id).setProperty(...)`; ejecutar `while(true){}` | El loop infinito se corta solo, devuelve `RuntimeError` y el juego no se congela; la API modifica una entidad del ECS |
+| **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo |
+
+La duración de cada spike la da su fase en el [team-plan](../06-production/team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
 
 Si los tres pasan en Rust, Rust queda decidido y la parte débil (editor de código) se resuelve con `egui` o con el modelo híbrido. Si **S2** falla o es muy costoso, el híbrido (Rust para el mundo, web para el código) es el plan B natural.
 

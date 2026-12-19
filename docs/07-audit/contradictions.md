@@ -193,23 +193,23 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: pasar a «prototipo de la vertical slice, fase 2 ([team-plan](../06-production/team-plan.md#fases))» y dejar Bevy como motor en uso, validado por S0 y S1.
 
 <a id="c-25"></a>
-## C-25 🟡 Abierta — 🟠 Dos flujos de ramas: `dev` o `main`
+## C-25 🟡 Propuesta, a confirmar por Arturo — 🟠 Dos flujos de ramas: `dev` o `main`
 
 - **A** [`CLAUDE.md`](../../CLAUDE.md), [s1-simulation-plan](../06-production/s1-simulation-plan.md#pasos) y [art-workflow](../06-production/art-workflow.md): toda rama sale de `dev` y vuelve a `dev` por PR.
 - **B** [team-plan](../06-production/team-plan.md#secuencia-de-entregas): «Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop`…»; «Cómo trabajar juntos»: «`main` es la base estable».
 - **Problema**: quien siga el team-plan abre el PR contra la rama equivocada.
-- **Resolución sugerida**: el team-plan adopta el flujo de `CLAUDE.md`, que es el que se usa desde la v0.2.0. → [Q-140](open-questions.md#q-140)
+- **Resolución propuesta** ([Q-140](open-questions.md#q-140), a confirmar por Arturo): vale el flujo de `CLAUDE.md`, que es el que se usa desde la v0.2.0. El team-plan ya se corrigió en ese sentido.
 
 <a id="c-26"></a>
-## C-26 🟡 Abierta — 🟡 `main` quedó en S0
+## C-26 🟡 Propuesta, a confirmar por Arturo — 🟡 `main` quedó en S0
 
 - **A** [`CLAUDE.md`](../../CLAUDE.md): `main` «queda para versiones estables: se actualiza desde `dev` cuando hay algo para publicar».
 - **B** git: `main` apunta al merge de `feat/s0-foundation`; las versiones v0.2.0 a v0.16.0 se etiquetaron en `dev` y ninguna llegó a `main`.
 - **Problema**: no está dicho qué cuenta como «estable», así que `main` no refleja ninguna versión jugable.
-- → [Q-140](open-questions.md#q-140)
+- **Resolución propuesta** ([Q-140](open-questions.md#q-140), a confirmar por Arturo): `main` se actualiza desde `dev` al cerrar cada fase del team-plan; la próxima vez, al terminar la fase 2. `CLAUDE.md` y el team-plan ya lo dicen.
 
 <a id="c-27"></a>
-## C-27 🟡 Abierta — 🟠 Dos esquemas de fases para la misma slice
+## C-27 ✅ Resuelta → [D-159](decision-log.md#d-159). Texto original: 🟠 Dos esquemas de fases para la misma slice
 
 - **A** [prototype-roadmap](../06-production/prototype-roadmap.md): cinco pasos (S0, S1, S3, Integración, Playtest).
 - **B** [team-plan](../06-production/team-plan.md#fases): fases 0 a 4 (Aprender, Spikes, Sistemas de la slice, Armado, Playtest), con «Sistemas» y «Armado» separados y duraciones propias.
@@ -218,7 +218,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: que manden las fases del team-plan (más detalladas) y que el roadmap mapee sus pasos sobre ellas: Integración = fases 2 y 3. Reestimar desde la fase 2. → [Q-141](open-questions.md#q-141)
 
 <a id="c-28"></a>
-## C-28 🟡 Abierta — 🟡 La spec asigna a S0 sistemas que el team-plan pone en la fase 2
+## C-28 ✅ Resuelta → [D-159](decision-log.md#d-159). Texto original: 🟡 La spec asigna a S0 sistemas que el team-plan pone en la fase 2
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#sistemas-que-hay-que-construir), columna «Spike que lo valida»: santuario, muerte, reaparición y backup → **S0**; también Energy, vida, inventario, Mímico, Naranjoso y diálogo de NAVI.
 - **B** [team-plan](../06-production/team-plan.md#fases): santuario, muerte, Energy, inventario, Mímico, Naranjoso y NAVI son de la **fase 2**. [prototype-roadmap](../06-production/prototype-roadmap.md): el santuario aparece en la **Integración** («W0 con Mímico y santuario»). En el código el santuario llegó con H5, en la fase 2.
@@ -269,17 +269,17 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: marcar la sección de escala como hecha y precisar el párrafo de S3.
 
 <a id="c-35"></a>
-## C-35 🟡 Abierta (documental) — 🟡 El plan de salud no refleja lo que se hizo
+## C-35 ✅ Resuelta (documental). Texto original: 🟡 El plan de salud no refleja lo que se hizo
 
-- **A** [health-plan](../06-production/health-plan.md#alcance-de-la-primera-versión): la tabla de alcance tiene solo H1, H2 y H3; «Lo que se queda afuera (por ahora)» lista ahogo y asfixia, curación, Energy y santuarios; «Decisiones propuestas» propone medios corazones y medio corazón cada ~0,7 s de fuego.
+- **A** [health-plan](../06-production/health-plan.md#pasos): la tabla de alcance tiene solo H1, H2 y H3; «Lo que se queda afuera (por ahora)» lista ahogo y asfixia, curación, Energy y santuarios; «Decisiones propuestas» propone medios corazones y medio corazón cada ~0,7 s de fuego.
 - **B** el mismo documento tiene después «Cómo quedó H4» (enemigos y ataques) y «Cómo quedó H5» (santuarios) sin fila en la tabla; la asfixia se hizo ([D-152](decision-log.md#d-152)); [D-150](decision-log.md#d-150) fijó cuartos de corazón y [D-148](decision-log.md#d-148) el período sin daño.
-- **Resolución sugerida**: sumar H4 y H5 a la tabla con su estado, y mover a «historia» las secciones superadas.
+- **Resolución**: el health-plan describe el sistema en presente: una tabla de pasos H1 a H5 con su estado, una sección por parte del sistema y una sola lista de lo que falta. Lo superado se sacó; la historia queda en el CHANGELOG y en D-148 a D-152.
 
 <a id="c-36"></a>
 ## C-36 🟡 Abierta — 🟠 La mordida de Naranjoso: un corazón o medio
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso) («te sigue y muerde (1 corazón)») y [the-way-home](../04-content/quests/the-way-home.md) («Si muerde una vez, quedan 2 corazones», partiendo de 3).
-- **B** el código y el [health-plan](../06-production/health-plan.md#cómo-quedaron-los-ataques-h4-segunda-parte): medio corazón (2 cuartos) la mordida y un cuarto la rodada. El health-plan dice que los textos de la slice no cambian «hasta que se confirme el medio corazón», pero no hay `D-xxx` que lo confirme.
+- **B** el código y el [health-plan](../06-production/health-plan.md#naranjoso-y-mímico): medio corazón (2 cuartos) la mordida y un cuarto la rodada. El health-plan dice que los textos de la slice no cambian «hasta que se confirme el medio corazón», pero no hay `D-xxx` que lo confirme.
 - → [Q-143](open-questions.md#q-143)
 
 <a id="c-37"></a>
@@ -351,7 +351,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 ## C-46 🟡 Abierta (documental) — 🟡 Los atributos del Mímico y de Naranjoso
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md): el Scanner muestra `class="chest"` pero `type: mimic`; Naranjoso tiene `class="friendly"` pero «su script dice `bite`».
-- **B** el código ([health-plan](../06-production/health-plan.md#cómo-quedó-h4-naranjoso-y-mímico-primera-versión)): `data-type="mimic"` y `data-behavior="bite"`.
+- **B** el código ([health-plan](../06-production/health-plan.md#naranjoso-y-mímico)): `data-type="mimic"` y `data-behavior="bite"`.
 - **Resolución sugerida**: alinear la spec con el HTML real, que además enseña `data-*`.
 
 <a id="c-47"></a>

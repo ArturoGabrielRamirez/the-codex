@@ -13,7 +13,7 @@ Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora
 | **Piskel** (`piskelapp.com/p/create/sprite`) | Herramienta de pruebas: Claude carga y dibuja un sprite por código en la página, y Arturo lo ve y lo retoca al instante | Gratis, sin cuenta; licencia sin revisar | Para pruebas; ver límites abajo |
 | **Claude Code** | Genera los cuadros base por código, los integra al juego y los prueba junto a la caja | — | En uso |
 | Aseprite | Lo mismo que LibreSprite, con más funciones | De pago (o compilar para uso personal, según su [EULA](https://github.com/aseprite/aseprite/blob/main/EULA.txt)) | No hace falta ahora |
-| Servidores MCP y generadores con IA | Generar sprites sin base | Créditos | Se decide al empezar la Integración ([roadmap](prototype-roadmap.md)) |
+| Servidores MCP y generadores con IA | Generar sprites sin base | Créditos | Se decide al empezar la fase 3 ([roadmap](prototype-roadmap.md)) |
 
 **Límites de la versión online** (probados el 2026-12-18): corre en el navegador, sin cuentas ni edición compartida, así que no sirve para trabajar a la vez. Se maneja con el mouse. Su consola de scripts existe, pero no se le puede escribir de forma fiable desde una herramienta automática. Para trabajar en conjunto se usa git, no el navegador.
 

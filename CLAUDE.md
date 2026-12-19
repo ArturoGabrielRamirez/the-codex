@@ -24,7 +24,7 @@ Dos personas: **Horacio Gutierrez** (diseño y programación) y **Arturo Gabriel
 ## Flujo de ramas y versiones
 
 - **`dev`** es la rama de integración y la rama por defecto. **Todas las ramas de trabajo salen de `dev`** (`feat/...`, `fix/...`, `docs/...`) y vuelven a `dev` por pull request.
-- **`main`** queda para versiones estables: se actualiza desde `dev` cuando hay algo para publicar.
+- **`main`** queda para versiones estables: se actualiza desde `dev` al cerrar cada fase del [team-plan](docs/06-production/team-plan.md#fases) (la próxima: fin de la fase 2).
 - **Versionado:** SemVer con tags `vX.Y.Z`, en `0.x` hasta el lanzamiento (`v1.0.0`). Se versiona **cuando se acepta un PR a `dev`**, no antes:
   - Algo nuevo (mecánica, escena, sistema): sube el **MENOR** (`v0.1.0` → `v0.2.0`).
   - Corrección o ajuste chico: sube el **PARCHE** (`v0.2.0` → `v0.2.1`).

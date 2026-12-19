@@ -180,18 +180,20 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 
 ### Sistemas que hay que construir
 
-| Sistema | Spike que lo valida |
+Cada sistema se construye en una fase del [team-plan](team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
+
+| Sistema | Fase |
 |---|---|
-| Control del jugador (moverse, saltar, patear, empujar, agarrar) | S0 |
-| Grilla de celdas: agua, fuego, humo | S1 |
-| Objetos rígidos con propiedades y capacidades | S1 |
-| Hacker Mode + Scanner + pausa | S0 / S3 |
-| Parser HTML (subconjunto) → objetos del mundo; `div` con/sin material | **S3** |
-| Panel de luz, listener de compuerta, marca local del secreto y registro mínimo del Codex | S3 |
-| Energy, vida, inventario mínimo (tablones, frasco) | S0 |
-| Mímico y Naranjoso (cono de visión, seguir, morder, flotar) | S0 |
-| Santuario, muerte y reaparición, backup de sala | S0 |
-| Diálogo de NAVI + pistas | S0 |
+| Control del jugador (moverse, saltar, patear, empujar, agarrar) | 0 (moverse, saltar) y 2 (patear, empujar, agarrar) |
+| Grilla de celdas: agua, fuego, humo | 1 |
+| Objetos rígidos con propiedades y capacidades | 2 |
+| Hacker Mode + Scanner + pausa | 0 (pausa) y 1 (Scanner) |
+| Parser HTML (subconjunto) → objetos del mundo; `div` con/sin material | 1 |
+| Panel de luz, listener de compuerta, marca local del secreto y registro mínimo del Codex | 2 |
+| Energy, vida, inventario mínimo (tablones, frasco) | 2 |
+| Mímico y Naranjoso (cono de visión, seguir, morder, flotar) | 2 |
+| Santuario, muerte y reaparición, backup de sala | 2 |
+| Diálogo de NAVI + pistas | 2 |
 
 **La slice no necesita el sandbox de JavaScript (spike S2).** Es el más riesgoso, y queda para después de validar lo divertido, como estaba previsto ([engine-evaluation](../05-technical/engine-evaluation.md)).
 

@@ -1125,3 +1125,13 @@
 - Alternativas descartadas por ahora: consulta de superficie por columna y pedido y respuesta (duplican la física); el mouse para elegir el lugar queda como mejora de interfaz para más adelante ([I-36](ideas.md)).
 - Motivo: un solo modelo físico, sin contrato nuevo que mantener sincronizado con la simulación.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
+
+<a id="d-159"></a>
+## D-159 — Las fases del team-plan ordenan la slice
+- Fecha: 2026-12-19
+- Responde: [Q-141](open-questions.md#q-141), de [C-27](contradictions.md#c-27) y [C-28](contradictions.md#c-28).
+- Decisión: las fases 0 a 4 del [team-plan](../06-production/team-plan.md#fases) son el único esquema de la slice. El [roadmap](../06-production/prototype-roadmap.md) da el criterio para pasar de una fase a la siguiente, y su Integración se divide en sistemas (fase 2) y armado (fase 3). La [spec](../06-production/vertical-slice-spec.md#sistemas-que-hay-que-construir) ubica cada sistema en su fase. Las duraciones de planificación son las del team-plan, solo para las fases que faltan.
+- Alternativas descartadas: que manden los pasos del roadmap (se pierde el corte entre construir los sistemas y armar las pantallas); fusionar todo en una sola tabla (el cambio más grande, sin ganancia para la slice).
+- Motivo: el team-plan es el más detallado y ya reparte el trabajo por frente; el roadmap aporta lo que al team-plan le falta, el criterio de paso.
+- Confirman: Horacio y Arturo.
+- Documentos: [team-plan](../06-production/team-plan.md#fases), [prototype-roadmap](../06-production/prototype-roadmap.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#sistemas-que-hay-que-construir), [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos), [art-workflow](../06-production/art-workflow.md).

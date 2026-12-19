@@ -42,7 +42,7 @@ Los spikes S1 y S3 caen uno en cada frente: **se pueden hacer en paralelo**. El 
 
 ## Secuencia de entregas
 
-Las letras de las entregas indican orden y dependencias, no responsables. Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop` ni PR encadenados sobre una base no integrada.
+Las letras de las entregas indican orden y dependencias, no responsables. Cada rama corta sale de `dev` actualizado y propone un PR hacia `dev` (ver el flujo de ramas de [`CLAUDE.md`](../../CLAUDE.md)). No se usan ramas por persona ni PR encadenados sobre una base no integrada.
 
 | Entrega | Rama | Requisito para empezar | Qué revisar |
 |---|---|---|---|
@@ -86,15 +86,17 @@ Si hace falta modificar `codex_core` o el montaje en `codex_game`, acordar e int
 
 ## Fases
 
-| Fase | Duración aprox. | Frente A — Mundo | Frente B — Código | Juntos |
-|---|---|---|---|---|
-| **0. Aprender (S0)** | 2–3 semanas | Movimiento y colisiones simples | Inspector, pausa y foco | Integrar C y luego D; probar la pantalla en ambas máquinas |
-| **1. Spikes (S1 ‖ S3)** | 2–4 semanas | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS en 512×288 | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
-| **2. Sistemas de la slice** | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
-| **3. Armado de la slice** | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |
-| **4. Playtest** | 1–2 semanas | — | — | 5+ jugadores, medir [V-1 a V-10](validation-metrics.md) |
+Las fases ordenan toda la slice ([D-159](../07-audit/decision-log.md#d-159)). El criterio para pasar de una a la siguiente está en el [roadmap](prototype-roadmap.md).
 
-Total aproximado: **11–18 semanas** con 4–6 h por día cada uno ([D-105](../07-audit/decision-log.md)). Como ninguno sabe Rust todavía, la fase 0 es la más incierta: si se estira, se acorta la fase 2 recortando sistemas, no la fase de pruebas.
+| Fase | Estado | Duración estimada | Frente A — Mundo | Frente B — Código | Juntos |
+|---|---|---|---|---|---|
+| **0. Aprender (S0)** | Hecha | — | Movimiento y colisiones simples | Inspector, pausa y foco | Integrar C y luego D; probar la pantalla en ambas máquinas |
+| **1. Spikes (S1 ‖ S3)** | Abierta: falta el `div` con madera, piedra, metal o vidrio | — | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS en 512×288 | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
+| **2. Sistemas de la slice** | En curso | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
+| **3. Armado de la slice** | Pendiente | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |
+| **4. Playtest** | Pendiente | 1–2 semanas | — | — | 5+ jugadores, medir [V-1 a V-10](validation-metrics.md) |
+
+Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pruebas.
 
 ## Tareas sin dueño fijo (cualquiera las toma)
 
@@ -107,7 +109,7 @@ Total aproximado: **11–18 semanas** con 4–6 h por día cada uno ([D-105](../
 
 | Tema | Propuesta |
 |---|---|
-| **Repositorio** | `main` es la base estable; separar cambios documentales y técnicos. |
+| **Repositorio** | `dev` es la base de integración y `main` la estable: `main` se actualiza desde `dev` al cerrar cada fase. Separar cambios documentales y técnicos. |
 | **Ramas** | Una rama por tarea (`world/fire-spread`, `hack/html-parser`); PR chico |
 | **Revisión** | Cada PR lo revisa **el otro**: así los dos conocen todo el código |
 | **Sincronización** | Una charla corta por semana: qué hice, qué sigue, qué me bloquea; demo cruzada |

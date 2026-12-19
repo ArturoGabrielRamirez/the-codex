@@ -4,13 +4,16 @@
 
 Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificación](vertical-slice-spec.md). Los identificadores S0–S3 en este plan nombran pruebas técnicas, no las rutas de la pared.
 
-| Paso | Qué construir | Cómo saber si se puede pasar al siguiente |
-|---|---|---|
-| S0, juntos | Plataforma 2D mínima en Rust con Bevy candidato, entrada, pausa y contrato común. Arte provisional. | Seleccionar un objeto pausa la escena. Cerrar el editor devuelve el control sin ejecutar acciones accidentales. |
-| S1, Arturo | Movimiento, objetos rígidos y grilla de agua, fuego y humo. Medir escala y rendimiento (Q-16). | El agua impide que la madera arda; al secarse puede arder. El humo cambia la visibilidad. Registrar FPS y resolución. |
-| S3, Horacio, en paralelo a S1 | Scanner (incluye elegir qué objeto inspeccionar y resaltarlo con un contorno: la selección que quedó fuera de S0), HTML mínimo, `button` y `div` con y sin material. Solo la parte HTML de S3. | Crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo. |
-| Integración | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Las cuatro rutas funcionan; reintentar no duplica premios, no borra la N y no exige Tokens. |
-| Playtest | Observar al menos cinco partidas sin guiar la ruta. | Revisar [V-1 a V-10](validation-metrics.md) y decidir qué ajustar. |
+Las fases son las del [team-plan](team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)); esta tabla da el criterio para pasar de una a la siguiente.
+
+| Paso | Fase | Qué construir | Cómo saber si se puede pasar al siguiente |
+|---|---|---|---|
+| S0, juntos | 0 | Plataforma 2D mínima en Rust con Bevy candidato, entrada, pausa y contrato común. Arte provisional. | Seleccionar un objeto pausa la escena. Cerrar el editor devuelve el control sin ejecutar acciones accidentales. |
+| S1, Arturo | 1 | Movimiento y grilla de agua, fuego y humo. Medir escala y rendimiento (Q-16). | El agua impide que la madera arda; al secarse puede arder. El humo cambia la visibilidad. Registrar FPS y resolución. |
+| S3, Horacio, en paralelo a S1 | 1 | Scanner (incluye elegir qué objeto inspeccionar y resaltarlo con un contorno: la selección que quedó fuera de S0), HTML mínimo, `button` y `div` con y sin material. Solo la parte HTML de S3. | Crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo. |
+| Integración: sistemas | 2 | Los sistemas de la [spec](vertical-slice-spec.md#sistemas-que-hay-que-construir): objetos rígidos con materiales, Mímico, Naranjoso, santuario, muerte, Energy, inventario; luz, secreto, listener de la compuerta, feedback y NAVI. | Todos los sistemas de la spec existen y se integran en `codex_game`; cada uno se prueba solo en la sala de pruebas. |
+| Integración: armado | 3 | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Las cuatro rutas funcionan; reintentar no duplica premios, no borra la N y no exige Tokens. |
+| Playtest | 4 | Observar al menos cinco partidas sin guiar la ruta. | Revisar [V-1 a V-10](validation-metrics.md) y decidir qué ajustar. |
 
 Avance de S3: la primera pieza, el Scanner ([D-137](../07-audit/decision-log.md#d-137)), y la segunda, el editor de HTML con el `button` ([D-138](../07-audit/decision-log.md#d-138)), están hechas: se puede crear un botón, observar un `id` incorrecto (`NoEffect`), corregirlo y encender el panel de luz. La tercera pieza ([D-139](../07-audit/decision-log.md#d-139)) deja crear varios botones sin reemplazar y suma el `div` sin material (sin cuerpo, apilable). Falta el `div` con material (`data-material`), que depende de los materiales del frente de Arturo.
 
@@ -18,7 +21,7 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 
 ## Pendientes del panel de luz
 
-`PROPUESTA`. El panel de luz de S0 cubre solo lo que pidió el frente de código (contrato, entidad, `On`/`Off` y velo oscuro). Estas piezas de la [primera creación](vertical-slice-spec.md#la-primera-creación-d-114-d-125) y de la [pista para volver](vertical-slice-spec.md#una-pista-para-volver-d-126) quedan para cuando el plan llegue a la **Integración**:
+`PROPUESTA`. El panel de luz de S0 cubre solo lo que pidió el frente de código (contrato, entidad, `On`/`Off` y velo oscuro). Estas piezas de la [primera creación](vertical-slice-spec.md#la-primera-creación-d-114-d-125) y de la [pista para volver](vertical-slice-spec.md#una-pista-para-volver-d-126) son de la **fase 2**:
 
 | Pendiente | Depende de |
 |---|---|
@@ -50,7 +53,7 @@ Arreglo previsto, un PARCHE: cámara de escala fija, con factor entero y franjas
 | Santuario, panel de luz, estanque, pared con compuerta, andamio e inscripción `SIGN_01` | Provisorios o sin hacer: depende del mapa de las dos pantallas |
 | Esqueleto y zombie | Quedan fuera de la slice; el esqueleto tiene base CC0 de 32×32 para después |
 
-**Cuándo decidir sobre herramientas de IA para sprites:** al empezar la Integración, cuando se sepa cuántos sprites faltan de verdad. Hasta entonces no se paga ni se crea ninguna cuenta. Antes de elegir una:
+**Cuándo decidir sobre herramientas de IA para sprites:** al empezar la fase 3, cuando se sepa cuántos sprites faltan de verdad. Hasta entonces no se paga ni se crea ninguna cuenta. Antes de elegir una:
 1. Leer la licencia de lo generado y cómo se declara en Steam ([team-plan](team-plan.md#arte-con-ia)).
 2. Probar el nivel gratuito, si existe.
 3. Elegir una sola y que los dos estén de acuerdo.
