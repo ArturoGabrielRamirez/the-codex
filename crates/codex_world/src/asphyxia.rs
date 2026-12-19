@@ -220,6 +220,7 @@ fn show_hud(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::PLAYER_HALF;
     use crate::{PLAYER_START, SimViewPlugin, WorldPlugin};
     use bevy::time::TimeUpdateStrategy;
     use codex_core::Health;
@@ -240,9 +241,9 @@ mod tests {
         let row = |y: f32| ((270. - y) / 3.) as usize;
         (
             col(PLAYER_START.x - 150.),
-            row(PLAYER_START.y + 33.),
+            row(PLAYER_START.y + PLAYER_HALF.y),
             col(PLAYER_START.x + 150.),
-            row(PLAYER_START.y - 33.),
+            row(PLAYER_START.y - PLAYER_HALF.y),
         )
     }
 

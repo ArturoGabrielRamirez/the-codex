@@ -148,7 +148,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 | **BM** | Cuerpos y materiales: un solo modelo (I-35) | Análisis y plan por pasos B0–B5 para que todo cuerpo interactúe con todo material. | Juntos | Parcial | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B0** | B0 · Decidir [Q-136](../07-audit/open-questions.md#q-136) a [Q-139](../07-audit/open-questions.md#q-139) | Las cuatro preguntas respondidas y registradas. | Juntos | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B1** | B1 · Objetos creados con cuerpo físico | Botones y div caen, se apoyan y flotan o se hunden; el botón se pisa. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [objects.rs](../../crates/codex_world/src/objects.rs) |
-| ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [contact.rs](../../crates/codex_world/src/contact.rs) |
 | ↳ **B3** | B3 · Medio enterrado y cavar | Cavar atravesando (opción A, fantasma); siempre hay salida. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B5** | B5 · Cavar moviendo granos | Solo si el cavar fantasma no convence, midiendo el rendimiento. | Arturo | Planificado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
@@ -157,7 +157,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 | ↳ **K-02** | K-02 · La asfixia empieza con el agua al cuello | Mide la cabeza desde la caja, que queda a la altura del cuello del dibujo. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
 | ↳ **K-04** | K-04 · Los objetos no tienen fricción ni inclinación | Un botón sobre la arena queda derecho y no resbala. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
 | ↳ **K-05** | K-05 · El agua no actúa como agua con los cuerpos | No frena la caída ni hace flotar bien; el charco no frena al caminar. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
-| **K-03** | K-03 · Los FPS caen con mucha arena o agua | 3 a 6 FPS en debug con media pantalla de material. | Juntos | No iniciado | [known-issues.md](known-issues.md) |
+| **K-03** | Rendimiento con mucho material | `codex_sim` optimizada en `dev`, bloques quietos que duermen y tope de tiempo por cuadro: la montaña de arena pasó de 28 a 194 FPS en `debug`. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md#mucho-material) |
 
 ## Fase 3 · Armado de la slice
 

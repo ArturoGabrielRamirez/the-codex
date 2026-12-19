@@ -1292,6 +1292,37 @@
 - Confirma: Arturo. Falta que lo confirme Horacio.
 - Documentos: [`CLAUDE.md`](../../CLAUDE.md).
 
+<a id="d-167"></a>
+## D-167 — El jugador enterrado: la arena lo cubre, se mueve espeso y sale cavando
+- Fecha: 2026-12-19
+- Responde: [Q-150](open-questions.md#q-150), [Q-151](open-questions.md#q-151), [Q-152](open-questions.md#q-152), [Q-153](open-questions.md#q-153), [Q-155](open-questions.md#q-155), [Q-157](open-questions.md#q-157) y [Q-158](open-questions.md#q-158), de [I-35](ideas.md#i-35), [I-39](ideas.md#i-39), K-01 y K-02.
+- Decisión:
+  - **Arena que cae encima:** los granos siguen atravesando el cuerpo y se acumulan alrededor; el jugador **no sube sobre ellos**: se entierra de a poco.
+  - **Medio espeso:** enterrado se mueve como en un líquido espeso (reusa el modelo del agua con otros números). Parado sobre arena **se hunde de a poco hasta los pies** y se queda ahí; al caminar se siente **pesado** y se va **liberando**. Los números (profundidad de reposo, velocidad, ritmo de liberación) son provisorios y se afinan jugando.
+  - **Salir cavando:** saltos cortos si hay poca arena encima y brazadas si hay más, sin costo propio mientras no exista el aguante ([I-40](ideas.md#i-40)); el costo es el aire. Con el aguante, correr, cavar y la patada lo usan; sin aguante se sigue saltando y braceando, **más lento y restando vida de a poco**, y la patada, la brazada y el nado siguen funcionando, en una versión más débil.
+  - **Aire con arena:** una constante `MOUTH_HEIGHT` con la altura de la nariz sobre los pies (~70 px) define la banda que, cubierta por agua o por arena, gasta aire al mismo ritmo (8 s, [D-152](#d-152)).
+  - **Salida garantizada:** cavar siempre avanza, y un test prueba que desde cualquier pila posible hay salida dentro del tiempo de aire. Si no se llega, se muere y se reaparece en el santuario ([D-151](#d-151)).
+  - **Pila que cae de golpe:** el daño depende de la masa, el peso y la densidad; a lo sumo uno **ínfimo** (tope de 1 cuarto, puede ser cero), nunca que mate ([D-161](#d-161)).
+  - **Hacker Mode y `E` enterrado:** permitidos; puede ser de vida o muerte, y se piensa con habilidades futuras.
+- Alternativas descartadas: que el jugador sea sólido para la arena (aplastado por la pila); que la arena lo empuje de costado; enterrado inmóvil o caminando libre; una tecla propia para cavar; la arena asfixiando más rápido o más lento que el agua; un tope de arena o un salvavidas que ceda, mientras el test no falle.
+- Motivo: la grilla ya deja pasar los granos por el cuerpo, solo cambia la respuesta (enterrar en vez de subir); un solo medio nuevo, parecido a nadar, mantiene el control del jugador y una lectura clara.
+- Quedan abiertas [Q-149](open-questions.md#q-149) (dónde termina el suelo), [Q-154](open-questions.md#q-154) (caja contra dibujo) y [Q-156](open-questions.md#q-156) (agua y arena a la vez), analizadas.
+- Confirma: Arturo (2026-12-19). Falta que lo confirme Horacio.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [known-issues](../06-production/known-issues.md).
+
+<a id="d-168"></a>
+## D-168 — Suelo y enterrado por profundidad, caja del jugador de 87 px y medios mezclados
+- Fecha: 2026-12-19
+- Responde: [Q-149](open-questions.md#q-149), [Q-154](open-questions.md#q-154) y [Q-156](open-questions.md#q-156), con lo decidido en [D-167](#d-167).
+- Decisión:
+  - **Suelo y enterrado:** se conserva el escalón de **4 celdas** (12 px). Por la profundidad de arena sobre la línea de los pies, medida como **promedio de las columnas del cuerpo**: de 0 a 2 celdas es superficie (camina normal y, quieto, se hunde hasta 2), de 2 a 4 es pesado (~65 % de la velocidad, se libera al caminar) y más de 4 es enterrado.
+  - **Caja del jugador:** mide **87 px** (29 celdas; `PLAYER_HALF.y` de 33 a 43,5) y **no se agranda ningún dibujo**. El **pelo no cuenta como tangible para el daño**: la caja llega hasta la frente, de modo que un proyectil que pase por el pelo no lo golpea (a tener en cuenta cuando haya proyectiles). El ancho queda en 36 px. Los pasajes de los niveles miden al menos 96 px.
+  - **Medios mezclados:** el **movimiento** mezcla los medios por la fracción del cuerpo que cubre cada uno, con propiedades por material (densidad, viscosidad); el **aire** se mide solo en la boca (`MOUTH_HEIGHT`, [D-167](#d-167)). Cada celda trae `{densidad, viscosidad, respirable, daño por segundo}`, así que los fluidos futuros no necesitan una regla por par.
+- Alternativas descartadas: medir el máximo de las columnas (un grano suelto lo hace vibrar, K-01); una caja de 66 px con una zona aparte para la cabeza; que un solo material mande siempre.
+- Motivo: el escalón de 4 celdas ya cubre la pendiente de la arena a la velocidad de caminar; la caja del tamaño del cuerpo dibujado hace coincidir lo que se ve con lo que choca y no rompe las salas de la slice; las propiedades por material escalan a fluidos nuevos.
+- Confirma: Arturo (2026-12-19). Falta que lo confirme Horacio.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [known-issues](../06-production/known-issues.md).
+
 <a id="d-169"></a>
 ## D-169 — Cada mecanismo con listener tiene su propio sistema hasta que haya tres
 - Fecha: 2026-12-19

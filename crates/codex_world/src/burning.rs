@@ -183,6 +183,7 @@ fn tint(time: Res<Time>, mut player: Query<(&mut Sprite, Option<&Burning>, &Wet)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::PLAYER_HALF;
     use crate::{PLAYER_START, SimViewPlugin, WorldPlugin};
     use bevy::time::TimeUpdateStrategy;
     use codex_core::Health;
@@ -204,9 +205,9 @@ mod tests {
         let _ = grid;
         (
             col(PLAYER_START.x - 18.),
-            row(PLAYER_START.y + 33.),
+            row(PLAYER_START.y + PLAYER_HALF.y),
             col(PLAYER_START.x + 18.),
-            row(PLAYER_START.y - 33.),
+            row(PLAYER_START.y - PLAYER_HALF.y),
         )
     }
 

@@ -19,6 +19,11 @@ use codex_sim::{Cell, Grid};
 pub(crate) const SCENE: Vec2 = Vec2::new(960., 540.);
 /// Alto del piso medido desde arriba de la escena, en píxeles de pantalla.
 const FLOOR_FROM_TOP: f32 = SCENE.y / 2. - crate::FLOOR_TOP;
+/// Lo más que avanza el reloj del juego en un cuadro, en segundos. Si un cuadro tarda más, el juego
+/// va en cámara lenta en vez de recuperar de golpe todos los pasos de simulación atrasados: con
+/// muchos pasos pesados, recuperarlos hace el cuadro siguiente todavía más lento y los FPS se
+/// desploman (K-03). 0,1 s son unos 6 pasos de simulación a 64 por segundo (por debajo de 10 FPS).
+const MAX_FRAME_SECS: f32 = 0.1;
 /// Profundidad del sprite: delante del fondo y detrás de la caja y el jugador.
 const VIEW_Z: f32 = -0.5;
 
@@ -54,6 +59,9 @@ pub struct SimViewPlugin {
 
 impl Plugin for SimViewPlugin {
     fn build(&self, app: &mut App) {
+        app.world_mut()
+            .get_resource_or_insert_with(Time::<Virtual>::default)
+            .set_max_delta(std::time::Duration::from_secs_f32(MAX_FRAME_SECS));
         // Registrado también por `codex_hack`; `add_message` no duplica nada.
         app.add_message::<SpawnMaterial>()
             .insert_resource(SimGrid(demo_grid(self.width, self.height)))
@@ -295,6 +303,21 @@ mod tests {
             });
         app.update();
         app
+    }
+
+    #[test]
+    fn a_very_long_frame_does_not_make_the_game_catch_up_all_at_once() {
+        let mut app = app(64, 36);
+        app.insert_resource(bevy::time::TimeUpdateStrategy::ManualDuration(
+            std::time::Duration::from_secs(5),
+        ));
+        app.update();
+        app.update();
+        let delta = app.world().resource::<Time<Virtual>>().delta_secs();
+        assert!(
+            delta <= MAX_FRAME_SECS + 1e-4,
+            "el reloj avanzó {delta} s en un cuadro"
+        );
     }
 
     #[test]

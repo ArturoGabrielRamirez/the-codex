@@ -16,6 +16,30 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - [D-174](docs/07-audit/decision-log.md#d-174): el pulso recorre el piso, enciende medio contorno y revela el mecanismo oculto que activa; reemplaza en parte a D-153 (la luz ya no deja el panel oculto si su botón se pulsó) y a D-172.
 - Diseño de la compuerta `gate-btn` ([diseño](docs/superpowers/specs/2026-12-19-gate-btn-design.md)): la compuerta es visible, responde siempre y abierta queda abierta ([D-170](docs/07-audit/decision-log.md#d-170)); el listener se muestra con `escucha:`, `evento:` y `script: ???` hasta W3 ([D-171](docs/07-audit/decision-log.md#d-171)); un pulso viaja del botón a lo que lo escucha, también si está oculto ([D-172](docs/07-audit/decision-log.md#d-172)); y el Codex suma el concepto «Mecanismos que esperan» en el grupo MUNDO ([D-173](docs/07-audit/decision-log.md#d-173)). Cada mecanismo con listener tiene su propio sistema hasta que haya tres ([D-169](docs/07-audit/decision-log.md#d-169)).
 
+## [0.17.2] - 2026-12-19
+
+### Corregido
+- El personaje ya no vibra parado sobre la arena (K-01): se apoya en la cima exacta de la arena, en vez de subir y bajar de a celda; un test lo comprueba durante 200 cuadros.
+- La asfixia ya no empieza con el agua al cuello (K-02): el aire se mide en la banda de la nariz (66 a 72 px sobre los pies), no en las filas de arriba de la caja.
+
+### Cambiado
+- La caja del jugador mide 87 px (antes 66), igual que el cuerpo dibujado sin el pelo ([D-168](docs/07-audit/decision-log.md#d-168)).
+- `contact::sample` mide la profundidad de la arena (promedio de las columnas del cuerpo) y separa superficie, pesado y enterrado (B2 de [I-35](docs/07-audit/ideas.md#i-35)); todavía no cambia el movimiento.
+
+### Documentación
+- El jugador enterrado ([D-167](docs/07-audit/decision-log.md#d-167)): la arena que cae lo cubre de a poco en vez de subirlo, se mueve espeso y sale cavando; el aire se mide en la boca; hay salida garantizada. Resuelve Q-150, Q-151, Q-152, Q-153, Q-155, Q-157 y Q-158; [D-168](docs/07-audit/decision-log.md#d-168) resuelve Q-149 (suelo, pesado y enterrado por profundidad), Q-154 (la caja del jugador mide 87 px y el pelo no cuenta para el daño) y Q-156 (medios mezclados por fracción, aire en la boca). Idea nueva: la barra de aguante ([I-40](docs/07-audit/ideas.md#i-40)).
+- Plan de preguntas de B2 ([Q-149 a Q-158](docs/07-audit/open-questions.md#plan-de-preguntas-de-b2--2026-12-19)): dónde termina el suelo y empieza el enterrado, qué pasa cuando cae arena encima, cómo se mueve y se sale cavando, el aire con arena y la altura de la boca, la caja contra el dibujo, la salida garantizada, agua y arena a la vez, el daño de una pila y el Hacker Mode enterrado. Con dos medidas nuevas: K-01 oscila 2 px cada 3 cuadros, y la boca está a 60–66 px, al borde de la caja de 66 px.
+
+## [0.17.1] - 2026-12-19
+
+Rendimiento con mucho material: el juego deja de desplomarse con media sala de arena o agua.
+
+### Corregido
+- Los FPS ya no se desploman con mucha arena o agua (K-03, [s1-simulation-plan](docs/06-production/s1-simulation-plan.md#mucho-material)): `codex_sim` se compila optimizada también en `dev` (la simulación era unas 30 veces más lenta sin optimizar), los bloques de la grilla que llevan 20 pasos quietos duermen hasta que algo cambia cerca, y el reloj del juego avanza a lo sumo 0,1 s por cuadro para no recuperar de golpe los pasos atrasados. La montaña de arena a 320×180 pasó de 28 a 194 FPS en `debug`; en `release` un mundo quieto cuesta 0,1 % del presupuesto en vez de 3 a 40 %.
+
+### Agregado
+- `CODEX_SCENE=montana|lago|avalancha|inundacion` para medir el juego con mucho material, y escenas nuevas (lago, montaña, avalancha, inundación) en el benchmark de la simulación, que ahora compara recorrer todo contra dormir. `Grid::set_sleeping` y `Grid::awake_chunks`.
+
 ## [0.17.0] - 2026-12-19
 
 La inscripción `SIGN_01` aparece con la luz y deja su marca en el Codex: la primera pista de algo que el jugador todavía no sabe leer. Y la documentación queda auditada y en presente.
@@ -290,7 +314,9 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...dev
+[0.17.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...v0.17.2
+[0.17.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.14.0...v0.15.0

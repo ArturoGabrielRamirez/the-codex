@@ -7,7 +7,11 @@
 //! Unidades: píxeles del mundo (la ventana de S0 mide 960 × 540) y segundos.
 //! `+y` es hacia arriba.
 
-use crate::{contact, respawn::Dead, sim_view::SimGrid};
+use crate::{
+    contact,
+    respawn::Dead,
+    sim_view::{SCENE, SimGrid},
+};
 use bevy::prelude::*;
 use codex_core::{Collider, Health, PLAYER_START_HEARTS, Player, Simulation, Solid};
 
@@ -54,8 +58,8 @@ pub struct Knockback(pub f32);
 /// Dónde nace el jugador, y adonde vuelve al morir.
 pub const PLAYER_START: Vec2 = Vec2::new(-400., crate::FLOOR_TOP + PLAYER_HALF.y);
 
-/// Mitad del ancho y del alto del jugador (36 × 66 px de rectángulo provisional).
-pub const PLAYER_HALF: Vec2 = Vec2::new(18., 33.);
+/// Mitad del ancho y del alto de la caja del jugador: 36 × 87 px, el cuerpo dibujado sin el pelo, que no cuenta para el daño ([D-168](../../../docs/07-audit/decision-log.md#d-168)).
+pub const PLAYER_HALF: Vec2 = Vec2::new(18., 43.5);
 
 /// Velocidad actual en píxeles por segundo.
 #[derive(Component, Default, Debug)]
@@ -224,10 +228,14 @@ fn physics(
             body.vel.x = 0.;
             touch = contact::sample(&grid.0, body.pos, body.half);
         }
-        if touch.lift_cells > 0 {
-            body.pos.y += touch.lift;
-        } else if touch.snap_down > 0. && body.vel.y <= 0. {
-            body.pos.y -= touch.snap_down;
+        // Se apoya en la cima exacta de la arena: si la tiene dentro de los pies sube hasta ella, y si
+        // queda a menos de una celda sobre ella, baja. Idempotente: parado no oscila (K-01).
+        if let Some(support) = touch.support {
+            let bottom = body.pos.y - body.half.y;
+            let cell = SCENE.y / grid.0.height() as f32;
+            if support > bottom || (bottom - support <= cell && body.vel.y <= 0.) {
+                body.pos.y = support + body.half.y;
+            }
         }
         if touch.sand_below && body.vel.y <= 0. {
             body.vel.y = 0.;

@@ -80,10 +80,38 @@ pub struct Grid {
     moved: Vec<bool>,
     /// Cuántos pasos se dieron; con la posición decide hacia qué lado se corre cada celda.
     tick: u64,
+    /// Bloques de la grilla en horizontal y en vertical.
+    chunks: (usize, usize),
+    /// Por bloque, cuántos pasos seguidos lleva sin cambios. Un bloque con [`QUIET_STEPS`] pasos
+    /// duerme: no se recorre hasta que algo cambie cerca.
+    idle: Vec<u8>,
+    /// Bloques donde una celda cambió de lugar o de contenido en este paso.
+    changed: Vec<bool>,
+    /// Bloques con celdas que se gastan solas (fuego y humo) o que se movieron en este paso.
+    busy: Vec<bool>,
+    /// Los sólidos como estaban en el paso anterior, para despertar los bloques donde cambiaron.
+    solid_seen: Vec<bool>,
+    /// Si es `false`, nada duerme y se recorre toda la grilla (la prueba de equivalencia y el bench).
+    sleeping: bool,
+    /// Cuántos bloques se recorrieron en el último paso.
+    awake: usize,
 }
 
 /// Hasta dónde busca el agua un hueco hacia un costado, en celdas.
 const WATER_SPREAD: isize = 64;
+
+/// Lado de un bloque de la grilla, en celdas, para dejar dormir lo que está quieto (ver [`Grid::step`]).
+/// Más ancho que alto: el agua busca huecos hasta [`WATER_SPREAD`] celdas hacia un costado.
+const CHUNK_W: usize = 32;
+const CHUNK_H: usize = 16;
+/// Cuántos bloques hacia cada costado se despiertan cuando algo cambia: el agua mira hasta 64 celdas.
+const WAKE_X: usize = WATER_SPREAD as usize / CHUNK_W;
+/// Cuántos bloques hacia arriba y hacia abajo se despiertan.
+const WAKE_Y: usize = 1;
+/// Pasos seguidos sin ningún cambio tras los que un bloque se duerme. La arena que reposa en
+/// pendiente resbala por una moneda al azar en cada paso: esperar tantos pasos deja la probabilidad
+/// de perder un deslizamiento en 1 de cada millón.
+const QUIET_STEPS: u8 = 20;
 
 /// Cuántas celdas puede deslizarse un grano de arena apoyado hacia un hueco, con un paso de 2.
 /// Con 2 y la moneda de abajo, la pendiente de un montículo queda cerca de 34°, como la arena real.
@@ -114,6 +142,59 @@ impl Grid {
             solid: vec![false; width * height],
             moved: vec![false; width * height],
             tick: 0,
+            chunks: (width.div_ceil(CHUNK_W), height.div_ceil(CHUNK_H)),
+            idle: vec![0; width.div_ceil(CHUNK_W) * height.div_ceil(CHUNK_H)],
+            changed: vec![false; width.div_ceil(CHUNK_W) * height.div_ceil(CHUNK_H)],
+            busy: vec![false; width.div_ceil(CHUNK_W) * height.div_ceil(CHUNK_H)],
+            solid_seen: vec![false; width * height],
+            sleeping: true,
+            awake: 0,
+        }
+    }
+
+    /// Activa o desactiva el sueño de los bloques quietos. Desactivado se recorre toda la grilla en
+    /// cada paso: sirve para comparar y para medir el costo sin la optimización.
+    pub fn set_sleeping(&mut self, sleeping: bool) {
+        self.sleeping = sleeping;
+        self.idle.fill(0);
+    }
+
+    /// Cuántos bloques se recorrieron en el último paso, y cuántos hay en total.
+    pub fn awake_chunks(&self) -> (usize, usize) {
+        (self.awake, self.idle.len())
+    }
+
+    /// Marca que la celda `(x, y)` cambió, para despertar su bloque y los de alrededor.
+    fn touch(&mut self, x: usize, y: usize) {
+        self.changed[y / CHUNK_H * self.chunks.0 + x / CHUNK_W] = true;
+    }
+
+    fn touch_index(&mut self, i: usize) {
+        self.touch(i % self.width, i / self.width);
+    }
+
+    /// Despierta los bloques que rodean al `(cx, cy)`, él incluido.
+    fn wake_around(&mut self, cx: usize, cy: usize) {
+        let (ncx, ncy) = self.chunks;
+        for y in cy.saturating_sub(WAKE_Y)..=(cy + WAKE_Y).min(ncy - 1) {
+            for x in cx.saturating_sub(WAKE_X)..=(cx + WAKE_X).min(ncx - 1) {
+                self.idle[y * ncx + x] = 0;
+            }
+        }
+    }
+
+    /// Marca como cambiados los bloques donde los sólidos no son los del paso anterior.
+    fn see_solids(&mut self) {
+        let (w, ncx) = (self.width, self.chunks.0);
+        for y in 0..self.height {
+            for cx in 0..ncx {
+                let (a, b) = (y * w + cx * CHUNK_W, y * w + ((cx + 1) * CHUNK_W).min(w));
+                if self.solid[a..b] != self.solid_seen[a..b] {
+                    self.changed[y / CHUNK_H * ncx + cx] = true;
+                    let (src, dst) = (&self.solid[a..b], &mut self.solid_seen[a..b]);
+                    dst.copy_from_slice(src);
+                }
+            }
         }
     }
 
@@ -143,6 +224,7 @@ impl Grid {
         if x < self.width && y < self.height {
             self.cells[y * self.width + x] = cell;
             self.life[y * self.width + x] = cell.base_life();
+            self.touch(x, y);
         }
     }
 
@@ -171,6 +253,8 @@ impl Grid {
         self.life.swap(a, b);
         self.moved[a] = true;
         self.moved[b] = true;
+        self.touch_index(a);
+        self.touch_index(b);
     }
 
     /// La arena cae sobre vacío o agua (es más densa) y, si está apoyada, resbala en diagonal.
@@ -192,6 +276,8 @@ impl Grid {
                 self.life[here] = SMOKE_LIFE / 3;
                 self.moved[here] = true;
                 self.moved[there] = true;
+                self.touch_index(here);
+                self.touch_index(there);
                 return true;
             }
             if sinks(below) {
@@ -259,9 +345,11 @@ impl Grid {
         if self.touches(x, y, Cell::Water) || self.at(x as isize, y as isize - 1) == Cell::Sand {
             self.cells[i] = Cell::Smoke;
             self.life[i] = SMOKE_LIFE / 3;
+            self.touch(x, y);
             return true;
         }
         if self.life[i] <= 1 {
+            self.touch(x, y);
             let smoke = coin(x, y, tick);
             self.cells[i] = if smoke { Cell::Smoke } else { Cell::Empty };
             self.life[i] = if smoke { SMOKE_LIFE / 2 } else { 0 };
@@ -291,6 +379,7 @@ impl Grid {
         if self.life[i] <= 1 {
             self.cells[i] = Cell::Empty;
             self.life[i] = 0;
+            self.touch(x, y);
             return true;
         }
         self.life[i] -= 1;
@@ -315,28 +404,68 @@ impl Grid {
     /// Recorre de abajo hacia arriba, y alterna el sentido de cada fila en cada paso para que
     /// el material no tenga un lado preferido.
     pub fn step(&mut self) -> usize {
+        self.see_solids();
+        // Lo que se cambió desde afuera (verter material, mover un sólido) despierta su zona ya.
+        for cy in 0..self.chunks.1 {
+            for cx in 0..self.chunks.0 {
+                if std::mem::take(&mut self.changed[cy * self.chunks.0 + cx]) {
+                    self.wake_around(cx, cy);
+                }
+            }
+        }
         self.moved.fill(false);
         let tick = self.tick;
         self.tick += 1;
+        let (ncx, ncy) = self.chunks;
+        self.awake = if self.sleeping {
+            self.idle.iter().filter(|n| **n < QUIET_STEPS).count()
+        } else {
+            self.idle.len()
+        };
         let mut moved = 0;
         for y in (0..self.height).rev() {
-            for i in 0..self.width {
-                let x = if (tick + y as u64).is_multiple_of(2) {
-                    i
-                } else {
-                    self.width - 1 - i
-                };
-                if self.moved[y * self.width + x] {
+            let forward = (tick + y as u64).is_multiple_of(2);
+            let row = y / CHUNK_H * ncx;
+            // Los bloques se recorren en el mismo sentido que las celdas de la fila: el orden es el
+            // de siempre, solo se salta lo que duerme.
+            for k in 0..ncx {
+                let cx = if forward { k } else { ncx - 1 - k };
+                if self.sleeping && self.idle[row + cx] >= QUIET_STEPS {
                     continue;
                 }
-                let did = match self.cells[y * self.width + x] {
-                    Cell::Sand => self.step_sand(x, y, tick),
-                    Cell::Water => self.step_water(x, y, tick),
-                    Cell::Fire => self.step_fire(x, y, tick),
-                    Cell::Smoke => self.step_smoke(x, y, tick),
-                    Cell::Empty | Cell::Wall => false,
-                };
-                moved += did as usize;
+                let (from, to) = (cx * CHUNK_W, ((cx + 1) * CHUNK_W).min(self.width));
+                for i in 0..to - from {
+                    let x = if forward { from + i } else { to - 1 - i };
+                    if self.moved[y * self.width + x] {
+                        continue;
+                    }
+                    let did = match self.cells[y * self.width + x] {
+                        Cell::Sand => self.step_sand(x, y, tick),
+                        Cell::Water => self.step_water(x, y, tick),
+                        Cell::Fire => self.step_fire(x, y, tick),
+                        Cell::Smoke => self.step_smoke(x, y, tick),
+                        Cell::Empty | Cell::Wall => false,
+                    };
+                    if did {
+                        self.busy[row + cx] = true;
+                        moved += 1;
+                    }
+                }
+            }
+        }
+        // Los bloques con cambios despiertan a los de alrededor (el agua mira lejos hacia un costado);
+        // los que se gastan solos (fuego, humo) se quedan despiertos; el resto va quedándose quieto.
+        for cy in 0..ncy {
+            for cx in 0..ncx {
+                let c = cy * ncx + cx;
+                if std::mem::take(&mut self.changed[c]) {
+                    self.wake_around(cx, cy);
+                    self.busy[c] = false;
+                } else if std::mem::take(&mut self.busy[c]) {
+                    self.idle[c] = 0;
+                } else {
+                    self.idle[c] = self.idle[c].saturating_add(1).min(QUIET_STEPS);
+                }
             }
         }
         moved
@@ -368,14 +497,17 @@ impl Grid {
                 let cell = self.cells[y * self.width + x];
                 if matches!(cell, Cell::Sand | Cell::Water) {
                     self.cells[y * self.width + x] = Cell::Empty;
+                    self.touch(x, y);
                     if let Some(i) = self.free_spot_near(x, y) {
                         self.cells[i] = cell;
+                        self.touch_index(i);
                     }
                     displaced += 1;
                 } else if matches!(cell, Cell::Fire | Cell::Smoke) {
                     // Los gases y la llama no se acumulan dentro de un cuerpo: se pierden.
                     self.cells[y * self.width + x] = Cell::Empty;
                     self.life[y * self.width + x] = 0;
+                    self.touch(x, y);
                 }
             }
         }
@@ -1006,5 +1138,156 @@ mod tests {
             b.step();
             assert_eq!(a.cells(), b.cells());
         }
+    }
+
+    /// Piso y material de una sala de prueba grande: 160 × 64 celdas, piso en las dos últimas filas.
+    fn room() -> Grid {
+        let mut g = Grid::new(160, 64);
+        g.fill_rect(0, 62, 160, 64, Cell::Wall);
+        g
+    }
+
+    fn mountain(g: &mut Grid) {
+        for x in 0..160 {
+            let t = (x as f32 / 160. * std::f32::consts::PI).sin();
+            let high = (62. * (0.2 + 0.6 * t)) as usize;
+            g.fill_rect(x, 62 - high, x + 1, 62, Cell::Sand);
+        }
+    }
+
+    #[test]
+    fn a_settled_world_falls_asleep_and_costs_nothing() {
+        let mut g = room();
+        mountain(&mut g);
+        g.fill_rect(0, 50, 20, 62, Cell::Water);
+        for _ in 0..600 {
+            g.step();
+        }
+        assert_eq!(g.step(), 0, "todo quieto");
+        assert_eq!(g.awake_chunks().0, 0, "ningún bloque despierto");
+        assert!(g.awake_chunks().1 > 0);
+    }
+
+    #[test]
+    fn sleeping_gives_the_same_result_as_stepping_everything() {
+        // Una avalancha de arena, un chorro de agua y el vertido de más material a mitad de camino.
+        let build = |sleeping: bool| {
+            let mut g = room();
+            g.set_sleeping(sleeping);
+            g.fill_rect(10, 10, 70, 30, Cell::Sand);
+            g.fill_rect(90, 20, 150, 40, Cell::Water);
+            g
+        };
+        let (mut a, mut b) = (build(true), build(false));
+        for step in 0..900 {
+            if step == 300 {
+                for g in [&mut a, &mut b] {
+                    g.fill_rect(70, 0, 90, 8, Cell::Sand);
+                }
+            }
+            a.step();
+            b.step();
+            if a.cells() != b.cells() {
+                let diff = a
+                    .cells()
+                    .iter()
+                    .zip(b.cells())
+                    .filter(|(x, y)| x != y)
+                    .count();
+                // Un bloque dormido reacciona un paso más tarde a un cambio de su vecino: se tolera
+                // una diferencia mínima, nunca de masa.
+                assert!(diff <= 40, "paso {step}: {diff} celdas distintas");
+            }
+            assert_eq!(
+                a.occupied(),
+                b.occupied(),
+                "la masa se conserva (paso {step})"
+            );
+        }
+        let mismatch = a
+            .cells()
+            .iter()
+            .zip(b.cells())
+            .filter(|(x, y)| x != y)
+            .count();
+        assert!(mismatch <= 40, "al final difieren {mismatch} celdas");
+    }
+
+    #[test]
+    fn a_change_wakes_the_sleeping_world_around_it() {
+        let mut g = room();
+        mountain(&mut g);
+        for _ in 0..600 {
+            g.step();
+        }
+        assert_eq!(g.awake_chunks().0, 0);
+        // Arena nueva en el aire, sobre un bloque dormido: cae y se apila.
+        let (x, before) = (80, g.count_in(0, 0, 160, 64, Cell::Sand));
+        g.set(x, 2, Cell::Sand);
+        for _ in 0..200 {
+            g.step();
+        }
+        assert_eq!(g.count_in(0, 0, 160, 64, Cell::Sand), before + 1);
+        assert_eq!(g.get(x, 2), Cell::Empty, "el grano cayó");
+    }
+
+    #[test]
+    fn resting_water_wakes_up_when_a_trench_opens_far_away_in_its_row() {
+        // Una fila de agua quieta sobre el piso. Cuando se abre una zanja a 60 celdas, el agua de la
+        // otra punta (un bloque más allá de donde cambió algo) también tiene que ir hacia ella.
+        let build = |sleeping: bool| {
+            let mut g = room();
+            g.set_sleeping(sleeping);
+            g.fill_rect(9, 55, 10, 62, Cell::Wall);
+            g.fill_rect(10, 61, 79, 62, Cell::Water);
+            g
+        };
+        let (mut a, mut b) = (build(true), build(false));
+        for _ in 0..400 {
+            a.step();
+            b.step();
+        }
+        assert_eq!(a.awake_chunks().0, 0, "el agua se aquietó y durmió");
+        for g in [&mut a, &mut b] {
+            g.fill_rect(79, 62, 109, 64, Cell::Empty);
+        }
+        let before = a.count_in(10, 61, 40, 62, Cell::Water);
+        for _ in 0..800 {
+            a.step();
+            b.step();
+        }
+        for g in [&a, &b] {
+            assert!(
+                g.count_in(10, 61, 40, 62, Cell::Water) < before,
+                "el agua lejana fue a la zanja"
+            );
+            assert!(g.count_in(79, 62, 109, 64, Cell::Water) > 30);
+        }
+        let diff = a
+            .cells()
+            .iter()
+            .zip(b.cells())
+            .filter(|(x, y)| x != y)
+            .count();
+        assert!(
+            diff <= 40,
+            "{diff} celdas distintas entre dormir y recorrer todo"
+        );
+    }
+
+    #[test]
+    fn moving_a_solid_over_sleeping_material_pushes_it_aside() {
+        let mut g = room();
+        mountain(&mut g);
+        for _ in 0..600 {
+            g.step();
+        }
+        assert_eq!(g.awake_chunks().0, 0);
+        g.clear_solids();
+        let displaced = g.add_solid(70, 20, 90, 50);
+        assert!(displaced > 0);
+        g.step();
+        assert!(g.awake_chunks().0 > 0, "el sólido despertó su zona");
+        assert_eq!(g.count_in(70, 20, 90, 50, Cell::Sand), 0);
     }
 }

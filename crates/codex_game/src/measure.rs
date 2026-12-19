@@ -4,6 +4,8 @@
 //! - `CODEX_GRID=ANCHOxALTO`: resolución de la grilla en celdas (por defecto 320x180).
 //! - `CODEX_STRESS=1`: vierte lluvia de agua y arena sin parar, con un desagüe en el piso, para medir
 //!   con mucho material en movimiento.
+//! - `CODEX_SCENE=montana|lago|avalancha|inundacion`: empieza con mucho material (la montaña llega casi
+//!   al techo; el lago cubre media sala; las otras dos caen desde arriba), para medir el peor caso real.
 //! - `CODEX_BENCH=SEGUNDOS`: mide ese tiempo sin límite de FPS, redibujando toda la grilla en cada
 //!   cuadro, escribe el resultado en el log y cierra el juego.
 
@@ -37,6 +39,35 @@ pub fn bench_seconds_from_env() -> Option<f32> {
 pub fn stress_from_env() -> bool {
     std::env::var("CODEX_STRESS").is_ok_and(|v| v == "1")
 }
+
+/// Lee `CODEX_SCENE`: la escena cargada de material que se pidió, si se pidió una.
+pub fn scene_from_env() -> Option<String> {
+    std::env::var("CODEX_SCENE").ok().filter(|v| !v.is_empty())
+}
+
+/// Llena la grilla como pide `CODEX_SCENE`. Las mismas escenas que `cargo run --release -p codex_sim
+/// --example bench`.
+fn load_scene(scene: Res<LoadedScene>, mut sim: ResMut<SimGrid>) {
+    let grid = &mut sim.0;
+    let (w, h) = (grid.width(), grid.height());
+    let floor = h * 366 / 540;
+    match scene.0.as_str() {
+        "montana" => {
+            for x in 0..w {
+                let t = (x as f32 / w as f32 * std::f32::consts::PI).sin();
+                let high = (floor as f32 * (0.2 + 0.65 * t)) as usize;
+                grid.fill_rect(x, floor - high, x + 1, floor, Cell::Sand);
+            }
+        }
+        "lago" => grid.fill_rect(0, floor / 2, w, floor, Cell::Water),
+        "avalancha" => grid.fill_rect(0, floor / 4, w, floor / 2, Cell::Sand),
+        "inundacion" => grid.fill_rect(0, floor / 4, w, floor / 2, Cell::Water),
+        other => warn!("CODEX_SCENE desconocida: {other}"),
+    }
+}
+
+#[derive(Resource)]
+struct LoadedScene(String);
 
 /// Lluvia de prueba: agua y arena desde arriba en columnas repartidas y un desagüe sobre el piso.
 fn stress_rain(mut sim: ResMut<SimGrid>, mut step: Local<usize>) {
@@ -75,6 +106,7 @@ pub struct MeasurePlugin {
     pub grid: (usize, usize),
     pub bench_seconds: Option<f32>,
     pub stress: bool,
+    pub scene: Option<String>,
 }
 
 impl Plugin for MeasurePlugin {
@@ -91,6 +123,10 @@ impl Plugin for MeasurePlugin {
         .add_systems(Update, measure_frames);
         if self.stress {
             app.add_systems(FixedUpdate, stress_rain);
+        }
+        if let Some(scene) = &self.scene {
+            app.insert_resource(LoadedScene(scene.clone()))
+                .add_systems(PostStartup, load_scene);
         }
     }
 }

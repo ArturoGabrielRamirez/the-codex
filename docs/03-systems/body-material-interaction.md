@@ -1,6 +1,6 @@
 # Cuerpos y materiales: un solo modelo ([I-35](../07-audit/ideas.md#i-35))
 
-> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0 y B1 están hechos; B2 a B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
+> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0, B1 y B2 están hechos; B3 a B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
 
 ## 1. Cómo es hoy
 
@@ -65,6 +65,8 @@ Los objetos creados tienen cuerpo físico ([D-156](../07-audit/decision-log.md#d
 | **Alrededor del cuerpo, más arriba del escalón** | **enterrado** | no lo eleva; frena, y se sale cavando |
 | **Sobre la cabeza** | enterrado con la cabeza tapada | gasta aire ([D-152](../07-audit/decision-log.md#d-152)) |
 
+**Decidido en [D-167](../07-audit/decision-log.md#d-167):** la arena que cae atraviesa el cuerpo y se acumula; parado sobre arena el jugador se hunde de a poco hasta los pies y al caminar se siente pesado y se libera; la boca (`MOUTH_HEIGHT`) define el aire; cavar siempre avanza. Y en [D-168](../07-audit/decision-log.md#d-168): suelo hasta 2 celdas de profundidad, pesado de 2 a 4 y enterrado de más de 4 (promedio de las columnas del cuerpo); la caja del jugador mide 87 px y el pelo no cuenta para el daño; los medios se mezclan por fracción del cuerpo y el aire solo en la boca.
+
 **Enterrado = medio viscoso.** Mientras la arena cubre el cuerpo por encima del escalón, se mueve como en un líquido espeso (reusa el modelo del agua con otros números): mucho arrastre, sin flotación, caminar casi imposible, y **salir cavando** = mantener salto o dirección da brazadas cortas hacia donde se apunta, que avanzan unas celdas por vez. Sale cuando deja de haber arena por encima del escalón. El número exacto (arrastre, brazada) se afina jugando.
 
 **Cómo se cava** ([D-156](../07-audit/decision-log.md#d-156)): se empieza con el cuerpo que **atraviesa** los granos sin moverlos, como hoy el agua: es barato, y el jugador queda "dentro" de la arena. Después los **granos se apartan**: cavar intercambia granos entre el cuerpo y su entorno, más fiel a [D-004](../07-audit/decision-log.md#d-004), conservando la cantidad de arena y midiendo lo que cuesta.
@@ -125,13 +127,14 @@ Revisado contra [game-breaking-risks](../07-audit/game-breaking-risks.md): los c
 
 ## 7. Plan por pasos propuesto
 
+Las decisiones que faltan para B2 y B3 están en el [plan de preguntas](../07-audit/open-questions.md#plan-de-preguntas-de-b2--2026-12-19) (Q-149 a Q-158).
 Cada paso con su PR, de menor a mayor riesgo, y cada uno medible. Una prueba **en el juego** de cada paso, con el jugador y la arena a la vista, además de los tests.
 
 | Paso | Qué | Cómo saber que anda | Estado |
 |---|---|---|---|
 | **B0** | Decidir Q-136 a Q-139 | las cuatro preguntas respondidas ([D-156](../07-audit/decision-log.md#d-156), [D-157](../07-audit/decision-log.md#d-157)) | Hecho |
 | **B1** | Los objetos creados tienen cuerpo, gravedad y soporte | un botón creado junto a la arena no queda tapado; un `div` con material no llena un objeto | Hecho |
-| **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla [K-01](../06-production/known-issues.md#k-01) | Pendiente |
+| **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla K-01 y K-02 | Hecho |
 | **B3** | Medio "enterrado" y cavar atravesando | casos 1, 2, 5, 7 y 22 probados; siempre hay salida; va con [K-05](../06-production/known-issues.md#k-05) | Pendiente |
 | **B4** | Naranjoso lee el material: flota, se frena, lo cubre la arena | casos 16 y 17; el estanque lo lleva y vuelve a su lugar | Pendiente |
 | **B5** | Cavar moviendo granos, midiendo el rendimiento | caso 23 | Pendiente |
