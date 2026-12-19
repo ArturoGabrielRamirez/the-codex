@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- El jugador enterrado ([D-167](docs/07-audit/decision-log.md#d-167), B3 de [I-35](docs/07-audit/ideas.md#i-35)): si la arena le cae encima se entierra de a poco en vez de salir disparado hacia arriba; enterrado se mueve en un medio espeso y sale cavando (tocar salto es un salto corto, mantenerlo es la brazada); hay salida desde pilas de hasta 40 celdas dentro del aire. Parado sobre arena se hunde hasta 5 px y al caminar se libera; con 2 a 4 celdas encima camina pesado. Caer sobre la arena no entierra. Los números son provisorios.
+
 ## [0.17.2] - 2026-12-19
 
 ### Corregido

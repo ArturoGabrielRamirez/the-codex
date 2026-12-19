@@ -26,10 +26,11 @@ pub use asphyxia::{AIR_SECS, Air};
 pub use burning::{Burning, Heat, Wet};
 pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
+pub use contact::Zone;
 pub use enemies::{Mimic, Mood, Naranjoso};
 pub use movement::{
     Footing, Grounded, JUMP_SPEED, Knock, Knockback, MovementPlugin, PLAYER_HALF, PLAYER_START,
-    Velocity, WALK_SPEED,
+    SINK_MAX, Velocity, WALK_SPEED,
 };
 pub use sanctuary::{ActiveSanctuary, SANCTUARY_HEAL, SANCTUARY_X, Sanctuary};
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
