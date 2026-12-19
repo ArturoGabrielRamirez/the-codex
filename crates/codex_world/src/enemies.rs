@@ -1,0 +1,669 @@
+//! Naranjoso y el Mímico, con vida propia (paso H4 del [health-plan]).
+//!
+//! [health-plan]: ../../../docs/06-production/health-plan.md
+//!
+//! Primera versión con dibujos provisorios y números provisorios (`PROPUESTA`, ver [Q-132]):
+//!
+//! - **Naranjoso** está quieta y tierna hasta que **te ve**: un cono de visión con alcance, que
+//!   no atraviesa sólidos ni el humo (la vista lee presentación, [D-011]). Al verte se detiene e
+//!   inclina la cabeza, y te persigue. Si te pierde, va hasta donde te vio por última vez y, al
+//!   rato, vuelve a su lugar. Te muerde si te alcanza: medio corazón.
+//! - **El Mímico** es un cofre que muerde cuando lo tocás: 3 cuartos, más que Naranjoso porque no
+//!   se ve venir. Enseña a inspeccionar antes de tocar.
+//!
+//! Los dos tienen `Health` (2 y 3 corazones), pero todavía nada les hace daño: la patada y el
+//! empuje llegan después ([D-015], [D-132]). Sin retroceso al morder todavía ([I-24]).
+//!
+//! [Q-132]: ../../../docs/07-audit/open-questions.md
+//! [D-011]: ../../../docs/07-audit/decision-log.md
+//! [D-015]: ../../../docs/07-audit/decision-log.md
+//! [D-132]: ../../../docs/07-audit/decision-log.md
+//! [I-24]: ../../../docs/07-audit/ideas.md
+
+use crate::{FLOOR_TOP, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
+use bevy::prelude::*;
+use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
+use codex_sim::{Cell, Grid};
+
+/// Alcance de la vista de Naranjoso, en píxeles del mundo.
+const VISION_RANGE: f32 = 300.;
+/// Mitad del ángulo del cono de visión, en grados.
+const VISION_HALF_ANGLE_DEG: f32 = 40.;
+/// Celdas de humo en el camino de la mirada que la tapan.
+const SMOKE_BLOCKS: usize = 3;
+const NARANJOSO_HALF: Vec2 = Vec2::new(24., 24.);
+const NARANJOSO_HEARTS: u8 = 2;
+/// Dónde está Naranjoso al armar la sala (a la derecha del pedestal).
+pub const NARANJOSO_HOME: f32 = 300.;
+/// Segundos quieta, con la cabeza inclinada, antes de perseguir.
+const ALERT_SECS: f32 = 0.6;
+/// Segundos sin ver al jugador, ya en el último punto visto, antes de volver a su lugar.
+const GIVE_UP_SECS: f32 = 3.;
+const CHASE_SPEED: f32 = 130.;
+const RETURN_SPEED: f32 = 60.;
+/// Cuartos de corazón de la mordida de Naranjoso (medio corazón).
+const NARANJOSO_BITE: u8 = 2;
+/// Segundos entre mordidas.
+const BITE_COOLDOWN: f32 = 1.5;
+/// Margen de la mordida más allá de los cuerpos, en píxeles.
+const BITE_REACH: f32 = 10.;
+
+const MIMIC_HALF: Vec2 = Vec2::new(36., 24.);
+const MIMIC_HEARTS: u8 = 3;
+pub const MIMIC_HOME: f32 = 160.;
+/// Cuartos de corazón de la mordida del Mímico.
+const MIMIC_BITE: u8 = 3;
+const MIMIC_TOUCH: f32 = 8.;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Mood {
+    /// Quieta y tierna.
+    Idle,
+    /// Te vio: se detiene e inclina la cabeza.
+    Alert(f32),
+    /// Te persigue hasta donde te vio por última vez.
+    Chase,
+    /// Te perdió: espera en el último punto y vuelve.
+    Lost(f32),
+    /// Vuelve a su lugar.
+    Return,
+}
+
+#[derive(Component, Debug)]
+pub struct Naranjoso {
+    pub mood: Mood,
+    /// Hacia dónde mira: 1 derecha, -1 izquierda.
+    pub facing: f32,
+    home: f32,
+    last_seen: f32,
+    bite_cooldown: f32,
+}
+
+/// Caja de Naranjoso. No es un `Collider` a propósito: ese marca un cuerpo que la simulación toma
+/// por pared y desplaza el agua y la arena. Naranjoso camina por el material, no lo aparta.
+#[derive(Component, Debug, Clone, Copy)]
+pub struct Body {
+    pub half: Vec2,
+}
+
+#[derive(Component, Debug, Default)]
+pub struct Mimic {
+    /// Ya mordió: dejó de parecer un cofre.
+    pub revealed: bool,
+    bite_cooldown: f32,
+}
+
+/// El ojo de Naranjoso, que muestra hacia dónde mira.
+#[derive(Component)]
+struct Eye;
+
+pub struct EnemiesPlugin;
+
+impl Plugin for EnemiesPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_systems(Startup, spawn_enemies).add_systems(
+            Update,
+            (
+                naranjoso_ai.run_if(resource_equals(Simulation::Running)),
+                mimic_bite.run_if(resource_equals(Simulation::Running)),
+                show_enemies,
+            )
+                .chain(),
+        );
+    }
+}
+
+/// Arma a Naranjoso y al Mímico. Se usa al armar la sala y al reiniciarla.
+pub(crate) fn spawn_enemies(mut commands: Commands) {
+    spawn_naranjoso(&mut commands);
+    spawn_mimic(&mut commands);
+}
+
+fn spawn_naranjoso(commands: &mut Commands) {
+    commands
+        .spawn((
+            RoomObject,
+            Naranjoso {
+                mood: Mood::Idle,
+                facing: -1.,
+                home: NARANJOSO_HOME,
+                last_seen: NARANJOSO_HOME,
+                bite_cooldown: 0.,
+            },
+            Health::hearts(NARANJOSO_HEARTS),
+            Inspectable {
+                id: "NARANJOSO_01".into(),
+                material: "Orgánico",
+                hardness: 5,
+            },
+            // Amable por fuera, comportamiento morder por dentro (bestiary, D-132).
+            HtmlSource(
+                r#"<div id="NARANJOSO_01" class="friendly" data-behavior="bite"></div>"#.into(),
+            ),
+            Sprite::from_color(Color::srgb(0.96, 0.55, 0.12), NARANJOSO_HALF * 2.),
+            Transform::from_xyz(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y, 1.),
+            Body {
+                half: NARANJOSO_HALF,
+            },
+        ))
+        .with_children(|body| {
+            body.spawn((
+                Eye,
+                Sprite::from_color(Color::srgb(0.1, 0.08, 0.1), Vec2::new(6., 10.)),
+                Transform::from_xyz(-10., 6., 0.1),
+            ));
+        });
+}
+
+fn spawn_mimic(commands: &mut Commands) {
+    commands.spawn((
+        RoomObject,
+        Mimic::default(),
+        Health::hearts(MIMIC_HEARTS),
+        Inspectable {
+            id: "CHEST_02".into(),
+            material: "Madera",
+            hardness: 20,
+        },
+        // El Scanner muestra `class="chest"`, pero el tipo real es otro (slice, sala del cofre).
+        HtmlSource(r#"<div id="CHEST_02" class="chest" data-type="mimic"></div>"#.into()),
+        Sprite::from_color(Color::srgb(0.55, 0.36, 0.2), MIMIC_HALF * 2.),
+        Transform::from_xyz(MIMIC_HOME, FLOOR_TOP + MIMIC_HALF.y, 1.),
+        Solid,
+        Collider { half: MIMIC_HALF },
+    ));
+}
+
+/// Si el segmento `a`–`b` atraviesa la caja de centro `c` y mitad `h`.
+fn segment_hits(a: Vec2, b: Vec2, c: Vec2, h: Vec2) -> bool {
+    let d = b - a;
+    let (mut t0, mut t1) = (0_f32, 1_f32);
+    for (ai, di, lo, hi) in [
+        (a.x, d.x, c.x - h.x, c.x + h.x),
+        (a.y, d.y, c.y - h.y, c.y + h.y),
+    ] {
+        if di.abs() < 1e-6 {
+            if ai < lo || ai > hi {
+                return false;
+            }
+        } else {
+            let (mut ta, mut tb) = ((lo - ai) / di, (hi - ai) / di);
+            if ta > tb {
+                std::mem::swap(&mut ta, &mut tb);
+            }
+            t0 = t0.max(ta);
+            t1 = t1.min(tb);
+            if t0 > t1 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Celdas de humo que atraviesa la mirada entre `a` y `b`.
+fn smoke_on_the_way(grid: &Grid, a: Vec2, b: Vec2) -> usize {
+    let (w, h) = (grid.width() as f32, grid.height() as f32);
+    let cell = SCENE.x / w;
+    let steps = ((b - a).length() / cell).ceil().max(1.) as usize;
+    let mut smoke = 0;
+    for i in 0..=steps {
+        let p = a.lerp(b, i as f32 / steps as f32);
+        let col = ((p.x + SCENE.x / 2.) / SCENE.x * w).floor();
+        let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
+        if col >= 0.
+            && row >= 0.
+            && (col as usize) < grid.width()
+            && (row as usize) < grid.height()
+            && grid.get(col as usize, row as usize) == Cell::Smoke
+        {
+            smoke += 1;
+        }
+    }
+    smoke
+}
+
+/// Si desde `eye`, mirando hacia `facing`, se ve a `target`: dentro del alcance y del cono, sin un
+/// sólido ni el humo en el medio.
+fn sees(
+    eye: Vec2,
+    facing: f32,
+    target: Vec2,
+    solids: &[(Vec2, Vec2)],
+    grid: Option<&Grid>,
+) -> bool {
+    let d = target - eye;
+    let distance = d.length();
+    if distance > VISION_RANGE {
+        return false;
+    }
+    if distance > 1. && d.x * facing / distance < VISION_HALF_ANGLE_DEG.to_radians().cos() {
+        return false;
+    }
+    if solids.iter().any(|&(c, h)| segment_hits(eye, target, c, h)) {
+        return false;
+    }
+    grid.is_none_or(|g| smoke_on_the_way(g, eye, target) < SMOKE_BLOCKS)
+}
+
+/// Si dos cajas se tocan, con un margen.
+fn touching(a: Vec2, ah: Vec2, b: Vec2, bh: Vec2, margin: f32) -> bool {
+    (a.x - b.x).abs() < ah.x + bh.x + margin && (a.y - b.y).abs() < ah.y + bh.y + margin
+}
+
+#[allow(clippy::type_complexity)]
+fn naranjoso_ai(
+    time: Res<Time>,
+    grid: Option<Res<SimGrid>>,
+    mut damage: MessageWriter<Damage>,
+    player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
+    solids: Query<(&Transform, &Collider), (With<Solid>, Without<Naranjoso>, Without<Player>)>,
+    mut enemies: Query<(&mut Naranjoso, &mut Transform, &Body), Without<Player>>,
+) {
+    let Ok((player_entity, player_at, player_box, dead)) = player.single() else {
+        return;
+    };
+    let dt = time.delta_secs();
+    let target = player_at.translation.truncate();
+    let solid_boxes: Vec<(Vec2, Vec2)> = solids
+        .iter()
+        .map(|(t, c)| (t.translation.truncate(), c.half))
+        .collect();
+    for (mut n, mut transform, body) in &mut enemies {
+        let at = transform.translation.truncate();
+        let eye = at + Vec2::new(0., 6.);
+        n.bite_cooldown = (n.bite_cooldown - dt).max(0.);
+        let spots = !dead
+            && sees(
+                eye,
+                n.facing,
+                target,
+                &solid_boxes,
+                grid.as_deref().map(|g| &g.0),
+            );
+        if spots {
+            n.last_seen = target.x;
+        }
+        let mut goal = None;
+        let mut speed = 0.;
+        match n.mood {
+            Mood::Idle | Mood::Return => {
+                if spots {
+                    n.facing = (target.x - at.x).signum();
+                    n.mood = Mood::Alert(ALERT_SECS);
+                } else if n.mood == Mood::Return {
+                    if (at.x - n.home).abs() < 2. {
+                        n.mood = Mood::Idle;
+                    } else {
+                        goal = Some(n.home);
+                        speed = RETURN_SPEED;
+                    }
+                }
+            }
+            Mood::Alert(left) => {
+                n.facing = (target.x - at.x).signum();
+                n.mood = if left - dt <= 0. {
+                    Mood::Chase
+                } else {
+                    Mood::Alert(left - dt)
+                };
+            }
+            Mood::Chase => {
+                if (at.x - n.last_seen).abs() < 4. && !spots {
+                    n.mood = Mood::Lost(GIVE_UP_SECS);
+                } else {
+                    goal = Some(n.last_seen);
+                    speed = CHASE_SPEED;
+                }
+            }
+            Mood::Lost(left) => {
+                if spots {
+                    n.mood = Mood::Chase;
+                } else if left - dt <= 0. {
+                    n.mood = Mood::Return;
+                } else {
+                    n.mood = Mood::Lost(left - dt);
+                }
+            }
+        }
+        if let Some(x) = goal {
+            let step = (x - at.x).clamp(-speed * dt, speed * dt);
+            if step != 0. {
+                n.facing = step.signum();
+            }
+            let next = Vec2::new(at.x + step, at.y);
+            let blocked = solid_boxes.iter().any(|&(c, h)| {
+                (next.x - c.x).abs() < body.half.x + h.x && (next.y - c.y).abs() < body.half.y + h.y
+            });
+            if !blocked {
+                transform.translation.x = next.x;
+            } else if n.mood == Mood::Chase {
+                // Un obstáculo que no puede pasar: pierde el interés.
+                n.mood = Mood::Lost(GIVE_UP_SECS);
+            }
+        }
+        if !dead
+            && n.bite_cooldown <= 0.
+            && n.mood == Mood::Chase
+            && touching(
+                transform.translation.truncate(),
+                body.half,
+                target,
+                player_box.half,
+                BITE_REACH,
+            )
+        {
+            n.bite_cooldown = BITE_COOLDOWN;
+            damage.write(Damage {
+                target: player_entity,
+                quarters: NARANJOSO_BITE,
+            });
+        }
+    }
+}
+
+fn mimic_bite(
+    time: Res<Time>,
+    mut damage: MessageWriter<Damage>,
+    player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
+    mut mimics: Query<(&mut Mimic, &Transform, &Collider), Without<Player>>,
+) {
+    let Ok((entity, player_at, player_box, dead)) = player.single() else {
+        return;
+    };
+    for (mut mimic, transform, body) in &mut mimics {
+        mimic.bite_cooldown = (mimic.bite_cooldown - time.delta_secs()).max(0.);
+        if !dead
+            && mimic.bite_cooldown <= 0.
+            && touching(
+                transform.translation.truncate(),
+                body.half,
+                player_at.translation.truncate(),
+                player_box.half,
+                MIMIC_TOUCH,
+            )
+        {
+            mimic.revealed = true;
+            mimic.bite_cooldown = BITE_COOLDOWN;
+            damage.write(Damage {
+                target: entity,
+                quarters: MIMIC_BITE,
+            });
+        }
+    }
+}
+
+/// Dibujo provisorio: Naranjoso mira hacia donde va y inclina la cabeza al verte; el Mímico se
+/// pone rojizo al morder.
+fn show_enemies(
+    mut naranjosos: Query<(&Naranjoso, &mut Transform, &Children), Without<Eye>>,
+    mut eyes: Query<&mut Transform, With<Eye>>,
+    mut mimics: Query<(&Mimic, &mut Sprite)>,
+) {
+    for (n, mut transform, children) in &mut naranjosos {
+        let tilt = if matches!(n.mood, Mood::Alert(_)) {
+            0.35
+        } else {
+            0.
+        };
+        transform.rotation = Quat::from_rotation_z(-tilt * n.facing);
+        for child in children.iter() {
+            if let Ok(mut eye) = eyes.get_mut(child) {
+                eye.translation.x = 10. * n.facing;
+            }
+        }
+    }
+    for (mimic, mut sprite) in &mut mimics {
+        let color = if mimic.revealed {
+            Color::srgb(0.75, 0.22, 0.2)
+        } else {
+            Color::srgb(0.55, 0.36, 0.2)
+        };
+        if sprite.color != color {
+            sprite.color = color;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{SimViewPlugin, WorldPlugin};
+    use bevy::time::TimeUpdateStrategy;
+    use codex_core::Health;
+    use std::time::Duration;
+
+    const EYE: Vec2 = Vec2::new(300., -66.);
+
+    #[test]
+    fn it_sees_what_is_in_front_within_range() {
+        assert!(sees(EYE, -1., Vec2::new(235., -63.), &[], None));
+    }
+
+    #[test]
+    fn it_does_not_see_behind_it_or_out_of_the_cone() {
+        assert!(!sees(EYE, -1., Vec2::new(380., -63.), &[], None), "atrás");
+        assert!(
+            !sees(EYE, -1., Vec2::new(280., 200.), &[], None),
+            "casi arriba"
+        );
+    }
+
+    #[test]
+    fn it_does_not_see_beyond_its_range() {
+        assert!(!sees(
+            EYE,
+            -1.,
+            Vec2::new(EYE.x - VISION_RANGE - 10., -66.),
+            &[],
+            None
+        ));
+        assert!(sees(
+            EYE,
+            -1.,
+            Vec2::new(EYE.x - VISION_RANGE + 10., -66.),
+            &[],
+            None
+        ));
+    }
+
+    #[test]
+    fn a_solid_in_between_hides_the_player() {
+        let wall = [(Vec2::new(200., -66.), Vec2::new(10., 30.))];
+        assert!(!sees(EYE, -1., Vec2::new(100., -63.), &wall, None));
+        let low = [(Vec2::new(200., -200.), Vec2::new(10., 30.))];
+        assert!(
+            sees(EYE, -1., Vec2::new(100., -63.), &low, None),
+            "uno que no está en el medio"
+        );
+    }
+
+    #[test]
+    fn enough_smoke_in_between_hides_the_player_but_a_wisp_does_not() {
+        let mut grid = Grid::new(320, 180);
+        // Una columna de humo de 2 celdas de ancho a mitad de camino: 2 celdas de humo.
+        let col = ((200. + 480.) / 3.) as usize;
+        let row = ((270. + 66.) / 3.) as usize;
+        grid.fill_rect(col, row - 5, col + 2, row + 5, Cell::Smoke);
+        assert!(
+            sees(EYE, -1., Vec2::new(100., -66.), &[], Some(&grid)),
+            "un hilo no tapa"
+        );
+        grid.fill_rect(col, row - 5, col + 8, row + 5, Cell::Smoke);
+        assert!(
+            !sees(EYE, -1., Vec2::new(100., -66.), &[], Some(&grid)),
+            "una nube sí"
+        );
+    }
+
+    fn app() -> (App, Entity) {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<TextureAtlasLayout>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                50,
+            )))
+            .add_plugins((
+                WorldPlugin,
+                SimViewPlugin {
+                    width: 320,
+                    height: 180,
+                    redraw_every_frame: false,
+                },
+            ));
+        app.update();
+        // Sala sin materiales: no hay nada que tape ni queme.
+        let (w, h) = {
+            let g = &app.world().resource::<SimGrid>().0;
+            (g.width(), g.height())
+        };
+        app.world_mut()
+            .resource_mut::<SimGrid>()
+            .0
+            .fill_rect(0, 0, w, h * 366 / 540, Cell::Empty);
+        let player = {
+            let world = app.world_mut();
+            world
+                .query_filtered::<Entity, With<Player>>()
+                .single(world)
+                .unwrap()
+        };
+        (app, player)
+    }
+
+    fn run(app: &mut App, frames: usize) {
+        for _ in 0..frames {
+            app.update();
+        }
+    }
+
+    fn put_player(app: &mut App, e: Entity, x: f32) {
+        app.world_mut()
+            .get_mut::<Transform>(e)
+            .unwrap()
+            .translation
+            .x = x;
+    }
+
+    fn quarters(app: &App, e: Entity) -> u8 {
+        app.world().get::<Health>(e).unwrap().quarters
+    }
+
+    fn mood(app: &mut App) -> Mood {
+        let world = app.world_mut();
+        world.query::<&Naranjoso>().single(world).unwrap().mood
+    }
+
+    fn naranjoso_x(app: &mut App) -> f32 {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Transform, With<Naranjoso>>()
+            .single(world)
+            .unwrap()
+            .translation
+            .x
+    }
+
+    #[test]
+    fn naranjoso_stays_quiet_if_it_does_not_see_the_player() {
+        let (mut app, _) = app();
+        run(&mut app, 40);
+        assert_eq!(mood(&mut app), Mood::Idle);
+        assert_eq!(naranjoso_x(&mut app), NARANJOSO_HOME);
+    }
+
+    #[test]
+    fn naranjoso_stops_and_tilts_its_head_then_chases_and_bites_half_a_heart() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, 235.);
+        run(&mut app, 3);
+        assert!(
+            matches!(mood(&mut app), Mood::Alert(_)),
+            "{:?}",
+            mood(&mut app)
+        );
+        let still = naranjoso_x(&mut app);
+        run(&mut app, 2);
+        assert_eq!(
+            naranjoso_x(&mut app),
+            still,
+            "quieta mientras inclina la cabeza"
+        );
+        run(&mut app, 60); // 3 s
+        assert!(naranjoso_x(&mut app) < NARANJOSO_HOME - 20., "se acercó");
+        assert!(quarters(&app, e) <= 10, "mordió: {}", quarters(&app, e));
+    }
+
+    #[test]
+    fn a_bite_does_not_repeat_during_the_grace_period() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, 235.);
+        run(&mut app, 80);
+        let hurt = 12 - quarters(&app, e);
+        assert!(
+            hurt.is_multiple_of(2) && hurt >= 2,
+            "de a medio corazón: {hurt}"
+        );
+        assert!(hurt <= 4, "no mordió de más en 4 s: {hurt}");
+    }
+
+    #[test]
+    fn naranjoso_gives_up_and_returns_home_after_losing_the_player() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, 235.);
+        run(&mut app, 12);
+        // El jugador desaparece detrás del pedestal, lejos de la mirada.
+        put_player(&mut app, e, -300.);
+        run(&mut app, 250); // 12 s
+        assert_eq!(mood(&mut app), Mood::Idle);
+        assert_eq!(naranjoso_x(&mut app), NARANJOSO_HOME);
+    }
+
+    #[test]
+    fn the_mimic_bites_three_quarters_when_touched_and_not_before() {
+        let (mut app, e) = app();
+        run(&mut app, 10);
+        assert_eq!(quarters(&app, e), 12, "de lejos es un cofre");
+        let revealed = |app: &mut App| {
+            let world = app.world_mut();
+            world.query::<&Mimic>().single(world).unwrap().revealed
+        };
+        assert!(!revealed(&mut app));
+        put_player(&mut app, e, MIMIC_HOME + MIMIC_HALF.x + PLAYER_HALF_X);
+        run(&mut app, 3);
+        assert_eq!(quarters(&app, e), 9);
+        assert!(revealed(&mut app));
+    }
+
+    const PLAYER_HALF_X: f32 = 18.;
+
+    #[test]
+    fn a_paused_world_freezes_the_enemies() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, 235.);
+        run(&mut app, 2);
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        let before = naranjoso_x(&mut app);
+        run(&mut app, 60);
+        assert_eq!(naranjoso_x(&mut app), before);
+        assert_eq!(quarters(&app, e), 12);
+    }
+
+    #[test]
+    fn dying_puts_the_enemies_back_where_they_started() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, 235.);
+        app.world_mut().get_mut::<Health>(e).unwrap().quarters = 1;
+        run(&mut app, 60); // lo alcanza, muerde y muere
+        run(&mut app, 40); // fundido y reaparición
+        assert_eq!(quarters(&app, e), 12, "reapareció");
+        assert_eq!(mood(&mut app), Mood::Idle);
+        assert_eq!(naranjoso_x(&mut app), NARANJOSO_HOME);
+        let world = app.world_mut();
+        assert_eq!(world.query::<&Naranjoso>().iter(world).count(), 1);
+        assert_eq!(world.query::<&Mimic>().iter(world).count(), 1);
+    }
+}

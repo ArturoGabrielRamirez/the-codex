@@ -81,6 +81,26 @@ Módulo `asphyxia.rs`. Números provisorios, en constantes.
 - **Todavía no:** el humo no cuenta y no hay oxígeno en la simulación ([I-18](../07-audit/ideas.md)): hoy "falta aire" es solo cabeza tapada por agua o arena. Un jugador que flota sube a la superficie solo, así que hundirse a propósito exige nadar hacia abajo (la natación vertical todavía no existe).
 - **Verificado:** 7 tests de `asphyxia.rs` y 1 de contacto; y en el juego, con agua sobre el jugador: aparece el medidor, el filtro azul y pierde corazones.
 
+## Cómo quedó H4 (Naranjoso y Mímico, primera versión)
+
+Módulo `enemies.rs`. Dibujos provisorios (cuadrados de color) y números provisorios, todo `PROPUESTA`.
+
+| Qué | Regla |
+|---|---|
+| Vista de Naranjoso | cono de 40° de media apertura y 300 px de alcance; no atraviesa sólidos ni 3 o más celdas de humo ([D-011](../07-audit/decision-log.md): la vista lee presentación) |
+| Al verte | se detiene 0,6 s con la cabeza inclinada y después te persigue (130 px/s) |
+| Si te pierde | va hasta donde te vio, espera 3 s y vuelve a su lugar (60 px/s); si un obstáculo le corta el paso, también te pierde |
+| Mordida de Naranjoso | **medio corazón (2 cuartos)** al alcanzarte persiguiendo, una cada 1,5 s; el período sin daño (D-148) la frena. Sin retroceso todavía ([I-24](../07-audit/ideas.md)) |
+| Mímico | cofre sólido que muerde al tocarlo: **3 cuartos**, más que Naranjoso porque no se ve venir, sin matar de golpe desde vida llena ([Q-132](../07-audit/open-questions.md), sigue abierta: esto es la propuesta aplicada). Queda rojizo al morder |
+| Vida propia | Naranjoso 2 corazones y el Mímico 3 (`Health`); todavía nada les hace daño |
+| Inspección | ambos tienen `Inspectable` y `HtmlSource`: Naranjoso dice `class="friendly"` con `data-behavior="bite"`; el Mímico dice `class="chest"` con `data-type="mimic"` |
+
+- **Reinicio y pausa:** al morir los dos vuelven a su lugar (se rearman con la sala); con el Hacker Mode abierto se congelan.
+- **Naranjoso no es un `Collider`:** la simulación toma todo `Collider` por pared y desplazaría el agua y la arena. Tiene su propia caja (`Body`) y camina por el material sin apartarlo.
+- **Ubicación de prueba:** Naranjoso a la derecha, sobre el estanque de la demo (x = 300), y el Mímico antes del estanque (x = 160). Hoy el jugador no llega a ese lado de la sala (el pedestal con la caja le tapa el paso), así que ahí no se pueden ver en el juego; la sala de la slice los pondrá donde corresponda.
+- **Todavía no:** que floten en el agua ni los lleve la corriente, trepar o saltar obstáculos, patrullar o investigar ruidos ([I-32](../07-audit/ideas.md)), rodar ([I-25](../07-audit/ideas.md)), la patada y el empuje, y que lo mate o ahuyente algo. Los textos de la slice que dicen "1 corazón" siguen sin cambiar hasta que se confirme el medio corazón.
+- **Verificado:** 12 tests de `enemies.rs` (cono, alcance, sólido, humo, quedarse quieta, alerta, perseguir y morder, no repetir la mordida, rendirse y volver, Mímico, pausa, reinicio); la suite completa pasa. A ojo solo vi el dibujo de Naranjoso y la mordida del Mímico en una prueba anterior, con el Mímico en otro lugar.
+
 ## Decisiones propuestas
 
 `PROPUESTA`, para revisar antes de programar:
