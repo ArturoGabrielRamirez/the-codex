@@ -2,6 +2,7 @@
 
 Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se vio, quién lo vio, una hipótesis (sin confirmar) y cómo analizarla. Al arreglarse se pasa al CHANGELOG (`Corregido`) y se saca de acá. Nada de esto está decidido: son notas para analizar a su tiempo.
 
+<a id="k-01"></a>
 ## K-01 · El personaje vibra sobre la arena
 
 - **Se vio:** parado sobre arena, el personaje se mueve rápido hacia arriba y abajo, como si rebotara. (Arturo, 2026-12-19)
@@ -9,6 +10,7 @@ Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se
 - **Cómo analizarlo:** registrar la `y` del jugador cuadro por cuadro parado sobre un montículo quieto y ver la amplitud; mirar si el `snap_down` y el `lift` se alternan; probar con una zona de histéresis (no volver a medir hasta que cambie algo de más de una celda). Un test que exija que la `y` quede dentro de un margen durante 200 cuadros debería fallar hoy.
 - **Se cruza con:** [I-35](../07-audit/ideas.md#i-35) (el modelo de suelo y enterrado cambia justo esta medición): conviene arreglarlo dentro de B2, no por separado.
 
+<a id="k-02"></a>
 ## K-02 · La asfixia empieza con el agua al cuello
 
 - **Se vio:** con el agua llegando al cuello, el jugador ya se asfixia; tendría que hacerlo recién cuando cubra la nariz como mínimo, o la cabeza entera. (Arturo, 2026-12-19)
@@ -16,6 +18,7 @@ Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se
 - **Cómo arreglarlo:** medir la cobertura en una banda a la **altura de la nariz del dibujo**, que está por encima de la caja (por ejemplo a 76 a 84 px de los pies), no en la caja; o poner en una constante la altura de la boca y que ese valor siga al sprite cuando cambie (el personaje nuevo es modular). Regla propuesta: respira mientras la nariz esté afuera; se asfixia cuando la nariz queda cubierta.
 - **Se cruza con:** el sprite nuevo del personaje y la caja de colisión (conviene decidir si la caja se ajusta al dibujo). [D-152](../07-audit/decision-log.md#d-152) define el medidor de aire; no dice dónde está la boca.
 
+<a id="k-03"></a>
 ## K-03 · Los FPS caen con mucha arena o agua
 
 - **Se vio:** con arena o agua cubriendo casi la mitad de la pantalla el contador marca 3 FPS (arena) y 6 FPS (agua). (Arturo, 2026-12-19, capturas)
@@ -32,12 +35,14 @@ Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se
 - **Qué cuidar con el sueño de bloques:** un bloque dormido tiene que despertar cuando se le agrega material, se le quita el apoyo o lo toca un cuerpo; el fuego y el humo nunca duermen; y los resultados tienen que ser idénticos a simular todo (un test que compare las dos formas cuadro a cuadro).
 - **Referencias:** [S1](s1-simulation-plan.md#rendimiento); a 320×180 la aplicación entera corre a ~850 FPS en release. El presupuesto propuesto en [body-material-interaction](../03-systems/body-material-interaction.md): la simulación más los cuerpos, no más del 15 % de un paso.
 
+<a id="k-04"></a>
 ## K-04 · Los objetos no tienen fricción ni inclinación
 
 - **Se vio:** un botón que cae sobre la arena queda **siempre derecho**, flotando a un píxel, sin acomodarse ni inclinarse. En una pendiente no resbala. (Arturo, 2026-12-19, con B1 ya andando)
 - **Por qué:** B1 es solo vertical a propósito (`objects.rs`): sin movimiento lateral, sin rotación y sin fricción. Está en «Lo que falta» de los objetos en [body-material-interaction](../03-systems/body-material-interaction.md#32-objetos-caja-cofre-mímico-botones-y-div-creados).
 - **Cómo seguir:** movimiento lateral con fricción contra la arena (resbalar por la pendiente según el ángulo), y quizá rotación o apoyo en dos puntos para que se asiente. Es parte de [I-35](../07-audit/ideas.md#i-35); hay que decidir si los objetos rotan o se deslizan derechos (costo y arte de un sprite rotado).
 
+<a id="k-05"></a>
 ## K-05 · El agua no se comporta como agua con los cuerpos
 
 - **Se vio:** el agua no hace flotar y no frena la caída como haría el agua real. Y a veces el jugador **no parece caminar por el agua** cuando es poco profunda, ni se frena al caer dentro, igual que los objetos. (Arturo, 2026-12-19)

@@ -46,7 +46,7 @@ Los objetos creados tienen cuerpo físico ([D-156](../07-audit/decision-log.md#d
 - **Costo:** 20 objetos cayendo sobre una pila de arena cuestan **0,51 ms por cuadro** con toda la aplicación y la simulación, contra un presupuesto de 15,6 ms (`cargo test --release -p codex_world perf_ -- --ignored --nocapture`). Falta repetirlo en el equipo de Horacio.
 
 **Lo que falta:**
-- Que algo los empuje de costado, que rueden, se deslicen o se inclinen ([K-04](../06-production/known-issues.md#k-04--los-objetos-no-tienen-fricción-ni-inclinación)).
+- Que algo los empuje de costado, que rueden, se deslicen o se inclinen ([K-04](../06-production/known-issues.md#k-04)).
 - Cuerpo físico para los objetos de la sala (caja, Mímico), que hoy están quietos.
 - Que el jugador suba a un botón como a un escalón.
 - Que un `div` se apile sobre otro con soporte (no es sólido).
@@ -130,7 +130,7 @@ Cada paso con su PR, de menor a mayor riesgo, y cada uno medible. Una prueba **e
 |---|---|---|---|
 | **B0** | Decidir Q-136 a Q-139 | las cuatro preguntas respondidas ([D-156](../07-audit/decision-log.md#d-156), [D-157](../07-audit/decision-log.md#d-157)) | Hecho |
 | **B1** | Los objetos creados tienen cuerpo, gravedad y soporte | un botón creado junto a la arena no queda tapado; un `div` con material no llena un objeto | Hecho |
-| **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla [K-01](../06-production/known-issues.md#k-01--el-personaje-vibra-sobre-la-arena) | Pendiente |
-| **B3** | Medio "enterrado" y cavar atravesando | casos 1, 2, 5, 7 y 22 probados; siempre hay salida; va con [K-05](../06-production/known-issues.md#k-05--el-agua-no-se-comporta-como-agua-con-los-cuerpos) | Pendiente |
+| **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla [K-01](../06-production/known-issues.md#k-01) | Pendiente |
+| **B3** | Medio "enterrado" y cavar atravesando | casos 1, 2, 5, 7 y 22 probados; siempre hay salida; va con [K-05](../06-production/known-issues.md#k-05) | Pendiente |
 | **B4** | Naranjoso lee el material: flota, se frena, lo cubre la arena | casos 16 y 17; el estanque lo lleva y vuelve a su lugar | Pendiente |
 | **B5** | Cavar moviendo granos, midiendo el rendimiento | caso 23 | Pendiente |

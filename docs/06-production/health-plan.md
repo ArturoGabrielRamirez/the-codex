@@ -73,7 +73,7 @@ Constantes en `asphyxia.rs`, provisorias ([D-152](../07-audit/decision-log.md#d-
 
 | Regla | Valor |
 |---|---|
-| Qué tapa el aire | agua o arena sobre la **cabeza** (las 6 filas de arriba del cuerpo), al menos la mitad cubierta; con el agua al pecho se respira ([K-02](known-issues.md#k-02--la-asfixia-empieza-con-el-agua-al-cuello)) |
+| Qué tapa el aire | agua o arena sobre la **cabeza** (las 6 filas de arriba del cuerpo), al menos la mitad cubierta; con el agua al pecho se respira ([K-02](known-issues.md#k-02)) |
 | Aire | 8 s con la cabeza tapada; se llena 4 veces más rápido al respirar |
 | Sin aire | 1 cuarto de corazón por segundo, esperando al período sin daño |
 | Medidor | aparece bajo los corazones solo cuando falta aire, se pone rojo bajo el 25 % y se esconde al llenarse |
