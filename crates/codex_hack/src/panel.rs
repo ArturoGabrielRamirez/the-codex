@@ -7,7 +7,10 @@ use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::{Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, Listens};
+use codex_core::{
+    Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
+    ListenerScript, Listens,
+};
 
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 80;
@@ -114,6 +117,25 @@ pub(crate) struct ListensRow;
 #[derive(Component)]
 pub(crate) struct ListensText;
 
+/// La fila `evento:` completa; se oculta si el objeto no tiene `ListenEvent` (D-169).
+#[derive(Component)]
+pub(crate) struct EventRow;
+
+/// El valor de la fila `evento:`: `click → abrir`.
+#[derive(Component)]
+pub(crate) struct EventText;
+
+/// La fila `script:` completa; se oculta si el objeto no tiene `ListenerScript` (D-169).
+#[derive(Component)]
+pub(crate) struct ScriptRow;
+
+/// El valor de la fila `script:`: siempre `???` en la slice, nunca el código.
+#[derive(Component)]
+pub(crate) struct ScriptText;
+
+/// Lo que muestra la fila `script:` en la slice: el script existe pero todavía no se lee (D-169).
+const UNREADABLE_SCRIPT: &str = "???";
+
 /// La fila `html:` completa (etiqueta y valor); se oculta si el objeto no tiene `HtmlSource`.
 #[derive(Component)]
 pub(crate) struct HtmlRow;
@@ -146,6 +168,8 @@ impl Plugin for PanelPlugin {
                     show_result
                         .run_if(resource_changed::<LastResult>.or(resource_changed::<LastCost>)),
                     show_listens,
+                    show_event,
+                    show_script,
                     show_html,
                     (discover_rows, discover_on_inspect).run_if(resource_equals(HackMode::Open)),
                     show_error.run_if(resource_changed::<LastMessage>),
@@ -275,6 +299,9 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                         },
                                     ));
                                 });
+                                listener_row(data, EventRow, "evento:", EventText, VALUE, font);
+                                // Atenuado: el script existe, pero todavía no se lee (D-169).
+                                listener_row(data, ScriptRow, "script:", ScriptText, LABEL, font);
                                 data.spawn((
                                     HtmlRow,
                                     Node {
@@ -344,6 +371,38 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
 }
 
 /// Caja de una sección del panel: fondo y borde propios, con aire adentro.
+/// Una fila oculta de dos columnas, `etiqueta valor`, como `escucha:`.
+fn listener_row(
+    data: &mut ChildSpawnerCommands,
+    row: impl Bundle,
+    name: &str,
+    value: impl Bundle,
+    color: Color,
+    font: &Handle<Font>,
+) {
+    data.spawn((
+        row,
+        Node {
+            justify_content: JustifyContent::SpaceBetween,
+            column_gap: Val::Px(12.),
+            display: Display::None,
+            ..default()
+        },
+    ))
+    .with_children(|row| {
+        row.spawn((RowLabel, label(name, 18., LABEL, font)));
+        row.spawn((
+            value,
+            label("", 18., color, font),
+            TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
+            Node {
+                max_width: Val::Percent(70.),
+                ..default()
+            },
+        ));
+    });
+}
+
 fn section(bg: Color, border: Color) -> impl Bundle {
     (
         Node {
@@ -471,13 +530,19 @@ fn discover_on_inspect(
 }
 
 /// La primera vez que el panel muestra la fila `html:` el jugador conoce los atributos, y la
-/// primera vez que muestra `escucha:`, el `id`. Cada uno se avisa una sola vez (Codex).
+/// primera vez que muestra `escucha:`, el `id`; la primera vez que muestra `evento:`, que hay
+/// mecanismos que esperan (D-171). Cada uno se avisa una sola vez (Codex).
 fn discover_rows(
     html: Query<(), (With<Inspected>, With<HtmlSource>)>,
     listens: Query<(), (With<Inspected>, With<Listens>)>,
+    events: Query<(), (With<Inspected>, With<ListenEvent>)>,
     mut discovered: MessageWriter<Discovered>,
-    mut sent: Local<(bool, bool)>,
+    mut sent: Local<(bool, bool, bool)>,
 ) {
+    if !sent.2 && !events.is_empty() {
+        sent.2 = true;
+        discovered.write(Discovered::new("world.waiting-mechanisms"));
+    }
     if !sent.0 && !html.is_empty() {
         sent.0 = true;
         discovered.write(Discovered::new("html.attribute"));
@@ -504,6 +569,43 @@ fn show_listens(
         row.display = display;
     }
     let content = listens.map_or(String::new(), |listens| format!("id \"{}\"", listens.0));
+    if text.0 != content {
+        text.0 = content;
+    }
+}
+
+/// Muestra qué evento dispara el listener del objeto marcado y qué hace, o esconde la fila.
+fn show_event(
+    selected: Query<&ListenEvent, With<Inspected>>,
+    mut row: Single<&mut Node, With<EventRow>>,
+    mut text: Single<&mut Text, With<EventText>>,
+) {
+    let event = selected.single().ok();
+    let content = event.map_or(String::new(), |e| format!("{} → {}", e.event, e.action));
+    show_row(&mut row, &mut text, event.is_some(), content);
+}
+
+/// Si el objeto marcado tiene script, muestra `???`: en la slice el código no se muestra (D-169).
+fn show_script(
+    selected: Query<(), (With<Inspected>, With<ListenerScript>)>,
+    mut row: Single<&mut Node, With<ScriptRow>>,
+    mut text: Single<&mut Text, With<ScriptText>>,
+) {
+    let has = !selected.is_empty();
+    let content = if has { UNREADABLE_SCRIPT } else { "" };
+    show_row(&mut row, &mut text, has, content.to_string());
+}
+
+/// Muestra u oculta una fila y pone su valor, sin marcar cambios si ya estaba así.
+fn show_row(row: &mut Node, text: &mut Text, visible: bool, content: String) {
+    let display = if visible {
+        Display::Flex
+    } else {
+        Display::None
+    };
+    if row.display != display {
+        row.display = display;
+    }
     if text.0 != content {
         text.0 = content;
     }
@@ -851,7 +953,18 @@ mod tests {
             .map(|t| t.0.clone())
             .collect();
         labels.sort();
-        assert_eq!(labels, ["dureza:", "escucha:", "html:", "id:", "material:"]);
+        assert_eq!(
+            labels,
+            [
+                "dureza:",
+                "escucha:",
+                "evento:",
+                "html:",
+                "id:",
+                "material:",
+                "script:"
+            ]
+        );
     }
 
     #[test]
@@ -1457,6 +1570,88 @@ mod tests {
         app.update();
         assert_eq!(display_of::<ListensRow>(&mut app), Display::None);
         assert_eq!(text::<ListensText>(&mut app), "");
+    }
+
+    #[test]
+    fn event_row_shows_event_and_action_and_hides_without_it() {
+        let mut app = app();
+        app.update();
+        assert_eq!(display_of::<EventRow>(&mut app), Display::None);
+        let e = marked(&mut app);
+        app.world_mut().entity_mut(e).insert(ListenEvent {
+            event: "click",
+            action: "abrir".into(),
+        });
+        app.update();
+        assert_eq!(display_of::<EventRow>(&mut app), Display::Flex);
+        assert_eq!(text::<EventText>(&mut app), "click → abrir");
+        app.world_mut().entity_mut(e).remove::<ListenEvent>();
+        app.update();
+        assert_eq!(display_of::<EventRow>(&mut app), Display::None);
+        assert_eq!(text::<EventText>(&mut app), "");
+    }
+
+    #[test]
+    fn script_row_shows_question_marks_never_the_code() {
+        let mut app = app();
+        app.update();
+        assert_eq!(display_of::<ScriptRow>(&mut app), Display::None);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(ListenerScript(r#"document.getElementById("x")"#.into()));
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(display_of::<ScriptRow>(&mut app), Display::Flex);
+        assert_eq!(text::<ScriptText>(&mut app), "???");
+        let world = app.world_mut();
+        let leaked = world
+            .query::<&Text>()
+            .iter(world)
+            .any(|t| t.0.contains("getElementById"));
+        assert!(!leaked, "el script no se muestra en la slice (D-169)");
+        app.world_mut().entity_mut(e).remove::<ListenerScript>();
+        app.update();
+        assert_eq!(display_of::<ScriptRow>(&mut app), Display::None);
+    }
+
+    #[test]
+    fn an_object_with_an_event_discovers_waiting_mechanisms_once() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let first = marked(&mut app);
+        let event = ListenEvent {
+            event: "click",
+            action: "abrir".into(),
+        };
+        app.world_mut().entity_mut(first).insert(event.clone());
+        tap(&mut app, KeyCode::Tab);
+        let second = app
+            .world_mut()
+            .spawn((
+                Inspectable {
+                    id: "OTHER".into(),
+                    material: "Metal",
+                    hardness: 80,
+                },
+                event,
+            ))
+            .id();
+        app.world_mut().entity_mut(first).remove::<Inspected>();
+        app.world_mut().entity_mut(second).insert(Inspected);
+        app.update();
+        assert_eq!(crate::seen::ids(&app), ["world.waiting-mechanisms"]);
+    }
+
+    #[test]
+    fn a_script_alone_discovers_nothing() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(ListenerScript("x".into()));
+        tap(&mut app, KeyCode::Tab);
+        assert!(crate::seen::ids(&app).is_empty());
     }
 
     #[test]
