@@ -57,9 +57,9 @@ Cuatro spikes atacan los riesgos reales del motor; cada uno tiene un criterio de
 | Spike | Qué construir | Éxito si… |
 |---|---|---|
 | **S0 — Aprendizaje** | Leer *The Rust Book* (cap. 1–10), hacer los ejemplos oficiales de Bevy (2D, input, colisiones) y un mini plataformero de una pantalla | Entender ownership/borrowing lo suficiente para leer y modificar código Bevy sin bloquearse |
-| **S1 — Simulación** | Grilla de celdas con arena, agua, fuego y roca en una sala; personaje que se mueve | ≥ 60 FPS con una sala de 512×288 celdas activas, en la PC objetivo |
+| **S1 — Simulación** | Grilla de celdas con agua, fuego y humo en una sala; personaje que se mueve | ≥ 60 FPS con una sala de 512×288 celdas activas, en la PC objetivo. Criterio cumplido ([s1-simulation-plan § rendimiento](../06-production/s1-simulation-plan.md#rendimiento)). La slice usa 320×180 ([D-136](../07-audit/decision-log.md#d-136)); la piedra de la pared es un objeto rígido, no un material de celda. |
 | **S2 — Sandbox JS** | Embeber `rquickjs` o `boa`; exponer `world.getObject(id).setProperty(...)`; ejecutar `while(true){}` | El loop infinito se corta solo, devuelve `RuntimeError` y el juego no se congela; la API modifica una entidad del ECS |
-| **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo |
+| **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo. S3-HTML (button y div sin material) hecho; falta div con madera/piedra/metal/vidrio. S3-CSS postergado a después de la slice. |
 
 En la slice, el alcance de cada spike y el criterio para pasar de fase los da el [roadmap](../06-production/prototype-roadmap.md); la duración, su fase en el [team-plan](../06-production/team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
 

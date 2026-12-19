@@ -268,7 +268,7 @@ Responsable: **Horacio**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.m
 
 ### Las cuatro soluciones de la pared
 
-El motor evalúa la posición, no la ruta ni el código ([D-003](../07-audit/decision-log.md#d-003)). Aceptar también otras combinaciones que alcancen la salida. Ninguna salida puede omitir la primera creación ni quedar bloqueada. Los nombres S1–S4 de las rutas chocan con los de los spikes ([C-47](../07-audit/contradictions.md#c-47)).
+El motor evalúa la posición, no la ruta ni el código ([D-003](../07-audit/decision-log.md#d-003)). Aceptar también otras combinaciones que alcancen la salida. Ninguna salida puede omitir la primera creación ni quedar bloqueada. Las rutas se llaman R-S1 a R-S4 ([D-163](../07-audit/decision-log.md#d-163)).
 
 | ID | Ruta | Qué pide | Responsable | Estado |
 |---|---|---|---|---|

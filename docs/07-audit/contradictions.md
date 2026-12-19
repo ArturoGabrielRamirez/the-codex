@@ -233,14 +233,14 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: la tabla de engine-evaluation da el criterio para validar el motor, y remite al roadmap para el alcance de cada spike en la slice y el criterio de paso de fase.
 
 <a id="c-30"></a>
-## C-30 🟡 Abierta (documental) — 🟡 S1: materiales y resolución del criterio
+## C-30 ✅ Resuelta (documental). Texto original: 🟡 S1: materiales y resolución del criterio
 
 - **A** [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos): S1 con arena, agua, fuego y **roca**; criterio de 60 FPS o más a **512×288**.
 - **B** [prototype-roadmap](../06-production/prototype-roadmap.md) y [s1-simulation-plan](../06-production/s1-simulation-plan.md): agua, fuego y humo (la arena se sumó, la roca no). [D-136](decision-log.md#d-136) eligió **320×180**.
 - **Resolución sugerida**: anotar en engine-evaluation que el criterio se cumplió a 512×288 y que la slice usa 320×180; la roca no hace falta para la slice (la piedra de la pared es un objeto rígido).
 
 <a id="c-31"></a>
-## C-31 🟡 Abierta (documental) — 🟡 S3: con o sin CSS
+## C-31 ✅ Resuelta (documental). Texto original: 🟡 S3: con o sin CSS
 
 - **A** [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos): S3 es HTML **y CSS** → mundo (`lightningcss`, `taffy`); criterio: cambiar `width` de un puente y caminar sobre él.
 - **B** [prototype-roadmap](../06-production/prototype-roadmap.md): «Solo la parte HTML de S3»; criterio: crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel. [team-plan](../06-production/team-plan.md#fases): `button`/`div` con `html5ever`.
@@ -299,7 +299,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - → [Q-125](open-questions.md#q-125)
 
 <a id="c-39"></a>
-## C-39 🟡 Abierta (documental) — 🟡 El Codex: ¿dos clases de entrada o tres?
+## C-39 ✅ Resuelta (documental). Texto original: 🟡 El Codex: ¿dos clases de entrada o tres?
 
 - **A** título de [D-155](decision-log.md#d-155) y [plan del Codex mínimo](../superpowers/plans/2026-12-18-codex-minimal.md): «dos clases de entrada» (Concepto y Hallazgo).
 - **B** cuerpo de [D-155](../07-audit/decision-log.md#d-155) y `CHANGELOG` v0.15.0: **tres** clases (Habilidad, Concepto, Hallazgo).
@@ -335,7 +335,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: Q-133 queda resuelta por [D-157](../07-audit/decision-log.md#d-157), y el plan de cuerpos y materiales describe B1 como lo que es: los objetos creados tienen cuerpo, gravedad y soporte, sin contrato de superficie.
 
 <a id="c-44"></a>
-## C-44 🟡 Abierta (documental) — 🟡 Las guías de arte dan la Q-16 por abierta
+## C-44 ✅ Resuelta (documental). Texto original: 🟡 Las guías de arte dan la Q-16 por abierta
 
 - **A** [art-style-guide](../00-overview/art-style-guide.md#resolución-y-escala): «La escala de la simulación sigue abierta (Q-16)… si S1 cambia el canvas, se revisa esta tabla». [art-direction](../00-overview/art-direction.md#pendiente): resolución base pendiente.
 - **B** [D-136](decision-log.md#d-136): la grilla es 320×180, igual al canvas.

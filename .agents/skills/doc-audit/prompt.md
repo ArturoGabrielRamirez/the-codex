@@ -65,13 +65,27 @@ Para cada documento a revisar, indicar:
 - Motivo de la revisión
 - Qué buscar (un valor, una referencia, un estado)
 
-### 8. Convenciones a verificar (D-162)
+### 8. Verificar anchors en links internos
+
+Todos los links a registros de auditoría deben tener anchor:
+- `[D-xxx](…decision-log.md#d-xxx)` — no `decision-log.md)` sin anchor.
+- `[Q-xx](…open-questions.md#q-xx)`, `[C-xx](…contradictions.md#c-xx)`, `[I-xx](…ideas.md#i-xx)` igual.
+
+Buscar links sin anchor:
+
+```sh
+grep -rn 'decision-log\.md)' docs/ --include='*.md' | grep '\[D-[0-9]' | grep -v '#d-'
+```
+
+Si se agregó una nueva entrada (D, Q, C, R, G, I), verificar que tiene `<a id="x-nnn">` antes de su heading.
+
+### 9. Convenciones a verificar (D-162)
 
 - Los documentos de `docs/` hablan en **presente**. La historia vive solo en registros aceptados: `CHANGELOG.md`, `decision-log.md`, `contradictions.md`, `open-questions.md`, `gaps.md`, `game-breaking-risks.md`, `known-issues.md`, `docs/superpowers/` y git.
 - No usar ✅ como marcador histórico fuera de los registros aceptados.
 - Todo `PENDIENTE` debe tener una `Q-xx` o un `G-xx` asociado.
 
-### 9. Prefijos del proyecto
+### 10. Prefijos del proyecto
 
 | Prefijo | Significado | Dónde se define |
 |---|---|---|

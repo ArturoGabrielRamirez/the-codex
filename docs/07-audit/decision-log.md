@@ -1225,7 +1225,7 @@
 - Documentos: [diseño](../superpowers/specs/2026-12-18-scanner-reveals-panel-design.md), [plan](../superpowers/plans/2026-12-18-scanner-reveals-panel.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-155"></a>
-## D-155 — El Codex mínimo: menú `C`, dos clases de entrada y desbloqueo por descubrimiento
+## D-155 — El Codex mínimo: menú `C`, tres clases de entrada y desbloqueo por descubrimiento
 - Fecha: 2026-12-18
 - Responde: la fila «Registrar la primera creación en el Codex» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y el [Codex](../02-pedagogy/codex.md) de `PROPUESTA`.
 - Decisión: se implementa la **expresión mínima** del Codex y se deja planeado el resto.
