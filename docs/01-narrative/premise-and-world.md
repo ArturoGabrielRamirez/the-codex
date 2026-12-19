@@ -29,6 +29,6 @@ Puede caminar, saltar y observar, pero no comprende los mecanismos que lo rodean
 
 ## Pendiente
 
-- Protagonista y origen del conflicto: definidos en [story](story.md) ([D-046](../07-audit/decision-log.md), [D-047](../07-audit/decision-log.md)).
+- Protagonista y origen del conflicto: definidos en [story](story.md) ([D-046](../07-audit/decision-log.md#d-046), [D-047](../07-audit/decision-log.md#d-047)).
 - ¿Hay otros habitantes (NPCs, criaturas) además de NAVI y NULL? La fuente menciona "criaturas" y "enemigos" sin desarrollarlos.
-- Finales múltiples: definidos en [endings](endings.md) ([D-049](../07-audit/decision-log.md)).
+- Finales múltiples: definidos en [endings](endings.md) ([D-049](../07-audit/decision-log.md#d-049)).

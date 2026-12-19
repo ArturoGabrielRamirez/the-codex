@@ -4,7 +4,7 @@
 
 **CSS enseña cómo se presenta y organiza visualmente el contenido.** El mundo interpreta estilos como cambios de **renderizado o layout**, sin confundirlos con alteraciones físicas de materiales.
 
-> **Regla técnica (FIRME, [D-004](../07-audit/decision-log.md))**: CSS **no** es una API para alterar dureza, temperatura o composición física. Si CSS afecta la representación de una roca, cambia su presentación; para modificar dureza o destructibilidad se necesita una interfaz de comportamiento, normalmente expuesta a JavaScript. [00 §6]
+> **Regla técnica (FIRME, [D-004](../07-audit/decision-log.md#d-004))**: CSS **no** es una API para alterar dureza, temperatura o composición física. Si CSS afecta la representación de una roca, cambia su presentación; para modificar dureza o destructibilidad se necesita una interfaz de comportamiento, normalmente expuesta a JavaScript. [00 §6]
 
 ## Conceptos
 
@@ -24,6 +24,6 @@
 
 ## Aplicación al diseño
 
-El layout cambia la colisión solo de `LayoutBound`. La materia no cambia y `transform` es visual en el juego (D-011). La posición del avatar como `:hover` y el tema oscuro como noche son convenciones de THE CODEX, no propiedades físicas de CSS (D-077, D-097).
+El layout cambia la colisión solo de `LayoutBound`. La materia no cambia y `transform` es visual en el juego ([D-011](../07-audit/decision-log.md#d-011)). La posición del avatar como `:hover` y el tema oscuro como noche son convenciones de THE CODEX, no propiedades físicas de CSS ([D-077](../07-audit/decision-log.md#d-077), [D-097](../07-audit/decision-log.md#d-097)).
 
-Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos (D-118).
+Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos ([D-118](../07-audit/decision-log.md#d-118)).

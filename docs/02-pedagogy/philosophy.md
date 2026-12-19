@@ -30,7 +30,7 @@ La interfaz comienza con **selección y ensamblado** de elementos, avanza hacia 
 | **E** | Construir | Escribir una solución con documentación y pistas opcionales. |
 | **F** | Transferir | Aplicar conceptos conocidos en un contexto nuevo, sin pasos guiados. |
 
-## Tres niveles de currículo (D-118)
+## Tres niveles de currículo ([D-118](../07-audit/decision-log.md#d-118))
 
 `FIRME`: la campaña siempre ofrece un camino con conceptos esenciales. Los avanzados habilitan otras estrategias. Los secretos recompensan la exploración. Descubrirlos no es requisito para los Mastery. La [gramática disponible](../05-technical/editor-grammar.md) no es una lista de exámenes. La escalera A–F se aplica por concepto.
 

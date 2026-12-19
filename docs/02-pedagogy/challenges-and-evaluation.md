@@ -35,7 +35,7 @@ No debe ser un examen escolar: la comprobación se integra en el mundo (un mecan
 
 ## Medición del dominio
 
-> `FIRME` [D-083](../07-audit/decision-log.md)
+> `FIRME` [D-083](../07-audit/decision-log.md#d-083)
 
 Cada concepto tiene un **nivel de dominio interno** (el jugador no ve números). Suman todos los desafíos que usan ese concepto:
 
@@ -48,12 +48,12 @@ Cada concepto tiene un **nivel de dominio interno** (el jugador no ve números).
 | Usar el concepto **por iniciativa propia** en otro contexto | El más alto |
 
 - Las salas **solo de plataformas** no miden conceptos de programación.
-- Repetir el mismo reto suma cada vez menos ([D-028](../07-audit/decision-log.md)): no se puede inflar repitiendo.
+- Repetir el mismo reto suma cada vez menos ([D-028](../07-audit/decision-log.md#d-028)): no se puede inflar repitiendo.
 - **Usos**: NAVI da menos ayuda en lo que dominás y más en lo que te cuesta; el Codex marca el concepto como dominado; los quizzes de repaso eligen lo más flojo; **pesa en parte en el final**.
 - **Para el final** cuenta el dominio **alcanzado al terminar**, no los intentos ni las pistas usadas: quien aprendió despacio y con ayuda llega igual ([R-38](../07-audit/game-breaking-risks.md#r-38)).
 - Nunca bloquea el avance.
 
-## Cómo separar progreso y dominio (D-017, D-083, D-118, D-123)
+## Cómo separar progreso y dominio ([D-017](../07-audit/decision-log.md#d-017), [D-083](../07-audit/decision-log.md#d-083), [D-118](../07-audit/decision-log.md#d-118), [D-123](../07-audit/decision-log.md#d-123))
 
 Una solución física válida completa la quest abierta sin acreditar automáticamente HTML. El dominio interno orienta el repaso; no hay puntaje mínimo para avanzar. La prueba de fin de mundo sí exige producir un estado observable mediante conceptos esenciales, sin cotejar texto, sin premiar dos veces la misma prueba y sin exigir extras. Ver [jefes y Mastery](../01-narrative/bosses.md).
 

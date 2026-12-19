@@ -32,7 +32,7 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
 | Preguntas | 148 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135, Q-144 y Q-146 abiertas; Q-16 y Q-28 parciales; Q-65 en ideas. Q-145 y Q-147 resueltas en esta auditoría |
-| Decisiones | 165 | D-158 reservada para SIGN_01 (rama `feat/sign-01`); D-163, D-164 y D-165 nuevas |
+| Decisiones | 165 | [D-158](../07-audit/decision-log.md#d-158) reservada para SIGN_01 (rama `feat/sign-01`); [D-163](../07-audit/decision-log.md#d-163), [D-164](../07-audit/decision-log.md#d-164) y [D-165](../07-audit/decision-log.md#d-165) nuevas |
 | Ideas registradas | 39 | 32 guardadas; I-02, I-18, I-19, I-22, I-25, I-33 e I-35 cerradas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).

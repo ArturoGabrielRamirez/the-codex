@@ -1,14 +1,14 @@
 # Gramática del editor por mundo
 
-> Estado: `PROPUESTA` (borrador completo para revisar) · Resuelve [G-06](../07-audit/gaps.md#g-06) · Base: [D-009](../07-audit/decision-log.md) (código real + `world.*` aparte), [D-075](../07-audit/decision-log.md), [D-084](../07-audit/decision-log.md), [D-085](../07-audit/decision-log.md)
+> Estado: `PROPUESTA` (borrador completo para revisar) · Resuelve [G-06](../07-audit/gaps.md#g-06) · Base: [D-009](../07-audit/decision-log.md#d-009) (código real + `world.*` aparte), [D-075](../07-audit/decision-log.md#d-075), [D-084](../07-audit/decision-log.md#d-084), [D-085](../07-audit/decision-log.md#d-085)
 
 ## Principios
 
-1. **Sintaxis real**: todo lo que se escribe es HTML, CSS o JS válido y funciona igual en un navegador, salvo lo que está bajo `world.*` ([D-009](../07-audit/decision-log.md)).
+1. **Sintaxis real**: todo lo que se escribe es HTML, CSS o JS válido y funciona igual en un navegador, salvo lo que está bajo `world.*` ([D-009](../07-audit/decision-log.md#d-009)).
 2. **Subconjunto que crece**: cada mundo **agrega** gramática; nada se quita.
 3. **Fuera del subconjunto ≠ error**: lo real que todavía no se habilitó devuelve `Unsupported` con un mensaje del tipo "todavía no sabés cómo funciona esto" (nunca `SyntaxError`, porque el código es válido).
 4. **El modo del editor también progresa** ([escalera A–F](../02-pedagogy/philosophy.md#escalera-de-interacción-con-código)): bloques guiados → completar fragmentos → escritura libre. Cada concepto nuevo empieza guiado aunque el jugador ya escriba libre en los anteriores.
-5. **Sala = documento** ([D-010](../07-audit/decision-log.md)): el código siempre actúa sobre el documento de la sala actual.
+5. **Sala = documento** ([D-010](../07-audit/decision-log.md#d-010)): el código siempre actúa sobre el documento de la sala actual.
 
 ## Resumen por mundo
 
@@ -18,11 +18,11 @@
 | W1 | HTML | Bloques → completar → libre | HTML Access |
 | W2 | CSS | Bloques → completar → libre | CSS Override |
 | W3 | JavaScript | Completar → libre | JS Injection |
-| W4 | Todo + avanzado | Libre | Root Access ([D-076](../07-audit/decision-log.md)) |
+| W4 | Todo + avanzado | Libre | Root Access ([D-076](../07-audit/decision-log.md#d-076)) |
 
 ## World 0 — solo inspección
 
-- Scanner: ver `id`, `type`, `class`, propiedades visibles y capacidades. Lo que requiere herramientas futuras se ve `???` ([D-090](../07-audit/decision-log.md)).
+- Scanner: ver `id`, `type`, `class`, propiedades visibles y capacidades. Lo que requiere herramientas futuras se ve `???` ([D-090](../07-audit/decision-log.md#d-090)).
 - El jugador **lee** HTML de los objetos (vista de solo lectura): primera exposición a la sintaxis sin tener que escribirla.
 
 ## World 1 — HTML
@@ -33,8 +33,8 @@
 |---|---|---|
 | Contenedores | `div`, `section`, `span` | Agrupan objetos; un contenedor con `Solid` es una plataforma o estructura |
 | Texto | `h1`–`h3`, `p` | Carteles, mensajes, señales; los de NAVI/NULL son inspeccionables |
-| Interacción | `button` | Activa mecanismos que ya tienen su listener ([D-008](../07-audit/decision-log.md)) |
-| Conexión | `a` | Repara conexiones entre salas (sitemap, [D-010](../07-audit/decision-log.md)) |
+| Interacción | `button` | Activa mecanismos que ya tienen su listener ([D-008](../07-audit/decision-log.md#d-008)) |
+| Conexión | `a` | Repara conexiones entre salas (sitemap, [D-010](../07-audit/decision-log.md#d-010)) |
 | Medios | `img` | Revela imágenes/recuerdos (`src` apunta a recursos existentes del mundo) |
 | Listas | `ul`, `ol`, `li` | `ol` = secuencias (el orden importa); `ul` = conjuntos |
 | Formularios | `input`, `label`, `form` | Terminales que piden datos |
@@ -51,25 +51,25 @@
 
 | Límite | Valor | Al superarlo |
 |---|---|---|
-| Nodos por sala | **Sin tope de diseño** ([D-100](../07-audit/decision-log.md)); solo un límite técnico alto e invisible de rendimiento | `Overloaded` |
+| Nodos por sala | **Sin tope de diseño** ([D-100](../07-audit/decision-log.md#d-100)); solo un límite técnico alto e invisible de rendimiento | `Overloaded` |
 | Profundidad de anidamiento | 8 niveles (legibilidad) | `Denied` |
-| Clonar | Copia estructura y estilo, no contenido ([D-088](../07-audit/decision-log.md)) | — |
+| Clonar | Copia estructura y estilo, no contenido ([D-088](../07-audit/decision-log.md#d-088)) | — |
 
 ### Construir con materiales
 
-> [D-099](../07-audit/decision-log.md), [D-100](../07-audit/decision-log.md): saber el código no alcanza; lo físico siempre cuesta algo.
+> [D-099](../07-audit/decision-log.md#d-099), [D-100](../07-audit/decision-log.md#d-100): saber el código no alcanza; lo físico siempre cuesta algo.
 
 | Cómo lo creás | Qué es en el mundo | Qué consume |
 |---|---|---|
 | `<div>` dentro de un contenedor (andamio, estante, grilla) | Hereda la solidez del contenedor | Energy (poca) |
 | `<div>` suelto en el aire | Solo estructura, no sólido | Nada |
-| Texto: `h1`–`h3`, `p`, `label`, `ul`/`ol`/`li`, `span` | Información | Nada ([D-102](../07-audit/decision-log.md)) |
-| Interactivos: `button`, `a`, `input` | Un **objeto** que aparece en el mundo y se puede usar | **Poca Energy** ([D-102](../07-audit/decision-log.md)) |
+| Texto: `h1`–`h3`, `p`, `label`, `ul`/`ol`/`li`, `span` | Información | Nada ([D-102](../07-audit/decision-log.md#d-102)) |
+| Interactivos: `button`, `a`, `input` | Un **objeto** que aparece en el mundo y se puede usar | **Poca Energy** ([D-102](../07-audit/decision-log.md#d-102)) |
 | `<div data-material="wood">` | **Objeto de madera** con sus propiedades ([materials-matrix](../03-systems/materials-matrix.md)) | La madera del inventario, según tamaño |
 | `<div data-material="stone">`, `"metal"`, `"glass"`… | Objeto de ese material | Ese material |
 | `<div data-material="water">` / `"sand"` | **Se derrama** en la simulación y el `div` desaparece ([D-147](../07-audit/decision-log.md#d-147)) | 3 de Energy, provisional ([Q-126](../07-audit/open-questions.md#q-126)) |
 
-`data-*` es un atributo **real** de HTML, así que la sintaxis sigue siendo válida en un navegador ([D-009](../07-audit/decision-log.md)). Lo que se construye con material es **coleccionable**: se puede desarmar y recuperar como máximo el material usado, nunca la Energy ([D-098](../07-audit/decision-log.md), [D-103](../07-audit/decision-log.md)).
+`data-*` es un atributo **real** de HTML, así que la sintaxis sigue siendo válida en un navegador ([D-009](../07-audit/decision-log.md#d-009)). Lo que se construye con material es **coleccionable**: se puede desarmar y recuperar como máximo el material usado, nunca la Energy ([D-098](../07-audit/decision-log.md#d-098), [D-103](../07-audit/decision-log.md#d-103)).
 
 Si una sala **exige** construir algo para salir, el validador garantiza que el costo sea alcanzable ([R-53](../07-audit/game-breaking-risks.md#r-53)).
 
@@ -77,7 +77,7 @@ Si una sala **exige** construir algo para salir, el validador garantiza que el c
 
 ### Selectores
 
-Tipo (`div`), clase (`.puente`), id (`#gate-03`), descendiente (`a b`), hijo (`a > b`), agrupación (`a, b`), `:hover` ([D-077](../07-audit/decision-log.md)), `:first-child`/`:last-child`, `:not()` (tardío en W2). La **cascada y la especificidad son reales**: los estilos de NULL compiten con los del jugador por especificidad ([css-world-effects](../03-systems/css-world-effects.md)).
+Tipo (`div`), clase (`.puente`), id (`#gate-03`), descendiente (`a b`), hijo (`a > b`), agrupación (`a, b`), `:hover` ([D-077](../07-audit/decision-log.md#d-077)), `:first-child`/`:last-child`, `:not()` (tardío en W2). La **cascada y la especificidad son reales**: los estilos de NULL compiten con los del jugador por especificidad ([css-world-effects](../03-systems/css-world-effects.md)).
 
 ### Propiedades por bloque
 
@@ -90,14 +90,14 @@ Tipo (`div`), clase (`.puente`), id (`#gate-03`), descendiente (`a b`), hijo (`a
 | Flex | `flex-direction`, `justify-content`, `align-items`, `gap`, `flex-wrap` |
 | Grid | `grid-template-columns`, `grid-template-rows`, `grid-column`, `grid-row`, `gap` |
 | Visual | `transform` (`translate`, `rotate`, `scale`): solo visual, **no mueve colisiones** |
-| Movimiento | `transition`, `@keyframes` + `animation` (plataformas móviles, [D-011](../07-audit/decision-log.md)) |
-| Condicional | `@media (max-width / min-width)` sobre el tamaño de la sala ([D-077](../07-audit/decision-log.md)) |
+| Movimiento | `transition`, `@keyframes` + `animation` (plataformas móviles, [D-011](../07-audit/decision-log.md#d-011)) |
+| Condicional | `@media (max-width / min-width)` sobre el tamaño de la sala ([D-077](../07-audit/decision-log.md#d-077)) |
 
 Unidades: `px` (1 px = 1 unidad de mundo), `%`, `em`, `rem`. `vw`/`vh` se refieren a la sala, no a la pantalla.
 
 ### Estado del mundo en CSS, sin inventar sintaxis
 
-Decidido en [D-097](../07-audit/decision-log.md) (resuelve [C-22](../07-audit/contradictions.md#c-22)): todo es CSS real.
+Decidido en [D-097](../07-audit/decision-log.md#d-097) (resuelve [C-22](../07-audit/contradictions.md#c-22)): todo es CSS real.
 
 | Estado | Cómo lo escribe el jugador (CSS real) |
 |---|---|
@@ -110,7 +110,7 @@ Decidido en [D-097](../07-audit/decision-log.md) (resuelve [C-22](../07-audit/co
 - Valores con topes por entidad (`LayoutBound`): p. ej. un puente puede ir de 40 a 400 px de ancho. Fuera de rango → se aplica el tope y el resultado lo dice.
 - `!important` habilitado recién en W4 (NULL lo usa antes: el jugador lo ve y aprende qué hace).
 
-### Más CSS real integrable al mundo ([D-101](../07-audit/decision-log.md))
+### Más CSS real integrable al mundo ([D-101](../07-audit/decision-log.md#d-101))
 
 | Feature (real) | Qué significa en el mundo | Ejemplo | Riesgo / regla | Mundo |
 |---|---|---|---|---|
@@ -119,10 +119,10 @@ Decidido en [D-097](../07-audit/decision-log.md) (resuelve [C-22](../07-audit/co
 | `:empty` | Un contenedor **sin nada adentro** | Un estante vacío brilla para indicar qué falta | — | W2 |
 | `:has()` | Selector "padre": el contenedor **reacciona a lo que tiene** | `.balanza:has(.piedra)` baja la plataforma | Potente: llega tarde (W4) | W4 |
 | `:nth-child()` | Elegir elementos por **posición** | Activar cada tercera plataforma de una fila | — | W2 |
-| Variables CSS `--x` y `var()` | El juego expone valores del mundo como variables: `--temperature`, `--energy` | `width: calc(var(--energy) * 2px)`: un puente que crece con tu Energy | El jugador las **lee**, nunca las escribe en el juego ([D-086](../07-audit/decision-log.md)) | W2 |
+| Variables CSS `--x` y `var()` | El juego expone valores del mundo como variables: `--temperature`, `--energy` | `width: calc(var(--energy) * 2px)`: un puente que crece con tu Energy | El jugador las **lee**, nunca las escribe en el juego ([D-086](../07-audit/decision-log.md#d-086)) | W2 |
 | `calc()` | Cálculos en valores | Puente del ancho exacto del hueco | — | W2 |
 | `order` (flex/grid) | **Reordenar** piezas sin tocar el HTML | Reordenar plataformas para formar una escalera | — | W2 |
-| `overflow: hidden` | Lo que sale del contenedor **no se ve** | Esconder un objeto tras el borde (sigue existiendo: no lo borra) | Solo visual: no quita colisión ([D-011](../07-audit/decision-log.md)) | W2 |
+| `overflow: hidden` | Lo que sale del contenedor **no se ve** | Esconder un objeto tras el borde (sigue existiendo: no lo borra) | Solo visual: no quita colisión ([D-011](../07-audit/decision-log.md#d-011)) | W2 |
 | `filter` (`brightness`, `blur`, `invert`) | Visual: ver mejor en salas oscuras, revelar mensajes ocultos | `filter: invert(1)` revela un texto escondido de NULL | Solo visual | W2 |
 | `::before` / `::after` | Agregar decoración visual sin crear objetos | Marcar con un símbolo los objetos peligrosos | No crea objetos físicos | W2 |
 | `pointer-events: none` | El objeto **no recibe interacción** del jugador | Desactivar un botón trampa de NULL | Solo interacción: **no** quita colisión ([R-12](../07-audit/game-breaking-risks.md#r-12)) | W2 |
@@ -153,7 +153,7 @@ Decidido en [D-097](../07-audit/decision-log.md) (resuelve [C-22](../07-audit/co
 
 `eval`, `new Function`, `import`/`require`, `fetch`/red, `localStorage`, acceso a `window` fuera del documento de la sala, `Proxy`, modificar prototipos de objetos del juego ([runtime-security](runtime-security.md)).
 
-### Presupuesto de ejecución ([D-085](../07-audit/decision-log.md))
+### Presupuesto de ejecución ([D-085](../07-audit/decision-log.md#d-085))
 
 | Recurso | Límite propuesto | Al superarlo |
 |---|---|---|
@@ -162,13 +162,13 @@ Decidido en [D-097](../07-audit/decision-log.md) (resuelve [C-22](../07-audit/co
 | Timers activos por sala | 8 | `Denied` |
 | Listeners activos por sala | 32 | `Denied` |
 | Intervalo mínimo de `setInterval` | 100 ms de juego | Se ajusta al mínimo |
-| Scripts activos a la vez | Según **Memory** ([D-022](../07-audit/decision-log.md)) | `Denied` |
+| Scripts activos a la vez | Según **Memory** ([D-022](../07-audit/decision-log.md#d-022)) | `Denied` |
 
-El mundo está **pausado mientras se edita** ([D-007](../07-audit/decision-log.md)); los timers cuentan tiempo de juego, no tiempo real.
+El mundo está **pausado mientras se edita** ([D-007](../07-audit/decision-log.md#d-007)); los timers cuentan tiempo de juego, no tiempo real.
 
 ## World 4 — síntesis
 
-Se agregan: `class`, `async`/`await` con `world.wait(ms)`, desestructuración, spread, `Object.keys`/`entries`, `reduce`, `!important`, container queries (`@container`), y Root Access ([D-076](../07-audit/decision-log.md)): `world.sudo(...)` y el acceso al código de NULL en el final.
+Se agregan: `class`, `async`/`await` con `world.wait(ms)`, desestructuración, spread, `Object.keys`/`entries`, `reduce`, `!important`, container queries (`@container`), y Root Access ([D-076](../07-audit/decision-log.md#d-076)): `world.sudo(...)` y el acceso al código de NULL en el final.
 
 ## Notas de auditoría
 

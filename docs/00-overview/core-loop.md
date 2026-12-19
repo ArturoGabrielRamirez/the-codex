@@ -32,17 +32,17 @@
 
 ## Qué significa poder volver a intentar
 
-`FIRME` [D-130](../07-audit/decision-log.md#d-130): D-002 garantiza que se pueda entender el fallo y volver a intentar. No concede inmunidad.
+`FIRME` [D-130](../07-audit/decision-log.md#d-130): [D-002](../07-audit/decision-log.md#d-002) garantiza que se pueda entender el fallo y volver a intentar. No concede inmunidad.
 
 - **Error de sintaxis:** el editor lo señala antes de ejecutar. No cambia el mundo ni genera un bug.
-- **Error de ejecución:** NULL solo puede aprovecharlo en zonas bajo su influencia, nunca durante Experimentation ni en salas de práctica (D-041).
+- **Error de ejecución:** NULL solo puede aprovecharlo en zonas bajo su influencia, nunca durante Experimentation ni en salas de práctica ([D-041](../07-audit/decision-log.md#d-041)).
 - **Intervención válida:** fuera de la práctica segura, el mundo vuelve a moverse al salir del editor. Por ejemplo, el humo puede ocultarte y luego disiparse. Si Naranjoso vuelve a verte, una mordida puede costarte la última unidad de vida. No falló el código.
 
 Mientras siga con vida, el jugador puede [restaurar la sala](../03-systems/recovery.md). Tras morir rigen las [reglas de reaparición](../03-systems/runs-and-death.md); el backup anterior queda invalidado.
 
 ## Ritmo
 
-- **El mundo se pausa** al abrir el editor o Hacker Mode ([D-007](../07-audit/decision-log.md)). Los desafíos de timing se resuelven con código que corre después, no tipeando rápido. Las fases quedan separadas: *plataformeo (reflejos)* ↔ *edición (pensamiento, sin reloj)*.
-- Tras la tensión, dejar espacio para observar la reparación, registrar el hallazgo y probar otra idea (D-109, D-110). NAVI puede reconocer una interacción descubierta por el jugador sin interrumpir cada acción (D-128).
+- **El mundo se pausa** al abrir el editor o Hacker Mode ([D-007](../07-audit/decision-log.md#d-007)). Los desafíos de timing se resuelven con código que corre después, no tipeando rápido. Las fases quedan separadas: *plataformeo (reflejos)* ↔ *edición (pensamiento, sin reloj)*.
+- Tras la tensión, dejar espacio para observar la reparación, registrar el hallazgo y probar otra idea ([D-109](../07-audit/decision-log.md#d-109), [D-110](../07-audit/decision-log.md#d-110)). NAVI puede reconocer una interacción descubierta por el jugador sin interrumpir cada acción ([D-128](../07-audit/decision-log.md#d-128)).
 
 `PROPUESTA` para medir ritmo de campaña, no cuotas por sala: 30% exploración, 25% edición y experimentación digital, 20% movimiento, 15% simulación física y 10% narrativa, descanso y Codex. Registrar la actividad principal para no contar dos veces la misma escena.

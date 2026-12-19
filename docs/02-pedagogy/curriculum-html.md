@@ -28,6 +28,6 @@
 
 ## Aplicación al diseño
 
-El mecanismo aporta la lógica preexistente (D-008). El texto es gratuito; el objeto interactivo cuesta Energy al crearlo. Los sólidos heredan del contenedor o consumen el material indicado (D-100, D-102, D-125). `id` y `class` se presentan antes de los selectores. Usar `ol` para secuencias y `ul` para conjuntos.
+El mecanismo aporta la lógica preexistente ([D-008](../07-audit/decision-log.md#d-008)). El texto es gratuito; el objeto interactivo cuesta Energy al crearlo. Los sólidos heredan del contenedor o consumen el material indicado ([D-100](../07-audit/decision-log.md#d-100), [D-102](../07-audit/decision-log.md#d-102), [D-125](../07-audit/decision-log.md#d-125)). `id` y `class` se presentan antes de los selectores. Usar `ol` para secuencias y `ul` para conjuntos.
 
-Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos (D-118).
+Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos ([D-118](../07-audit/decision-log.md#d-118)).

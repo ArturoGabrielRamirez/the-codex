@@ -3,55 +3,55 @@
 > Afirmaciones de las fuentes que chocan entre sí o con un principio firme. Ver severidad en [README](README.md).
 
 <a id="c-01"></a>
-## C-01 ✅ Resuelta → D-011 — 🔴 CSS no afecta la física… pero las quests de CSS dependen de que sí
+## C-01 ✅ Resuelta → [D-011](../07-audit/decision-log.md#d-011) — 🔴 CSS no afecta la física… pero las quests de CSS dependen de que sí
 
 - **Afirmación A** [00 §6], [03 §2], [02 §5]: CSS solo cambia presentación/layout; no altera física. Unbreakable Floor enseña que "un cambio visual no necesariamente altera colisiones" [03 §10].
 - **Afirmación B** [00 §12]: *Growing Bridge* (ajustar `width`/`height` de un puente), *Alignment Problem* (flex), *Grid Temple* (grid). Para que un puente "crecido" sirva, el jugador debe poder **pisarlo**. *The Shapeshifter* (jefe CSS) amenaza cambiando dimensiones y posiciones [01 §6].
 - **Por qué importa**: es la regla que define todo World 2. Si se resuelve mal, o World 2 no tiene puzzles de plataformas, o CSS se vuelve un "modo dios" (ver [R-12](game-breaking-risks.md#r-12)).
-- **Resolución sugerida**: distinguir **geometría** de **material** (como en la web real: el layout sí cambia tamaño y posición de cajas; lo que no cambia es el material). Entidades con capacidad `LayoutBound` usan su caja de layout como colisión; las de materia simulada (roca, agua) no. `transform` sería puramente visual (como en la web, no afecta el layout). → [Q-06](open-questions.md)
+- **Resolución sugerida**: distinguir **geometría** de **material** (como en la web real: el layout sí cambia tamaño y posición de cajas; lo que no cambia es el material). Entidades con capacidad `LayoutBound` usan su caja de layout como colisión; las de materia simulada (roca, agua) no. `transform` sería puramente visual (como en la web, no afecta el layout). → [Q-06](open-questions.md#q-06)
 
 <a id="c-02"></a>
-## C-02 ✅ Resuelta → D-008, D-010 — 🔴 HTML es "estructura y significado"… pero construye rutas físicas
+## C-02 ✅ Resuelta → [D-008](../07-audit/decision-log.md#d-008), [D-010](../07-audit/decision-log.md#d-010) — 🔴 HTML es "estructura y significado"… pero construye rutas físicas
 
 - **A** [00 §6], [02 §4]: HTML enseña estructura y significado, "no estética ni lógica".
 - **B** [03 §10]: ruta "Construir una ruta — HTML + capacidades de estructura". [00 §6]: "crear, agrupar, anidar, **duplicar** y conectar estructuras".
 - **Problema**: si `<div>` crea una plataforma sólida, HTML confiere física. Además, en la web un `div` vacío mide 0×0 sin CSS: una "plataforma" HTML necesita tamaño, que es CSS.
-- → [Q-07](open-questions.md)
+- → [Q-07](open-questions.md#q-07)
 
 <a id="c-03"></a>
-## C-03 ✅ Resuelta → D-090 — 🟡 "Everything can be inspected/modified" vs. accesos restringidos
+## C-03 ✅ Resuelta → [D-090](../07-audit/decision-log.md#d-090) — 🟡 "Everything can be inspected/modified" vs. accesos restringidos
 
 - **A** [00 §1]: frase de diseño absoluta.
 - **B** [00 §7], [03 §9, §10]: "todo objeto **accesible**"; Root Access para sistemas protegidos; propiedades ocultas que requieren herramientas avanzadas.
 - **Resolución sugerida**: mantener la frase como promesa narrativa ("todo *eventualmente*"), y definir que **todo objeto es inspeccionable al menos con Scanner** (aunque revele "acceso denegado — requiere X"). Nunca un objeto "mudo".
 
 <a id="c-04"></a>
-## C-04 ✅ Resuelta → D-017 — 🔴 Evaluación por resultado vs. demostrar conocimiento para progresar
+## C-04 ✅ Resuelta → [D-017](../07-audit/decision-log.md#d-017) — 🔴 Evaluación por resultado vs. demostrar conocimiento para progresar
 
 - **A** [00 §7], [02 §8]: se evalúa el estado alcanzado, cualquier ruta válida.
 - **B** [00 §9]: la ayuda no debe regalar "conocimientos críticos que el jugador **necesita demostrar** para progresar". [02 §10]: mastery = reutilizar con menos asistencia.
 - **Problema**: si en World 3 el jugador resuelve todo con ácido (ruta física), cumple el objetivo sin haber escrito un `if`. ¿Avanza o no?
-- → [Q-12](open-questions.md)
+- → [Q-12](open-questions.md#q-12)
 
 <a id="c-05"></a>
-## C-05 ✅ Resuelta → [D-036](decision-log.md). Texto original: 🟠 NAVI construye y hackea vs. la ayuda no sustituye el aprendizaje
+## C-05 ✅ Resuelta → [D-036](decision-log.md#d-036). Texto original: 🟠 NAVI construye y hackea vs. la ayuda no sustituye el aprendizaje
 
 - **A** [00 §8], [04 §2, §6]: NAVI puede "construir un elemento completo" y "ejecutar un hack del mundo".
 - **B** [00 §9], [04 §7]: la ayuda "debe ahorrar esfuerzo, no sustituir automáticamente el aprendizaje requerido para avanzar".
 - **Problema**: con suficientes Tokens, NAVI resuelve los Challenge y Mastery por el jugador.
-- → [Q-13](open-questions.md)
+- → [Q-13](open-questions.md#q-13)
 
 <a id="c-06"></a>
-## C-06 ✅ Resuelta → D-117 — 🟡 NAVI falible vs. NAVI con feedback real del motor vs. "no debe sentirse injusto"
+## C-06 ✅ Resuelta → [D-117](../07-audit/decision-log.md#d-117) — 🟡 NAVI falible vs. NAVI con feedback real del motor vs. "no debe sentirse injusto"
 
 - **A** [04 §3]: NAVI comete errores (`<buttonn>`).
 - **B** [05 §12]: NAVI opera con la misma API y **recibe feedback real del motor** (por lo tanto podría autocorregirse antes de entregar).
 - **C** [04 §3]: el error no debe sentirse una trampa injusta — pero el jugador **pagó Tokens**.
 - **Resolución:** diagnóstico gratuito y reintegro único ante error reconocido de NAVI. Ver [asistencia](../03-systems/tokens-and-assistance.md).
-- → [Q-03](open-questions.md), [Q-13](open-questions.md)
+- → [Q-03](open-questions.md#q-03), [Q-13](open-questions.md#q-13)
 
 <a id="c-07"></a>
-## C-07 ✅ Resuelta → D-018 — 🟠 Cuatro "energías": Tokens, Energy, Electricity, Data
+## C-07 ✅ Resuelta → [D-018](../07-audit/decision-log.md#d-018) — 🟠 Cuatro "energías": Tokens, Energy, Electricity, Data
 
 - Tokens = "**energía computacional** o capacidad de procesamiento" [04 §6].
 - Energy = material/sistema que "alimenta máquinas y mecanismos" [03 §3].
@@ -59,30 +59,30 @@
 - Data = "alimenta sistemas digitales" [03 §3].
 - Quest *Energy Core*: "administrar energía como estado" [00 §12].
 - **Problema**: el jugador no podrá distinguir qué recurso es cuál; el código tampoco.
-- → [Q-14](open-questions.md)
+- → [Q-14](open-questions.md#q-14)
 
 <a id="c-08"></a>
-## C-08 ✅ Resuelta → D-078, D-081, D-082 — 🟡 Dos definiciones de MVP
+## C-08 ✅ Resuelta → [D-078](../07-audit/decision-log.md#d-078), [D-081](../07-audit/decision-log.md#d-081), [D-082](../07-audit/decision-log.md#d-082) — 🟡 Dos definiciones de MVP
 
 - [00 §14]: 8–12 quests, 5 conocimientos, quest final de síntesis, zona HTML o híbrida.
 - [05 §9]: 1 quest abierta, 1 entrada del Codex, subconjuntos de HTML+CSS+JS, 3–5 materiales.
-- Ver propuesta de reconciliación en [mvp-and-vertical-slice](../06-production/mvp-and-vertical-slice.md). → [Q-25](open-questions.md)
+- Ver propuesta de reconciliación en [mvp-and-vertical-slice](../06-production/mvp-and-vertical-slice.md). → [Q-25](open-questions.md#q-25)
 
 <a id="c-09"></a>
-## C-09 ✅ Resuelta → D-082 (la vertical slice incluye HTML) — 🟡 El roadmap de prototipos omite HTML
+## C-09 ✅ Resuelta → [D-082](../07-audit/decision-log.md#d-082) (la vertical slice incluye HTML) — 🟡 El roadmap de prototipos omite HTML
 
 - [05 §13]: P3 CSS-like, P4 JS API — sin HTML.
 - [00 §3], [05 §9]: World 1 es HTML; el MVP incluye subconjunto HTML.
 
 <a id="c-10"></a>
-## C-10 ✅ Resuelta → D-093 — 🟠 Orden pedagógico HTML→CSS→JS vs. la quest de referencia necesita todo
+## C-10 ✅ Resuelta → [D-093](../07-audit/decision-log.md#d-093) — 🟠 Orden pedagógico HTML→CSS→JS vs. la quest de referencia necesita todo
 
 - [00 §3]: progresión por mundos.
 - [03 §10], [05 §10]: la vertical slice y Unbreakable Floor usan materiales + HTML + CSS + JS API + loops simultáneamente.
-- **Problema**: la slice no prueba la experiencia real de un jugador de World 1. Aceptable si la slice se declara como "prueba de sistemas", no de pedagogía. → [Q-25](open-questions.md)
+- **Problema**: la slice no prueba la experiencia real de un jugador de World 1. Aceptable si la slice se declara como "prueba de sistemas", no de pedagogía. → [Q-25](open-questions.md#q-25)
 
 <a id="c-11"></a>
-## C-11 ✅ Resuelta → D-089 — 🟠 Determinismo/consistencia vs. simulación solo en regiones activas
+## C-11 ✅ Resuelta → [D-089](../07-audit/decision-log.md#d-089) — 🟠 Determinismo/consistencia vs. simulación solo en regiones activas
 
 - [03 §11]: reglas deterministas; el mundo reacciona de forma consistente.
 - [00 §14], [03 §11]: simular en detalle solo regiones activas/visibles.
@@ -90,95 +90,95 @@
 - **Resolución sugerida**: salas como unidad de simulación (todo lo de la sala activa se simula; al salir, la sala se "resuelve" hasta un estado estable o se pausa de forma explícita y diegética).
 
 <a id="c-12"></a>
-## C-12 ✅ Resuelta → D-016 — 🟠 Consecuencias significativas vs. reversión indefinida
+## C-12 ✅ Resuelta → [D-016](../07-audit/decision-log.md#d-016) — 🟠 Consecuencias significativas vs. reversión indefinida
 
 - [02 §8]: las consecuencias colaterales son parte del aprendizaje.
 - [04 §8], [05 §7]: deshacer "si el mundo lo permite", "cuando sea coherente".
 - **Problema**: undo universal anula las consecuencias; sin undo, hay softlocks ([R-09](game-breaking-risks.md#r-09)).
-- → [Q-11](open-questions.md)
+- → [Q-11](open-questions.md#q-11)
 
 <a id="c-13"></a>
-## C-13 ✅ Resuelta en lo básico → D-015, D-023 — 🔴 Jefes, enemigos y proyectiles sin sistema de combate ni salud
+## C-13 ✅ Resuelta en lo básico → [D-015](../07-audit/decision-log.md#d-015), [D-023](../07-audit/decision-log.md#d-023) — 🔴 Jefes, enemigos y proyectiles sin sistema de combate ni salud
 
 - [01 §6]: jefes por mundo. [04 §4]: NULL inyecta lógica "en enemigos", cambia "proyectiles". [00 §1]: "criaturas".
 - No existe: salud del jugador, daño, muerte, checkpoints, ataque, enemigos comunes.
-- → [Q-10](open-questions.md)
+- → [Q-10](open-questions.md#q-10)
 
 <a id="c-14"></a>
-## C-14 ✅ Resuelta → [D-037](decision-log.md). Texto original: 🟠 ¿Lo digital es material?
+## C-14 ✅ Resuelta → [D-037](decision-log.md#d-037). Texto original: 🟠 ¿Lo digital es material?
 
 - [03 §3]: Data, Corruption, Energy y Virus en la misma tabla que Water y Sand.
 - [00 §10], [03 §2]: capa física y capa digital separadas, con "puentes".
 - **Problema**: define si la simulación de celdas tiene que manejar materiales digitales (partículas de virus) o si lo digital vive en el grafo de nodos/conexiones.
-- → [Q-15](open-questions.md)
+- → [Q-15](open-questions.md#q-15)
 
 <a id="c-15"></a>
-## C-15 ✅ Resuelta → [D-077](decision-log.md). Texto original: 🟡 `:hover` y media queries en un plataformero
+## C-15 ✅ Resuelta → [D-077](decision-log.md#d-077). Texto original: 🟡 `:hover` y media queries en un plataformero
 
 - [02 §5]: `:hover` "ante puntero o interacción equivalente"; media queries "según viewport".
-- No hay puntero ni viewport definidos en un juego de personaje. → [Q-24](open-questions.md)
+- No hay puntero ni viewport definidos en un juego de personaje. → [Q-24](open-questions.md#q-24)
 
 <a id="c-16"></a>
-## C-16 ✅ Resuelta → D-008, D-035, D-043 — 🟡 Mundos como etapas lineales vs. mundo abierto con regresos
+## C-16 ✅ Resuelta → [D-008](../07-audit/decision-log.md#d-008), [D-035](../07-audit/decision-log.md#d-035), [D-043](../07-audit/decision-log.md#d-043) — 🟡 Mundos como etapas lineales vs. mundo abierto con regresos
 
 - [00 §3]: tabla World 0→4.
 - [00 §3], [01 §4]: "no compartimentos estancos", regresos y aplicaciones nuevas.
-- No se contradicen del todo, pero la estructura de mapa no está decidida. → [Q-09](open-questions.md)
+- No se contradicen del todo, pero la estructura de mapa no está decidida. → [Q-09](open-questions.md#q-09)
 
 <a id="c-17"></a>
-## C-17 ✅ Resuelta → [D-029](decision-log.md). Texto original: 🟠 Energy escasa vs. experimentar sin penalización
+## C-17 ✅ Resuelta → [D-029](decision-log.md#d-029). Texto original: 🟠 Energy escasa vs. experimentar sin penalización
 
-- **A** [D-002](decision-log.md), [02 §3]: equivocarse no debe castigarse de forma desproporcionada; la fase Experimentation es para probar variantes.
-- **B** [D-018](decision-log.md), [D-019](decision-log.md): ejecutar código gasta Energy, que se consigue comiendo, peleando y resolviendo desafíos.
+- **A** [D-002](decision-log.md#d-002), [02 §3]: equivocarse no debe castigarse de forma desproporcionada; la fase Experimentation es para probar variantes.
+- **B** [D-018](decision-log.md#d-018), [D-019](decision-log.md#d-019): ejecutar código gasta Energy, que se consigue comiendo, peleando y resolviendo desafíos.
 - **Problema**: un jugador sin Energy no puede probar código → no puede aprender → tiene que salir a buscar comida o pelear para poder pensar.
-- **Resolución sugerida**: probar y editar es gratis; solo cuestan los cambios físicos vía `world.*`. Ver [resources](../03-systems/resources.md#energy-de-dónde-sale-y-qué-la-consume). → [Q-33](open-questions.md)
+- **Resolución sugerida**: probar y editar es gratis; solo cuestan los cambios físicos vía `world.*`. Ver [resources](../03-systems/resources.md#energy-de-dónde-sale-y-qué-la-consume). → [Q-33](open-questions.md#q-33)
 
 <a id="c-18"></a>
-## C-18 ✅ Resuelta → [D-023](decision-log.md) (generación por plantillas + santuarios). Texto original: "Lógica roguelike" vs. mundo autorado y progresión pedagógica
+## C-18 ✅ Resuelta → [D-023](decision-log.md#d-023) (generación por plantillas + santuarios). Texto original: "Lógica roguelike" vs. mundo autorado y progresión pedagógica
 
-- **A** [D-021](decision-log.md): lógica de tipo roguelike al morir.
-- **B** [00 §3], [D-008](decision-log.md), [D-010](decision-log.md): mundo diseñado a mano, salas fijas, mapa persistente, conocimiento acumulativo, backtracking con elementos dormidos.
+- **A** [D-021](decision-log.md#d-021): lógica de tipo roguelike al morir.
+- **B** [00 §3], [D-008](decision-log.md#d-008), [D-010](decision-log.md#d-010): mundo diseñado a mano, salas fijas, mapa persistente, conocimiento acumulativo, backtracking con elementos dormidos.
 - **Problema**: "roguelike" suele implicar muerte permanente, niveles generados al azar y empezar de cero cada partida. Cualquiera de esas tres cosas rompe el diseño pedagógico (no se puede garantizar el orden de los conceptos ni que los elementos dormidos existan). Una versión **liviana** (perder consumibles, ir a buscar tus cosas) sí es compatible.
-- → [Q-32](open-questions.md)
+- → [Q-32](open-questions.md#q-32)
 
 <a id="c-19"></a>
-## C-19 ✅ Resuelta → [D-041](decision-log.md). Texto original: 🟠 Errores que generan bugs vs. experimentar sin castigo
+## C-19 ✅ Resuelta → [D-041](decision-log.md#d-041). Texto original: 🟠 Errores que generan bugs vs. experimentar sin castigo
 
-- **A** [D-002](decision-log.md), [02 §3]: equivocarse produce feedback y no castigo desproporcionado.
+- **A** [D-002](decision-log.md#d-002), [02 §3]: equivocarse produce feedback y no castigo desproporcionado.
 - **B** Propuesta del diseñador: un error al compilar crea bugs (virus que atacan, caos en el mundo).
 - **Problema**: los principiantes son los que más se equivocan; si cada error los ataca, dejan de probar. Además, morir por un bug lleva al santuario y regenera el tramo: un error de tipeo podría costar 30 minutos.
-- **Resolución sugerida**: solo errores de ejecución, solo en zonas con influencia de NULL, nunca en fases de práctica, gravedad escalable. Ver [null](../01-narrative/null.md#bugs-de-compilación). → [Q-45](open-questions.md)
+- **Resolución sugerida**: solo errores de ejecución, solo en zonas con influencia de NULL, nunca en fases de práctica, gravedad escalable. Ver [null](../01-narrative/null.md#bugs-de-compilación). → [Q-45](open-questions.md#q-45)
 
 <a id="c-20"></a>
-## C-20 ✅ Resuelta → [D-055](decision-log.md) (canales separados: errores de NAVI en el código, señales de NULL en la voz). Texto original: 🟠 Errores honestos de NAVI vs. señales de NULL suplantándola
+## C-20 ✅ Resuelta → [D-055](decision-log.md#d-055) (canales separados: errores de NAVI en el código, señales de NULL en la voz). Texto original: 🟠 Errores honestos de NAVI vs. señales de NULL suplantándola
 
-- **A** [D-006](decision-log.md), [04 §3]: NAVI se equivoca a propósito, por ejemplo con un typo (`<buttonn>`).
-- **B** [D-050](decision-log.md): una letra mal escrita es señal de que quien habla es NULL.
+- **A** [D-006](decision-log.md#d-006), [04 §3]: NAVI se equivoca a propósito, por ejemplo con un typo (`<buttonn>`).
+- **B** [D-050](decision-log.md#d-050): una letra mal escrita es señal de que quien habla es NULL.
 - **Problema**: si un typo puede ser un error honesto de NAVI o la firma de NULL, el jugador no puede distinguirlos; o desconfía siempre de NAVI, o nunca detecta a NULL.
-- **Resolución sugerida**: separar canales. Los errores de NAVI están **en el código** y ella habla normal (y los admite si le preguntás). Las señales de NULL están **en la voz y el mensaje** (nombre mal escrito, tono, palabras, ofertas que NAVI nunca haría, `sender` inspeccionable). → [Q-51](open-questions.md)
+- **Resolución sugerida**: separar canales. Los errores de NAVI están **en el código** y ella habla normal (y los admite si le preguntás). Las señales de NULL están **en la voz y el mensaje** (nombre mal escrito, tono, palabras, ofertas que NAVI nunca haría, `sender` inspeccionable). → [Q-51](open-questions.md#q-51)
 
 <a id="c-21"></a>
-## C-21 ✅ Resuelta → [D-082](decision-log.md). Texto original: 🟡 Vertical slice "inicial" vs. World 0 sin programación
+## C-21 ✅ Resuelta → [D-082](decision-log.md#d-082). Texto original: 🟡 Vertical slice "inicial" vs. World 0 sin programación
 
-- **A** [D-081](decision-log.md): la vertical slice son 1 o 2 pantallas del **inicio** del juego.
+- **A** [D-081](decision-log.md#d-081): la vertical slice son 1 o 2 pantallas del **inicio** del juego.
 - **B** [01 §3] / [world-structure](../01-narrative/world-structure.md): en World 0 el jugador **todavía no puede programar**.
 - **Problema**: si la slice son literalmente las dos primeras pantallas, no prueba lo central del juego (código ↔ mundo, materiales, varias soluciones).
-- **Resolución sugerida**: pantalla 1 = final de World 0; pantalla 2 = primera sala de World 1, donde aparece el editor. → [Q-67](open-questions.md)
+- **Resolución sugerida**: pantalla 1 = final de World 0; pantalla 2 = primera sala de World 1, donde aparece el editor. → [Q-67](open-questions.md#q-67)
 
 <a id="c-22"></a>
-## C-22 ✅ Resuelta → [D-097](decision-log.md). Texto original: 🟡 Media queries según el estado del mundo vs. no inventar CSS
+## C-22 ✅ Resuelta → [D-097](decision-log.md#d-097). Texto original: 🟡 Media queries según el estado del mundo vs. no inventar CSS
 
-- **A** [D-077](decision-log.md): media queries según el estado del mundo (noche, poca Energy).
-- **B** [D-009](decision-log.md): nada del juego se disfraza de sintaxis real; no se inventan features de CSS.
+- **A** [D-077](decision-log.md#d-077): media queries según el estado del mundo (noche, poca Energy).
+- **B** [D-009](decision-log.md#d-009): nada del juego se disfraza de sintaxis real; no se inventan features de CSS.
 - **Problema**: `@media (energy: low)` no existe en CSS real; enseñarlo sería enseñar algo falso.
-- **Resolución sugerida**: tamaño de sala → `@media (max-width)`; noche → `@media (prefers-color-scheme: dark)`; otros estados → **clases** que el juego pone en la raíz (`.low-energy .puente { … }`). Todo es CSS real. → [Q-78](open-questions.md), [editor-grammar](../05-technical/editor-grammar.md#estado-del-mundo-en-css-sin-inventar-sintaxis)
+- **Resolución sugerida**: tamaño de sala → `@media (max-width)`; noche → `@media (prefers-color-scheme: dark)`; otros estados → **clases** que el juego pone en la raíz (`.low-energy .puente { … }`). Todo es CSS real. → [Q-78](open-questions.md#q-78), [editor-grammar](../05-technical/editor-grammar.md#estado-del-mundo-en-css-sin-inventar-sintaxis)
 
 <a id="c-23"></a>
-## C-23 ✅ Resuelta → [D-108](decision-log.md). Texto original: 🟡 NAVI "sabe mucho más que el jugador" vs. NAVI con amnesia
+## C-23 ✅ Resuelta → [D-108](decision-log.md#d-108). Texto original: 🟡 NAVI "sabe mucho más que el jugador" vs. NAVI con amnesia
 
 - **A** [04 §3] / [navi](../01-narrative/navi.md#arco): al inicio NAVI sabe mucho más que el jugador.
-- **B** [D-058](decision-log.md): NAVI no recuerda ni su nombre.
-- **Resolución sugerida**: la amnesia es de **identidad e historia** (quién es, qué pasó con NULL, el Modelo), no **técnica**: sigue sabiendo cómo funciona el mundo y el código. Por eso puede enseñar desde el principio, pero no puede explicar por qué el mundo está roto. → [Q-88](open-questions.md)
+- **B** [D-058](decision-log.md#d-058): NAVI no recuerda ni su nombre.
+- **Resolución sugerida**: la amnesia es de **identidad e historia** (quién es, qué pasó con NULL, el Modelo), no **técnica**: sigue sabiendo cómo funciona el mundo y el código. Por eso puede enseñar desde el principio, pero no puede explicar por qué el mundo está roto. → [Q-88](open-questions.md#q-88)
 
 ## Auditoría del timeline de la slice — 2026-12-19
 
@@ -260,7 +260,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **B** `CHANGELOG` v0.3.0: S0 «queda armado a la espera de la prueba conjunta», sin registro posterior. Después se hicieron S1, S3 y sistemas de la fase 2 (vida, enemigos, santuario, Codex, cuerpos físicos) antes de cerrar S3 y antes de la Integración.
 - **Problema**: el orden real no es el escrito, y no se sabe si la prueba de pausa y foco en las dos máquinas se hizo. Tampoco se repitió la medición de S1 en el equipo de Horacio ([D-136](decision-log.md#d-136)).
 - → [Q-142](open-questions.md#q-142)
-- **Resolución**: la prueba conjunta en las dos máquinas se hizo y la fase 0 está hecha ([team-plan](../06-production/team-plan.md#fases), [D-159](decision-log.md#d-159)); el orden de las fases lo fija D-159. La medición en el equipo de Horacio queda como pendiente en el [plan de S1](../06-production/s1-simulation-plan.md#rendimiento).
+- **Resolución**: la prueba conjunta en las dos máquinas se hizo y la fase 0 está hecha ([team-plan](../06-production/team-plan.md#fases), [D-159](decision-log.md#d-159)); el orden de las fases lo fija [D-159](../07-audit/decision-log.md#d-159). La medición en el equipo de Horacio queda como pendiente en el [plan de S1](../06-production/s1-simulation-plan.md#rendimiento).
 
 <a id="c-34"></a>
 ## C-34 ✅ Resuelta (documental). Texto original: 🟡 El roadmap lista como pendiente lo que ya está hecho
@@ -274,7 +274,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 
 - **A** [health-plan](../06-production/health-plan.md#pasos): la tabla de alcance tiene solo H1, H2 y H3; «Lo que se queda afuera (por ahora)» lista ahogo y asfixia, curación, Energy y santuarios; «Decisiones propuestas» propone medios corazones y medio corazón cada ~0,7 s de fuego.
 - **B** el mismo documento tiene después «Cómo quedó H4» (enemigos y ataques) y «Cómo quedó H5» (santuarios) sin fila en la tabla; la asfixia se hizo ([D-152](decision-log.md#d-152)); [D-150](decision-log.md#d-150) fijó cuartos de corazón y [D-148](decision-log.md#d-148) el período sin daño.
-- **Resolución**: el health-plan describe el sistema en presente: una tabla de pasos H1 a H5 con su estado, una sección por parte del sistema y una sola lista de lo que falta. Lo superado se sacó; la historia queda en el CHANGELOG y en D-148 a D-152.
+- **Resolución**: el health-plan describe el sistema en presente: una tabla de pasos H1 a H5 con su estado, una sección por parte del sistema y una sola lista de lo que falta. Lo superado se sacó; la historia queda en el CHANGELOG y en [D-148](../07-audit/decision-log.md#d-148) a [D-152](../07-audit/decision-log.md#d-152).
 
 <a id="c-36"></a>
 ## C-36 ✅ Resuelta → [D-161](decision-log.md#d-161). Texto original: 🟠 La mordida de Naranjoso: un corazón o medio
@@ -302,8 +302,8 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 ## C-39 🟡 Abierta (documental) — 🟡 El Codex: ¿dos clases de entrada o tres?
 
 - **A** título de [D-155](decision-log.md#d-155) y [plan del Codex mínimo](../superpowers/plans/2026-12-18-codex-minimal.md): «dos clases de entrada» (Concepto y Hallazgo).
-- **B** cuerpo de D-155 y `CHANGELOG` v0.15.0: **tres** clases (Habilidad, Concepto, Hallazgo).
-- **También**: D-155 está escrita antes que D-154 en el log (se renumeró al fusionar), y dice que los textos son «un borrador mío, a revisar por Horacio» sin autor claro.
+- **B** cuerpo de [D-155](../07-audit/decision-log.md#d-155) y `CHANGELOG` v0.15.0: **tres** clases (Habilidad, Concepto, Hallazgo).
+- **También**: [D-155](../07-audit/decision-log.md#d-155) está escrita antes que [D-154](../07-audit/decision-log.md#d-154) en el log (se renumeró al fusionar), y dice que los textos son «un borrador mío, a revisar por Horacio» sin autor claro.
 - **Resolución sugerida**: corregir el título y el plan, reordenar, y nombrar al autor del borrador.
 
 <a id="c-40"></a>
@@ -328,18 +328,18 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: unificar las secciones, mover H1 a v0.15.0 o anotar la excepción, y completar los enlaces.
 
 <a id="c-43"></a>
-## C-43 ✅ Resuelta (documental). Texto original: 🟡 Restos de antes de D-157
+## C-43 ✅ Resuelta (documental). Texto original: 🟡 Restos de antes de [D-157](../07-audit/decision-log.md#d-157)
 
 - **A** [Q-133](open-questions.md#q-133) sigue «Abierta» y figura entre las abiertas del [README de la auditoría](README.md#estado-actual-2026-12-19); la fila **B1** del [plan de cuerpos y materiales](../03-systems/body-material-interaction.md#7-plan-por-pasos-propuesto) dice «Superficie por columna en `codex_core` + `element_position` la usa».
 - **B** [Q-139](open-questions.md#q-139) reemplaza a Q-133 y [D-157](decision-log.md#d-157) la resuelve: «**No hay contrato de superficie**»; la sección 10 del mismo plan confirma que B1 se hizo así.
-- **Resolución**: Q-133 queda resuelta por D-157, y el plan de cuerpos y materiales describe B1 como lo que es: los objetos creados tienen cuerpo, gravedad y soporte, sin contrato de superficie.
+- **Resolución**: Q-133 queda resuelta por [D-157](../07-audit/decision-log.md#d-157), y el plan de cuerpos y materiales describe B1 como lo que es: los objetos creados tienen cuerpo, gravedad y soporte, sin contrato de superficie.
 
 <a id="c-44"></a>
 ## C-44 🟡 Abierta (documental) — 🟡 Las guías de arte dan la Q-16 por abierta
 
 - **A** [art-style-guide](../00-overview/art-style-guide.md#resolución-y-escala): «La escala de la simulación sigue abierta (Q-16)… si S1 cambia el canvas, se revisa esta tabla». [art-direction](../00-overview/art-direction.md#pendiente): resolución base pendiente.
 - **B** [D-136](decision-log.md#d-136): la grilla es 320×180, igual al canvas.
-- **Resolución sugerida**: remitir a D-136 y dejar abierto solo lo que sigue provisorio (repetir la medición en el equipo de Horacio).
+- **Resolución sugerida**: remitir a [D-136](../07-audit/decision-log.md#d-136) y dejar abierto solo lo que sigue provisorio (repetir la medición en el equipo de Horacio).
 
 <a id="c-45"></a>
 ## C-45 🟡 Abierta — 🟡 ¿Escanear cuesta Energy?
@@ -372,11 +372,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: un `div` sin material no cuesta Energy, tampoco dentro del andamio. La spec se corrigió ([D-165](decision-log.md#d-165)).
 
 <a id="c-49"></a>
-## C-49 🟡 Abierta — 🟠 Dos decisiones con el mismo número: D-156
+## C-49 🟡 Abierta — 🟠 Dos decisiones con el mismo número: [D-156](../07-audit/decision-log.md#d-156)
 
-- **A** `dev` (v0.16.0): [D-156](decision-log.md#d-156) = «Los objetos tienen cuerpo físico; cavar empieza atravesando…»; D-157 también ya existe.
-- **B** la rama `feat/sign-01` (sin integrar) usa D-156 para «La inscripción `SIGN_01` aparece con la luz…», y así la citan su `CHANGELOG`, el roadmap, el diseño y el plan.
-- **Problema**: al integrar `feat/sign-01` quedarían dos D-156 y los enlaces apuntarían a la equivocada. Las decisiones son inmutables, así que no se puede renumerar la que ya está en `dev`.
+- **A** `dev` (v0.16.0): [D-156](decision-log.md#d-156) = «Los objetos tienen cuerpo físico; cavar empieza atravesando…»; [D-157](../07-audit/decision-log.md#d-157) también ya existe.
+- **B** la rama `feat/sign-01` (sin integrar) usa [D-156](../07-audit/decision-log.md#d-156) para «La inscripción `SIGN_01` aparece con la luz…», y así la citan su `CHANGELOG`, el roadmap, el diseño y el plan.
+- **Problema**: al integrar `feat/sign-01` quedarían dos [D-156](../07-audit/decision-log.md#d-156) y los enlaces apuntarían a la equivocada. Las decisiones son inmutables, así que no se puede renumerar la que ya está en `dev`.
 - **Resolución**: la decisión de SIGN_01 se renumeró a **D-158** en `feat/sign-01` (commit `7f2924c`), con todas sus menciones. La contradicción se cierra al integrar esa rama.
 
 <a id="c-50"></a>
@@ -384,7 +384,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 
 - **A** [D-107](decision-log.md#d-107) y [team-plan](../06-production/team-plan.md#reparto-d-107): Arturo es «dueño de personajes, lore y arte», incluida la guía de estilo y los prompts para generar sprites.
 - **B** el mismo team-plan, «Tareas sin dueño fijo (cualquiera las toma)»: mapas de las dos pantallas, **arte** (personaje, tiles, Mímico, Naranjoso, NAVI), sonido básico y diálogos.
-- **Resolución**: D-107 prevalece: el arte y los mapas son de Arturo. El team-plan se corrigió. Los diálogos y el sonido quedan pendientes ([Q-146](open-questions.md#q-146)).
+- **Resolución**: [D-107](../07-audit/decision-log.md#d-107) prevalece: el arte y los mapas son de Arturo. El team-plan se corrigió. Los diálogos y el sonido quedan pendientes ([Q-146](open-questions.md#q-146)).
 
 ## Auditoría completa de docs — 2026-12-19
 
@@ -394,7 +394,7 @@ Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas 
 ## C-51 ✅ Resuelta (documental). Texto original: 🟡 Preguntas resueltas citadas como abiertas
 
 - **A** [open-questions](open-questions.md): Q-01, Q-02, Q-04, Q-05, Q-06, Q-08, Q-09, Q-11, Q-87 y Q-91 están resueltas.
-- **B** los documentos las citan como abiertas o sin su decisión: [hacker-mode](../03-systems/hacker-mode.md) («¿Hacker Mode pausa el tiempo? — Q-05», resuelta por D-007), [glossary](../00-overview/glossary.md) (estructura de mapa `PENDIENTE`, Q-09), [architecture](../05-technical/architecture.md) (motor, Q-01; mundo como documento, Q-04), [runtime-security](../05-technical/runtime-security.md) (Q-01, Q-02, Q-11), [entity-model](../03-systems/entity-model.md) («¿Cuál manda?», Q-08), [editor](../05-technical/editor.md) (Q-02), [engine-evaluation](../05-technical/engine-evaluation.md) (Q-06), [team-plan](../06-production/team-plan.md#tareas-sin-dueño-fijo-cualquiera-las-toma) (arte, Q-87 y Q-91) y [vertical-slice-spec](../06-production/vertical-slice-spec.md#arte-pendiente) («Q-87 resuelta…» y validar la resolución en S1, Q-16, ya decidida en parte por D-136).
+- **B** los documentos las citan como abiertas o sin su decisión: [hacker-mode](../03-systems/hacker-mode.md) («¿Hacker Mode pausa el tiempo? — Q-05», resuelta por [D-007](../07-audit/decision-log.md#d-007)), [glossary](../00-overview/glossary.md) (estructura de mapa `PENDIENTE`, Q-09), [architecture](../05-technical/architecture.md) (motor, Q-01; mundo como documento, Q-04), [runtime-security](../05-technical/runtime-security.md) (Q-01, Q-02, Q-11), [entity-model](../03-systems/entity-model.md) («¿Cuál manda?», Q-08), [editor](../05-technical/editor.md) (Q-02), [engine-evaluation](../05-technical/engine-evaluation.md) (Q-06), [team-plan](../06-production/team-plan.md#tareas-sin-dueño-fijo-cualquiera-las-toma) (arte, Q-87 y Q-91) y [vertical-slice-spec](../06-production/vertical-slice-spec.md#arte-pendiente) («Q-87 resuelta…» y validar la resolución en S1, Q-16, ya decidida en parte por [D-136](../07-audit/decision-log.md#d-136)).
 - **C** [entity-model](../03-systems/entity-model.md) (serialización) y [engine-evaluation](../05-technical/engine-evaluation.md) (librerías y plataforma de distribución) usan `PENDIENTE` sin pregunta asociada, y la [leyenda](../README.md#leyenda-de-estados) exige una.
 - **Resolución**: cada lugar cita su decisión y dice en presente lo decidido; los temas ya resueltos se borraron de las listas de pendientes. La serialización remite a [G-05](gaps.md#g-05) y la plataforma de distribución a [G-14](gaps.md#g-14), y la [leyenda](../README.md#leyenda-de-estados) acepta para un `PENDIENTE` una pregunta o un hueco.
 
@@ -403,8 +403,8 @@ Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas 
 
 - **A** [D-159](decision-log.md#d-159) y [D-160](decision-log.md#d-160): las fases del [team-plan](../06-production/team-plan.md#fases) son el único esquema, y toda rama sale de `dev`.
 - **B** el mismo team-plan conserva la «Secuencia de entregas» A–D (ya hecha, parte de la fase 0), que pide «A integrada y verificada en `main`» y «dos ramas desde `main`»; la fila de la fase 1 pide 60 FPS «en 512×288» ([D-136](decision-log.md#d-136) fijó 320×180, ver C-30); el encabezado del team-plan dice `PROPUESTA` y el del [roadmap](../06-production/prototype-roadmap.md) «Secuencia técnica `PROPUESTA`. Sustituye el orden histórico de [05 §13]».
-- **Problema**: quien lee el team-plan encuentra dos secuencias y dos ramas base, y las fases figuran como propuesta aunque D-159 las fijó.
-- **Resolución**: el team-plan reemplaza la secuencia de entregas por «Cómo se integra» (ramas desde `dev`, el workspace con sus siete crates y los comandos antes de cada PR); las pruebas de mesa quedan fuera de la slice; la fase 1 pide 320×180 (D-136); los encabezados del team-plan y del roadmap marcan como firmes las fases (D-159) y el flujo de ramas (D-160).
+- **Problema**: quien lee el team-plan encuentra dos secuencias y dos ramas base, y las fases figuran como propuesta aunque [D-159](../07-audit/decision-log.md#d-159) las fijó.
+- **Resolución**: el team-plan reemplaza la secuencia de entregas por «Cómo se integra» (ramas desde `dev`, el workspace con sus siete crates y los comandos antes de cada PR); las pruebas de mesa quedan fuera de la slice; la fase 1 pide 320×180 ([D-136](../07-audit/decision-log.md#d-136)); los encabezados del team-plan y del roadmap marcan como firmes las fases ([D-159](../07-audit/decision-log.md#d-159)) y el flujo de ramas ([D-160](../07-audit/decision-log.md#d-160)).
 
 <a id="c-53"></a>
 ## C-53 ✅ Resuelta (documental). Texto original: 🟡 Índice de `docs/` desactualizado

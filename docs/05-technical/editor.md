@@ -34,11 +34,11 @@ Regla: **nada del juego se disfraza de real**. Nunca inventar una propiedad CSS 
 
 ## Persistencia del código
 
-> `FIRME` [D-075](../07-audit/decision-log.md)
+> `FIRME` [D-075](../07-audit/decision-log.md#d-075)
 
 - Lo que el jugador escribe en una sala **queda en esa sala** mientras el tramo exista.
 - Al **regenerarse el tramo** (muerte, nueva visita desde el hub) la sala vuelve a su estado original.
-- **Recetas**: el jugador puede guardar fragmentos de código en The Codex y reutilizarlos, pero tiene que **pegarlos y adaptarlos** a cada sala (los IDs, propiedades y contexto cambian). No hay soluciones automáticas globales. Bloqueadas en los Mastery ([D-080](../07-audit/decision-log.md)).
+- **Recetas**: el jugador puede guardar fragmentos de código en The Codex y reutilizarlos, pero tiene que **pegarlos y adaptarlos** a cada sala (los IDs, propiedades y contexto cambian). No hay soluciones automáticas globales. Bloqueadas en los Mastery ([D-080](../07-audit/decision-log.md#d-080)).
 
 ## Pendiente
 

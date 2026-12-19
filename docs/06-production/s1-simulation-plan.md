@@ -1,10 +1,10 @@
 # Simulación de materiales (S1)
 
-> Estado: S1 hecho; los números son provisorios y viven en constantes del código (`PROPUESTA`) · Frente A, Arturo ([D-107](../07-audit/decision-log.md)) · Fila S1 del [roadmap](prototype-roadmap.md) · Fase 1 del [team-plan](team-plan.md#fases)
+> Estado: S1 hecho; los números son provisorios y viven en constantes del código (`PROPUESTA`) · Frente A, Arturo ([D-107](../07-audit/decision-log.md#d-107)) · Fila S1 del [roadmap](prototype-roadmap.md) · Fase 1 del [team-plan](team-plan.md#fases)
 
 ## Objetivo
 
-Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive con los objetos rígidos (piso, caja de madera, jugador). Es la prueba de que la simulación tipo Noita entra en Rust con Bevy ([D-038](../07-audit/decision-log.md)).
+Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive con los objetos rígidos (piso, caja de madera, jugador). Es la prueba de que la simulación tipo Noita entra en Rust con Bevy ([D-038](../07-audit/decision-log.md#d-038)).
 
 **Criterio de S1** (roadmap):
 1. El agua impide que la madera arda; al secarse, puede arder.
@@ -65,7 +65,7 @@ Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilació
 | 512×288 | quieta | 678 y 664 | 1,5 ms | 3,7 ms |
 | 512×288 | con lluvia | 613 y 625 | 1,6 ms | 5,5 ms |
 
-La simulación, en un hilo y sin optimizar, usa menos del 9 % del presupuesto a 512×288 y menos del 26 % a 960×540. Las regiones activas y los varios hilos ([D-089](../07-audit/decision-log.md)) quedan como reserva. Son escenas sintéticas, no una sala jugada.
+La simulación, en un hilo y sin optimizar, usa menos del 9 % del presupuesto a 512×288 y menos del 26 % a 960×540. Las regiones activas y los varios hilos ([D-089](../07-audit/decision-log.md#d-089)) quedan como reserva. Son escenas sintéticas, no una sala jugada.
 
 ## El jugador y el material
 
@@ -82,8 +82,8 @@ Revisados contra [game-breaking-risks](../07-audit/game-breaking-risks.md):
 - **Rendimiento:** no se usa una entidad de Bevy por celda. La grilla es un arreglo plano y se actualiza en un solo sistema; la textura se sube una vez por cuadro.
 - **Determinismo:** reglas locales sin azar escondido; el azar sale de una semilla guardada ([principios de simulación](../03-systems/simulation-and-materials.md#principios-de-simulación-y-rendimiento)).
 - **Estado lógico y visual separados:** la textura es solo el dibujo; la fuente de verdad es la grilla.
-- **Reacciones en cadena:** tope por segundo y borde de sala ([D-087](../07-audit/decision-log.md)).
-- **Alcance:** nada de ácido, arena de uso jugable, electricidad ni datos. Quedan fuera de la slice ([D-093](../07-audit/decision-log.md), [D-128](../07-audit/decision-log.md)).
+- **Reacciones en cadena:** tope por segundo y borde de sala ([D-087](../07-audit/decision-log.md#d-087)).
+- **Alcance:** nada de ácido, arena de uso jugable, electricidad ni datos. Quedan fuera de la slice ([D-093](../07-audit/decision-log.md#d-093), [D-128](../07-audit/decision-log.md#d-128)).
 
 ## Contrato con el frente de código
 

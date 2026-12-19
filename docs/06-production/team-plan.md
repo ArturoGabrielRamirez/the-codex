@@ -1,8 +1,8 @@
 # Plan de trabajo en equipo
 
-> Estado: `FIRME` el reparto ([D-107](../07-audit/decision-log.md#d-107)), las fases ([D-159](../07-audit/decision-log.md#d-159)) y el flujo de ramas ([D-160](../07-audit/decision-log.md#d-160)); `PROPUESTA` las duraciones y la forma de trabajar · Equipo: **Horacio Gutierrez** y **Arturo Gabriel Ramirez** ([D-105](../07-audit/decision-log.md))
+> Estado: `FIRME` el reparto ([D-107](../07-audit/decision-log.md#d-107)), las fases ([D-159](../07-audit/decision-log.md#d-159)) y el flujo de ramas ([D-160](../07-audit/decision-log.md#d-160)); `PROPUESTA` las duraciones y la forma de trabajar · Equipo: **Horacio Gutierrez** y **Arturo Gabriel Ramirez** ([D-105](../07-audit/decision-log.md#d-105))
 
-## El equipo ([D-105](../07-audit/decision-log.md))
+## El equipo ([D-105](../07-audit/decision-log.md#d-105))
 
 | | Horacio | Arturo |
 |---|---|---|
@@ -10,7 +10,7 @@
 | Fuerte en | Diseño del juego y su pedagogía (viene definiendo las reglas) | Personajes, lore y arte |
 | Ritmo ideal | 4–6 h por día | 4–6 h por día |
 
-### Reparto ([D-107](../07-audit/decision-log.md))
+### Reparto ([D-107](../07-audit/decision-log.md#d-107))
 
 | Persona | Frente | Además |
 |---|---|---|
@@ -32,7 +32,7 @@ Objetivo: que los dos avancen **al mismo tiempo** sin pisarse, desde aprender Ru
 
 El juego se parte naturalmente en dos mitades que se tocan en un solo punto: **el modelo de entidades** ([entity-model](../03-systems/entity-model.md)).
 
-| Frente | Qué es | Spike propio | Responsable ([D-107](../07-audit/decision-log.md)) |
+| Frente | Qué es | Spike propio | Responsable ([D-107](../07-audit/decision-log.md#d-107)) |
 |---|---|---|---|
 | **A — Mundo** | Todo lo que se mueve, cae, arde y muerde: jugador, simulación, materiales, criaturas, santuario | **S1** (simulación) | Arturo |
 | **B — Código** | Todo lo que se lee y se escribe: Hacker Mode, Scanner, editor, parser HTML, listeners, feedback, NAVI | **S3** (HTML → mundo) | Horacio |
@@ -103,5 +103,5 @@ Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pru
 | **Sincronización** | Una charla corta por semana: qué hice, qué sigue, qué me bloquea; demo cruzada |
 | **Tablero** | Lista de tareas con columnas (pendiente / haciendo / revisión / hecho), por frente |
 | **Diseño** | `docs/` sigue siendo la fuente de verdad. Cambios de reglas → `D-xxx` en el decision log, como hasta ahora |
-| **Decisiones de diseño** | Horacio reglas y pedagogía; Arturo personajes y lore; historia juntos ([D-107](../07-audit/decision-log.md)) |
+| **Decisiones de diseño** | Horacio reglas y pedagogía; Arturo personajes y lore; historia juntos ([D-107](../07-audit/decision-log.md#d-107)) |
 | **Rotación** | Después de la slice, conviene rotar frentes un tiempo para que ninguno sea el único que entiende una mitad |

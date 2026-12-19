@@ -17,11 +17,11 @@ Discovery ─► Introduction ─► Experimentation ─► Challenge ─► Mas
 
 ## Reglas transversales
 
-- Las quests evalúan **estado o resultado alcanzado**, no una implementación única ([D-003](../07-audit/decision-log.md)).
+- Las quests evalúan **estado o resultado alcanzado**, no una implementación única ([D-003](../07-audit/decision-log.md#d-003)).
 - Debe existir siempre una **ruta manual** sin Tokens.
 
-## Transferencia sin examen adicional (D-119, D-123)
+## Transferencia sin examen adicional ([D-119](../07-audit/decision-log.md#d-119), [D-123](../07-audit/decision-log.md#d-123))
 
 Las fases pueden repartirse entre varias salas. El Mastery formal cierra el mundo y no se repite después de cada quest. Los mecanismos y sus consecuencias son la forma habitual de repaso; las preguntas tradicionales se reservan para terminales opcionales o el Codex. Nunca son la única vía para avanzar o recuperar Energy.
 
-Ejemplo: ante dos plataformas `LayoutBound` que no se ven, inspeccionar cuál conserva su caja antes de saltar. El resultado comprueba la predicción. El Codex separa la regla web de visibilidad y layout de la regla de colisión propia del juego (D-004, D-011).
+Ejemplo: ante dos plataformas `LayoutBound` que no se ven, inspeccionar cuál conserva su caja antes de saltar. El resultado comprueba la predicción. El Codex separa la regla web de visibilidad y layout de la regla de colisión propia del juego ([D-004](../07-audit/decision-log.md#d-004), [D-011](../07-audit/decision-log.md#d-011)).

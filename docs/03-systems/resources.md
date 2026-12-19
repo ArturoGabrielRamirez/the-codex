@@ -1,58 +1,58 @@
 # Recursos
 
-> Estado: `FIRME` los cuatro básicos ([D-018](../07-audit/decision-log.md)), fuentes de Energy ([D-019](../07-audit/decision-log.md)), Memory y Fragmentos provisorios ([D-022](../07-audit/decision-log.md)) · Conversiones `PROPUESTA`
+> Estado: `FIRME` los cuatro básicos ([D-018](../07-audit/decision-log.md#d-018)), fuentes de Energy ([D-019](../07-audit/decision-log.md#d-019)), Memory y Fragmentos provisorios ([D-022](../07-audit/decision-log.md#d-022)) · Conversiones `PROPUESTA`
 
 
 ## Los cuatro básicos
 
 | Recurso | Capa | Qué es | Quién lo usa |
 |---|---|---|---|
-| **Tokens** | Meta | Moneda finita no fabricable | Asistencia y [extras opcionales](tokens-and-assistance.md), nunca memorias esenciales (D-116) |
+| **Tokens** | Meta | Moneda finita no fabricable | Asistencia y [extras opcionales](tokens-and-assistance.md), nunca memorias esenciales ([D-116](../07-audit/decision-log.md#d-116)) |
 | **Energy** | Jugador | Lo que gasta el jugador al ejecutar código y escribir propiedades | El jugador |
 | **Electricity** | Física | Fenómeno físico: se propaga por conductores, daña, activa máquinas | El mundo |
 | **Data** | Digital | Lo que circula por las conexiones entre nodos | Máquinas, terminales, sistemas |
 
 ## Energy: de dónde sale y qué la consume
 
-**Fuentes** ([D-019](../07-audit/decision-log.md)):
+**Fuentes** ([D-019](../07-audit/decision-log.md#d-019)):
 
 | Fuente | Notas | Riesgo |
 |---|---|---|
-| Comer (consumibles) | Comida **finita**; solo reaparece cuando el tramo se regenera ([D-025](../07-audit/decision-log.md)) | — |
-| Mecanismos y desafíos chicos; quizzes opcionales | Recompensa única por desafío | Siempre hay otra vía de recarga (D-104, D-119) |
-| Derrotar monstruitos | No reaparecen dentro de una run ([D-024](../07-audit/decision-log.md)); excepción: monstruos especiales regenerables | Morir a propósito para regenerarlos → [R-25](../07-audit/game-breaking-risks.md#r-25) |
+| Comer (consumibles) | Comida **finita**; solo reaparece cuando el tramo se regenera ([D-025](../07-audit/decision-log.md#d-025)) | — |
+| Mecanismos y desafíos chicos; quizzes opcionales | Recompensa única por desafío | Siempre hay otra vía de recarga ([D-104](../07-audit/decision-log.md#d-104), [D-119](../07-audit/decision-log.md#d-119)) |
+| Derrotar monstruitos | No reaparecen dentro de una run ([D-024](../07-audit/decision-log.md#d-024)); excepción: monstruos especiales regenerables | Morir a propósito para regenerarlos → [R-25](../07-audit/game-breaking-risks.md#r-25) |
 | Regeneración lenta | Hasta un umbral | — |
 | Cargadores | Recarga rápida, tope por visita | [R-21](../07-audit/game-breaking-risks.md#r-21) |
 
-**Regla base** ([D-029](../07-audit/decision-log.md)): aprender es gratis; actuar fuerte sobre el mundo cuesta.
+**Regla base** ([D-029](../07-audit/decision-log.md#d-029)): aprender es gratis; actuar fuerte sobre el mundo cuesta.
 
 | Acción | ¿Cuesta Energy? |
 |---|---|
 | Inspeccionar, leer código, abrir The Codex | ❌ Gratis |
 | Escribir/editar código y ver el resultado previsto | ❌ Gratis |
-| CSS y HTML informativo; corregir el `id` de un objeto ya creado | Gratis (D-125) |
-| Materializar un interactivo o una estructura sólida | Energy según D-100 y D-102; si se construye con material, se paga ese material. Se cobra al crear, nunca al previsualizar ni por una operación rechazada (D-125). |
-| Cambios **físicos** vía `world.*` (dureza, generar materiales) | Cuesta ([D-029](../07-audit/decision-log.md)) |
+| CSS y HTML informativo; corregir el `id` de un objeto ya creado | Gratis ([D-125](../07-audit/decision-log.md#d-125)) |
+| Materializar un interactivo o una estructura sólida | Energy según [D-100](../07-audit/decision-log.md#d-100) y [D-102](../07-audit/decision-log.md#d-102); si se construye con material, se paga ese material. Se cobra al crear, nunca al previsualizar ni por una operación rechazada ([D-125](../07-audit/decision-log.md#d-125)). |
+| Cambios **físicos** vía `world.*` (dureza, generar materiales) | Cuesta ([D-029](../07-audit/decision-log.md#d-029)) |
 | Mantener scripts activos | No cuesta Energy: lo limita **Memory** |
 
-### Recuperar Energy sin farmear ([D-104](../07-audit/decision-log.md))
+### Recuperar Energy sin farmear ([D-104](../07-audit/decision-log.md#d-104))
 
 | Fuente | Cuánto | Se repite |
 |---|---|---|
 | Descansar en un santuario | Hasta el valor base | Siempre (nunca supera la base) |
 | Nodos de recarga lenta (algunas salas) | Tope chico | Se rellenan con el tiempo |
-| Comida, desafíos chicos, monstruos | Según [D-019](../07-audit/decision-log.md) | Finitos por tramo ([D-024](../07-audit/decision-log.md), [D-025](../07-audit/decision-log.md), [D-064](../07-audit/decision-log.md)) |
+| Comida, desafíos chicos, monstruos | Según [D-019](../07-audit/decision-log.md#d-019) | Finitos por tramo ([D-024](../07-audit/decision-log.md#d-024), [D-025](../07-audit/decision-log.md#d-025), [D-064](../07-audit/decision-log.md#d-064)) |
 | Morir | Vuelve al valor base | — |
 
 ## Usos de Energy
 
-> MVP decidido ([D-032](../07-audit/decision-log.md)): **E1, E2, E3, X1, X2, X3**. El resto queda como candidato post-MVP. Regla de seguridad: **ningún uso de Energy puede ser obligatorio para aprender un concepto** ([C-17](../07-audit/contradictions.md#c-17)); siempre existe una ruta sin gastar.
+> MVP decidido ([D-032](../07-audit/decision-log.md#d-032)): **E1, E2, E3, X1, X2, X3**. El resto queda como candidato post-MVP. Regla de seguridad: **ningún uso de Energy puede ser obligatorio para aprender un concepto** ([C-17](../07-audit/contradictions.md#c-17)); siempre existe una ruta sin gastar.
 
 ### Solo Energy
 
 | # | Uso | Qué hace | Riesgo |
 |---|---|---|---|
-| E1 | **Cambios físicos `world.*`** | Bajar dureza, generar materiales, mover objetos pesados | Decidido ([D-029](../07-audit/decision-log.md)) |
+| E1 | **Cambios físicos `world.*`** | Bajar dureza, generar materiales, mover objetos pesados | Decidido ([D-029](../07-audit/decision-log.md#d-029)) |
 | E2 | **Patada cargada** | Mantener apretado: patada más fuerte (sigue siendo modesta) | Bajo |
 | E3 | **Escaneo de área** | Inspeccionar *un* objeto es gratis; escanear **toda la sala** de una vez cuesta | Bajo |
 | E4 | **Overclock de Memory** | +1 script activo durante un rato | Medio ([R-07](../07-audit/game-breaking-risks.md#r-07)) |
@@ -96,7 +96,7 @@ Ejemplos de combinaciones que salen de esto:
 
 ## Recursos extra sugeridos
 
-Memory y Fragmentos **aceptados provisoriamente** ([D-022](../07-audit/decision-log.md)).
+Memory y Fragmentos **aceptados provisoriamente** ([D-022](../07-audit/decision-log.md#d-022)).
 
 | Recurso | Qué sería | Qué resuelve | Recomendación |
 |---|---|---|---|
@@ -107,4 +107,4 @@ Memory y Fragmentos **aceptados provisoriamente** ([D-022](../07-audit/decision-
 
 ## Balance pendiente (Q-28)
 
-Medir el máximo inicial, sus ampliaciones y el valor de cada fuente. La base sube al mejorar santuarios y completar Mastery (D-034); la recarga segura se rige por D-104.
+Medir el máximo inicial, sus ampliaciones y el valor de cada fuente. La base sube al mejorar santuarios y completar Mastery ([D-034](../07-audit/decision-log.md#d-034)); la recarga segura se rige por [D-104](../07-audit/decision-log.md#d-104).

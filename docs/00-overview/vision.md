@@ -1,12 +1,12 @@
 # Visión del juego
 
-> Estado: `FIRME` (pilares y modalidad, D-129) / `PROPUESTA` (resto) · Fuentes: [00 §0, §1, §2], [01 §1], cierre de [00]
+> Estado: `FIRME` (pilares y modalidad, [D-129](../07-audit/decision-log.md#d-129)) / `PROPUESTA` (resto) · Fuentes: [00 §0, §1, §2], [01 §1], cierre de [00]
 
 ## Qué es THE CODEX
 
 Videojuego de **aventura, exploración y plataformas 2D** que enseña **HTML, CSS y JavaScript** mediante la intervención directa sobre un mundo digital vivo, fragmentado, corrupto e incompleto.
 
-**Un solo jugador controla al protagonista.** Todas las rutas se pueden resolver en solitario. NAVI es una compañera guionada, no un segundo jugador (D-006). La motivación inmediata es sobrevivir, explorar o recuperar algo. Aprender cómo funciona el entorno cambia las opciones disponibles ([D-129](../07-audit/decision-log.md#d-129)).
+**Un solo jugador controla al protagonista.** Todas las rutas se pueden resolver en solitario. NAVI es una compañera guionada, no un segundo jugador ([D-006](../07-audit/decision-log.md#d-006)). La motivación inmediata es sobrevivir, explorar o recuperar algo. Aprender cómo funciona el entorno cambia las opciones disponibles ([D-129](../07-audit/decision-log.md#d-129)).
 
 La programación **no** aparece como ejercicios externos al juego: es la forma de comprender, alterar y reconstruir el entorno. El jugador no recibe poderes arbitrarios: descubre cómo está construido el entorno y aprende a usar sus propias reglas.
 
@@ -18,7 +18,7 @@ El mundo está compuesto por estructuras, objetos, máquinas, criaturas y fenóm
 
 [D-109](../07-audit/decision-log.md#d-109): diseñar primero una aventura que también quiera jugar alguien que ya programa. La exploración plantea preguntas, el código amplía las acciones y la simulación muestra consecuencias. La historia les da sentido. Las plataformas y la regeneración aportan tensión sin desplazar la experimentación.
 
-Todo se puede inspeccionar. Solo se modifica lo que permiten las herramientas, las capacidades y los permisos del objeto (D-090). El Scanner indica lo que todavía no se entiende.
+Todo se puede inspeccionar. Solo se modifica lo que permiten las herramientas, las capacidades y los permisos del objeto ([D-090](../07-audit/decision-log.md#d-090)). El Scanner indica lo que todavía no se entiende.
 
 ## Objetivo pedagógico
 
@@ -80,4 +80,4 @@ THE CODEX funciona mejor como un **sandbox sistémico con progresión pedagógic
 
 ## Alcance
 
-Cinco mundos, PC primero, español e inglés, desafíos accesibles desde los 15 años y público principal de 20–40 (D-014, D-060). El objetivo de campaña sigue en 16–23 h, sujeto a pruebas (D-031, D-124). El primer hito es únicamente la [vertical slice](../06-production/vertical-slice-spec.md), no la campaña ni el MVP (D-128).
+Cinco mundos, PC primero, español e inglés, desafíos accesibles desde los 15 años y público principal de 20–40 ([D-014](../07-audit/decision-log.md#d-014), [D-060](../07-audit/decision-log.md#d-060)). El objetivo de campaña sigue en 16–23 h, sujeto a pruebas ([D-031](../07-audit/decision-log.md#d-031), [D-124](../07-audit/decision-log.md#d-124)). El primer hito es únicamente la [vertical slice](../06-production/vertical-slice-spec.md), no la campaña ni el MVP ([D-128](../07-audit/decision-log.md#d-128)).

@@ -1,6 +1,6 @@
 # Evaluación de motor y stack
 
-> Estado: `FIRME` en dirección (**Rust**, [D-013](../07-audit/decision-log.md)) · Librerías en uso: Bevy 0.17.3 y `html5ever`; el motor JS (S2) y las de CSS (`lightningcss`, `taffy`) se validan después de la slice · Plataforma de distribución `PENDIENTE` ([G-14](../07-audit/gaps.md#g-14))
+> Estado: `FIRME` en dirección (**Rust**, [D-013](../07-audit/decision-log.md#d-013)) · Librerías en uso: Bevy 0.17.3 y `html5ever`; el motor JS (S2) y las de CSS (`lightningcss`, `taffy`) se validan después de la slice · Plataforma de distribución `PENDIENTE` ([G-14](../07-audit/gaps.md#g-14))
 
 ## Qué tiene que soportar el motor (requisitos derivados de la documentación)
 
@@ -75,7 +75,7 @@ Si S1, S2 y S3 pasan en Rust, Rust queda decidido y la parte débil (editor de c
 
 ## Compatibilidad futura con navegador
 
-Plataforma decidida: **PC primero** ([D-014](../07-audit/decision-log.md)). Bevy compila a WebAssembly (`wasm32-unknown-unknown`, con WebGL2/WebGPU), así que **no hace falta arrancar distinto**. Sí conviene respetar desde el principio unas reglas baratas, para no cerrarse la puerta:
+Plataforma decidida: **PC primero** ([D-014](../07-audit/decision-log.md#d-014)). Bevy compila a WebAssembly (`wasm32-unknown-unknown`, con WebGL2/WebGPU), así que **no hace falta arrancar distinto**. Sí conviene respetar desde el principio unas reglas baratas, para no cerrarse la puerta:
 
 | Regla | Por qué |
 |---|---|

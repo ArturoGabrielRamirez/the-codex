@@ -43,5 +43,5 @@
 
 ### Task 4: ruta completa y documentación (`codex_game`, docs)
 - Pruebas de integración: lectura bloqueada antes y después de escanear, `E` revela y entonces se lee, `E` sin escanear, ruta completa, luz sin escanear.
-- Docs: D-153, I-33, I-22 y Q-133 (la arena), roadmap, spec de la slice, CHANGELOG.
+- Docs: [D-153](../../07-audit/decision-log.md#d-153), I-33, I-22 y Q-133 (la arena), roadmap, spec de la slice, CHANGELOG.
 - Versión al aceptar el PR a `dev`: MENOR (`v0.14.0`).

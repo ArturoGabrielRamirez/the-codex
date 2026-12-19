@@ -11,8 +11,8 @@
 | Q-HTML-03 | **Forgotten Memories** | W1 | `img` | Insertar/revelar imágenes que contienen pistas o recuerdos. | Semilla | ¿De dónde salen los `src`? (assets descubiertos) |
 | Q-HTML-04 | **Container** | W1 | `div`, jerarquía | Agrupar objetos y comprender anidación. | Semilla | [C-02](../07-audit/contradictions.md#c-02) |
 | Q-CSS-01 | [Growing Bridge](quests/growing-bridge.md) | W2 | Selectores y `width` | Alcanzar el balcón sin abrir otro camino por accidente. | Propuesta de mesa | Q-118 |
-| Q-CSS-02 | **Alignment Problem** | W2 | Flexbox | Organizar elementos dentro de un contenedor. | Semilla | Solo `LayoutBound` (D-011) |
-| Q-CSS-03 | **Grid Temple** | W2 | CSS Grid | Distribuir piezas en una cuadrícula. | Semilla | Solo `LayoutBound` (D-011) |
+| Q-CSS-02 | **Alignment Problem** | W2 | Flexbox | Organizar elementos dentro de un contenedor. | Semilla | Solo `LayoutBound` ([D-011](../07-audit/decision-log.md#d-011)) |
+| Q-CSS-03 | **Grid Temple** | W2 | CSS Grid | Distribuir piezas en una cuadrícula. | Semilla | Solo `LayoutBound` ([D-011](../07-audit/decision-log.md#d-011)) |
 | Q-JS-01 | **Energy Core** | W3 | Variables y operadores | Administrar energía como estado. | Semilla | [C-07](../07-audit/contradictions.md#c-07) |
 | Q-JS-02 | **Reactive Button** | W3 | Eventos | Responder a una interacción. | Semilla | Buen cierre de Missing Button (el botón de W1 ahora tiene comportamiento) |
 | Q-JS-03 | **Intelligent Gate** | W3 | Condicionales | Evaluar condiciones antes de abrir. | Semilla | [R-02](../07-audit/game-breaking-risks.md#r-02): `gate.open = true` lo trivializa |
@@ -20,7 +20,7 @@
 | Q-JS-05 | **Inventory** | W3 | Arrays | Representar una colección de objetos. | Semilla | ¿Existe un inventario del jugador? [G-16](../07-audit/gaps.md#g-16) |
 | Q-JS-06 | **Guardian** | W3 | Funciones | Encapsular acciones reutilizables. | Semilla | — |
 | Q-JS-07 | [The Way Home](quests/the-way-home.md) | W3 → W1 | Eventos | Volver al Archivo y salir por el arco superior. | Propuesta de mesa | Q-119, Q-120 |
-| Q-SYS-01 | Unbreakable Floor | W3 | Inspección y materiales | Superar la pared por una ruta propia. | [Desarrollada](quests/unbreakable-floor.md) | Fuera de la slice (D-093) |
+| Q-SYS-01 | Unbreakable Floor | W3 | Inspección y materiales | Superar la pared por una ruta propia. | [Desarrollada](quests/unbreakable-floor.md) | Fuera de la slice ([D-093](../07-audit/decision-log.md#d-093)) |
 | Q-SYN-01 | **Energy Reactor** | W4 | Síntesis | Construir un panel y activar un reactor combinando HTML, CSS y JS. | Semilla | — |
 
 ## Archivo de rutas: prueba en papel

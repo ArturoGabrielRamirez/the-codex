@@ -2,7 +2,7 @@
 
 > Estado: `PROPUESTA` · Complementa la [guía de estilo](../00-overview/art-style-guide.md) y el [plan del equipo](team-plan.md#arte-con-ia)
 
-Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora. El dueño del arte es Arturo ([D-107](../07-audit/decision-log.md)).
+Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora. El dueño del arte es Arturo ([D-107](../07-audit/decision-log.md#d-107)).
 
 ## Herramientas
 

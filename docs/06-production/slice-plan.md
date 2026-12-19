@@ -83,11 +83,11 @@ Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Ju
 
 Simulación (A) y HTML → mundo (B) en paralelo, con demo cruzada. Estado: **Parcial**. Fuente: [team-plan.md](team-plan.md).
 
-S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con html5ever y convertirlos en entidades. Demo cruzada: el div de B aparece en el mundo de A. S1 está hecho (D-136); a S3 le falta el div con madera, piedra, metal o vidrio, que espera la definición de Material de Arturo.
+S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con html5ever y convertirlos en entidades. Demo cruzada: el div de B aparece en el mundo de A. S1 está hecho ([D-136](../07-audit/decision-log.md#d-136)); a S3 le falta el div con madera, piedra, metal o vidrio, que espera la definición de Material de Arturo.
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
-| **S1** | S1 · Simulación de materiales | Grilla tipo Noita con agua, fuego y humo; medir escala y rendimiento. Los objetos rígidos son de la fase 2 (D-159). | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) · [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
+| **S1** | S1 · Simulación de materiales | Grilla tipo Noita con agua, fuego y humo; medir escala y rendimiento. Los objetos rígidos son de la fase 2 ([D-159](../07-audit/decision-log.md#d-159)). | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) · [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
 | ↳ **S1-1** | Paso 1 · Grilla y render | Crate codex_sim sin Bevy y una textura nearest que dibuja la grilla. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
 | ↳ **S1-2** | Paso 2 · Caer y fluir | Arena y agua caen, se apilan y se desparraman. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
 | ↳ **S1-3** | Paso 3 · Sólidos y jugador | Las celdas respetan el piso, el pedestal, la caja y las paredes. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
@@ -116,7 +116,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
-| **HP** | Plan de vida, daño y muerte | Vida, daño y muerte en cinco pasos, H1 a H5; reglas firmes D-148 a D-152. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| **HP** | Plan de vida, daño y muerte | Vida, daño y muerte en cinco pasos, H1 a H5; reglas firmes [D-148](../07-audit/decision-log.md#d-148) a [D-152](../07-audit/decision-log.md#d-152). | Arturo | Hecho | [health-plan.md](health-plan.md) |
 | ↳ **H1** | H1 · Vida y corazones | Health en cuartos de corazón, 3 corazones, dibujados arriba a la izquierda. | Arturo | Hecho | [health-plan.md](health-plan.md) |
 | ↳ **H2** | H2 · Muerte y reaparición | A 0 de vida: sin control, fundido a negro y la sala se reinicia. | Arturo | Hecho | [health-plan.md](health-plan.md) |
 | ↳ **H3** | H3 · Daño del entorno: fuego | Tocar fuego 0,3 s prende al jugador; arde y empeora; el agua y la arena lo apagan. | Arturo | Hecho | [health-plan.md](health-plan.md) |
@@ -173,7 +173,7 @@ Frente A: pantalla 1 completa. Frente B: pantalla 2 completa. Juntos: las cuatro
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
 | **RM-INT** | Integración: armado (roadmap, fase 3) | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Juntos | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
-| **ART-IA** | Decidir herramientas de IA para sprites | Al empezar la fase 3, cuando se sepa cuántos sprites faltan (D-159). | Juntos | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [art-workflow.md](art-workflow.md) |
+| **ART-IA** | Decidir herramientas de IA para sprites | Al empezar la fase 3, cuando se sepa cuántos sprites faltan ([D-159](../07-audit/decision-log.md#d-159)). | Juntos | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [art-workflow.md](art-workflow.md) |
 | **ART-JUG** | Jugador: animaciones que faltan | Hay parado y caminar (20×32 px). Faltan saltar, golpe, muerte, descansar. | Arturo | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **ART-NAR** | Naranjoso | Base CC0 de 32×32 (Sprite Pack 6, 4 - Orange) con idle, caminar, golpe y rodar. | Arturo | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **ART-MIM** | Mímico | Sin base: diseñarlo. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
@@ -227,7 +227,7 @@ Pantalla 1 (final de W0) y pantalla 2 (primera sala de W1), según la [spec](ver
 
 ### Pantalla 1 · Final de W0, «El despertar»
 
-5–10 minutos hasta el santuario. Exploración, tono e inspección sin escribir. Inicio → zona de salto → sala del cofre → pasillo oscuro → santuario. W0 es breve y de solo lectura (D-124): Scanner antes de 5 min, HTML visible antes de 10. Si se muere antes del santuario se vuelve al inicio.
+5–10 minutos hasta el santuario. Exploración, tono e inspección sin escribir. Inicio → zona de salto → sala del cofre → pasillo oscuro → santuario. W0 es breve y de solo lectura ([D-124](../07-audit/decision-log.md#d-124)): Scanner antes de 5 min, HTML visible antes de 10. Si se muere antes del santuario se vuelve al inicio.
 
 Responsable: **Arturo**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.md) · [world-structure.md](../01-narrative/world-structure.md).
 
@@ -268,7 +268,7 @@ Responsable: **Horacio**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.m
 
 ### Las cuatro soluciones de la pared
 
-El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar también otras combinaciones que alcancen la salida. Ninguna salida puede omitir la primera creación ni quedar bloqueada. Los nombres S1–S4 de las rutas chocan con los de los spikes ([C-47](../07-audit/contradictions.md#c-47)).
+El motor evalúa la posición, no la ruta ni el código ([D-003](../07-audit/decision-log.md#d-003)). Aceptar también otras combinaciones que alcancen la salida. Ninguna salida puede omitir la primera creación ni quedar bloqueada. Los nombres S1–S4 de las rutas chocan con los de los spikes ([C-47](../07-audit/contradictions.md#c-47)).
 
 | ID | Ruta | Qué pide | Responsable | Estado |
 |---|---|---|---|---|
@@ -285,14 +285,14 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 | [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Resuelta → [D-165](../07-audit/decision-log.md#d-165) |
 | [Q-146](../07-audit/open-questions.md#q-146) | Arte y mapas: Arturo ([D-107](../07-audit/decision-log.md#d-107)); quedan sonido y diálogos. | Juntos | Abierta (parcial) |
 | [Q-147](../07-audit/open-questions.md#q-147) | Energy base = 10 para la slice. | Horacio | Resuelta → [D-164](../07-audit/decision-log.md#d-164) |
-| [Q-16](../07-audit/open-questions.md) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
+| [Q-16](../07-audit/open-questions.md#q-16) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
 | [Q-126](../07-audit/open-questions.md#q-126) | Hoy 3 de Energy por div de 48×48; a futuro, ¿de un inventario? | Horacio | Abierta / bloqueada |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |
 | [Q-135](../07-audit/open-questions.md#q-135) | Hoy un corazón, una sola vez. | Juntos | Abierta / bloqueada |
 | [Q-134](../07-audit/open-questions.md#q-134) | Opciones: (a) se oculta, (b) se conserva, (c) se oculta pero queda conocido. | Juntos | Abierta / bloqueada |
 | [Q-124](../07-audit/open-questions.md#q-124) | Se decide con Arturo cuando exista agarrar y soltar. | Juntos | Abierta / bloqueada |
 | [Q-125](../07-audit/open-questions.md#q-125) | Mantener R choca con escribir; propuesta /restore. | Horacio | Abierta / bloqueada |
-| [Q-28](../07-audit/open-questions.md) | Parcial → D-019. | Horacio | Parcial |
+| [Q-28](../07-audit/open-questions.md#q-28) | Parcial → [D-019](../07-audit/decision-log.md#d-019). | Horacio | Parcial |
 | [Q-118](../07-audit/open-questions.md#q-118) | Comparar variando cuánto camino se repite al morir. | Horacio | Abierta / bloqueada |
 | [Q-119](../07-audit/open-questions.md#q-119) | Información de NULL al matar, reparar o evadir. | Juntos | Abierta / bloqueada |
 | [Q-120](../07-audit/open-questions.md#q-120) | ¿Guiaba perdidos o transportaba datos? | Arturo | Abierta / bloqueada |

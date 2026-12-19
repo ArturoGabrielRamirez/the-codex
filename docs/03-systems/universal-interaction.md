@@ -41,7 +41,7 @@ Aun así, el número de combinaciones es amplio y produce resultados emergentes.
 | 3 | ¿El objeto **soporta** la operación? | Capability Resolver |
 | 4 | ¿El resultado **ayuda a cumplir el objetivo**? | Quest evaluator |
 
-## Separación de lenguajes (FIRME — [D-004](../07-audit/decision-log.md))
+## Separación de lenguajes (FIRME — [D-004](../07-audit/decision-log.md#d-004))
 
 La ficción traduce conceptos a acciones del mundo, pero **no debe enseñar una equivalencia falsa**.
 
@@ -58,15 +58,15 @@ La ficción traduce conceptos a acciones del mundo, pero **no debe enseñar una 
 - `display: flex` sobre una roca: la sintaxis es válida, pero **no** la convierte en contenedor de layout si no tiene capacidad `LayoutContainer`. Tampoco la convierte "mágicamente" en un contenedor físico.
 - CSS puede cambiar la presentación; **no** reduce por sí mismo la dureza. JavaScript puede cambiar la dureza **si el juego expone una API** que lo permita.
 
-D-011: las plataformas `LayoutBound` siguen la geometría de layout y no los cambios puramente visuales. Ver [efectos de CSS](css-world-effects.md).
+[D-011](../07-audit/decision-log.md#d-011): las plataformas `LayoutBound` siguen la geometría de layout y no los cambios puramente visuales. Ver [efectos de CSS](css-world-effects.md).
 
 ## Estados de resultado
 
-> `FIRME` [D-084](../07-audit/decision-log.md), [D-085](../07-audit/decision-log.md) — 10 estados
+> `FIRME` [D-084](../07-audit/decision-log.md#d-084), [D-085](../07-audit/decision-log.md#d-085) — 10 estados
 
 | Estado | Cuándo | Ejemplo | Código |
 |---|---|---|---|
-| **Syntax error** | El código está mal escrito; no se ejecuta. Nunca genera bugs ([D-041](../07-audit/decision-log.md)) | Falta un paréntesis | `SyntaxError` |
+| **Syntax error** | El código está mal escrito; no se ejecuta. Nunca genera bugs ([D-041](../07-audit/decision-log.md#d-041)) | Falta un paréntesis | `SyntaxError` |
 | **Denied** | Sin permiso, sin nivel de acceso o sin Energy suficiente | Cambiar la dureza sin Energy | `Denied` |
 | **Valid** | La sintaxis y la operación son válidas | — | `Valid` |
 | **Applied** | El cambio ocurrió **ya** en un objeto o sistema | La puerta se abrió | `Applied` |
@@ -84,7 +84,7 @@ Un script con varias operaciones devuelve **un resultado por operación** y un r
 
 ## Feedback
 
-> Niveles ([D-084](../07-audit/decision-log.md)): (1) **mundo**: ícono + sonido, inmediato; (2) **NAVI**: una frase corta; (3) **Codex**: la explicación completa. El jugador elige cuánto detalle ver; los primeros mundos muestran más.
+> Niveles ([D-084](../07-audit/decision-log.md#d-084)): (1) **mundo**: ícono + sonido, inmediato; (2) **NAVI**: una frase corta; (3) **Codex**: la explicación completa. El jugador elige cuánto detalle ver; los primeros mundos muestran más.
 
 La capa de feedback explica **qué se aceptó, qué cambió, qué no tuvo efecto y qué falló, y por qué**, sin convertir el juego en una consola excesivamente técnica [00 §17]. Debe poder entenderse **sin leer documentación externa** [05 §11].
 

@@ -229,7 +229,7 @@ git commit -m "Codex: registro con desbloqueo único y orden"
 ### Task 8: Integración en el juego y documentación
 
 **Files:**
-- Modify: `crates/codex_game/Cargo.toml` (`codex_book`), `crates/codex_game/src/main.rs` (`BookPlugin` en `mount_scene`, después de `HackPlugin`), `docs/07-audit/decision-log.md` (D-155), `docs/06-production/prototype-roadmap.md`, `docs/02-pedagogy/codex.md`, `docs/07-audit/README.md`, `CHANGELOG.md` (`[Sin publicar]`)
+- Modify: `crates/codex_game/Cargo.toml` (`codex_book`), `crates/codex_game/src/main.rs` (`BookPlugin` en `mount_scene`, después de `HackPlugin`), `docs/07-audit/decision-log.md` ([D-155](../../07-audit/decision-log.md#d-155)), `docs/06-production/prototype-roadmap.md`, `docs/02-pedagogy/codex.md`, `docs/07-audit/README.md`, `CHANGELOG.md` (`[Sin publicar]`)
 - Test: en `crates/codex_game/src/main.rs`
 
 **Interfaces:**
