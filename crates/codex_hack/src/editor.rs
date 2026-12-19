@@ -295,6 +295,16 @@ pub(crate) struct Created {
     pub serial: u32,
 }
 
+/// Al descansar en un santuario la Energy vuelve a su valor base (`docs/03-systems/resources.md`).
+pub(crate) fn restore_energy_on_rest(
+    mut rested: MessageReader<codex_core::Rested>,
+    mut energy: ResMut<Energy>,
+) {
+    if rested.read().count() > 0 {
+        *energy = Energy::default();
+    }
+}
+
 /// Al reiniciarse la sala (el jugador murió, D-151) los elementos que creó desaparecen y la Energy
 /// vuelve a su valor base.
 pub(crate) fn clear_on_room_reset(
@@ -403,6 +413,7 @@ impl Plugin for EditorPlugin {
         // `add_message` no duplica nada si el mundo ya lo registró.
         app.add_message::<SpawnMaterial>()
             .add_message::<codex_core::RoomReset>()
+            .add_message::<codex_core::Rested>()
             .init_resource::<Energy>()
             .init_resource::<LastResult>()
             .init_resource::<LastCost>()
@@ -418,6 +429,7 @@ impl Plugin for EditorPlugin {
                     apply_code.run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     reveal_html,
                     clear_on_room_reset,
+                    restore_energy_on_rest,
                 )
                     .chain(),
             );
@@ -810,6 +822,15 @@ mod tests {
         ));
         app.update();
         app
+    }
+
+    #[test]
+    fn resting_in_a_sanctuary_restores_the_energy_to_its_base() {
+        let mut app = app();
+        app.world_mut().resource_mut::<Energy>().0 = 3;
+        app.world_mut().write_message(codex_core::Rested);
+        app.update();
+        assert_eq!(app.world().resource::<Energy>().0, Energy::default().0);
     }
 
     fn tap(app: &mut App, key: KeyCode) {

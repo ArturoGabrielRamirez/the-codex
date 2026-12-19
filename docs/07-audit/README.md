@@ -31,8 +31,8 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Contradicciones | 23 | 0 |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 134 | Q-118–Q-120, Q-124–Q-126 y Q-132–Q-134 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
+| Preguntas | 135 | Q-118–Q-120, Q-124–Q-126 y Q-132–Q-135 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
 | Decisiones | 154 | — |
-| Ideas registradas | 34 | 32 guardadas; I-02 e I-33 resueltas |
+| Ideas registradas | 35 | 33 guardadas; I-02 e I-33 resueltas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).
