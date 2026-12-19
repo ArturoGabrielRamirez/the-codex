@@ -85,7 +85,23 @@ Si se agregó una nueva entrada (D, Q, C, R, G, I), verificar que tiene `<a id="
 - No usar ✅ como marcador histórico fuera de los registros aceptados.
 - Todo `PENDIENTE` debe tener una `Q-xx` o un `G-xx` asociado.
 
-### 10. Prefijos del proyecto
+### 10. No cerrar de más
+
+Una idea (`I-xx`), pregunta o contradicción solo se marca **cerrada** si todo lo que pedía está hecho. Si el plan tiene pasos (B0 a B5, H1 a H5) y solo algunos están hechos, queda **Parcial** y dice cuáles faltan. Antes de cerrar, comprobar en el código que lo que se afirma existe.
+
+### 11. No perder texto al reescribir
+
+Al reescribir una fila de un registro (por ejemplo al cerrar una idea), comparar su largo con la versión anterior: si baja mucho, volver a incluir las tensiones y los enlaces que tenía.
+
+```sh
+git show dev:docs/07-audit/ideas.md | grep '^| I-35'
+```
+
+### 12. Las confirmaciones son de quien confirma
+
+`Confirman: …` en una decisión solo se escribe si esa persona lo confirmó en una conversación, un PR o un comentario. Si lo propone un asistente, queda como `PROPUESTA` hasta que la persona lo confirme.
+
+### 13. Prefijos del proyecto
 
 | Prefijo | Significado | Dónde se define |
 |---|---|---|

@@ -1263,6 +1263,6 @@
 - Responde: [C-48](contradictions.md#c-48), [Q-145](open-questions.md#q-145).
 - Decisión: un `div` sin material **no cuesta Energy**, tampoco dentro del andamio. El andamio da solidez al contenido, no cambia el costo de crear. Con material, el costo lo fija `MATERIAL_COST` y la fuente del material ([D-139](decision-log.md#d-139), [D-147](decision-log.md#d-147)).
 - Alternativas descartadas: cobrar Energy por el `div` vacío dentro del andamio (contradice D-139 y el código, donde `Kind::Div => 0`).
-- Motivo: coherencia con D-139 (el `div` sin material no tiene cuerpo y no cuesta) y con el código.
+- Motivo: coherencia con D-139 (el `div` sin material no es sólido y no cuesta) y con el código.
 - Confirman: Horacio y Arturo.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4).

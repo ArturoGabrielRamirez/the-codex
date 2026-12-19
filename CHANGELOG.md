@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Documentación
+- Revisión de la auditoría de Horacio: I-35 vuelve a **parcial** (se había cerrado por error; solo B0 y B1 están hechos) con sus tensiones restituidas, D-165 dice que el `div` sin material no es sólido (en vez de «sin cuerpo»), el doc de cuerpos y materiales documenta que un objeto creado dentro de la arena sale a la superficie, y el skill `doc-audit` suma tres pasos (no cerrar de más, no perder texto al reescribir, las confirmaciones son de quien confirma).
 - Auditoría del timeline de la slice: 27 contradicciones nuevas, C-24 a C-50 (en su mayoría documentales: planes y roadmap desactualizados, dos flujos de ramas, dos esquemas de fases, la mordida de Naranjoso, `/scan` y el `div` sin material con costos distintos en la spec, D-156 usada dos veces entre `dev` y `feat/sign-01`, el arte con y sin dueño), y siete preguntas, Q-140 a Q-146. Estado de la auditoría actualizado al 2026-12-19.
 - Plan de la vertical slice ([slice-plan](docs/06-production/slice-plan.md), `PROPUESTA`): cada pieza con su fase, estado y responsable, y el desglose de los dos niveles en zonas, fondos, tiles y mapas.
 - Fases únicas de la slice ([D-159](docs/07-audit/decision-log.md#d-159)): las fases del team-plan ordenan todo; el roadmap da el criterio de paso y parte la Integración en sistemas (fase 2) y armado (fase 3); la spec ubica cada sistema en su fase. Resuelve C-27 y C-28.
@@ -31,7 +32,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Un `div` sin material no cuesta Energy, tampoco dentro del andamio ([D-165](docs/07-audit/decision-log.md#d-165)). Resuelve Q-145 y C-48.
 - La spec y el bestiario usan `data-type="mimic"` y `data-behavior="bite"`, como el HTML real. Resuelve C-46.
 - El arte y los mapas de la slice son de Arturo en el [team-plan](docs/06-production/team-plan.md#tareas-pendientes-por-responsable) ([D-107](docs/07-audit/decision-log.md#d-107)); el sonido y los diálogos siguen sin dueño (Q-146). Resuelve C-50.
-- Las ideas ya hechas o decididas (I-18, I-19, I-22, I-25 e I-35) figuran como cerradas en [ideas](docs/07-audit/ideas.md). Resuelve C-54.
+- Las ideas ya hechas o decididas (I-18, I-19, I-22 e I-25) figuran como cerradas, e I-35 como parcial (B0 y B1 hechos, B2 a B5 pendientes), en [ideas](docs/07-audit/ideas.md). Resuelve C-54.
 - Segundo pase de auditoría: ~1100 links internos con anchors `#d-xxx`/`#q-xxx`/`#i-xx` en 76 archivos; 135 anchors `<a id>` nuevos en decision-log.md; 530+ D-xxx en texto plano convertidos a links; 4 contradicciones documentales cerradas (C-30, C-31, C-39, C-44); arqueología de slice-plan (R-S1–R-S4) limpiada; skill `doc-audit` actualizada con verificación de anchors.
 - Las anclas de las preguntas y las ideas van dentro de su fila, así las tablas no muestran filas vacías; el decision log no repite anclas y no quedan enlaces rotos.
 - Los últimos textos con fechas o con historia pasan a presente: art-workflow, player, team-plan, la spec y el estado de la auditoría.
