@@ -1309,3 +1309,16 @@
 - Quedan abiertas [Q-149](open-questions.md#q-149) (dónde termina el suelo), [Q-154](open-questions.md#q-154) (caja contra dibujo) y [Q-156](open-questions.md#q-156) (agua y arena a la vez), analizadas.
 - Confirma: Arturo (2026-12-19). Falta que lo confirme Horacio.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [known-issues](../06-production/known-issues.md).
+
+<a id="d-168"></a>
+## D-168 — Suelo y enterrado por profundidad, caja del jugador de 87 px y medios mezclados
+- Fecha: 2026-12-19
+- Responde: [Q-149](open-questions.md#q-149), [Q-154](open-questions.md#q-154) y [Q-156](open-questions.md#q-156), con lo decidido en [D-167](#d-167).
+- Decisión:
+  - **Suelo y enterrado:** se conserva el escalón de **4 celdas** (12 px). Por la profundidad de arena sobre la línea de los pies, medida como **promedio de las columnas del cuerpo**: de 0 a 2 celdas es superficie (camina normal y, quieto, se hunde hasta 2), de 2 a 4 es pesado (~65 % de la velocidad, se libera al caminar) y más de 4 es enterrado.
+  - **Caja del jugador:** mide **87 px** (29 celdas; `PLAYER_HALF.y` de 33 a 43,5) y **no se agranda ningún dibujo**. El **pelo no cuenta como tangible para el daño**: la caja llega hasta la frente, de modo que un proyectil que pase por el pelo no lo golpea (a tener en cuenta cuando haya proyectiles). El ancho queda en 36 px. Los pasajes de los niveles miden al menos 96 px.
+  - **Medios mezclados:** el **movimiento** mezcla los medios por la fracción del cuerpo que cubre cada uno, con propiedades por material (densidad, viscosidad); el **aire** se mide solo en la boca (`MOUTH_HEIGHT`, [D-167](#d-167)). Cada celda trae `{densidad, viscosidad, respirable, daño por segundo}`, así que los fluidos futuros no necesitan una regla por par.
+- Alternativas descartadas: medir el máximo de las columnas (un grano suelto lo hace vibrar, [K-01](../06-production/known-issues.md#k-01)); una caja de 66 px con una zona aparte para la cabeza; que un solo material mande siempre.
+- Motivo: el escalón de 4 celdas ya cubre la pendiente de la arena a la velocidad de caminar; la caja del tamaño del cuerpo dibujado hace coincidir lo que se ve con lo que choca y no rompe las salas de la slice; las propiedades por material escalan a fluidos nuevos.
+- Confirma: Arturo (2026-12-19). Falta que lo confirme Horacio.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [known-issues](../06-production/known-issues.md).
