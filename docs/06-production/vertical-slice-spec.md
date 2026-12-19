@@ -106,7 +106,7 @@ La luz revela una inscripción lateral `SIGN_01` casi ilegible. El Scanner muest
 
 | Elemento | Detalle |
 |---|---|
-| **Compuerta** | Mecanismo con un listener ya escrito que espera un `<button id="gate-btn">` ([D-008](../07-audit/decision-log.md#d-008)). Su script es **inspeccionable** (solo lectura) |
+| **Compuerta** | Mecanismo con un listener ya escrito que espera un `<button id="gate-btn">` ([D-008](../07-audit/decision-log.md#d-008)). Visible y responde siempre, haya luz o no; abierta, queda abierta ([D-168](../07-audit/decision-log.md#d-168)). Al inspeccionarla se lee qué espera y qué evento dispara la acción; su script se ve como `???` hasta W3 ([D-169](../07-audit/decision-log.md#d-169)) |
 | **Pared** | Al costado de la compuerta: una parte de **piedra** (`hardness` 60), una barrera de **madera mojada** por una gotera, y un **bloque débil** escondido en la base (`hardness` 5, se ve con el Scanner) |
 | **Gotera** | Mantiene mojada la madera: mojada no arde ([materials-matrix](../03-systems/materials-matrix.md)) |
 | **Brasero** | Fuente de calor `Movable` (se empuja) |
