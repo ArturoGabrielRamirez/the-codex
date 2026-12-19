@@ -18,6 +18,7 @@ mod health;
 mod movement;
 mod pour;
 mod respawn;
+mod sanctuary;
 mod sim_view;
 
 pub use asphyxia::{AIR_SECS, Air};
@@ -29,6 +30,7 @@ pub use movement::{
     Footing, Grounded, JUMP_SPEED, Knock, Knockback, MovementPlugin, PLAYER_HALF, PLAYER_START,
     Velocity, WALK_SPEED,
 };
+pub use sanctuary::{ActiveSanctuary, SANCTUARY_HEAL, SANCTUARY_X, Sanctuary};
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
 /// Alto de la cara superior del piso de la sala, en píxeles del mundo.
@@ -52,6 +54,7 @@ impl Plugin for WorldPlugin {
             burning::BurningPlugin,
             asphyxia::AsphyxiaPlugin,
             enemies::EnemiesPlugin,
+            sanctuary::SanctuaryPlugin,
         ))
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()

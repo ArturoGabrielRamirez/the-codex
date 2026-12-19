@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Curación y santuarios, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-135](docs/07-audit/open-questions.md)): un santuario en la sala; `E` cerca lo vuelve el santuario activo (ahí se reaparece al morir), devuelve la Energy a su base y cura un corazón, una sola vez hasta que se muera. Mensaje `Rested` en `codex_core`; `codex_hack` lo usa para restaurar la Energy. Números provisorios.
+
 ### Documentación
 - D-154: hay un solo Mímico y toma varias formas (el cofre es una); I-34, idea sin decidir: al ser descubierto o al morder se convierte en algo cercano o en el jugador.
 

@@ -11,7 +11,7 @@
 
 use crate::{Air, Burning, Heat, Wet};
 use crate::{
-    Footing, Grounded, PLAYER_START, RoomObject, Velocity,
+    Footing, Grounded, RoomObject, Velocity,
     sim_view::{SimGrid, reset_grid},
     spawn_crate,
 };
@@ -110,6 +110,7 @@ fn reset_when_black(
     mut fade: ResMut<Fade>,
     mut images: ResMut<Assets<Image>>,
     grid: Option<ResMut<SimGrid>>,
+    sanctuary: Res<crate::ActiveSanctuary>,
     room: Query<Entity, With<RoomObject>>,
     inspected: Query<Entity, With<Inspected>>,
     mut player: Query<PlayerReset, With<Player>>,
@@ -122,7 +123,7 @@ fn reset_when_black(
     if let Ok((entity, mut transform, mut velocity, mut health, mut footing, mut grounded)) =
         player.single_mut()
     {
-        transform.translation = PLAYER_START.extend(transform.translation.z);
+        transform.translation = sanctuary.respawn_at().extend(transform.translation.z);
         velocity.0 = Vec2::ZERO;
         health.restore();
         *footing = Footing::default();
@@ -144,6 +145,7 @@ fn reset_when_black(
     }
     spawn_crate(&mut commands, &mut images);
     crate::enemies::spawn_enemies(commands.reborrow());
+    crate::sanctuary::spawn_sanctuary(commands.reborrow());
     reset.write(RoomReset);
     *fade = Fade::In(0.);
 }
@@ -165,7 +167,7 @@ fn show_veil(fade: Res<Fade>, mut veil: Query<&mut BackgroundColor, With<FadeVei
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{SimViewPlugin, WorldPlugin};
+    use crate::{PLAYER_START, SimViewPlugin, WorldPlugin};
     use bevy::time::TimeUpdateStrategy;
     use codex_core::{Damage, Inspectable, Simulation};
     use codex_sim::Cell;
