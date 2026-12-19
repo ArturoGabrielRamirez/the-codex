@@ -1,0 +1,17 @@
+id: skill.hacker-mode
+kind: skill
+lang: skills
+title: Hacker Mode
+initial: true
+
+## Qué es
+Tu herramienta para mirar y cambiar el mundo digital. Al abrirla el mundo se pausa: podés inspeccionar con calma sin que nada te alcance.
+
+## Cómo se usa
+Tab abre el Hacker Mode y Esc lo cierra. Con el panel abierto, las flechas arriba y abajo eligen el objeto que inspeccionás, y la línea de abajo es donde escribís código.
+
+## En el juego
+El panel muestra el material y la dureza del objeto elegido, su elemento HTML (html:) y, si espera algo, qué id necesita (escucha:). Lo que el Hacker Mode no puede tocar es el Codex.
+
+## Relacionado
+Scanner, Escribir código.

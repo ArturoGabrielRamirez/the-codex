@@ -1,0 +1,22 @@
+id: html.button
+kind: concept
+lang: html
+title: Botón
+
+## Qué es
+<button> es un elemento que se puede pulsar. Lleva etiqueta de cierre y puede tener un texto adentro.
+
+## Sintaxis
+<button>texto</button>
+
+## Ejemplo
+<button id="light-btn"></button>
+
+## En el juego
+Crearlo cuesta 1 de Energy. Se pulsa con E estando a menos de 80 px. El texto de adentro se ignora por ahora, y <button /> se rechaza.
+
+## Errores frecuentes
+Escribirlo sin etiqueta de cierre, o sin el id que el objeto espera.
+
+## Relacionado
+Atributo id, Elemento y etiqueta.

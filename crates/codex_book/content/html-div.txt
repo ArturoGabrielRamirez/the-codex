@@ -1,0 +1,22 @@
+id: html.div
+kind: concept
+lang: html
+title: Contenedor (div)
+
+## Qué es
+<div> es un contenedor genérico. No significa nada por sí solo: sirve para agrupar o para darle forma a algo.
+
+## Sintaxis
+<div>contenido</div>
+
+## Ejemplo
+<div></div>
+
+## En el juego
+Sin material es solo estructura: no tiene cuerpo, se atraviesa y es gratis. Con data-material deja de ser estructura y derrama material.
+
+## Errores frecuentes
+Esperar que un div vacío frene algo: sin material no choca con nada.
+
+## Relacionado
+Atributos data-*, Elemento y etiqueta.

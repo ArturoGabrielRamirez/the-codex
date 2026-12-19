@@ -1,0 +1,23 @@
+id: html.element
+kind: concept
+lang: html
+title: Elemento y etiqueta
+initial: true
+
+## Qué es
+Un elemento es una pieza de una página web. Se escribe con una etiqueta de apertura, un contenido y una etiqueta de cierre. La etiqueta es el nombre que va entre < y >.
+
+## Sintaxis
+<etiqueta>contenido</etiqueta>
+
+## Ejemplo
+<div>hola</div>
+
+## En el juego
+Todo objeto del mundo es un elemento. La fila html: del Hacker Mode te muestra cómo se escribiría el objeto que tenés seleccionado.
+
+## Errores frecuentes
+Olvidar la etiqueta de cierre, o escribirla con otro nombre que la de apertura.
+
+## Relacionado
+Atributo, Botón, Contenedor (div).

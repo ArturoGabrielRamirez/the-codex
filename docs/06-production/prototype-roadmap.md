@@ -24,7 +24,7 @@ Hasta esa revisión no se hacen S2 (JS), el resto de S3 (CSS), generación compl
 |---|---|
 | ~~Revelar el panel con el Scanner~~ Hecho ([D-153](../07-audit/decision-log.md#d-153)): el panel nace oculto, `/scan` lo ubica y `E` lo revela. Falta volver a ocultarlo al reiniciar la práctica (ver la fila siguiente) | Scanner (S3) |
 | Reiniciar la práctica o descansar en el santuario: hoy el estado no vuelve a `Off`, y el panel revelado ([D-153](../07-audit/decision-log.md#d-153)) tampoco vuelve a ocultarse: decidir con Arturo ([Q-134](../07-audit/open-questions.md#q-134)) | Santuario, muerte y reaparición (S0) |
-| Registrar la primera creación en el Codex al encenderse y señalar el regreso al riesgo normal | Codex mínimo |
+| ~~Registrar la primera creación en el Codex al encenderse~~ Hecho ([D-155](../07-audit/decision-log.md#d-155)): el hallazgo `finding.first-creation`. Falta señalar el regreso al riesgo normal | Codex mínimo |
 | Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md)) | Parser y Scanner |
 | Zona segura definida, posición final del panel y arte definitivo | Mapa de las dos pantallas; [guía de estilo](../00-overview/art-style-guide.md) |
 | Luz real en vez del velo plano, si se quiere | Simulación (S1) |

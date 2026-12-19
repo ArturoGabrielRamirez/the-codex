@@ -1372,6 +1372,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "codex_book"
+version = "0.14.0"
+dependencies = [
+ "bevy",
+ "codex_core",
+ "codex_hack",
+]
+
+[[package]]
 name = "codex_core"
 version = "0.14.0"
 dependencies = [
@@ -1383,6 +1392,7 @@ name = "codex_game"
 version = "0.14.0"
 dependencies = [
  "bevy",
+ "codex_book",
  "codex_core",
  "codex_hack",
  "codex_sim",

@@ -58,6 +58,7 @@ impl Plugin for WorldPlugin {
         ))
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()
+        .add_message::<codex_core::Discovered>()
         .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
         .add_systems(
             Update,
@@ -291,6 +292,7 @@ const PANEL_ON: Color = Color::srgb(0.72, 0.89, 0.8);
 fn press_light_button(
     mut pressed: MessageReader<ControlPressed>,
     mut handled: MessageWriter<ControlHandled>,
+    mut discovered: MessageWriter<codex_core::Discovered>,
     mut panels: Query<&mut LightPanelState>,
 ) {
     for control in pressed.read() {
@@ -303,6 +305,7 @@ fn press_light_button(
         for mut state in &mut panels {
             if *state == LightPanelState::Off {
                 *state = LightPanelState::On;
+                discovered.write(codex_core::Discovered::new("finding.first-creation"));
             }
         }
     }
@@ -501,6 +504,30 @@ mod tests {
             .unwrap();
         assert_eq!(visibility, Visibility::Hidden);
         assert_eq!(world.query::<&Unscanned>().iter(world).count(), 1);
+    }
+
+    fn discovered_ids(app: &mut App) -> Vec<String> {
+        let messages = app.world().resource::<Messages<codex_core::Discovered>>();
+        messages
+            .iter_current_update_messages()
+            .map(|d| d.id.to_string())
+            .collect()
+    }
+
+    #[test]
+    fn lighting_the_panel_discovers_first_creation_once() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        assert_eq!(discovered_ids(&mut app), ["finding.first-creation"]);
+        press(&mut app, LIGHT_BUTTON_ID);
+        assert!(discovered_ids(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_wrong_id_discovers_nothing() {
+        let mut app = app();
+        press(&mut app, "light-bnt");
+        assert!(discovered_ids(&mut app).is_empty());
     }
 
     #[test]

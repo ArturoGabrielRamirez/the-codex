@@ -7,7 +7,7 @@ use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::{HtmlSource, Inspectable, Inspected, Listens};
+use codex_core::{Discovered, HtmlSource, Inspectable, Inspected, Listens};
 
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 80;
@@ -43,7 +43,7 @@ const SECTION_GAP: f32 = 14.;
 
 /// Fuente de toda la interfaz del Hacker Mode.
 #[derive(Resource)]
-pub(crate) struct HackFont(pub Handle<Font>);
+pub struct HackFont(pub Handle<Font>);
 
 /// Barra superior del panel, con el nombre del modo.
 #[derive(Component)]
@@ -131,6 +131,7 @@ pub(crate) struct PanelPlugin;
 impl Plugin for PanelPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<KeyboardInput>()
+            .add_message::<Discovered>()
             .init_resource::<InputLine>()
             .init_resource::<Caret>()
             .init_resource::<Assets<Font>>()
@@ -146,6 +147,7 @@ impl Plugin for PanelPlugin {
                         .run_if(resource_changed::<LastResult>.or(resource_changed::<LastCost>)),
                     show_listens,
                     show_html,
+                    discover_rows.run_if(resource_equals(HackMode::Open)),
                     show_error.run_if(resource_changed::<LastMessage>),
                     show_energy.run_if(resource_changed::<Energy>),
                 ),
@@ -450,6 +452,24 @@ fn show_result(
         Some(CodeResult::Applied) => format!("resultado: {label} (sin costo)"),
         _ => format!("resultado: {label}"),
     };
+}
+
+/// La primera vez que el panel muestra la fila `html:` el jugador conoce los atributos, y la
+/// primera vez que muestra `escucha:`, el `id`. Cada uno se avisa una sola vez (Codex).
+fn discover_rows(
+    html: Query<(), (With<Inspected>, With<HtmlSource>)>,
+    listens: Query<(), (With<Inspected>, With<Listens>)>,
+    mut discovered: MessageWriter<Discovered>,
+    mut sent: Local<(bool, bool)>,
+) {
+    if !sent.0 && !html.is_empty() {
+        sent.0 = true;
+        discovered.write(Discovered::new("html.attribute"));
+    }
+    if !sent.1 && !listens.is_empty() {
+        sent.1 = true;
+        discovered.write(Discovered::new("html.id"));
+    }
 }
 
 /// Muestra qué `id` espera el objeto marcado, o esconde la fila si no espera ninguno.
@@ -1261,6 +1281,52 @@ mod tests {
             .single(world)
             .unwrap()
             .display
+    }
+
+    fn marked(app: &mut App) -> Entity {
+        let world = app.world_mut();
+        world
+            .query_filtered::<Entity, With<Inspected>>()
+            .single(world)
+            .unwrap()
+    }
+
+    #[test]
+    fn opening_with_an_html_object_discovers_attribute_once() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(HtmlSource("<div></div>".into()));
+        tap(&mut app, KeyCode::Tab);
+        app.update();
+        app.update();
+        assert_eq!(crate::seen::ids(&app), ["html.attribute"]);
+    }
+
+    #[test]
+    fn an_object_that_listens_discovers_id() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(Listens("light-btn".into()));
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(crate::seen::ids(&app), ["html.id"]);
+    }
+
+    #[test]
+    fn nothing_is_discovered_with_the_mode_closed() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert((HtmlSource("<div></div>".into()), Listens("x".into())));
+        app.update();
+        assert!(crate::seen::ids(&app).is_empty());
     }
 
     #[test]

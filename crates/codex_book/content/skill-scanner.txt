@@ -1,0 +1,17 @@
+id: skill.scanner
+kind: skill
+lang: skills
+title: Scanner
+initial: true
+
+## Qué es
+Te deja encontrar lo que está oculto cerca tuyo y elegir qué objeto inspeccionás. Funciona dentro de un radio corto alrededor del personaje.
+
+## Cómo se usa
+Con el Hacker Mode abierto escribí /scan y ejecutalo con Ctrl+Enter: es gratis. Un anillo se expande y marca con un destello lo oculto que esté al alcance. Después cerrá el panel, acercate y apretá E para revelarlo.
+
+## En el juego
+El destello se apaga en un par de segundos: tenés que recordar dónde estaba o volver a escanear. Lo oculto que no escaneaste no se puede revelar ni leer con el Hacker Mode.
+
+## Relacionado
+Hacker Mode.

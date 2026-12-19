@@ -38,7 +38,9 @@ impl Plugin for RevealPlugin {
         app.add_systems(
             Update,
             (
-                reveal_located.run_if(|mode: Res<HackMode>| *mode == HackMode::Closed),
+                reveal_located.run_if(|mode: Res<HackMode>, sim: Res<codex_core::Simulation>| {
+                    *mode == HackMode::Closed && *sim == codex_core::Simulation::Running
+                }),
                 materialize,
             )
                 .chain(),
@@ -240,6 +242,15 @@ mod tests {
             let object = hidden(&mut app, 50., true);
             tap(&mut app, KeyCode::KeyE);
             assert!(revealed(&app, object));
+        }
+
+        #[test]
+        fn e_does_not_reveal_while_the_world_is_paused() {
+            let mut app = app();
+            let object = hidden(&mut app, 50., true);
+            *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+            tap(&mut app, KeyCode::KeyE);
+            assert!(!revealed(&app, object));
         }
 
         #[test]

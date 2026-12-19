@@ -1,0 +1,22 @@
+id: html.data-attribute
+kind: concept
+lang: html
+title: Atributos data-*
+
+## Qué es
+Los atributos data-* guardan datos propios del autor de la página. Después de data- va el nombre que quieras.
+
+## Sintaxis
+<etiqueta data-nombre="valor">
+
+## Ejemplo
+<div data-material="water"></div>
+
+## En el juego
+data-material="water" o "sand" en un div derrama ese material y cuesta 3 de Energy. Un material desconocido no cuesta nada.
+
+## Errores frecuentes
+Escribir el valor con mayúscula ("Sand") o poner material= sin el prefijo data-.
+
+## Relacionado
+Contenedor (div), Atributo.
