@@ -31,10 +31,35 @@ pub struct ObjectsPlugin;
 
 impl Plugin for ObjectsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        // `emerge` va antes de la simulación (`FixedUpdate`), que aparta el material de la caja de
+        // un objeto: hay que mirar la arena que tiene adentro antes de que se la lleve.
+        app.add_systems(PreUpdate, emerge).add_systems(
             Update,
             (wake, settle.run_if(resource_equals(Simulation::Running))).chain(),
         );
+    }
+}
+
+/// Un objeto recién creado que aparece **dentro de la arena** (por ejemplo el botón que se crea
+/// delante de quien está parado en una pendiente) sube hasta quedar sobre su superficie, en vez de
+/// quedarse enterrado en un hueco que le abre la grilla.
+fn emerge(
+    grid: Option<Res<SimGrid>>,
+    mut new: Query<(&mut Transform, &Collider), Added<PhysicalBody>>,
+) {
+    let Some(grid) = grid else { return };
+    for (mut transform, collider) in &mut new {
+        let mut pos = transform.translation.truncate();
+        // Cada vuelta sube hasta la arena más alta que roza el cuerpo; el tope evita un bucle si la
+        // arena llega hasta el techo.
+        for _ in 0..60 {
+            let touch = contact::sample(&grid.0, pos, collider.half);
+            if touch.lift_cells == 0 {
+                break;
+            }
+            pos.y += touch.lift;
+        }
+        transform.translation.y = pos.y;
     }
 }
 
@@ -276,6 +301,111 @@ mod tests {
             Cell::Sand,
         );
         assert_eq!(inside, 0, "granos dentro del objeto");
+    }
+
+    #[test]
+    fn on_a_sand_slope_it_rests_on_the_highest_grain_under_it_and_never_inside_the_sand() {
+        let mut app = app();
+        // Pendiente: 1 celda más de alto cada 2 columnas, de 0 a 20 celdas.
+        {
+            let mut g = app.world_mut().resource_mut::<SimGrid>();
+            for i in 0..40 {
+                let height = i / 2;
+                g.0.fill_rect(
+                    col(300.) - 20 + i,
+                    122 - height,
+                    col(300.) - 19 + i,
+                    122,
+                    Cell::Sand,
+                );
+            }
+        }
+        let e = drop_object(&mut app, 300., 100., 1.5);
+        run(&mut app, 200);
+        let y = y_of(&app, e);
+        let g = &app.world().resource::<SimGrid>().0;
+        let (x0, x1) = (col(300. - HALF.x), col(300. + HALF.x));
+        let inside = g.count_in(x0, row(y + HALF.y), x1, row(y - HALF.y), Cell::Sand);
+        assert_eq!(inside, 0, "granos dentro del objeto");
+        // Fila de la cima más alta de arena bajo su ancho.
+        let top_row = g
+            .first_row_with(x0, x1, 0, 180, Cell::Sand)
+            .expect("hay arena");
+        let surface = 270. - top_row as f32 * 3.;
+        let bottom = y - HALF.y;
+        assert!(
+            (bottom - surface).abs() <= 3.5,
+            "base {bottom} contra la cima más alta {surface}"
+        );
+    }
+
+    #[test]
+    fn sand_poured_on_top_of_a_resting_object_piles_on_it_and_does_not_move_it() {
+        let mut app = app();
+        let e = drop_object(&mut app, 300., 100., 1.5);
+        run(&mut app, 100);
+        let rest = y_of(&app, e);
+        {
+            let mut g = app.world_mut().resource_mut::<SimGrid>();
+            let cells = crate::pour::pour_cells(
+                &mut g.0,
+                Vec2::new(300., rest + 60.),
+                Vec2::new(40., 60.),
+                Cell::Sand,
+            );
+            assert!(cells > 0);
+        }
+        run(&mut app, 300);
+        assert_eq!(y_of(&app, e), rest, "la arena no lo levanta ni lo hunde");
+        let g = &app.world().resource::<SimGrid>().0;
+        let on_top = g.count_in(
+            col(300. - HALF.x),
+            row(rest + HALF.y + 30.),
+            col(300. + HALF.x),
+            row(rest + HALF.y),
+            Cell::Sand,
+        );
+        assert!(on_top > 0, "la arena se apila encima");
+    }
+
+    #[test]
+    fn an_object_created_inside_a_sand_slope_comes_out_on_its_surface() {
+        let mut app = app();
+        {
+            let mut g = app.world_mut().resource_mut::<SimGrid>();
+            for i in 0..60 {
+                let height = i / 2;
+                g.0.fill_rect(
+                    col(300.) - 30 + i,
+                    122 - height,
+                    col(300.) - 29 + i,
+                    122,
+                    Cell::Sand,
+                );
+            }
+        }
+        // Se crea a media altura de la pendiente, o sea enterrado hasta la mitad.
+        let e = drop_object(&mut app, 300., FLOOR_TOP + 22., 1.5);
+        run(&mut app, 3);
+        let g = &app.world().resource::<SimGrid>().0;
+        let y = y_of(&app, e);
+        let (x0, x1) = (col(300. - HALF.x), col(300. + HALF.x));
+        assert_eq!(
+            g.count_in(x0, row(y + HALF.y), x1, row(y - HALF.y), Cell::Sand),
+            0,
+            "enterrado en y = {y}"
+        );
+        let top_row = g.first_row_with(x0, x1, 0, 180, Cell::Sand).unwrap();
+        let surface = 270. - top_row as f32 * 3.;
+        assert!(
+            y - HALF.y >= surface - 3.5,
+            "base {} bajo la superficie {surface}",
+            y - HALF.y
+        );
+        assert!(
+            y - HALF.y <= surface + 12.,
+            "y = {y} quedó flotando sobre la pendiente"
+        );
     }
 
     #[test]
