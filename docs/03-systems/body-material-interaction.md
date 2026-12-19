@@ -65,6 +65,8 @@ Los objetos creados tienen cuerpo físico ([D-156](../07-audit/decision-log.md#d
 | **Alrededor del cuerpo, más arriba del escalón** | **enterrado** | no lo eleva; frena, y se sale cavando |
 | **Sobre la cabeza** | enterrado con la cabeza tapada | gasta aire ([D-152](../07-audit/decision-log.md#d-152)) |
 
+**Decidido en [D-167](../07-audit/decision-log.md#d-167):** la arena que cae atraviesa el cuerpo y se acumula; parado sobre arena el jugador se hunde de a poco hasta los pies y al caminar se siente pesado y se libera; la boca (`MOUTH_HEIGHT`) define el aire; cavar siempre avanza. Faltan [Q-149](../07-audit/open-questions.md#q-149), [Q-154](../07-audit/open-questions.md#q-154) y [Q-156](../07-audit/open-questions.md#q-156).
+
 **Enterrado = medio viscoso.** Mientras la arena cubre el cuerpo por encima del escalón, se mueve como en un líquido espeso (reusa el modelo del agua con otros números): mucho arrastre, sin flotación, caminar casi imposible, y **salir cavando** = mantener salto o dirección da brazadas cortas hacia donde se apunta, que avanzan unas celdas por vez. Sale cuando deja de haber arena por encima del escalón. El número exacto (arrastre, brazada) se afina jugando.
 
 **Cómo se cava** ([D-156](../07-audit/decision-log.md#d-156)): se empieza con el cuerpo que **atraviesa** los granos sin moverlos, como hoy el agua: es barato, y el jugador queda "dentro" de la arena. Después los **granos se apartan**: cavar intercambia granos entre el cuerpo y su entorno, más fiel a [D-004](../07-audit/decision-log.md#d-004), conservando la cantidad de arena y midiendo lo que cuesta.
