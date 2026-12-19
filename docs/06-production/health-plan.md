@@ -97,7 +97,7 @@ Módulo `enemies.rs`. Dibujos provisorios (cuadrados de color) y números provis
 
 - **Reinicio y pausa:** al morir los dos vuelven a su lugar (se rearman con la sala); con el Hacker Mode abierto se congelan.
 - **Naranjoso no es un `Collider`:** la simulación toma todo `Collider` por pared y desplazaría el agua y la arena. Tiene su propia caja (`Body`) y camina por el material sin apartarlo.
-- **Ubicación de prueba:** Naranjoso a la derecha, sobre el estanque de la demo (x = 300), y el Mímico antes del estanque (x = 160). Hoy el jugador no llega a ese lado de la sala (el pedestal con la caja le tapa el paso), así que ahí no se pueden ver en el juego; la sala de la slice los pondrá donde corresponda.
+- **Ubicación de prueba:** Naranjoso a la derecha, sobre el estanque de la demo (x = 300), y el Mímico antes del estanque (x = 160). El jugador llega a ese lado caminando y saltando (sube el pedestal, salta sobre la caja y baja del otro lado): lo comprueba una prueba de `codex_game`. Se había dicho antes que no llegaba; era un error, nadie lo había probado.
 - **Todavía no:** que floten en el agua ni los lleve la corriente, trepar o saltar obstáculos, patrullar o investigar ruidos ([I-32](../07-audit/ideas.md)), rodar ([I-25](../07-audit/ideas.md)), la patada y el empuje, y que lo mate o ahuyente algo. Los textos de la slice que dicen "1 corazón" siguen sin cambiar hasta que se confirme el medio corazón.
 - **Verificado:** 12 tests de `enemies.rs` (cono, alcance, sólido, humo, quedarse quieta, alerta, perseguir y morder, no repetir la mordida, rendirse y volver, Mímico, pausa, reinicio); la suite completa pasa. A ojo solo vi el dibujo de Naranjoso y la mordida del Mímico en una prueba anterior, con el Mímico en otro lugar.
 
@@ -131,6 +131,10 @@ Módulo `sanctuary.rs`. `PROPUESTA`; lo que falta decidir está en [Q-135](../07
 - **Contrato:** `codex_core::Rested` se emite al descansar. `codex_hack` lo lee (`restore_energy_on_rest`, en `editor.rs`) para devolver la Energy a su base, igual que con `RoomReset`: es el segundo cambio chico que hago del lado de Horacio.
 - **Todavía no:** curación fuera de los santuarios (alimento, antídotos), corazones máximos ganables ([I-26](../07-audit/ideas.md)), el santuario como paso obligatorio que se repara ([D-123](../07-audit/decision-log.md)), la caja segura, varios santuarios por mundo y la animación de descansar. Tampoco hay un cartel de "E: descansar" (necesita la fuente de texto del juego).
 - **Verificado:** 10 tests nuevos de `sanctuary.rs` (cura un corazón y activa; cura una vez; con vida llena no gasta; tope; lejos y sin `E` no pasa; `E` en el punto de inicio no descansa por accidente; anuncia el descanso; muerto no descansa; reaparece en el santuario activo y se renueva; sin santuario vuelve al inicio) y 1 de `codex_hack` (Energy a su base); la suite completa pasa. **No lo vi en el juego**: la ventana no tomó el foco para la prueba de teclado.
+
+## Verificación a ojo de H4 y H5
+
+Con el juego corriendo, cruzando la sala saltando (capturas en secuencia): **se ve** el santuario menta a la izquierda, el Mímico (bloque marrón) y Naranjoso (cuadrado naranja) a la derecha; Naranjoso responde al jugador: se inclina, rueda y queda frenado contra el Mímico, y el panel del Scanner muestra `NARANJOSO_01`. **No se vio** una mordida ni la rodada que da en el jugador (el jugador cruzó por arriba y por detrás de Naranjoso, que mira a la izquierda), ni el santuario curando (no se pulsó `E` ahí). Esas siguen cubiertas solo por tests.
 
 ## Decisiones propuestas
 

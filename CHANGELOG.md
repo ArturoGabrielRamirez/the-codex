@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- Prueba de que el jugador llega al lado derecho de la sala caminando y saltando, y verificación a ojo de Naranjoso, el Mímico y el santuario ([health-plan](docs/06-production/health-plan.md)). Corrige lo dicho antes: el lado derecho sí se alcanzaba.
+
 ### Documentación
 - Análisis de I-35, cuerpos y materiales con un solo modelo ([body-material-interaction](docs/03-systems/body-material-interaction.md)): estado actual por cuerpo, modelo propuesto, 25 casos borde, impacto en el código y plan por pasos B0 a B5. Preguntas nuevas Q-136 a Q-139; D-156 resuelve Q-136, Q-137 y Q-138 (objetos con gravedad, soporte, peso y flotabilidad); D-157 resuelve Q-139 (el elemento se crea delante del jugador y la física lo asienta); I-36, idea sin decidir: elegir con el mouse dónde cae lo creado.
 
