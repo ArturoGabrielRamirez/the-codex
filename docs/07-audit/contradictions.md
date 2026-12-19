@@ -372,12 +372,12 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: un `div` sin material no cuesta Energy, tampoco dentro del andamio. La spec se corrigió ([D-165](decision-log.md#d-165)).
 
 <a id="c-49"></a>
-## C-49 🟡 Abierta — 🟠 Dos decisiones con el mismo número: [D-156](../07-audit/decision-log.md#d-156)
+## C-49 ✅ Resuelta (documental). Texto original: 🟠 Dos decisiones con el mismo número: [D-156](../07-audit/decision-log.md#d-156)
 
 - **A** `dev` (v0.16.0): [D-156](decision-log.md#d-156) = «Los objetos tienen cuerpo físico; cavar empieza atravesando…»; [D-157](../07-audit/decision-log.md#d-157) también ya existe.
 - **B** la rama `feat/sign-01` (sin integrar) usa [D-156](../07-audit/decision-log.md#d-156) para «La inscripción `SIGN_01` aparece con la luz…», y así la citan su `CHANGELOG`, el roadmap, el diseño y el plan.
 - **Problema**: al integrar `feat/sign-01` quedarían dos [D-156](../07-audit/decision-log.md#d-156) y los enlaces apuntarían a la equivocada. Las decisiones son inmutables, así que no se puede renumerar la que ya está en `dev`.
-- **Resolución**: la decisión de SIGN_01 se renumeró a **D-158** en `feat/sign-01` (commit `7f2924c`), con todas sus menciones. La contradicción se cierra al integrar esa rama.
+- **Resolución**: la decisión de SIGN_01 es **[D-158](decision-log.md#d-158)** (renumerada en el commit `7f2924c`, con todas sus menciones), y [D-156](decision-log.md#d-156) queda una sola, la de los objetos con cuerpo físico.
 
 <a id="c-50"></a>
 ## C-50 ✅ Resuelta (parcial; queda [Q-146](open-questions.md#q-146) para sonido y diálogos). Texto original: 🟡 El arte: ¿de Arturo o sin dueño fijo?
