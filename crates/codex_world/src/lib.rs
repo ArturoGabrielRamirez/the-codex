@@ -9,16 +9,22 @@ use codex_core::{
     LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation, Unscanned,
 };
 
+mod asphyxia;
+mod burning;
 mod combustion;
 mod contact;
+mod enemies;
 mod health;
 mod movement;
 mod pour;
 mod respawn;
 mod sim_view;
 
+pub use asphyxia::{AIR_SECS, Air};
+pub use burning::{Burning, Heat, Wet};
 pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
+pub use enemies::{Mimic, Mood, Naranjoso};
 pub use movement::{
     Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, PLAYER_START, Velocity, WALK_SPEED,
 };
@@ -38,27 +44,34 @@ pub struct WorldPlugin;
 
 impl Plugin for WorldPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins((MovementPlugin, health::HealthPlugin, respawn::RespawnPlugin))
-            .add_message::<ControlPressed>()
-            .add_message::<ControlHandled>()
-            .add_message::<codex_core::Discovered>()
-            .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
-            .add_systems(
-                Update,
-                (
-                    dress_player,
-                    face_walk_direction,
-                    animate_walk.run_if(resource_equals(Simulation::Running)),
-                )
-                    .chain(),
+        app.add_plugins((
+            MovementPlugin,
+            health::HealthPlugin,
+            respawn::RespawnPlugin,
+            burning::BurningPlugin,
+            asphyxia::AsphyxiaPlugin,
+            enemies::EnemiesPlugin,
+        ))
+        .add_message::<ControlPressed>()
+        .add_message::<ControlHandled>()
+        .add_message::<codex_core::Discovered>()
+        .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
+        .add_systems(
+            Update,
+            (
+                dress_player,
+                face_walk_direction,
+                animate_walk.run_if(resource_equals(Simulation::Running)),
             )
-            .add_systems(
-                Update,
-                (
-                    drift.run_if(resource_equals(Simulation::Running)),
-                    (press_light_button, reveal_room).chain(),
-                ),
-            );
+                .chain(),
+        )
+        .add_systems(
+            Update,
+            (
+                drift.run_if(resource_equals(Simulation::Running)),
+                (press_light_button, reveal_room).chain(),
+            ),
+        );
     }
 }
 

@@ -12,6 +12,8 @@ pub const STEP_UP_CELLS: usize = 4;
 /// Hasta cuántas celdas por encima de los pies se busca arena para apoyarse (al caer sobre un montículo
 /// se entra en él hasta unas pocas celdas antes de notarlo).
 pub const LIFT_RANGE_CELLS: usize = 8;
+/// Filas de arriba del cuerpo que cuentan como la cabeza, para saber si el jugador puede respirar.
+pub const HEAD_ROWS: usize = 6;
 
 /// Qué toca un cuerpo en la grilla en un instante.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -28,6 +30,13 @@ pub struct Contact {
     pub water: f32,
     /// Hay agua justo bajo los pies: el jugador está sobre la superficie y puede dar una brazada.
     pub water_below: bool,
+    /// Celdas de fuego dentro del cuerpo o tocándolo (a una celda de distancia).
+    pub fire: usize,
+    /// Fracción del cuerpo cubierta por arena, de 0 a 1 (arena que lo envuelve, no la que pisa).
+    pub sand: f32,
+    /// Fracción de la cabeza (las [`HEAD_ROWS`] filas de arriba) cubierta por agua o arena: el
+    /// material que tapa el aire.
+    pub head_covered: f32,
 }
 
 /// Las columnas `[x0, x1)` y las filas `[top, feet)` que cubre un cuerpo, más el alto de una celda.
@@ -75,6 +84,29 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
         water_below: grid
             .first_row_with(x0, x1, feet, feet + 1, Cell::Water)
             .is_some(),
+        fire: grid.count_in(
+            x0.saturating_sub(1),
+            top.saturating_sub(1),
+            x1 + 1,
+            feet + 1,
+            Cell::Fire,
+        ),
+        sand: if area == 0 {
+            0.
+        } else {
+            grid.count_in(x0, top, x1, feet, Cell::Sand) as f32 / area as f32
+        },
+        head_covered: {
+            let head_end = (top + HEAD_ROWS).min(feet);
+            let head_area = (x1 - x0) * (head_end - top);
+            if head_area == 0 {
+                0.
+            } else {
+                let covered = grid.count_in(x0, top, x1, head_end, Cell::Water)
+                    + grid.count_in(x0, top, x1, head_end, Cell::Sand);
+                covered as f32 / head_area as f32
+            }
+        },
     }
 }
 
@@ -157,6 +189,42 @@ mod tests {
         let contact = sample(&grid, center, HALF);
         assert_eq!(contact.water, 0.);
         assert!(contact.water_below);
+    }
+
+    #[test]
+    fn fire_touching_the_body_is_counted_but_fire_far_away_is_not() {
+        let mut grid = grid();
+        let center = standing(0.);
+        grid.fill_rect(200, 100, 203, 103, Cell::Fire);
+        assert_eq!(sample(&grid, center, HALF).fire, 0, "lejos");
+        // Justo a un lado del cuerpo (la columna 154 es su borde izquierdo): toca.
+        grid.fill_rect(153, 110, 154, 112, Cell::Fire);
+        assert_eq!(sample(&grid, center, HALF).fire, 2);
+    }
+
+    #[test]
+    fn sand_covering_the_body_is_measured_as_a_fraction() {
+        let mut grid = grid();
+        grid.fill_rect(100, 100, 220, 122, Cell::Sand);
+        let covered = sample(&grid, standing(0.), HALF);
+        assert!(covered.sand > 0.9, "enterrado: {}", covered.sand);
+        let bare = sample(&self::grid(), standing(0.), HALF);
+        assert_eq!(bare.sand, 0.);
+    }
+
+    #[test]
+    fn only_material_over_the_head_counts_as_covering_it() {
+        let mut grid = grid();
+        // Agua hasta el pecho: las filas 111 a 121 (cabeza en 100 a 105).
+        grid.fill_rect(100, 111, 220, 122, Cell::Water);
+        assert_eq!(sample(&grid, standing(0.), HALF).head_covered, 0.);
+        // Agua que llega a la cabeza.
+        grid.fill_rect(100, 100, 220, 112, Cell::Water);
+        assert!(sample(&grid, standing(0.), HALF).head_covered > 0.99);
+        // La arena también tapa el aire.
+        let mut sandy = self::grid();
+        sandy.fill_rect(100, 100, 220, 106, Cell::Sand);
+        assert!(sample(&sandy, standing(0.), HALF).head_covered > 0.99);
     }
 
     #[test]

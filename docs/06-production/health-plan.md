@@ -27,7 +27,7 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 |---|---|---|
 | **H1 · Vida y corazones** (hecho) | Componente `Health` (3 corazones máximos) en el jugador, evento de daño y curación, corazones arriba a la izquierda. Una tecla de prueba que hace daño. | Perder un corazón se ve en pantalla y la vida no baja de 0 ni pasa del máximo. |
 | **H2 · Muerte y reaparición** (hecho) | Al llegar a 0: se reinicia al punto inicial con la vida llena y la escena como al empezar. Breve pausa o fundido para que se entienda. | Morir no deja el juego en un estado raro (ni material suelto ni el jugador atrapado). |
-| **H3 · Daño del entorno** | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
+| **H3 · Daño del entorno** (hecho para el fuego; la asfixia queda aparte) | El fuego quema al jugador: daño mientras toca una llama y un breve período sin recibir más daño después de un golpe. Naranjoso queda para cuando exista. | Pararse en el fuego quita corazones a un ritmo legible; el agua apaga. |
 
 ## Cómo quedó H1
 
@@ -44,6 +44,62 @@ Fuera de este plan, aunque ya definido: la Energy y su valor base, los santuario
 - **Lo que no se toca:** el panel de luz queda como estaba (si estaba revelado o encendido, sigue así). Si debería volver a ocultarse es la [Q-134](../07-audit/open-questions.md); hasta decidirlo, conserva su estado, que es lo que pide la especificación de la slice ("el panel se conserva encendido tras completar la práctica").
 - **Todavía no:** el santuario y el último punto de reaparición (hoy se vuelve siempre al inicio, como en W0 antes del santuario); la animación de muerte (llega con el arte); y nada daña al jugador salvo la tecla `F5` (H3).
 - **Verificado:** tests del flujo (fundido, bloqueo de teclado, vuelta al inicio con vida llena, sala reconstruida con una sola caja marcada, mensaje `RoomReset` una sola vez) y, en el juego, seis `F5` seguidos: la pantalla se funde, el jugador reaparece en el inicio con los tres corazones llenos.
+
+## Cómo quedó H3 (solo fuego)
+
+Hecho primero solo con el fuego, para controlarlo con precisión ([I-19](../07-audit/ideas.md)). Todos los números están en constantes de `burning.rs` y son provisorios.
+
+| Regla | Valor |
+|---|---|
+| Para contar como "estar en el fuego" | al menos 2 celdas de fuego tocando el cuerpo (a una celda de distancia) |
+| Un roce no prende | hay que estar en el fuego 0,3 s seguidos; si se sale, ese calor se enfría el doble de rápido |
+| Daño mientras arde | 1 golpe por segundo, que espera a que termine el período sin daño ([D-148](../07-audit/decision-log.md#d-148)) |
+| Empeora si sigue en el fuego | 1, 2 y hasta 3 cuartos por golpe: sube un nivel cada 1,5 s dentro del fuego |
+| Al salir | sigue ardiendo 3 s (con el nivel que tenía) y se apaga solo |
+| El agua lo apaga | cuerpo con un 25 % o más sumergido; queda mojado 4 s |
+| Mojado no prende | igual que la caja de madera; el fuego lo seca 3 veces más rápido, así que si sigue en el fuego termina prendiéndose |
+| La arena lo apaga | arena que cubre el 30 % o más del cuerpo (enterrado), no la que pisa |
+| Se ve | naranja vacilante mientras arde, azulado mientras está mojado |
+
+- **Pausa y reinicio:** no corre con el Hacker Mode abierto, y al morir se limpian el fuego, el calor y la humedad.
+- **Todavía no:** el jugador en llamas no prende fuego a lo que lo rodea (se evitó para no complicar el control), aceite y madera no empeoran el estado, el humo no lo afecta y la asfixia ([D-152](../07-audit/decision-log.md#d-152)) queda para el paso siguiente.
+- **Verificado:** 10 tests nuevos de `burning.rs` (roce, prender, empeorar, seguir ardiendo y apagarse, agua, mojado, secado por fuego, arena, pausa, color) y 2 de la consulta de contacto; y en el juego, con fuego derramado sobre el jugador (botón del medio): se pone naranja, pierde vida a cada segundo, sigue ardiendo al salir y después se apaga.
+
+## Cómo quedó la asfixia ([D-152](../07-audit/decision-log.md#d-152))
+
+Módulo `asphyxia.rs`. Números provisorios, en constantes.
+
+| Regla | Valor |
+|---|---|
+| Qué tapa el aire | agua o arena sobre la **cabeza** (las 6 filas de arriba del cuerpo), al menos la mitad cubierta; con el agua al pecho se respira |
+| Aire | 8 s con la cabeza tapada; se llena 4 veces más rápido al respirar |
+| Sin aire | 1 cuarto de corazón por segundo, esperando al período sin daño (D-148) |
+| Medidor | aparece bajo los corazones solo cuando falta aire, se pone rojo bajo el 25 % y se esconde al llenarse |
+| Filtro | azul que cubre la pantalla, más fuerte cuanto menos aire (hasta 30 % de opacidad) |
+
+- **Pausa y reinicio:** no corre con el Hacker Mode abierto; al morir el aire vuelve a lleno.
+- **Todavía no:** el humo no cuenta y no hay oxígeno en la simulación ([I-18](../07-audit/ideas.md)): hoy "falta aire" es solo cabeza tapada por agua o arena. Un jugador que flota sube a la superficie solo, así que hundirse a propósito exige nadar hacia abajo (la natación vertical todavía no existe).
+- **Verificado:** 7 tests de `asphyxia.rs` y 1 de contacto; y en el juego, con agua sobre el jugador: aparece el medidor, el filtro azul y pierde corazones.
+
+## Cómo quedó H4 (Naranjoso y Mímico, primera versión)
+
+Módulo `enemies.rs`. Dibujos provisorios (cuadrados de color) y números provisorios, todo `PROPUESTA`.
+
+| Qué | Regla |
+|---|---|
+| Vista de Naranjoso | cono de 40° de media apertura y 300 px de alcance; no atraviesa sólidos ni 3 o más celdas de humo ([D-011](../07-audit/decision-log.md): la vista lee presentación) |
+| Al verte | se detiene 0,6 s con la cabeza inclinada y después te persigue (130 px/s) |
+| Si te pierde | va hasta donde te vio, espera 3 s y vuelve a su lugar (60 px/s); si un obstáculo le corta el paso, también te pierde |
+| Mordida de Naranjoso | **medio corazón (2 cuartos)** al alcanzarte persiguiendo, una cada 1,5 s; el período sin daño (D-148) la frena. Sin retroceso todavía ([I-24](../07-audit/ideas.md)) |
+| Mímico | cofre sólido que muerde al tocarlo: **3 cuartos**, más que Naranjoso porque no se ve venir, sin matar de golpe desde vida llena ([Q-132](../07-audit/open-questions.md), sigue abierta: esto es la propuesta aplicada). Queda rojizo al morder |
+| Vida propia | Naranjoso 2 corazones y el Mímico 3 (`Health`); todavía nada les hace daño |
+| Inspección | ambos tienen `Inspectable` y `HtmlSource`: Naranjoso dice `class="friendly"` con `data-behavior="bite"`; el Mímico dice `class="chest"` con `data-type="mimic"` |
+
+- **Reinicio y pausa:** al morir los dos vuelven a su lugar (se rearman con la sala); con el Hacker Mode abierto se congelan.
+- **Naranjoso no es un `Collider`:** la simulación toma todo `Collider` por pared y desplazaría el agua y la arena. Tiene su propia caja (`Body`) y camina por el material sin apartarlo.
+- **Ubicación de prueba:** Naranjoso a la derecha, sobre el estanque de la demo (x = 300), y el Mímico antes del estanque (x = 160). Hoy el jugador no llega a ese lado de la sala (el pedestal con la caja le tapa el paso), así que ahí no se pueden ver en el juego; la sala de la slice los pondrá donde corresponda.
+- **Todavía no:** que floten en el agua ni los lleve la corriente, trepar o saltar obstáculos, patrullar o investigar ruidos ([I-32](../07-audit/ideas.md)), rodar ([I-25](../07-audit/ideas.md)), la patada y el empuje, y que lo mate o ahuyente algo. Los textos de la slice que dicen "1 corazón" siguen sin cambiar hasta que se confirme el medio corazón.
+- **Verificado:** 12 tests de `enemies.rs` (cono, alcance, sólido, humo, quedarse quieta, alerta, perseguir y morder, no repetir la mordida, rendirse y volver, Mímico, pausa, reinicio); la suite completa pasa. A ojo solo vi el dibujo de Naranjoso y la mordida del Mímico en una prueba anterior, con el Mímico en otro lugar.
 
 ## Decisiones propuestas
 

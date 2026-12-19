@@ -77,6 +77,9 @@ fn spawn_player(mut commands: Commands) {
     commands.spawn((
         Player,
         Health::hearts(PLAYER_START_HEARTS),
+        crate::Air::default(),
+        crate::Heat::default(),
+        crate::Wet::default(),
         Velocity::default(),
         Grounded::default(),
         Footing::default(),

@@ -8,6 +8,15 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Agregado
 - El Codex mínimo ([D-154](docs/07-audit/decision-log.md#d-154)): `C` abre un menú que pausa el mundo, con entradas de tres clases (Habilidad, Concepto y Hallazgo) que se desbloquean al descubrirlas y un aviso «Codex: nueva entrada [C]» de 2 s. Tres habilidades visibles desde el inicio (Hacker Mode, Scanner y Escribir código) y nueve entradas con datos reales de HTML (elemento, atributo, `id`, botón, `div`, `data-*`), dos hallazgos y una de CSS que se ve como `???`. Crate nuevo `codex_book`; mensaje `Discovered` en `codex_core`, que emiten `codex_hack` y `codex_world`. Con el Codex abierto `E` no pulsa botones ni revela objetos.
+- Naranjoso y el Mímico con vida propia, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-132](docs/07-audit/open-questions.md)): Naranjoso está quieta hasta que te ve (cono de visión que tapan los sólidos y el humo), inclina la cabeza, te persigue y muerde medio corazón; si te pierde, va al último punto visto y vuelve. El Mímico es un cofre sólido que muerde 3 cuartos al tocarlo. Ambos tienen `Health`, `Inspectable` y `HtmlSource`, se congelan con el Hacker Mode y vuelven a su lugar al morir. Dibujos y números provisorios.
+
+### Agregado
+- Asfixia con medidor de aire ([D-152](docs/07-audit/decision-log.md#d-152)): con la cabeza tapada por agua o arena se agotan 8 s de aire; sin aire pierde un cuarto de corazón por segundo hasta volver a respirar. El medidor aparece bajo los corazones solo cuando falta aire y un filtro azul leve cubre la pantalla. Todavía sin humo ni oxígeno en la simulación.
+
+### Agregado
+- H3, el fuego quema al jugador ([health-plan](docs/06-production/health-plan.md), [I-19](docs/07-audit/ideas.md)): tocar el fuego 0,3 s lo prende (un roce no), arde con un golpe por segundo que empeora de 1 a 3 cuartos mientras siga en el fuego, y al salir sigue ardiendo 3 s. El agua lo apaga y lo deja mojado 4 s (mojado no prende), la arena que lo cubre también lo apaga. Se ve naranja al arder y azulado al mojarse. El fuego respeta el período sin daño (D-148). Todavía sin asfixia, y el jugador en llamas no prende lo que lo rodea.
+
+### Agregado
 - H2, muerte y reaparición ([health-plan](docs/06-production/health-plan.md), [D-149](docs/07-audit/decision-log.md#d-149), [D-151](docs/07-audit/decision-log.md#d-151)): al quedarse sin vida el jugador no se controla, la pantalla se funde a negro y la sala se reinicia: el jugador vuelve al inicio con la vida llena, la grilla vuelve a la demo y la caja de madera se rearma. Mensaje `RoomReset` en `codex_core`; `codex_hack` lo usa para borrar los elementos creados y devolver la Energy a su base. El panel de luz conserva su estado (Q-134).
 
 ## [0.14.0] - 2026-12-18
