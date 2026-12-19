@@ -307,11 +307,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: corregir el título y el plan, reordenar, y nombrar al autor del borrador.
 
 <a id="c-40"></a>
-## C-40 🟡 Abierta (documental) — 🟡 Planes ejecutados que parecen sin empezar
+## C-40 ✅ Resuelta → [D-162](decision-log.md#d-162). Texto original: 🟡 Planes ejecutados que parecen sin empezar
 
 - **A** [`docs/superpowers/plans/`](../superpowers/plans/): `button-editor` (0 de 33 casillas), `codex-minimal` (0/42), `multi-element` (0/24), `scanner-selection` (0/25) y `sign-01` (0/22, todavía solo en la rama `feat/sign-01`) tienen todas las casillas sin marcar. `scanner-selection` dice además `←`/`→` para cambiar de objeto y que el Hacker Mode no se abre sin objeto cerca.
 - **B** el `CHANGELOG` los da por hechos; [D-142](decision-log.md#d-142)/[D-144](decision-log.md#d-144) pasaron a `↓`/`↑` y [D-141](decision-log.md#d-141) abre el modo siempre. Los planes de S0 sí marcaron sus casillas.
-- **Resolución sugerida**: marcar las casillas o poner «ejecutado» en el encabezado, como en `scanner-reveals-panel`, con una nota de «superado por» donde cambió el diseño.
+- **Resolución**: los planes y diseños son registros ([D-162](decision-log.md#d-162)): no se corrigen, y cada uno lleva arriba su estado («ejecutado», lo vigente y lo que lo superó). El plan de `sign-01` recibe la misma línea al integrar su rama.
 
 <a id="c-41"></a>
 ## C-41 🟡 Abierta — 🟡 El panel de luz sobrevive al reinicio de la sala

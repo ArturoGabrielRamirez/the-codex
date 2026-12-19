@@ -1,6 +1,6 @@
 # Scanner: selección por cercanía y contorno (S3, primera pieza)
 
-> Estado: `PROPUESTA` · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [hacker-mode](../../03-systems/hacker-mode.md), [D-007, D-012](../../07-audit/decision-log.md), [art-style-guide](../../00-overview/art-style-guide.md)
+> Estado: aprobado como [D-137](../../07-audit/decision-log.md#d-137); ejecutado; superado por [D-141](../../07-audit/decision-log.md#d-141), [D-142](../../07-audit/decision-log.md#d-142) y [D-144](../../07-audit/decision-log.md#d-144) · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [hacker-mode](../../03-systems/hacker-mode.md), [D-007, D-012](../../07-audit/decision-log.md), [art-style-guide](../../00-overview/art-style-guide.md)
 
 ## Intención
 

@@ -1,5 +1,7 @@
 # Editor de HTML y botón del mundo Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado. Vigente: [D-138](../../07-audit/decision-log.md#d-138). Superado por: [D-139](../../07-audit/decision-log.md#d-139) (varios elementos), [D-140](../../07-audit/decision-log.md#d-140) (la línea se libera al crear) y [D-142](../../07-audit/decision-log.md#d-142) (↑ ya no es historial).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que el jugador escriba `<button id="light-btn">Luz</button>` en el panel del Hacker Mode, lo aplique con `Ctrl+Enter`, lo pulse con `E` en el mundo y encienda el panel de luz de Arturo; con un `id` equivocado el botón existe pero da `NoEffect`.

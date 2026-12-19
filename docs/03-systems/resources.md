@@ -57,7 +57,6 @@
 | E3 | **Escaneo de área** | Inspeccionar *un* objeto es gratis; escanear **toda la sala** de una vez cuesta | Bajo |
 | E4 | **Overclock de Memory** | +1 script activo durante un rato | Medio ([R-07](../07-audit/game-breaking-risks.md#r-07)) |
 | E5 | **Linterna / luz** | Iluminar salas oscuras (zonas corruptas sin luz) | Bajo |
-| ~~E6~~ | ~~Viaje rápido~~ | Retirado: el viaje es solo hub ↔ santuario 1 ([D-035](../07-audit/decision-log.md)) | — |
 | E7 | **Movilidad extra** (dash, doble salto energético) | Habilidad de movimiento con costo | **Alto** ([R-29](../07-audit/game-breaking-risks.md#r-29)) |
 | E8 | **Alimentar una máquina a mano** | Darle Energy propia a una máquina sin corriente | Medio (sustituye a Electricity) |
 

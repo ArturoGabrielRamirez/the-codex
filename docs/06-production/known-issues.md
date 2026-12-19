@@ -30,12 +30,12 @@ Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se
   4. **Simular solo lo que se mueve** (lo que Arturo propone): dividir la grilla en bloques (por ejemplo de 16×16 celdas) y marcar cuáles se movieron en el último paso; un bloque quieto, cuyos vecinos tampoco se movieron, **duerme** y no se recorre hasta que algo lo toque. La arena y el agua en reposo, casi la mitad de la pantalla, dejarían de costar. Es la forma más general y la que escala a grillas más grandes.
   5. **Procesar solo la capa de arriba:** una variante de 4 que mira solo la superficie de cada columna; sirve para arena apilada pero no para el agua, que se mueve en todo su volumen.
 - **Qué cuidar con el sueño de bloques:** un bloque dormido tiene que despertar cuando se le agrega material, se le quita el apoyo o lo toca un cuerpo; el fuego y el humo nunca duermen; y los resultados tienen que ser idénticos a simular todo (un test que compare las dos formas cuadro a cuadro).
-- **Referencias:** [S1](s1-simulation-plan.md) y el CHANGELOG v0.11.0 (medición de 320×180: ~850 FPS en release). El presupuesto propuesto en [body-material-interaction](../03-systems/body-material-interaction.md): la simulación más los cuerpos, no más del 15 % de un paso.
+- **Referencias:** [S1](s1-simulation-plan.md#rendimiento); a 320×180 la aplicación entera corre a ~850 FPS en release. El presupuesto propuesto en [body-material-interaction](../03-systems/body-material-interaction.md): la simulación más los cuerpos, no más del 15 % de un paso.
 
 ## K-04 · Los objetos no tienen fricción ni inclinación
 
 - **Se vio:** un botón que cae sobre la arena queda **siempre derecho**, flotando a un píxel, sin acomodarse ni inclinarse. En una pendiente no resbala. (Arturo, 2026-12-19, con B1 ya andando)
-- **Por qué:** B1 es solo vertical a propósito (`objects.rs`): sin movimiento lateral, sin rotación y sin fricción. Está en lo que dejé como "todavía no" de [body-material-interaction](../03-systems/body-material-interaction.md) §10.
+- **Por qué:** B1 es solo vertical a propósito (`objects.rs`): sin movimiento lateral, sin rotación y sin fricción. Está en «Lo que falta» de los objetos en [body-material-interaction](../03-systems/body-material-interaction.md#32-objetos-caja-cofre-mímico-botones-y-div-creados).
 - **Cómo seguir:** movimiento lateral con fricción contra la arena (resbalar por la pendiente según el ángulo), y quizá rotación o apoyo en dos puntos para que se asiente. Es parte de [I-35](../07-audit/ideas.md); hay que decidir si los objetos rotan o se deslizan derechos (costo y arte de un sprite rotado).
 
 ## K-05 · El agua no se comporta como agua con los cuerpos

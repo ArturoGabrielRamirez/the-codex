@@ -1164,3 +1164,16 @@
 - Motivo: el juego enseña a programar; morir rápido castiga inspeccionar y probar. El colchón de vida, el período sin daño ([D-148](#d-148)), el Hacker Mode que pausa y el santuario protegen sin quitar el riesgo.
 - Confirman: Horacio y Arturo.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso), [the-way-home](../04-content/quests/the-way-home.md), [health-plan](../06-production/health-plan.md#reglas).
+
+<a id="d-162"></a>
+## D-162 — Los documentos hablan en presente; la historia vive en registros
+- Fecha: 2026-12-19
+- Responde: [Q-148](open-questions.md#q-148).
+- Decisión: los documentos de `docs/` dicen lo que hay y lo que falta, en presente. La historia (qué cambió, cuándo y quién) vive solo en registros: el [`CHANGELOG`](../../CHANGELOG.md), este decision log, la auditoría (`C`, `Q`, `R`, `G`, `I`), [known-issues](../06-production/known-issues.md), `docs/superpowers/` y git.
+  - **known-issues** es un registro: cada K-xx puede decir quién lo vio y cuándo, porque sirve para reproducirlo. Al arreglarse pasa al `CHANGELOG` y sale de la lista.
+  - **`docs/superpowers/`** guarda los planes y diseños con fecha de cada tarea de código. No se corrigen: cada uno lleva arriba una línea de estado («Ejecutado; el diseño vigente está en …», y «superado por D-xxx» si cambió).
+  - **Lo descartado no se tacha**: se borra del documento y queda en el decision log.
+- Alternativas descartadas: known-issues sin fechas ni autores (se pierde cómo reproducir); borrar los planes al integrarlos o moverlos a un archivo aparte (se pierde la vista rápida de cómo se hizo cada pieza); conservar filas tachadas (es historia esparcida fuera de los registros).
+- Motivo: un documento con historia mezclada no deja ver qué vale hoy; los registros juntan la historia en pocos lugares conocidos.
+- Confirma: Horacio.
+- Documentos: [docs/README](../README.md#convenciones), [known-issues](../06-production/known-issues.md), [endings](../01-narrative/endings.md), [resources](../03-systems/resources.md).

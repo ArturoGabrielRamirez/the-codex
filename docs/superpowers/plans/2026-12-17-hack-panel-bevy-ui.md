@@ -1,5 +1,7 @@
 # Panel del Hacker Mode con bevy_ui (T2) Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado (fase 0). Vigente: [hacker-mode](../../03-systems/hacker-mode.md), [D-133](../../07-audit/decision-log.md#d-133), [D-134](../../07-audit/decision-log.md#d-134).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Reemplazar la lectura de texto suelto (`Text2d`) por un panel de `bevy_ui` que se muestra solo con el Hacker Mode abierto y lee el objeto compartido en vivo.

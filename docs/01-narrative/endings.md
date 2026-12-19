@@ -12,7 +12,6 @@
 | Memorias de NAVI restauradas | Conocimiento recuperado mediante progreso y Fragmentos. Ninguna memoria exige Tokens. | D-116 |
 | Elementos dormidos despertados / Fragmentos | Exploración y backtracking | ✅ [D-008](../07-audit/decision-log.md) — propuesta |
 | Veces que NULL te engañó haciéndose pasar por NAVI | Criterio para verificar fuentes | ✅ [D-050](../07-audit/decision-log.md) — propuesta |
-| ~~Uso de NAVI~~ | Descartado: pedir ayuda no pesa en el final ([R-38](../07-audit/game-breaking-risks.md#r-38), [D-083](../07-audit/decision-log.md)) | ❌ |
 
 ## Regreso al mundo real ([D-054](../07-audit/decision-log.md))
 

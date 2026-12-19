@@ -1,5 +1,7 @@
 # `/scan` y `E`: plan de implementación (ejecutado)
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado. Vigente: [D-153](../../07-audit/decision-log.md#d-153).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Plan reescrito tras cambiar el diseño dos veces ([D-153](../../07-audit/decision-log.md#d-153)); las tareas están hechas.
 
 **Goal:** El panel de luz nace oculto; `/scan` lo ubica con un destello que se apaga y `E` lo revela con una materialización.

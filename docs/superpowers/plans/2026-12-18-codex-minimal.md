@@ -1,5 +1,7 @@
 # El Codex mínimo Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado. Vigente: [D-155](../../07-audit/decision-log.md#d-155) y [codex](../../02-pedagogy/codex.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Un menú `C` con entradas de dos clases (Concepto y Hallazgo) que se desbloquean al encontrar el concepto, con aviso de 2 s y contenido real de HTML.

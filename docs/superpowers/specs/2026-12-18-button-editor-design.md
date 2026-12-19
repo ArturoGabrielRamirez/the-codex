@@ -1,6 +1,6 @@
 # Editor de HTML y botón del mundo (S3, segunda pieza)
 
-> Estado: implementado; **partes sustituidas** por [D-139](../../07-audit/decision-log.md#d-139) (varios elementos, sin reemplazo gratis) y [D-141](../../07-audit/decision-log.md#d-141) (el panel abre sin objeto), y la línea se vacía al crear ([D-140](../../07-audit/decision-log.md#d-140)) · Antes: `PROPUESTA` · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (la primera creación, errores didácticos, controles), [editor-grammar](../../05-technical/editor-grammar.md), [engine-evaluation](../../05-technical/engine-evaluation.md) (E4), [D-008, D-009, D-084](../../07-audit/decision-log.md) · Continúa [el Scanner](2026-12-18-scanner-selection-design.md).
+> Estado: implementado; **partes sustituidas** por [D-139](../../07-audit/decision-log.md#d-139) (varios elementos, sin reemplazo gratis) y [D-141](../../07-audit/decision-log.md#d-141) (el panel abre sin objeto), la línea se vacía al crear ([D-140](../../07-audit/decision-log.md#d-140)) y ↑ ya no es historial ([D-142](../../07-audit/decision-log.md#d-142)) · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (la primera creación, errores didácticos, controles), [editor-grammar](../../05-technical/editor-grammar.md), [engine-evaluation](../../05-technical/engine-evaluation.md) (E4), [D-008, D-009, D-084](../../07-audit/decision-log.md) · Continúa [el Scanner](2026-12-18-scanner-selection-design.md).
 
 ## Intención
 
@@ -31,7 +31,7 @@ El objetivo no es un editor completo. Es el camino mínimo, con sintaxis real (D
 
 ## Entrega 0: contrato en `codex_core` (primero, a revisión de Arturo)
 
-Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [team-plan](../../06-production/team-plan.md#L85):
+Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [team-plan](../../06-production/team-plan.md#cómo-se-integra):
 
 1. **`ControlHandled { id: String }`**, `Message`. Lo emite el mundo cuando un listener **reconoce** el `id` de un `ControlPressed`, haya o no cambiado algo. Sin este mensaje, "ya estaba encendido" y "nadie escucha ese `id`" son indistinguibles. El sistema `press_light_button` de `codex_world` lo emite cuando `id == LIGHT_BUTTON_ID`, y la compuerta de S1 lo reutilizará.
 2. **`Player` pasa a `codex_core`**, con `pub use codex_core::Player` en `codex_world` para que nada de afuera cambie. Quita la dependencia de `codex_hack` hacia `codex_world` que introdujo el Scanner.

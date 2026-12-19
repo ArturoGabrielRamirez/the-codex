@@ -1,6 +1,6 @@
 # El Codex mínimo: diseño
 
-> Estado: `PROPUESTA` · Frente B, Horacio · Se registra como `D-155` al aprobarse · Parte del [Codex completo](../../02-pedagogy/codex.md) (`PROPUESTA`) y del punto 3 de los pendientes del panel de luz
+> Estado: aprobado como [D-155](../../07-audit/decision-log.md#d-155); ejecutado · Frente B, Horacio · Parte del [Codex completo](../../02-pedagogy/codex.md) (`PROPUESTA`) y del punto 3 de los pendientes del panel de luz
 
 ## Intención
 

@@ -1,6 +1,6 @@
 # `/scan` ubica lo oculto y `E` lo revela: diseño
 
-> Estado: `PROPUESTA` implementada · Frente B, Horacio · Registrada como [D-153](../../07-audit/decision-log.md#d-153) · Nace de [I-33](../../07-audit/ideas.md)
+> Estado: aprobado como [D-153](../../07-audit/decision-log.md#d-153); ejecutado · Frente B, Horacio · Nace de [I-33](../../07-audit/ideas.md)
 
 ## Intención
 

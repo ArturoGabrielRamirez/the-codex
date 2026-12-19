@@ -1,6 +1,6 @@
 # Elementos múltiples y `div` sin material — diseño
 
-> Estado: aprobado por Horacio, registrado como [D-139](../../07-audit/decision-log.md#d-139); la presentación (borde, fila `html:`, costo, línea libre) la ajustan [D-140](../../07-audit/decision-log.md#d-140) y [D-141](../../07-audit/decision-log.md#d-141) · Tercera pieza de S3 · Cambia [D-138](../../07-audit/decision-log.md#d-138) · Rama `feat/s3-multi-elements`, que sale de `feat/s3-button-editor`.
+> Estado: aprobado por Horacio, registrado como [D-139](../../07-audit/decision-log.md#d-139); ejecutado; la presentación (borde, fila `html:`, costo, línea libre) la ajustan [D-140](../../07-audit/decision-log.md#d-140) y [D-141](../../07-audit/decision-log.md#d-141) · Tercera pieza de S3 · Cambia [D-138](../../07-audit/decision-log.md#d-138) · Rama `feat/s3-multi-elements`, que sale de `feat/s3-button-editor`.
 
 ## Qué y por qué
 

@@ -1,5 +1,7 @@
 # Hack Mode abrir/cerrar (T1) Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado (fase 0). Vigente: [hacker-mode](../../03-systems/hacker-mode.md), [D-133](../../07-audit/decision-log.md#d-133), [D-134](../../07-audit/decision-log.md#d-134).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que `codex_hack` tenga un estado explícito abierto/cerrado del Hacker Mode (`Tab` alterna, `Esc` cierra) del que se deriva la pausa de `Simulation`.

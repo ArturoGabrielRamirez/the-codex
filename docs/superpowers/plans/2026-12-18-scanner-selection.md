@@ -1,5 +1,7 @@
 # Scanner: selección por cercanía y contorno Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado. Vigente: [D-137](../../07-audit/decision-log.md#d-137). Superado por: [D-141](../../07-audit/decision-log.md#d-141) (se abre sin objeto), [D-142](../../07-audit/decision-log.md#d-142) y [D-144](../../07-audit/decision-log.md#d-144) (↓/↑ cambian de objeto).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que el Hacker Mode inspeccione el objeto más cercano al jugador (dentro de un radio), lo muestre con un contorno menta, permita cambiar con `←`/`→` y no se abra si no hay nada cerca.
@@ -164,7 +166,7 @@ git commit -m "Dibujar el contorno menta sobre el objeto seleccionado"
 - Modify: `CHANGELOG.md` (en `[Sin publicar]`)
 - Modify: `docs/06-production/prototype-roadmap.md` (en "Pendientes del panel de luz", nota de que el Scanner de selección ya existe; el panel sigue visible desde el inicio hasta la siguiente pieza)
 
-- [ ] **Step 1: D-137 — El Scanner elige por cercanía y se dibuja con contorno.** Con el formato de D-135 (Fecha 2026-12-18, Responde, Decisión, Alternativas descartadas, Motivo, Documentos actualizados). Decisión: selección automática por cercanía con cambio por flechas, `Tab` sin objeto no abre, contorno como sprite hijo menta, radio provisional de 280 px. Descartadas: cursor con mouse, retículo con teclado, gizmos, shader. Enlazar R-04/D-012 y el [diseño](../superpowers/specs/2026-12-18-scanner-selection-design.md).
+- [ ] **Step 1: D-137 — El Scanner elige por cercanía y se dibuja con contorno.** Con el formato de D-135 (Fecha 2026-12-18, Responde, Decisión, Alternativas descartadas, Motivo, Documentos actualizados). Decisión: selección automática por cercanía con cambio por flechas, `Tab` sin objeto no abre, contorno como sprite hijo menta, radio provisional de 280 px. Descartadas: cursor con mouse, retículo con teclado, gizmos, shader. Enlazar R-04/D-012 y el [diseño](../specs/2026-12-18-scanner-selection-design.md).
 - [ ] **Step 2: CHANGELOG** bajo `[Sin publicar]` → `### Agregado`: el Scanner de selección; `### Cambiado`: `Tab` no abre sin objeto cercano. Anotar también I-20 en ideas.
 - [ ] **Step 3: Actualizar el contador y el roadmap** como indican los archivos de arriba.
 - [ ] **Step 4: Verificar.** Run: `cargo test --workspace --locked` · Expected: todo en verde (los docs no deberían afectarlo).

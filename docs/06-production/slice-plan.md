@@ -19,7 +19,7 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 |---|---|---|
 | Arturo | 66 | 43 |
 | Horacio | 48 | 33 |
-| Juntos | 54 | 36 |
+| Juntos | 54 | 35 |
 | A decidir | 5 | 3 |
 
 **Sin responsable, a decidir:**
@@ -282,7 +282,6 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 | [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Abierta / bloqueada |
 | [Q-146](../07-audit/open-questions.md#q-146) | D-107 dice Arturo; el team-plan, sin dueño fijo. | Juntos | Abierta / bloqueada |
 | [Q-147](../07-audit/open-questions.md#q-147) | Ningún documento le da número; el código usa 10. | Horacio | Abierta / bloqueada |
-| [Q-148](../07-audit/open-questions.md#q-148) | known-issues, docs/superpowers/ y filas tachadas. | Juntos | Abierta / bloqueada |
 | [Q-16](../07-audit/open-questions.md) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
 | [Q-126](../07-audit/open-questions.md#q-126) | Hoy 3 de Energy por div de 48×48; a futuro, ¿de un inventario? | Horacio | Abierta / bloqueada |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |
