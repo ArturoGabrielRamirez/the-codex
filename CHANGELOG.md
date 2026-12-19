@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.18.0] - 2026-12-19
+
 ### Añadido
 - El jugador enterrado ([D-167](docs/07-audit/decision-log.md#d-167), B3 de [I-35](docs/07-audit/ideas.md#i-35)): si la arena le cae encima se entierra de a poco en vez de salir disparado hacia arriba; enterrado se mueve en un medio espeso y sale cavando (tocar salto es un salto corto, mantenerlo es la brazada); hay salida desde pilas de hasta 40 celdas dentro del aire. Parado sobre arena se hunde hasta 5 px y al caminar se libera; con 2 a 4 celdas encima camina pesado. Caer sobre la arena no entierra. Los números son provisorios.
 
@@ -307,7 +309,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.18.0...dev
+[0.18.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...v0.18.0
 [0.17.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...v0.17.0
