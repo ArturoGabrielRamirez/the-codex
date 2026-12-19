@@ -121,6 +121,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [vertical-slice-spec.md](06-production/vertical-slice-spec.md) — Especificación de la vertical slice (2 pantallas)
 - [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo (dos frentes en paralelo)
 - [prototype-roadmap.md](06-production/prototype-roadmap.md)
+- [slice-plan.md](06-production/slice-plan.md) — Plan de la slice pieza por pieza: fase, estado, responsable y los dos niveles (`PROPUESTA`)
 - [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Plan de S1: simulación de materiales (agua, fuego, humo)
 - [health-plan.md](06-production/health-plan.md) — Plan de vida, daño y muerte del jugador (`PROPUESTA`)
 - [known-issues.md](06-production/known-issues.md) — Problemas conocidos (K-xx): lo que se ve fallar y no se arregló

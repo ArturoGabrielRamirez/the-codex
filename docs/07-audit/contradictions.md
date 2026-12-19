@@ -278,7 +278,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 <a id="c-36"></a>
 ## C-36 🟡 Abierta — 🟠 La mordida de Naranjoso: un corazón o medio
 
-- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso) («te sigue y muerde (1 corazón)») y [the-way-home](../04-content/quests/the-way-home.md).
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso) («te sigue y muerde (1 corazón)») y [the-way-home](../04-content/quests/the-way-home.md) («Si muerde una vez, quedan 2 corazones», partiendo de 3).
 - **B** el código y el [health-plan](../06-production/health-plan.md#cómo-quedaron-los-ataques-h4-segunda-parte): medio corazón (2 cuartos) la mordida y un cuarto la rodada. El health-plan dice que los textos de la slice no cambian «hasta que se confirme el medio corazón», pero no hay `D-xxx` que lo confirme.
 - → [Q-143](open-questions.md#q-143)
 
@@ -307,7 +307,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 <a id="c-40"></a>
 ## C-40 🟡 Abierta (documental) — 🟡 Planes ejecutados que parecen sin empezar
 
-- **A** [`docs/superpowers/plans/`](../superpowers/plans/): `button-editor` (0 de 33 casillas), `codex-minimal` (0/42), `multi-element` (0/24), `scanner-selection` (0/25) y `sign-01` (0/22) tienen todas las casillas sin marcar. `scanner-selection` dice además `←`/`→` para cambiar de objeto y que el Hacker Mode no se abre sin objeto cerca.
+- **A** [`docs/superpowers/plans/`](../superpowers/plans/): `button-editor` (0 de 33 casillas), `codex-minimal` (0/42), `multi-element` (0/24), `scanner-selection` (0/25) y `sign-01` (0/22, todavía solo en la rama `feat/sign-01`) tienen todas las casillas sin marcar. `scanner-selection` dice además `←`/`→` para cambiar de objeto y que el Hacker Mode no se abre sin objeto cerca.
 - **B** el `CHANGELOG` los da por hechos; [D-142](decision-log.md#d-142)/[D-144](decision-log.md#d-144) pasaron a `↓`/`↑` y [D-141](decision-log.md#d-141) abre el modo siempre. Los planes de S0 sí marcaron sus casillas.
 - **Resolución sugerida**: marcar las casillas o poner «ejecutado» en el encabezado, como en `scanner-reveals-panel`, con una nota de «superado por» donde cambió el diseño.
 
@@ -374,7 +374,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **A** `dev` (v0.16.0): [D-156](decision-log.md#d-156) = «Los objetos tienen cuerpo físico; cavar empieza atravesando…»; D-157 también ya existe.
 - **B** la rama `feat/sign-01` (sin integrar) usa D-156 para «La inscripción `SIGN_01` aparece con la luz…», y así la citan su `CHANGELOG`, el roadmap, el diseño y el plan.
 - **Problema**: al integrar `feat/sign-01` quedarían dos D-156 y los enlaces apuntarían a la equivocada. Las decisiones son inmutables, así que no se puede renumerar la que ya está en `dev`.
-- **Resolución sugerida**: antes de abrir el PR de `feat/sign-01`, renumerar su decisión a **D-158** y actualizar todas sus menciones.
+- **Resolución**: la decisión de SIGN_01 se renumeró a **D-158** en `feat/sign-01` (commit `7f2924c`), con todas sus menciones. La contradicción se cierra al integrar esa rama.
 
 <a id="c-50"></a>
 ## C-50 🟡 Abierta — 🟡 El arte: ¿de Arturo o sin dueño fijo?

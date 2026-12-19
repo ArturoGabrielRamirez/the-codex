@@ -35,6 +35,7 @@
 - Nota: su alcance exacto en Mastery está abierto ([Q-12](open-questions.md)).
 - Documentos: [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
 
+<a id="d-004"></a>
 ## D-004 — Separación técnicamente correcta HTML/CSS/JS/Física
 - Fecha: 2026-12-15 (heredada de la fuente)
 - Responde: — (principio firme en [00 §0], [00 §6])
@@ -654,6 +655,7 @@
 - Responde: Q-92
 - Decisión: se inicializa **git local** (rama `main`). **No se sube** a ningún remoto todavía: falta decidir de quién será el repositorio.
 
+<a id="d-107"></a>
 ## D-107 — Reparto del equipo
 - Fecha: 2026-12-15
 - Responde: Q-93 (cierra Q-89)
@@ -909,6 +911,7 @@
 - Motivo: que sprites, fondo y simulación se vean como un solo juego antes de generar arte.
 - Documentos actualizados: [guía de estilo](../00-overview/art-style-guide.md), [dirección visual](../00-overview/art-direction.md), [plan del equipo](../06-production/team-plan.md#arte-con-ia), [especificación de la slice](../06-production/vertical-slice-spec.md#arte-pendiente).
 
+<a id="d-136"></a>
 ## D-136 — Resolución de la grilla de simulación: 320×180, con escala entera de ventana
 - Fecha: 2026-12-18
 - Responde: Q-16 (resolución; la pregunta de simular todo el mundo o solo zonas sigue en D-038/D-089)
@@ -1026,6 +1029,7 @@
 - Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
 
+<a id="d-148"></a>
 ## D-148 — Período sin daño tras un golpe: ~1 s, también para el fuego
 - Fecha: 2026-12-18
 - Responde: Q-128
@@ -1033,6 +1037,7 @@
 - Motivo: sin ese margen dos golpes seguidos matan antes de poder reaccionar ([health-plan](../06-production/health-plan.md)).
 - Documentos: [health-plan](../06-production/health-plan.md).
 
+<a id="d-149"></a>
 ## D-149 — La muerte se muestra con un fundido breve
 - Fecha: 2026-12-18
 - Responde: Q-129
@@ -1040,6 +1045,7 @@
 - Motivo: un corte desorienta ([health-plan](../06-production/health-plan.md)).
 - Documentos: [health-plan](../06-production/health-plan.md).
 
+<a id="d-150"></a>
 ## D-150 — La vida del jugador se guarda en cuartos de corazón y se muestra con corazones
 - Fecha: 2026-12-18
 - Responde: Q-127 ([I-27](ideas.md))
@@ -1047,6 +1053,7 @@
 - Alternativas descartadas: barra con porcentaje y cantidad (escala mejor entre enemigos muy distintos, pero se lee peor y no encaja con "subir medio corazón"); corazones enteros (demasiado grueso para el daño continuo).
 - Documentos: [health-plan](../06-production/health-plan.md).
 
+<a id="d-151"></a>
 ## D-151 — Se mantiene el roguelite y la sala se reinicia al morir
 - Fecha: 2026-12-18
 - Responde: Q-130
@@ -1054,12 +1061,14 @@
 - Motivo: ya es un roguelite con progresión pedagógica; el Hacker Mode pausa el mundo, así que inspeccionar es seguro.
 - Documentos: [health-plan](../06-production/health-plan.md).
 
+<a id="d-152"></a>
 ## D-152 — Asfixia con un medidor de aire que aparece solo cuando falta
 - Fecha: 2026-12-18
 - Responde: Q-131 ([I-18](ideas.md))
 - Decisión: si el jugador se queda sin corazones, muere, también por asfixia. Un **medidor de aire** aparece solo cuando falta oxígeno: se vacía bajo el agua o bajo materiales que lo tapan y se llena al volver al aire. Con el medidor vacío hace daño en cuartos, como el fuego, y un filtro de color leve en pantalla avisa. Hasta que haya oxígeno en la simulación, "falta aire" se mide con las celdas de la cabeza. Se construye en H3, no antes.
 - Documentos: [health-plan](../06-production/health-plan.md).
 
+<a id="d-153"></a>
 ## D-153 — `/scan` ubica lo oculto y `E` lo revela
 - Fecha: 2026-12-18
 - Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md), el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125) y la idea [I-33](ideas.md).
@@ -1071,6 +1080,7 @@
 - Motivo: el jugador descubre el Scanner por una acción deliberada, comparte gramática con el `/restore` propuesto en [Q-125](open-questions.md#q-125), y ver el panel es la consecuencia de algo que hace en el lugar. **Costo aceptado:** dos acciones más antes de la primera creación (`/scan` y `E`) y una segunda gramática antes del primer HTML; se mide en el playtest con V-8 y, si cansa, se acorta. Contrato nuevo en `codex_core`: `Unscanned` (objeto oculto), reutilizable para `SIGN_01`; `Located`, `Flash` y `Materializing` son privados de `codex_hack`. Decisión de Horacio; el radio de 280 px, la gratuidad, las duraciones y el marco cuadrado del anillo (no un círculo) son provisionales, y la materialización es una propuesta mía a revisar jugando.
 - Documentos: [diseño](../superpowers/specs/2026-12-18-scanner-reveals-panel-design.md), [plan](../superpowers/plans/2026-12-18-scanner-reveals-panel.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [CHANGELOG](../../CHANGELOG.md).
 
+<a id="d-155"></a>
 ## D-155 — El Codex mínimo: menú `C`, dos clases de entrada y desbloqueo por descubrimiento
 - Fecha: 2026-12-18
 - Responde: la fila «Registrar la primera creación en el Codex» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y el [Codex](../02-pedagogy/codex.md) de `PROPUESTA`.
@@ -1085,6 +1095,7 @@
 - Contrato nuevo en `codex_core` (solo agrega): mensaje `Discovered { id }`. Lo emiten `codex_hack` y `codex_world`; lo escucha `codex_book`, crate nuevo que no depende de `codex_world`. **A acordar con Arturo.** Los textos de las doce entradas son un borrador mío, a revisar por Horacio. Fuera de alcance: las habilidades que se ganan jugando (como `/restore`, [Q-125](open-questions.md#q-125)), Quests, References, Recetas, búsqueda, notas, guardado en disco, G-18 y un Codex diegético.
 - Documentos: [diseño](../superpowers/specs/2026-12-18-codex-minimal-design.md), [plan](../superpowers/plans/2026-12-18-codex-minimal.md), [codex](../02-pedagogy/codex.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [CHANGELOG](../../CHANGELOG.md).
 
+<a id="d-154"></a>
 ## D-154 — Hay un solo Mímico, y toma varias formas
 - Fecha: 2026-12-18
 - Responde: la charla sobre [I-28](ideas.md) e [I-29](ideas.md) al hacer los ataques del Mímico ([health-plan](../06-production/health-plan.md)).
@@ -1094,6 +1105,7 @@
 - Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md)).
 - Documentos: [bestiary](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md).
 
+<a id="d-156"></a>
 ## D-156 — Los objetos tienen cuerpo físico; cavar empieza atravesando y termina moviendo granos
 - Fecha: 2026-12-18
 - Responde: [Q-136](open-questions.md#q-136), [Q-137](open-questions.md#q-137) y [Q-138](open-questions.md#q-138), del análisis [body-material-interaction](../03-systems/body-material-interaction.md) ([I-35](ideas.md)).
@@ -1105,6 +1117,7 @@
 - Queda abierto: [Q-139](open-questions.md#q-139) (cómo se coloca un elemento nuevo: la gravedad cambia el problema); la regla de "lógico" de Q-138; pesos y flotabilidades; y el costo de B, a medir.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
 
+<a id="d-157"></a>
 ## D-157 — Un elemento nuevo se coloca delante del jugador y la física lo asienta
 - Fecha: 2026-12-18
 - Responde: [Q-139](open-questions.md#q-139), con lo decidido en [D-156](#d-156).
