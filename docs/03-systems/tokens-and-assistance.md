@@ -20,13 +20,13 @@ Moneda o recurso de **energía computacional / capacidad de procesamiento dispon
 
 | # | Sumidero | Estado |
 |---|---|---|
-| T1 | Asistencia de NAVI (tabla de abajo) | ✅ |
-| T2 | Entradas extra del Codex (curiosidades, historia de conceptos, ejemplos avanzados) | ✅ |
-| T3 | Cosméticos (personaje, The Codex, santuarios, temas de colores del editor) | ✅ |
-| T4 | Vía opcional para recuerdos secundarios. Todos se pueden obtener también con progreso y Fragmentos. | D-116 |
-| T5 | **Planos de compilación**: recetas nuevas para X1 (Energy + componentes) | ✅ |
-| T6 | Ampliaciones opcionales del laboratorio del hub. La práctica básica es gratuita y no exporta recursos. | D-111 |
-| T7 | **Pistas de secretos**: NAVI marca en el mapa dónde hay elementos dormidos | ✅ |
+| T1 | Asistencia de NAVI (tabla de abajo) | Incluido |
+| T2 | Entradas extra del Codex (curiosidades, historia de conceptos, ejemplos avanzados) | Incluido |
+| T3 | Cosméticos (personaje, The Codex, santuarios, temas de colores del editor) | Incluido |
+| T4 | Vía opcional para recuerdos secundarios. Todos se pueden obtener también con progreso y Fragmentos. | Incluido ([D-116](../07-audit/decision-log.md)) |
+| T5 | **Planos de compilación**: recetas nuevas para X1 (Energy + componentes) | Incluido |
+| T6 | Ampliaciones opcionales del laboratorio del hub. La práctica básica es gratuita y no exporta recursos. | Incluido ([D-111](../07-audit/decision-log.md)) |
+| T7 | **Pistas de secretos**: NAVI marca en el mapa dónde hay elementos dormidos | Incluido |
 | T8 | **Desafíos opcionales difíciles** (variantes "hard" de quests, con recompensas cosméticas o de Codex) | Propuesta |
 | T9 | **Sitemap del tramo**: revelar el mapa del tramo actual al entrar | Propuesta |
 

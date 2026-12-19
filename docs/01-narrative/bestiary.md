@@ -26,7 +26,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 | **Sombra** | Algo que te imita | **Arrays / historial** | Repite tus movimientos de hace unos segundos (lee tu historial de inputs) | Usar su retraso: llevarla a una trampa | W3 |
 | **Enjambre** | Insectos, plaga | **Loop que genera bugs** (literalmente "bugs") | Cientos de bichitos que salen de un nodo sin parar | Cortar el loop que los genera, no matarlos uno por uno | W3 |
 | **Minotauro / laberinto** | Perderse sin salida | **Enlaces circulares** / redirecciones infinitas | Pasillos que vuelven al mismo lugar | Leer los `href` y romper el ciclo | W1 |
-| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `type: mimic` verificable | Una sola criatura con varias formas ([D-154](../07-audit/decision-log.md)); en la slice imita un cofre, pero muerde al abrirlo | Inspeccionar antes de tocar | W0+ |
+| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `data-type="mimic"` verificable | Una sola criatura con varias formas ([D-154](../07-audit/decision-log.md)); en la slice imita un cofre, pero muerde al abrirlo | Inspeccionar antes de tocar | W0+ |
 | **Kraken** | Lo que acecha en lo profundo | **Eventos asíncronos** / timers | Tentáculos que aparecen con retraso desde el agua | Predecir el `setTimeout`: anticipar cuándo sale | W3 |
 
 ## Criaturas disfrazadas
@@ -35,7 +35,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 
 | Criatura | A la vista | Qué hace | Concepto | Cómo se vence | Mundo |
 |---|---|---|---|---|---|
-| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te muerde** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero su script dice `bite` | W1+ |
+| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te muerde** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero `data-behavior="bite"` | W1+ |
 
 > ⭐ **Naranjoso es uno de los personajes originales del juego.** Es obligatorio y su nombre no se cambia ([D-059](../07-audit/decision-log.md)).
 
@@ -57,6 +57,8 @@ Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si
 | **Esqueleto** | Sí, hasta cierto punto | Solo ataque | Se desarma al golpearlo y se rearma cada cierto tiempo |
 | **Zombie** | Sí, hasta cierto punto | **Infección** | Distinto del esqueleto |
 | **Naranjoso** | No | Mordida | Tierna hasta que te ve. Se llama **Naranjoso** también en inglés ([D-067](../07-audit/decision-log.md)) |
+
+Los valores de daño y vida de cada criatura están en el [health-plan](../06-production/health-plan.md#naranjoso-y-mímico) (fuente canónica).
 
 ### Reglas de los regeneradores ([D-064](../07-audit/decision-log.md))
 

@@ -1,0 +1,87 @@
+# doc-audit — Auditoría de documentación al cerrar un feature
+
+> Skill de OpenHands para THE CODEX. Se invoca al cerrar un feature o implementación para identificar qué documentos revisar según los cambios realizados.
+
+## Cuándo usarla
+
+Al terminar una rama de trabajo (`feat/...`, `fix/...`) y antes de abrir o integrar el PR, para verificar que la documentación refleja lo que el código hace.
+
+## Instrucciones
+
+### 1. Obtener los archivos cambiados
+
+```sh
+git diff --name-only dev...HEAD
+```
+
+Separar los cambios en dos listas:
+- **Código**: archivos en `crates/`
+- **Documentación**: archivos en `docs/`, `CHANGELOG.md`, `CLAUDE.md`
+
+### 2. Para cada archivo de código cambiado
+
+Extraer nombres de structs, componentes, constantes, features y mensajes. Buscar esos nombres en todos los `.md` de `docs/`:
+
+```sh
+grep -rl "NombreDelComponente" docs/
+```
+
+Listar cada documento encontrado con el motivo (p. ej. «menciona `Energy`; verificar que el valor coincide»).
+
+### 3. Para cada `.md` cambiado
+
+Buscar qué otros `.md` lo referencian (links internos):
+
+```sh
+grep -rl "nombre-del-archivo.md" docs/
+```
+
+### 4. Verificar el CHANGELOG
+
+- `CHANGELOG.md` tiene una entrada `[Sin publicar]` que describe los cambios de la rama.
+- Si se agregó una versión, el link de comparación al pie existe y apunta bien.
+
+### 5. Verificar decisiones nuevas
+
+Si se agregó una `D-xxx`:
+- Tiene ancla `<a id="d-xxx">` en `decision-log.md`.
+- Los documentos que la citan usan el link `decision-log.md#d-xxx`.
+- Si resuelve una `Q-xx`, `C-xx` o `G-xx`, esos ítems están marcados como resueltos.
+
+### 6. Verificar valores numéricos
+
+Si se cambió un valor numérico (daño, Energy, constante, duración):
+
+```sh
+grep -rn "VALOR_ANTERIOR\|VALOR_NUEVO" docs/
+```
+
+Listar todos los documentos donde aparece ese valor para que el revisor compruebe la coherencia. La fuente canónica de valores de vida y daño es `health-plan.md`.
+
+### 7. Presentar la lista
+
+Para cada documento a revisar, indicar:
+- Nombre del archivo
+- Motivo de la revisión
+- Qué buscar (un valor, una referencia, un estado)
+
+### 8. Convenciones a verificar (D-162)
+
+- Los documentos de `docs/` hablan en **presente**. La historia vive solo en registros aceptados: `CHANGELOG.md`, `decision-log.md`, `contradictions.md`, `open-questions.md`, `gaps.md`, `game-breaking-risks.md`, `known-issues.md`, `docs/superpowers/` y git.
+- No usar ✅ como marcador histórico fuera de los registros aceptados.
+- Todo `PENDIENTE` debe tener una `Q-xx` o un `G-xx` asociado.
+
+### 9. Prefijos del proyecto
+
+| Prefijo | Significado | Dónde se define |
+|---|---|---|
+| `C-xx` | Contradicción | `contradictions.md` |
+| `R-xx` | Riesgo | `game-breaking-risks.md` |
+| `G-xx` | Hueco | `gaps.md` |
+| `Q-xx` | Pregunta abierta | `open-questions.md` |
+| `D-xxx` | Decisión tomada | `decision-log.md` |
+| `I-xx` | Idea guardada | `ideas.md` |
+| `K-xx` | Problema conocido | `known-issues.md` |
+| `V-xx` | Validación de la slice | `validation-metrics.md` |
+
+Tabla completa en `docs/README.md` → Nomenclatura de ítems.

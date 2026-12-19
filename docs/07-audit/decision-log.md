@@ -1177,3 +1177,30 @@
 - Motivo: un documento con historia mezclada no deja ver qué vale hoy; los registros juntan la historia en pocos lugares conocidos.
 - Confirma: Horacio.
 - Documentos: [docs/README](../README.md#convenciones), [known-issues](../06-production/known-issues.md), [endings](../01-narrative/endings.md), [resources](../03-systems/resources.md).
+
+<a id="d-163"></a>
+## D-163 — Las rutas de la pared se nombran R-S1 a R-S4
+- Fecha: 2026-12-19
+- Responde: [C-47](contradictions.md#c-47).
+- Decisión: las cuatro rutas de solución de la pared de la slice se nombran **R-S1** a **R-S4** (de «ruta-solución»). Los spikes técnicos quedan **S0–S3** y los santuarios se escriben «santuario 1», «santuario 5», etc., sin abreviatura «S».
+- Alternativas descartadas: P1–P4 (de «pared»; la «P» colisiona con «pantalla» en la spec); mantener S1–S4 (triple colisión con spikes y santuarios).
+- Motivo: cada serie de ítems tiene un prefijo único; la tabla de [nomenclatura](../README.md#nomenclatura-de-ítems) lo documenta.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4), [docs/README](../README.md#nomenclatura-de-ítems).
+
+<a id="d-164"></a>
+## D-164 — La Energy base del jugador es 10
+- Fecha: 2026-12-19
+- Responde: [Q-147](open-questions.md#q-147).
+- Decisión: la Energy base del jugador es **10** (provisoria). Vive en la constante `Energy::default()` de `codex_hack/src/editor.rs`. Se ajusta en el playtest.
+- Alternativas descartadas: no fijarla (el validador de D-104 y las rutas de la pared dependen del valor).
+- Motivo: el código ya usa 10; registrarlo evita que el número flote sin respaldo.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [resources](../03-systems/resources.md).
+
+<a id="d-165"></a>
+## D-165 — Un `div` sin material no cuesta Energy, tampoco dentro del andamio
+- Fecha: 2026-12-19
+- Responde: [C-48](contradictions.md#c-48), [Q-145](open-questions.md#q-145).
+- Decisión: un `div` sin material **no cuesta Energy**, tampoco dentro del andamio. El andamio da solidez al contenido, no cambia el costo de crear. Con material, el costo lo fija `MATERIAL_COST` y la fuente del material ([D-139](decision-log.md#d-139), [D-147](decision-log.md#d-147)).
+- Alternativas descartadas: cobrar Energy por el `div` vacío dentro del andamio (contradice D-139 y el código, donde `Kind::Div => 0`).
+- Motivo: coherencia con D-139 (el `div` sin material no tiene cuerpo y no cuesta) y con el código.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4).

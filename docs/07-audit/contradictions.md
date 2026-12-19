@@ -350,26 +350,26 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - → [Q-144](open-questions.md#q-144)
 
 <a id="c-46"></a>
-## C-46 🟡 Abierta (documental) — 🟡 Los atributos del Mímico y de Naranjoso
+## C-46 ✅ Resuelta (documental). Texto original: 🟡 Los atributos del Mímico y de Naranjoso
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md): el Scanner muestra `class="chest"` pero `type: mimic`; Naranjoso tiene `class="friendly"` pero «su script dice `bite`».
 - **B** el código ([health-plan](../06-production/health-plan.md#naranjoso-y-mímico)): `data-type="mimic"` y `data-behavior="bite"`.
-- **Resolución sugerida**: alinear la spec con el HTML real, que además enseña `data-*`.
+- **Resolución**: la spec, el bestiario y los documentos usan `data-type="mimic"` y `data-behavior="bite"`, alineados con el HTML real y el código.
 
 <a id="c-47"></a>
-## C-47 🟡 Abierta (documental) — 🟡 S1–S4 nombran dos cosas
+## C-47 ✅ Resuelta → [D-163](decision-log.md#d-163) (documental). Texto original: 🟡 S1–S4 nombran dos cosas
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4): las rutas de la pared se llaman S1 a S4.
 - **B** S0 a S3 son los spikes técnicos, y la misma spec los usa en la tabla «Sistemas que hay que construir». El [roadmap](../06-production/prototype-roadmap.md) tiene que aclarar que «no nombran las rutas».
 - **C** [world-map](../01-narrative/world-map.md) y [runs-and-death](../03-systems/runs-and-death.md): S1, S5… nombran **santuarios** («el santuario activo de W1 = S1», «un enlace S1 ↔ S5»).
-- **Resolución sugerida**: renombrar las rutas (por ejemplo, P1 a P4, de «pared») y los santuarios (por ejemplo, «santuario 1»), y dejar S0 a S4 solo para los spikes.
+- **Resolución**: las rutas de la pared se nombran R-S1 a R-S4 (de «ruta-solución»); los spikes quedan S0–S3; los santuarios se escriben «santuario 1», «santuario 5», etc. ([D-163](decision-log.md#d-163)).
 
 <a id="c-48"></a>
-## C-48 🟡 Abierta — 🟡 ¿El `div` sin material cuesta Energy dentro del andamio?
+## C-48 ✅ Resuelta → [D-165](decision-log.md#d-165). Texto original: 🟡 ¿El `div` sin material cuesta Energy dentro del andamio?
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4): «un `div` sin material en su interior **consume Energy**».
 - **B** [D-139](decision-log.md#d-139): el `div` sin material no tiene cuerpo y **no cuesta Energy**.
-- → [Q-145](open-questions.md#q-145)
+- **Resolución**: un `div` sin material no cuesta Energy, tampoco dentro del andamio. La spec se corrigió ([D-165](decision-log.md#d-165)).
 
 <a id="c-49"></a>
 ## C-49 🟡 Abierta — 🟠 Dos decisiones con el mismo número: D-156
@@ -380,12 +380,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: la decisión de SIGN_01 se renumeró a **D-158** en `feat/sign-01` (commit `7f2924c`), con todas sus menciones. La contradicción se cierra al integrar esa rama.
 
 <a id="c-50"></a>
-## C-50 🟡 Abierta — 🟡 El arte: ¿de Arturo o sin dueño fijo?
+## C-50 ✅ Resuelta (parcial; queda [Q-146](open-questions.md#q-146) para sonido y diálogos). Texto original: 🟡 El arte: ¿de Arturo o sin dueño fijo?
 
 - **A** [D-107](decision-log.md#d-107) y [team-plan](../06-production/team-plan.md#reparto-d-107): Arturo es «dueño de personajes, lore y arte», incluida la guía de estilo y los prompts para generar sprites.
 - **B** el mismo team-plan, «Tareas sin dueño fijo (cualquiera las toma)»: mapas de las dos pantallas, **arte** (personaje, tiles, Mímico, Naranjoso, NAVI), sonido básico y diálogos.
-- **Problema**: el arte figura con dueño y sin dueño, y los mapas, el sonido y los textos de NAVI no tienen responsable. Son justo lo que falta para la fase 3.
-- → [Q-146](open-questions.md#q-146)
+- **Resolución**: D-107 prevalece: el arte y los mapas son de Arturo. El team-plan se corrigió. Los diálogos y el sonido quedan pendientes ([Q-146](open-questions.md#q-146)).
 
 ## Auditoría completa de docs — 2026-12-19
 
@@ -415,8 +414,8 @@ Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas 
 - **Resolución**: [docs/README](../README.md) tiene la portada en presente (qué está en construcción y dónde se ordena), la carpeta `superpowers/` en la tabla y en el índice, las descripciones y estados al día, y la convención de [D-162](decision-log.md#d-162).
 
 <a id="c-54"></a>
-## C-54 🟡 Abierta (documental) — 🟡 Ideas ya hechas que siguen como guardadas
+## C-54 ✅ Resuelta (documental). Texto original: 🟡 Ideas ya hechas que siguen como guardadas
 
 - **A** el juego y los planes: la asfixia ([D-152](decision-log.md#d-152)), quemarse (H3 del [health-plan](../06-production/health-plan.md)), la gravedad de lo creado (B1 de [body-material-interaction](../03-systems/body-material-interaction.md)), los dos ataques de Naranjoso (H4) y el modelo único de cuerpos y materiales ([D-156](decision-log.md#d-156), [D-157](decision-log.md#d-157)) existen.
 - **B** [ideas](ideas.md): I-18, I-19, I-22, I-25 e I-35 siguen como guardadas, con notas del tipo «depende de que exista HP; hasta entonces queda pendiente»; el README de la auditoría cuenta 37 guardadas.
-- **Resolución sugerida**: cerrarlas como I-02 («Cerrada → …», con la decisión o el paso que las hizo) y actualizar el total.
+- **Resolución**: I-18, I-19, I-22, I-25 e I-35 cerradas en ideas.md con la decisión o el paso que las implementó.

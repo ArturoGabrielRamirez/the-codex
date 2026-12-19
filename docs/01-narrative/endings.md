@@ -6,12 +6,12 @@
 
 | Factor | Qué mide | Ya existe en el diseño |
 |---|---|---|
-| **Confianza en NULL** | Medidor de corrupción: ofertas aceptadas, zonas no recuperadas, marca residual de las recuperadas | ✅ [D-040](../07-audit/decision-log.md), [D-042](../07-audit/decision-log.md) |
-| **Progreso** | Mundos completados, Mastery superados | ✅ |
-| **Dominio de conceptos** | Lo aprendido al terminar (estado, no camino) | ✅ [D-083](../07-audit/decision-log.md) |
-| Memorias de NAVI restauradas | Conocimiento recuperado mediante progreso y Fragmentos. Ninguna memoria exige Tokens. | D-116 |
-| Elementos dormidos despertados / Fragmentos | Exploración y backtracking | ✅ [D-008](../07-audit/decision-log.md) — propuesta |
-| Veces que NULL te engañó haciéndose pasar por NAVI | Criterio para verificar fuentes | ✅ [D-050](../07-audit/decision-log.md) — propuesta |
+| **Confianza en NULL** | Medidor de corrupción: ofertas aceptadas, zonas no recuperadas, marca residual de las recuperadas | Sí: [D-040](../07-audit/decision-log.md), [D-042](../07-audit/decision-log.md) |
+| **Progreso** | Mundos completados, Mastery superados | Sí |
+| **Dominio de conceptos** | Lo aprendido al terminar (estado, no camino) | Sí: [D-083](../07-audit/decision-log.md) |
+| Memorias de NAVI restauradas | Conocimiento recuperado mediante progreso y Fragmentos. Ninguna memoria exige Tokens. | Sí: [D-116](../07-audit/decision-log.md) |
+| Elementos dormidos despertados / Fragmentos | Exploración y backtracking | Sí: [D-008](../07-audit/decision-log.md) — propuesta |
+| Veces que NULL te engañó haciéndose pasar por NAVI | Criterio para verificar fuentes | Sí: [D-050](../07-audit/decision-log.md) — propuesta |
 
 ## Regreso al mundo real ([D-054](../07-audit/decision-log.md))
 

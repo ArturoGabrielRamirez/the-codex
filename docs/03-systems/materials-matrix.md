@@ -95,5 +95,5 @@ Agua, fuego/fuente de calor, piedra, madera, bloque débil. El ácido entra en W
 ## Pendiente
 
 - Validar números y costo de simulación en el spike S1.
-- Tamaño de celda vs. sprite — [Q-16](../07-audit/open-questions.md).
+- Tamaño de celda vs. sprite — resolución 320×180 fijada por [D-136](../07-audit/decision-log.md#d-136); la proporción celda/sprite queda abierta ([Q-16](../07-audit/open-questions.md)).
 - Materiales propios de World 2–4 (p. ej. materiales "de estilo" que reaccionan a CSS, cristales de datos).

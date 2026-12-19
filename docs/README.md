@@ -47,6 +47,30 @@ Cada documento (y a veces cada sección) indica su estado:
 
 - **Auditoría**: `C-xx` contradicción · `R-xx` riesgo que rompe el juego · `G-xx` hueco (sistema no definido) · `Q-xx` pregunta abierta · `D-xxx` decisión tomada. Ver [07-audit](07-audit/README.md).
 
+### Nomenclatura de ítems
+
+| Prefijo / Serie | Significado | Dónde se define | Ejemplo |
+|---|---|---|---|
+| `C-xx` | Contradicción entre fuentes | [contradictions.md](07-audit/contradictions.md) | C-47 |
+| `R-xx` | Riesgo que rompe el juego (exploit, softlock, etc.) | [game-breaking-risks.md](07-audit/game-breaking-risks.md) | R-12 |
+| `G-xx` | Hueco: sistema o definición que falta | [gaps.md](07-audit/gaps.md) | G-05 |
+| `Q-xx` | Pregunta abierta para el diseñador | [open-questions.md](07-audit/open-questions.md) | Q-16 |
+| `D-xxx` | Decisión tomada (inmutable; una nueva puede reemplazar a otra) | [decision-log.md](07-audit/decision-log.md) | D-163 |
+| `I-xx` | Idea guardada sin decidir | [ideas.md](07-audit/ideas.md) | I-35 |
+| `K-xx` | Problema conocido (bug visto, no arreglado) | [known-issues.md](06-production/known-issues.md) | K-01 |
+| `V-xx` | Pregunta de validación de la slice | [validation-metrics.md](06-production/validation-metrics.md) | V-4 |
+| `N-x` | Regla de diseño de niveles | [level-design.md](04-content/level-design.md) | N-3 |
+| `RP-x` | Regla global de reaparición | [runs-and-death.md](03-systems/runs-and-death.md) | RP-9 |
+| `S0–S3` | Spikes técnicos (pruebas de viabilidad) | [prototype-roadmap.md](06-production/prototype-roadmap.md) | S1 (simulación) |
+| `R-S1–R-S4` | Rutas de solución de la pared de la slice ([D-163](07-audit/decision-log.md#d-163)) | [vertical-slice-spec.md](06-production/vertical-slice-spec.md) | R-S2 (fuego) |
+| Fases 0–4 | Fases del plan de trabajo de la slice ([D-159](07-audit/decision-log.md#d-159)) | [team-plan.md](06-production/team-plan.md#fases) | Fase 2 (sistemas) |
+| `H1–H5` | Pasos del plan de vida del jugador | [health-plan.md](06-production/health-plan.md) | H4 (Naranjoso) |
+| `B0–B5` | Pasos del modelo de cuerpos y materiales | [body-material-interaction.md](03-systems/body-material-interaction.md) | B1 (objetos con cuerpo) |
+| `E1–E8`, `X1–X8` | Usos de Energy (solos y combinados) | [resources.md](03-systems/resources.md) | E3 (escaneo de área) |
+| `T1–T9` | Sumideros de Tokens | [tokens-and-assistance.md](03-systems/tokens-and-assistance.md) | T7 (pistas de secretos) |
+| `W0–W4` | Mundos / etapas de aprendizaje | [world-structure.md](01-narrative/world-structure.md) | W1 (HTML) |
+| `[00]–[05]` | PDFs originales (fuente, solo lectura) | [docs/README.md (esta tabla)](#referencias-cruzadas) | [03 §7] |
+
 ## Convenciones
 
 - Documentos en español; **identificadores técnicos en inglés** (`Renderable`, `setProperty`, `STONE_WALL_042`) tal como irán al código.

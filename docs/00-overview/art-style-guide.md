@@ -14,7 +14,7 @@ Sirve para que todo el arte (a mano, de un pack o generado con IA, [D-105](../07
 | Jugador | **~24–32 px nativos de alto**, similar a la caja | [D-135](../07-audit/decision-log.md#d-135) |
 | Criaturas | Entre 16 y 32 px según el bicho; nunca más altas que el jugador salvo jefes | `PROPUESTA` |
 
-La caja de colisión actual del jugador (12×22 nativos) es provisoria y se ajusta al sprite final. La escala de la **simulación** sigue abierta ([Q-16](../07-audit/open-questions.md), spike S1): si S1 cambia el canvas, se revisa esta tabla.
+La caja de colisión actual del jugador (12×22 nativos) es provisoria y se ajusta al sprite final. La resolución base es 320×180 ([D-136](../07-audit/decision-log.md#d-136)); la proporción celda/sprite queda abierta ([Q-16](../07-audit/open-questions.md)).
 
 **Regla de oro:** un píxel de sprite es un píxel de fondo. Prohibido escalar un sprite a otro factor, rotarlo en ángulos que no sean múltiplos de 90° o usar semitransparencia en los bordes.
 

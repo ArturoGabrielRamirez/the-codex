@@ -79,9 +79,9 @@ La slice emplea piedra, madera, bloque débil, agua, fuego y humo. El ácido que
 
 ## Notas de auditoría / pendientes
 
-- ✅ Lo digital (Data, Energy de máquinas, Corruption) vive en el **grafo de conexiones**; los virus son híbridos ([D-037](../07-audit/decision-log.md), [viruses](viruses.md)).
-- ✅ Energy vs. Electricity vs. Tokens — [D-018](../07-audit/decision-log.md).
-- ✅ Regiones activas — [D-089](../07-audit/decision-log.md). Reacciones en cadena — [D-087](../07-audit/decision-log.md). Softlocks — [D-016](../07-audit/decision-log.md), [D-094](../07-audit/decision-log.md).
-- ✅ Verbos físicos, inventario y daño al jugador — [D-015](../07-audit/decision-log.md), [D-020](../07-audit/decision-log.md).
+- Lo digital (Data, Energy de máquinas, Corruption) vive en el **grafo de conexiones**; los virus son híbridos ([D-037](../07-audit/decision-log.md), [viruses](viruses.md)).
+- Energy vs. Electricity vs. Tokens: definidos en [D-018](../07-audit/decision-log.md).
+- Regiones activas: [D-089](../07-audit/decision-log.md). Reacciones en cadena: [D-087](../07-audit/decision-log.md). Softlocks: [D-016](../07-audit/decision-log.md), [D-094](../07-audit/decision-log.md).
+- Verbos físicos, inventario y daño al jugador: [D-015](../07-audit/decision-log.md), [D-020](../07-audit/decision-log.md).
 - 🟡 Matriz completa con unidades: borrador en [materials-matrix](materials-matrix.md).
-- ⚠️ Tamaño de celda vs. tamaño de sprite/tile — [Q-16](../07-audit/open-questions.md)
+- ⚠️ Tamaño de celda vs. tamaño de sprite/tile — resolución 320×180 fijada por [D-136](../07-audit/decision-log.md#d-136); la proporción celda/sprite queda abierta ([Q-16](../07-audit/open-questions.md)).

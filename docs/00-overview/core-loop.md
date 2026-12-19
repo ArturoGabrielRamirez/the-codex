@@ -42,7 +42,7 @@ Mientras siga con vida, el jugador puede [restaurar la sala](../03-systems/recov
 
 ## Ritmo
 
-- ✅ **El mundo se pausa** al abrir el editor o Hacker Mode ([D-007](../07-audit/decision-log.md)). Los desafíos de timing se resuelven con código que corre después, no tipeando rápido. Las fases quedan separadas: *plataformeo (reflejos)* ↔ *edición (pensamiento, sin reloj)*.
+- **El mundo se pausa** al abrir el editor o Hacker Mode ([D-007](../07-audit/decision-log.md)). Los desafíos de timing se resuelven con código que corre después, no tipeando rápido. Las fases quedan separadas: *plataformeo (reflejos)* ↔ *edición (pensamiento, sin reloj)*.
 - Tras la tensión, dejar espacio para observar la reparación, registrar el hallazgo y probar otra idea (D-109, D-110). NAVI puede reconocer una interacción descubierta por el jugador sin interrumpir cada acción (D-128).
 
 `PROPUESTA` para medir ritmo de campaña, no cuotas por sala: 30% exploración, 25% edición y experimentación digital, 20% movimiento, 15% simulación física y 10% narrativa, descanso y Codex. Registrar la actividad principal para no contar dos veces la misma escena.

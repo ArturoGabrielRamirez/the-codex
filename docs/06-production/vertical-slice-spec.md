@@ -74,7 +74,7 @@ Objetivo orientativo: 5–10 minutos de camino directo al santuario (D-114).
 |---|---|---|
 | **Inicio** | Una pantalla vieja se enciende. Mensaje entrecortado de una IA sin nombre. El programador "entra" | Premisa ([D-046](../07-audit/decision-log.md)) |
 | **Zona de salto** | Plataformas rotas, huecos, un bloque débil que se rompe con patadas | V-1: movimiento, salto, patada |
-| **Sala del cofre** | Dos cofres iguales. NAVI da el **Scanner**. Uno es un **Mímico**: el Scanner muestra `class="chest"` pero `type: mimic`. El real tiene **3 tablones de madera** y un **frasco** vacío | Inspeccionar antes de tocar; capas ocultas (V-2) |
+| **Sala del cofre** | Dos cofres iguales. NAVI da el **Scanner**. Uno es un **Mímico**: el Scanner muestra `class="chest"` pero `data-type="mimic"`. El real tiene **3 tablones de madera** y un **frasco** vacío | Inspeccionar antes de tocar; capas ocultas (V-2) |
 | **Pasillo oscuro** | Un panel apagado: al inspeccionarlo, aparece su HTML (solo lectura) y una luz se enciende al tocarlo | Primer objeto que responde; primer vistazo a la sintaxis |
 | **Santuario** | Roto. Para repararlo hay que **inspeccionar 3 cristales** y empujar a su lugar el que tiene `role: "core"` | Mini-desafío de activación ([D-030](../07-audit/decision-log.md)) usando solo el Scanner |
 
@@ -120,23 +120,23 @@ La luz revela una inscripción lateral `SIGN_01` casi ilegible. El Scanner muest
 
 | # | Ruta | Pasos | Concepto | Costo |
 |---|---|---|---|---|
-| S1 | **HTML: el botón que falta** | Inspeccionar la compuerta, leer su listener, escribir `<button id="gate-btn">Abrir</button>`, apretarlo | `button`, `id` | 1 Energy ([D-102](../07-audit/decision-log.md)) |
-| S2 | **Materiales: fuego** | Cortar la gotera (taparla con un tablón o empujar algo encima), esperar que la madera se seque, empujar el brasero hasta la barrera: arde (y el humo tapa la vista de Naranjoso) | Agua apaga / madera arde | 0 |
-| S3 | **Física: patadas** | Descubrir en la base el bloque débil, romperlo con varias patadas o una cargada y cruzar por un paso bajo junto al agua. La piedra sigue intacta. | Inspección + patada | 0–1 Energy |
-| S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con los tablones disponibles y saltar la pared desde una cornisa elevada | `div`, anidar, material | Los 3 tablones |
+| R-S1 | **HTML: el botón que falta** | Inspeccionar la compuerta, leer su listener, escribir `<button id="gate-btn">Abrir</button>`, apretarlo | `button`, `id` | 1 Energy ([D-102](../07-audit/decision-log.md)) |
+| R-S2 | **Materiales: fuego** | Cortar la gotera (taparla con un tablón o empujar algo encima), esperar que la madera se seque, empujar el brasero hasta la barrera: arde (y el humo tapa la vista de Naranjoso) | Agua apaga / madera arde | 0 |
+| R-S3 | **Física: patadas** | Descubrir en la base el bloque débil, romperlo con varias patadas o una cargada y cruzar por un paso bajo junto al agua. La piedra sigue intacta. | Inspección + patada | 0–1 Energy |
+| R-S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con los tablones disponibles y saltar la pared desde una cornisa elevada | `div`, anidar, material | Los 3 tablones |
 
 Error didáctico (V-5): si el jugador escribe `<button id="gatebtn">`, el botón **aparece** (`Applied`), pero al apretarlo no pasa nada (`NoEffect`). NAVI: *"Lindo botón. La compuerta igual está esperando a alguien que se llame distinto. ¿Leíste lo que espera?"*.
 
 Lección estructural (V-6): un `<div>` escrito **fuera** del andamio aparece como un contorno sin cuerpo: el jugador lo atraviesa. NAVI: *"Eso es estructura. Para pararte arriba necesita estar hecho de algo… o apoyado en algo."*
 
-La ruta del botón evita riesgos; el fuego produce humo útil, pero exige controlar el entorno; el paso bajo requiere movimiento preciso y la escalera llega también a la cornisa. El andamio da solidez, no madera: un `div` sin material en su interior consume Energy y no necesariamente tiene la geometría de un tablón. Aceptar otras combinaciones que alcancen la salida.
+La ruta del botón evita riesgos; el fuego produce humo útil, pero exige controlar el entorno; el paso bajo requiere movimiento preciso y la escalera llega también a la cornisa. El andamio da solidez, no madera: un `div` sin material no tiene cuerpo y no cuesta Energy ([D-139](../07-audit/decision-log.md#d-139), [D-165](../07-audit/decision-log.md#d-165)); con material, el costo lo fija `MATERIAL_COST`. Aceptar otras combinaciones que alcancen la salida.
 
 ### Naranjoso
 
 - Quieta y tierna hasta que **te ve** (cono de visión). Entonces te sigue y muerde (medio corazón, [D-161](../07-audit/decision-log.md#d-161)).
-- Cómo evitarla: esconderte detrás de objetos, el **humo** de la ruta S2, o atraerla al **estanque**: flota y se la lleva la corriente (vuelve al rato a su patrulla).
+- Cómo evitarla: esconderte detrás de objetos, el **humo** de la ruta R-S2, o atraerla al **estanque**: flota y se la lleva la corriente (vuelve al rato a su patrulla).
 - La patada solo la empuja un poco ([D-015](../07-audit/decision-log.md)).
-- Inspeccionarla: `class="friendly"` pero su script dice `bite` ([bestiary](../01-narrative/bestiary.md)).
+- Inspeccionarla: `class="friendly"` pero `data-behavior="bite"` ([bestiary](../01-narrative/bestiary.md)).
 
 ### Muerte en la slice
 

@@ -23,6 +23,6 @@ Guía de detalle (paleta, escala, contorno, estados, proceso sin assets): [art-s
 
 ## Pendiente
 
-- Resolución base / tamaño de celda de simulación vs. tamaño de sprite (afecta directamente la simulación tipo Noita). Ver [Q-16](../07-audit/open-questions.md).
+- Resolución base 320×180 fijada por [D-136](../07-audit/decision-log.md#d-136); la proporción celda/sprite queda abierta ([Q-16](../07-audit/open-questions.md)).
 - Identidad visual de NAVI y NULL.
 - Cómo se ve la "corrupción" vs. el "estado hackeado" (ambos usan glitches: riesgo de confusión visual).

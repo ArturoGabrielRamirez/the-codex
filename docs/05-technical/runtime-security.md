@@ -23,4 +23,4 @@
 
 - El motor JS se elige en el spike S2, entre `boa` y `rquickjs` ([engine-evaluation](engine-evaluation.md)); el jugador escribe JS real ([D-009](../07-audit/decision-log.md#d-009)).
 - Presupuesto concreto: instrucciones por tick, profundidad de recursión, timers activos máximos, entidades afectadas por operación — [R-14](../07-audit/game-breaking-risks.md#r-14), [R-04](../07-audit/game-breaking-risks.md#r-04).
-- ✅ Al exceder el presupuesto: estado `Overloaded`, corte sin colgar, sobrecalentamiento diegético ([D-085](../07-audit/decision-log.md)). Falta fijar los números del presupuesto.
+- Al exceder el presupuesto: estado `Overloaded`, corte sin colgar, sobrecalentamiento diegético ([D-085](../07-audit/decision-log.md)). Falta fijar los números del presupuesto.

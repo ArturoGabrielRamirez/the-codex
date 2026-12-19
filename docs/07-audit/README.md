@@ -28,11 +28,11 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 
 | Tipo | Total | Sin cerrar |
 |---|---|---|
-| Contradicciones | 54 | 15 de C-24 a C-54 ([auditoría del timeline](contradictions.md#auditoría-del-timeline-de-la-slice--2026-12-19) y [auditoría completa](contradictions.md#auditoría-completa-de-docs--2026-12-19)); C-24 a C-29, C-32 a C-36, C-40, C-43 y C-51 a C-53 resueltas |
+| Contradicciones | 54 | 10: C-37, C-38, C-39, C-41, C-42, C-44, C-45, C-49 abiertas; C-46, C-47, C-48, C-50 y C-54 resueltas en esta auditoría |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 148 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135 y Q-144–Q-147 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
-| Decisiones | 161 | D-158 reservada para SIGN_01 (rama `feat/sign-01`) |
-| Ideas registradas | 39 | 37 guardadas; I-02 e I-33 resueltas |
+| Preguntas | 148 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135, Q-144 y Q-146 abiertas; Q-16 y Q-28 parciales; Q-65 en ideas. Q-145 y Q-147 resueltas en esta auditoría |
+| Decisiones | 165 | D-158 reservada para SIGN_01 (rama `feat/sign-01`); D-163, D-164 y D-165 nuevas |
+| Ideas registradas | 39 | 32 guardadas; I-02, I-18, I-19, I-22, I-25, I-33 e I-35 cerradas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).

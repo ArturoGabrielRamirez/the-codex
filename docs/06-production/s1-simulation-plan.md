@@ -69,18 +69,7 @@ La simulación, en un hilo y sin optimizar, usa menos del 9 % del presupuesto a 
 
 ## El jugador y el material
 
-El material no empuja al jugador; él lo pisa o lo atraviesa según lo que toque ([I-15](../07-audit/ideas.md)). La grilla es la fuente de verdad: el jugador no se marca como sólido en ella. [`contact.rs`](../../crates/codex_world/src/contact.rs) mide, desde su caja, cuánta arena hay en sus pies y qué fracción de su cuerpo está en agua, y [`movement.rs`](../../crates/codex_world/src/movement.rs) usa esa medición. Números a ojo, para ajustar jugando.
-
-- **Arena = suelo:** si hay arena dentro de sus pies, se lo sube hasta apoyarlo encima. Sube escalones de hasta `STEP_UP_CELLS` (4 celdas, 12 px); una pared de arena más alta lo frena como una caja. Se busca arena hasta `LIFT_RANGE_CELLS` (8 celdas) sobre los pies. Caminar sobre arena va al `SAND_WALK_FACTOR` (60 %) de la velocidad, y desde ella se puede saltar.
-- **Agua:** con el cuerpo sumergido, el empuje anula `WATER_BUOYANCY` (90 %) de la gravedad y el agua frena (`WATER_DRAG`), así que **se hunde de a poco**; mantener salto **nada hacia arriba** (`SWIM_ACCEL`). Caminar dentro del agua es más lento (hasta `WATER_WALK_SLOW`, 50 %).
-- **Fuego y asfixia:** el jugador se quema y se queda sin aire según el [plan de vida](health-plan.md#fuego).
-- **Inicio:** el jugador nace en x = −400, a la izquierda del montículo de arena de la sala (−280…−120).
-- **Lo que falta:**
-  - Que el humo lo afecte.
-  - Que la arena o el agua que caen sobre él no lo levanten: hoy el contacto lo sube y queda montado encima de lo que cae. Se quiere que se mantenga abajo y la arena lo entierre de a poco ([I-39](../07-audit/ideas.md)).
-  - Que se quede quieto sobre la arena: hoy vibra ([K-01](known-issues.md#k-01--el-personaje-vibra-sobre-la-arena)).
-  - Que el agua frene y haga flotar como agua de verdad ([K-05](known-issues.md#k-05--el-agua-no-se-comporta-como-agua-con-los-cuerpos)).
-  - El plan para todo eso está en [cuerpos y materiales](../03-systems/body-material-interaction.md).
+Resumen de S1: el jugador no es sólido en la grilla; `contact.rs` mide el contacto con arena y agua, y `movement.rs` lo usa para ajustar la velocidad y la flotación. Constantes provisorias: `STEP_UP_CELLS` (4), `SAND_WALK_FACTOR` (60 %), `WATER_BUOYANCY` (90 %), `WATER_WALK_SLOW` (50 %). El jugador nace en x = −400. El modelo completo de cuerpos y materiales (pasos B0–B5) está en [body-material-interaction](../03-systems/body-material-interaction.md); lo que falta (enterrar en vez de levantar, vibración, agua realista, humo) se resuelve allí.
 
 ## Riesgos
 

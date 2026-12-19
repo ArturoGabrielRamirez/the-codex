@@ -32,7 +32,7 @@
 | Escribir/editar código y ver el resultado previsto | ❌ Gratis |
 | CSS y HTML informativo; corregir el `id` de un objeto ya creado | Gratis (D-125) |
 | Materializar un interactivo o una estructura sólida | Energy según D-100 y D-102; si se construye con material, se paga ese material. Se cobra al crear, nunca al previsualizar ni por una operación rechazada (D-125). |
-| Cambios **físicos** vía `world.*` (dureza, generar materiales) | ✅ Cuesta |
+| Cambios **físicos** vía `world.*` (dureza, generar materiales) | Cuesta ([D-029](../07-audit/decision-log.md)) |
 | Mantener scripts activos | No cuesta Energy: lo limita **Memory** |
 
 ### Recuperar Energy sin farmear ([D-104](../07-audit/decision-log.md))
@@ -52,7 +52,7 @@
 
 | # | Uso | Qué hace | Riesgo |
 |---|---|---|---|
-| E1 | **Cambios físicos `world.*`** | Bajar dureza, generar materiales, mover objetos pesados | ✅ Decidido (D-029) |
+| E1 | **Cambios físicos `world.*`** | Bajar dureza, generar materiales, mover objetos pesados | Decidido ([D-029](../07-audit/decision-log.md)) |
 | E2 | **Patada cargada** | Mantener apretado: patada más fuerte (sigue siendo modesta) | Bajo |
 | E3 | **Escaneo de área** | Inspeccionar *un* objeto es gratis; escanear **toda la sala** de una vez cuesta | Bajo |
 | E4 | **Overclock de Memory** | +1 script activo durante un rato | Medio ([R-07](../07-audit/game-breaking-risks.md#r-07)) |
@@ -81,10 +81,10 @@ Las combinaciones son donde está lo interesante, pero las **conversiones** entr
 
 | De → A | ¿Se puede? | Cómo |
 |---|---|---|
-| Electricity → Energy | ✅ | Solo en **puntos de recarga** (máquinas específicas). Ej.: llevar electricidad por agua hasta un cargador. |
-| Energy → Electricity | ✅ | Código que activa un generador (`world.*`) |
-| Electricity → Data | ✅ | Electricidad que pasa por un conductor activa una señal |
-| Data → acción | ✅ | Data que llega a una máquina la activa |
+| Electricity → Energy | Sí | Solo en **puntos de recarga** (máquinas específicas). Ej.: llevar electricidad por agua hasta un cargador. |
+| Energy → Electricity | Sí | Código que activa un generador (`world.*`) |
+| Electricity → Data | Sí | Electricidad que pasa por un conductor activa una señal |
+| Data → acción | Sí | Data que llega a una máquina la activa |
 | Cualquier cosa → **Tokens** | ❌ **Nunca** | Los Tokens solo se ganan explorando/resolviendo, una vez. Si se pudieran fabricar, NAVI sería ilimitada ([R-06](../07-audit/game-breaking-risks.md#r-06)) |
 | Tokens → Energy | ❌ | Evita "comprar" la ruta de código |
 
@@ -100,8 +100,8 @@ Memory y Fragmentos **aceptados provisoriamente** ([D-022](../07-audit/decision-
 
 | Recurso | Qué sería | Qué resuelve | Recomendación |
 |---|---|---|---|
-| **Memory** (capacidad) | Cuántos scripts pueden estar **activos a la vez** (no se gasta: es un cupo). Se amplía con mejoras. | Bots infinitos y automatización persistente ([R-07](../07-audit/game-breaking-risks.md#r-07)), código que cuelga el juego ([R-14](../07-audit/game-breaking-risks.md#r-14)), de forma diegética | ✅ Sí: es un límite, no otra moneda |
-| **Fragmentos de memoria** | Coleccionables narrativos (*Forgotten Memories*) | Recompensa de exploración que no rompe la economía | ✅ Sí: no se gastan |
+| **Memory** (capacidad) | Cuántos scripts pueden estar **activos a la vez** (no se gasta: es un cupo). Se amplía con mejoras. | Bots infinitos y automatización persistente ([R-07](../07-audit/game-breaking-risks.md#r-07)), código que cuelga el juego ([R-14](../07-audit/game-breaking-risks.md#r-14)), de forma diegética | Sí: es un límite, no otra moneda |
+| **Fragmentos de memoria** | Coleccionables narrativos (*Forgotten Memories*) | Recompensa de exploración que no rompe la economía | Sí: no se gastan |
 | **Corruption** como medidor | Nivel de corrupción de una sala o del jugador (al aceptar ofertas de NULL) | Consecuencias de NULL ([G-11](../07-audit/gaps.md#g-11)) | Esperar a la ronda de NULL |
 | Más monedas | Cualquier otra moneda gastable | — | ❌ No: cada moneda nueva multiplica los exploits posibles |
 

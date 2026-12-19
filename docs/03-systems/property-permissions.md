@@ -30,12 +30,12 @@ Todas son válidas y el juego queda roto.
 
 | Propiedad | Ver | Cambiar | Rango | Herramienta | Costo |
 |---|---|---|---|---|---|
-| `id` | ✅ Scanner | ❌ | — | — | — |
-| `material` | ✅ Scanner | ❌ | — | — | — |
-| `color` (presentación) | ✅ | ✅ | cualquier color | CSS Override | 0 |
-| `hardness` | 🔒 inspección avanzada | ✅ | 20–100 | JS Injection | 1 Energy cada 10 puntos |
-| `temperature` | ✅ Scanner | ❌ por código (solo por calor/frío reales) | — | — | — |
-| capacidad `Destructible` | ✅ | ❌ (es lo que el objeto *es*) | — | — | — |
+| `id` | Sí (Scanner) | ❌ | — | — | — |
+| `material` | Sí (Scanner) | ❌ | — | — | — |
+| `color` (presentación) | Sí | Sí | cualquier color | CSS Override | 0 |
+| `hardness` | 🔒 inspección avanzada | Sí | 20–100 | JS Injection | 1 Energy cada 10 puntos |
+| `temperature` | Sí (Scanner) | ❌ por código (solo por calor/frío reales) | — | — | — |
+| capacidad `Destructible` | Sí | ❌ (es lo que el objeto *es*) | — | — | — |
 
 Resultado: el jugador puede bajar la dureza hasta 20 (no a 0), y eso **combina** con otra ruta (romperla con una máquina, o acelerar el ácido). La pared sigue importando.
 
