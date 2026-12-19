@@ -54,10 +54,13 @@ fn emerge(
         // arena llega hasta el techo.
         for _ in 0..60 {
             let touch = contact::sample(&grid.0, pos, collider.half);
-            if touch.lift_cells == 0 {
-                break;
+            let bottom = pos.y - collider.half.y;
+            match touch.support {
+                Some(support) if touch.lift_cells > 0 && support > bottom => {
+                    pos.y = support + collider.half.y;
+                }
+                _ => break,
             }
-            pos.y += touch.lift;
         }
         transform.translation.y = pos.y;
     }

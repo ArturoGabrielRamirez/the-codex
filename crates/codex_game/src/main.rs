@@ -998,6 +998,22 @@ mod tests {
             assert!(on_sand);
         }
 
+        /// K-01: parado sobre el montículo, la altura no vibra. Antes oscilaba 2 px cada 3 cuadros.
+        #[test]
+        fn standing_on_the_sand_does_not_jitter() {
+            let mut app = scene();
+            teleport(&mut app, Vec2::new(-200., STANDING_Y + 150.));
+            run(&mut app, 60);
+            let (mut low, mut high) = (f32::MAX, f32::MIN);
+            for _ in 0..200 {
+                app.update();
+                let y = pos(&mut app).y;
+                low = low.min(y);
+                high = high.max(y);
+            }
+            assert!(high - low < 0.5, "la altura varió {} px", high - low);
+        }
+
         #[test]
         fn walks_up_the_sand_slope_without_pushing_it_away() {
             let mut app = scene();
