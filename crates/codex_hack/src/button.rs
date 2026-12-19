@@ -7,9 +7,10 @@
 use crate::{
     HackMode,
     editor::{BUTTON_COLOR, CodeResult, Created, LastMessage, LastResult, shown_id},
+    pulse::spawn_pulse,
 };
 use bevy::prelude::*;
-use codex_core::{ControlHandled, ControlPressed, Inspectable, Player};
+use codex_core::{ControlHandled, ControlPressed, Inspectable, Listens, Player};
 
 /// Distancia máxima, en píxeles de mundo, del jugador al botón para pulsarlo. Valor provisional.
 pub(crate) const PRESS_RADIUS: f32 = 80.;
@@ -25,10 +26,10 @@ const FLASH_SECS: f32 = 0.25;
 const NOTICE_SECS: f32 = 2.;
 
 /// Parpadeo de éxito: menta `#b8e3cb`.
-const SUCCESS_COLOR: Color = Color::srgb_u8(0xb8, 0xe3, 0xcb);
+pub(crate) const SUCCESS_COLOR: Color = Color::srgb_u8(0xb8, 0xe3, 0xcb);
 
 /// Parpadeo de fallo: `#9d4834`.
-const FAILURE_COLOR: Color = Color::srgb_u8(0x9d, 0x48, 0x34);
+pub(crate) const FAILURE_COLOR: Color = Color::srgb_u8(0x9d, 0x48, 0x34);
 
 /// Pulsación emitida que todavía espera respuesta.
 struct PendingPress {
@@ -163,7 +164,8 @@ fn resolve_press(
     mut last: ResMut<LastResult>,
     mut message: ResMut<LastMessage>,
     mut notice: ResMut<Notice>,
-    mut button: Query<&mut Sprite, With<Created>>,
+    mut button: Query<(&mut Sprite, &Transform), With<Created>>,
+    listeners: Query<(&Listens, &Transform)>,
 ) {
     let Some(press) = &mut pending.0 else {
         return;
@@ -194,9 +196,22 @@ fn resolve_press(
         ));
         FAILURE_COLOR
     };
-    // Si el botón desapareció mientras esperaba, el resultado vale igual, sin parpadeo.
-    if let Ok(mut sprite) = button.get_mut(press.entity) {
+    // Si el botón desapareció mientras esperaba, el resultado vale igual, sin parpadeo ni pulso.
+    if let Ok((mut sprite, transform)) = button.get_mut(press.entity) {
         sprite.color = color;
+        // El pulso va hacia quien escucha ese id, aunque esté oculto, sin revelarlo (D-170).
+        // Si alguien respondió pero ningún objeto dice escucharlo, no hay a dónde ir.
+        let from = transform.translation.truncate();
+        if !press.handled {
+            spawn_pulse(&mut commands, from, None, color);
+        } else if let Some((_, target)) = listeners.iter().find(|(l, _)| l.0 == press.id) {
+            spawn_pulse(
+                &mut commands,
+                from,
+                Some(target.translation.truncate()),
+                color,
+            );
+        }
         commands
             .entity(press.entity)
             .insert(Flash(Timer::from_seconds(FLASH_SECS, TimerMode::Once)));
@@ -693,5 +708,94 @@ mod tests {
             assert_eq!(notice(&app), None, "pulsación {round}");
         }
         assert_eq!(pressed(&app).len(), 3);
+    }
+
+    /// Algo del mundo que escucha `light-btn`, en `at`.
+    fn listener_at(app: &mut App, at: Vec2) -> Entity {
+        app.world_mut()
+            .spawn((
+                codex_core::Listens("light-btn".into()),
+                Transform::from_translation(at.extend(0.)),
+            ))
+            .id()
+    }
+
+    fn pulses(app: &mut App) -> Vec<crate::pulse::Pulse> {
+        let world = app.world_mut();
+        world
+            .query::<&crate::pulse::Pulse>()
+            .iter(world)
+            .cloned()
+            .collect()
+    }
+
+    #[test]
+    fn a_handled_press_sends_a_pulse_toward_the_listener() {
+        let mut app = app_with_button("light-btn", near(), true);
+        listener_at(&mut app, Vec2::new(-200., 0.));
+        press_and_resolve(&mut app);
+        let found = pulses(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].from, near());
+        assert_eq!(found[0].to, Vec2::new(-200., 0.));
+        assert_eq!(found[0].color, SUCCESS_COLOR);
+    }
+
+    #[test]
+    fn a_wrong_id_pulse_fades_at_the_button() {
+        let mut app = app_with_button("lightbtn", near(), true);
+        listener_at(&mut app, Vec2::new(-200., 0.));
+        press_and_resolve(&mut app);
+        let found = pulses(&mut app);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].from, found[0].to);
+        assert_eq!(found[0].color, FAILURE_COLOR);
+    }
+
+    #[test]
+    fn handled_without_a_visible_listener_component_sends_no_pulse() {
+        // Algo respondió, pero no hay ningún objeto con `Listens`: no hay a dónde ir.
+        let mut app = app_with_button("light-btn", near(), true);
+        press_and_resolve(&mut app);
+        assert!(pulses(&mut app).is_empty());
+    }
+
+    #[test]
+    fn the_pulse_disappears_after_its_time() {
+        let mut app = app_with_button("light-btn", near(), true);
+        listener_at(&mut app, Vec2::new(-200., 0.));
+        press_and_resolve(&mut app);
+        updates(&mut app, (crate::pulse::PULSE_SECS * 60.) as u32 + 3);
+        assert!(pulses(&mut app).is_empty());
+    }
+
+    #[test]
+    fn a_pulse_toward_a_hidden_listener_does_not_reveal_it() {
+        let mut app = app_with_button("light-btn", near(), true);
+        let hidden = listener_at(&mut app, Vec2::new(-200., 0.));
+        app.world_mut()
+            .entity_mut(hidden)
+            .insert((codex_core::Unscanned, Visibility::Hidden));
+        press_and_resolve(&mut app);
+        assert_eq!(pulses(&mut app).len(), 1);
+        updates(&mut app, (crate::pulse::PULSE_SECS * 60.) as u32 + 3);
+        let entity = app.world().entity(hidden);
+        assert!(entity.contains::<codex_core::Unscanned>());
+        assert_eq!(entity.get::<Visibility>(), Some(&Visibility::Hidden));
+    }
+
+    #[test]
+    fn no_pulse_if_the_button_is_gone() {
+        let mut app = app_with_button("light-btn", near(), true);
+        listener_at(&mut app, Vec2::new(-200., 0.));
+        tap(&mut app, KeyCode::KeyE);
+        let world = app.world_mut();
+        let button = world
+            .query_filtered::<Entity, With<Created>>()
+            .single(world)
+            .unwrap();
+        app.world_mut().entity_mut(button).despawn();
+        updates(&mut app, PRESS_RESOLVE_FRAMES + 1);
+        assert!(pulses(&mut app).is_empty());
     }
 }
