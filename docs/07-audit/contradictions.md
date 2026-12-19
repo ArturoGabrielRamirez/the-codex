@@ -416,6 +416,6 @@ Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas 
 <a id="c-54"></a>
 ## C-54 ✅ Resuelta (documental). Texto original: 🟡 Ideas ya hechas que siguen como guardadas
 
-- **A** el juego y los planes: la asfixia ([D-152](decision-log.md#d-152)), quemarse (H3 del [health-plan](../06-production/health-plan.md)), la gravedad de lo creado (B1 de [body-material-interaction](../03-systems/body-material-interaction.md)), los dos ataques de Naranjoso (H4) y el modelo único de cuerpos y materiales ([D-156](decision-log.md#d-156), [D-157](decision-log.md#d-157)) existen.
-- **B** [ideas](ideas.md): I-18, I-19, I-22, I-25 e I-35 siguen como guardadas, con notas del tipo «depende de que exista HP; hasta entonces queda pendiente»; el README de la auditoría cuenta 37 guardadas.
-- **Resolución**: I-18, I-19, I-22, I-25 e I-35 cerradas en ideas.md con la decisión o el paso que las implementó.
+- **A** el juego y los planes: la asfixia ([D-152](decision-log.md#d-152)), quemarse (H3 del [health-plan](../06-production/health-plan.md)), la gravedad de lo creado (B1 de [body-material-interaction](../03-systems/body-material-interaction.md)), los dos ataques de Naranjoso (H4) y el modelo único de cuerpos y materiales ([D-156](decision-log.md#d-156), [D-157](decision-log.md#d-157)) existe solo en parte: B0 y B1 están hechos, B2 a B5 no.
+- **B** [ideas](ideas.md): I-18, I-19, I-22 e I-25 siguen como guardadas (e I-35 sin marcar su avance), con notas del tipo «depende de que exista HP; hasta entonces queda pendiente»; el README de la auditoría cuenta 37 guardadas.
+- **Resolución**: I-18, I-19, I-22 e I-25 cerradas en ideas.md con la decisión o el paso que las implementó; I-35 queda **parcial**, porque solo B0 y B1 están hechos (corregido el 2026-12-19: se había cerrado por error).

@@ -40,6 +40,7 @@ Los objetos creados tienen cuerpo físico ([D-156](../07-audit/decision-log.md#d
 
 - **Cuerpo:** los elementos creados reciben `Collider` y `PhysicalBody { density }`. El **botón** además es `Solid`: el jugador choca con él y puede pararse encima. El **`div`** hueco no es `Solid` (no bloquea, [D-139](../07-audit/decision-log.md#d-139)), pero cae, flota y el material no entra en su caja. Densidades: botón 1,5 (se hunde), `div` 0,5 (flota).
 - **Colocación:** el editor crea el elemento delante del jugador, 6 px más arriba, y la física lo asienta sobre lo que haya debajo ([D-157](../07-audit/decision-log.md#d-157)). No hay contrato de superficie.
+- **Nacer dentro de la arena:** si un objeto se crea con la caja dentro de la arena (por ejemplo delante de quien está parado en una pendiente), sube hasta quedar sobre la superficie antes de que la simulación le abra un hueco (`emerge` en `objects.rs`, con prueba en pendiente). Sin esto quedaba enterrado a medias.
 - **Soporte, mirado cada cuadro:** un objeto descansa sobre el piso, otro objeto sólido o la cima de la arena; si eso desaparece, cae.
 - **Agua:** fuerza hacia arriba = `gravedad × fracción sumergida ÷ densidad`, con arrastre. Con densidad menor que 1 flota con esa fracción sumergida y con mayor se hunde. La fracción se mide **afuera**, junto a sus costados, porque la grilla aparta el agua de la caja del objeto.
 - **Arena:** el objeto se frena en la cima de la pila en vez de hundirse, y la arena no entra en su caja (`pour_cells` no llena celdas sólidas).
