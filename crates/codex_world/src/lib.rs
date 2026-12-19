@@ -5,8 +5,8 @@ use bevy::{
     sprite::Anchor,
 };
 use codex_core::{
-    ControlHandled, ControlPressed, HtmlReveal, HtmlSource, Inspectable, Inspected,
-    LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation, Unscanned,
+    ControlHandled, ControlPressed, DiscoversOnInspect, HtmlReveal, HtmlSource, Inspectable,
+    Inspected, LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation, Unscanned,
 };
 
 mod asphyxia;
@@ -59,7 +59,10 @@ impl Plugin for WorldPlugin {
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()
         .add_message::<codex_core::Discovered>()
-        .add_systems(Startup, (spawn_room, spawn_solids, spawn_light_panel))
+        .add_systems(
+            Startup,
+            (spawn_room, spawn_solids, spawn_light_panel, spawn_sign),
+        )
         .add_systems(
             Update,
             (
@@ -285,6 +288,32 @@ fn spawn_light_panel(mut commands: Commands) {
     ));
 }
 
+/// Lo que la luz revela al encenderse el panel.
+#[derive(Component)]
+struct RevealedByLight;
+
+/// Los ids del Codex que enseña la inscripción al inspeccionarla.
+const SIGN_DISCOVERIES: &[&str] = &["finding.sign-01", "css.unknown-property"];
+
+/// La inscripción `SIGN_01` (D-126, D-156): aparece con la luz y la propiedad que necesita CSS
+/// se lee `???`. No colisiona, no da nada y no bloquea el paso. Arte provisional: un rectángulo.
+/// Nace con `Visibility::Hidden` y sin `Unscanned`, así `/scan` no la ubica en la oscuridad.
+fn spawn_sign(mut commands: Commands) {
+    commands.spawn((
+        Inspectable {
+            id: "SIGN_01".into(),
+            material: "Piedra",
+            hardness: 60,
+        },
+        HtmlSource(r#"<p id="SIGN_01" ???>"#.into()),
+        DiscoversOnInspect(SIGN_DISCOVERIES),
+        RevealedByLight,
+        Visibility::Hidden,
+        Sprite::from_color(Color::srgb(0.42, 0.4, 0.36), Vec2::new(30., 48.)),
+        Transform::from_xyz(340., FLOOR_TOP + 24., 1.),
+    ));
+}
+
 const PANEL_OFF: Color = Color::srgb(0.16, 0.24, 0.3);
 const PANEL_ON: Color = Color::srgb(0.72, 0.89, 0.8);
 
@@ -317,10 +346,14 @@ fn reveal_room(
     mut commands: Commands,
     mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,
     darkness: Query<Entity, With<Darkness>>,
+    mut revealed: Query<&mut Visibility, With<RevealedByLight>>,
 ) {
     for (state, mut sprite) in &mut panels {
         if *state == LightPanelState::On {
             sprite.color = PANEL_ON;
+            for mut visibility in &mut revealed {
+                *visibility = Visibility::Inherited;
+            }
             for veil in &darkness {
                 commands.entity(veil).despawn();
             }
@@ -491,6 +524,77 @@ mod tests {
             .single(world)
             .unwrap();
         assert_eq!(*visibility, Visibility::Hidden);
+    }
+
+    fn sign_visibility(app: &mut App) -> Visibility {
+        let world = app.world_mut();
+        *world
+            .query::<(&Inspectable, &Visibility)>()
+            .iter(world)
+            .find(|(i, _)| i.id == "SIGN_01")
+            .map(|(_, v)| v)
+            .unwrap()
+    }
+
+    #[test]
+    fn the_sign_starts_hidden_and_without_unscanned_or_collision() {
+        let mut app = app();
+        assert_eq!(sign_visibility(&mut app), Visibility::Hidden);
+        let world = app.world_mut();
+        let (has_unscanned, has_collider, has_solid) = world
+            .query::<(
+                &Inspectable,
+                Has<Unscanned>,
+                Has<codex_core::Collider>,
+                Has<codex_core::Solid>,
+            )>()
+            .iter(world)
+            .find(|(i, ..)| i.id == "SIGN_01")
+            .map(|(_, a, b, c)| (a, b, c))
+            .unwrap();
+        assert!(!has_unscanned && !has_collider && !has_solid);
+    }
+
+    #[test]
+    fn lighting_the_room_reveals_the_sign() {
+        let mut app = app();
+        press(&mut app, LIGHT_BUTTON_ID);
+        assert_eq!(sign_visibility(&mut app), Visibility::Inherited);
+    }
+
+    #[test]
+    fn a_wrong_id_leaves_the_sign_hidden() {
+        let mut app = app();
+        press(&mut app, "light-bnt");
+        assert_eq!(sign_visibility(&mut app), Visibility::Hidden);
+    }
+
+    #[test]
+    fn the_sign_carries_both_codex_ids() {
+        let mut app = app();
+        let world = app.world_mut();
+        let ids = world
+            .query::<(&Inspectable, &DiscoversOnInspect)>()
+            .iter(world)
+            .find(|(i, _)| i.id == "SIGN_01")
+            .map(|(_, d)| d.0)
+            .unwrap();
+        assert_eq!(ids, ["finding.sign-01", "css.unknown-property"]);
+    }
+
+    #[test]
+    fn the_sign_is_on_the_right_of_the_light_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let x_of = |world: &mut World, id: &str| {
+            world
+                .query::<(&Inspectable, &Transform)>()
+                .iter(world)
+                .find(|(i, _)| i.id == id)
+                .map(|(_, t)| t.translation.x)
+                .unwrap()
+        };
+        assert!(x_of(world, "SIGN_01") > x_of(world, "light-panel"));
     }
 
     #[test]
