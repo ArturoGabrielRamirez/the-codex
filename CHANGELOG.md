@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- La inscripción `SIGN_01` ([D-158](docs/07-audit/decision-log.md#d-158), [D-126](docs/07-audit/decision-log.md#d-126)): aparece sola cuando se enciende la luz, a la derecha del panel de luz. Al inspeccionarla el panel muestra su identidad y la propiedad ilegible como `???`, y se desbloquean en el Codex `finding.sign-01` y `css.unknown-property`. Es la primera pista de algo que el jugador todavía no puede leer: no bloquea nada ni da recursos. Componente nuevo `DiscoversOnInspect` en `codex_core`, que sirve para cualquier secreto futuro. El Scanner ya no elige objetos con `Visibility::Hidden`.
+
 ### Documentación
 - Revisión de la auditoría de Horacio: I-35 vuelve a **parcial** (se había cerrado por error; solo B0 y B1 están hechos) con sus tensiones restituidas, D-165 dice que el `div` sin material no es sólido (en vez de «sin cuerpo»), el doc de cuerpos y materiales documenta que un objeto creado dentro de la arena sale a la superficie, y el skill `doc-audit` suma tres pasos (no cerrar de más, no perder texto al reescribir, las confirmaciones son de quien confirma).
 - Auditoría del timeline de la slice: 27 contradicciones nuevas, C-24 a C-50 (en su mayoría documentales: planes y roadmap desactualizados, dos flujos de ramas, dos esquemas de fases, la mordida de Naranjoso, `/scan` y el `div` sin material con costos distintos en la spec, D-156 usada dos veces entre `dev` y `feat/sign-01`, el arte con y sin dueño), y siete preguntas, Q-140 a Q-146. Estado de la auditoría actualizado al 2026-12-19.
@@ -37,6 +40,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Las anclas de las preguntas y las ideas van dentro de su fila, así las tablas no muestran filas vacías; el decision log no repite anclas y no quedan enlaces rotos.
 - Los últimos textos con fechas o con historia pasan a presente: art-workflow, player, team-plan, la spec y el estado de la auditoría.
 - El [plan de la slice](docs/06-production/slice-plan.md) vuelve a salir del timeline: los mapas son de Arturo, Q-145 y Q-147 salen de las preguntas abiertas y las decisiones enlazan a su entrada.
+- SIGN_01 figura como hecha en el [plan de la slice](docs/06-production/slice-plan.md) (Z2-2 queda parcial hasta tener posición y arte definitivos), su plan y su diseño llevan la línea de estado de D-162, y queda una sola D-156. Resuelve C-49.
+- La skill `doc-audit` vive en `.claude/skills/doc-audit/SKILL.md`, así Claude Code la carga; `.agents/skills/doc-audit/prompt.md` remite a ella para OpenHands.
 
 ## [0.16.0] - 2026-12-19
 

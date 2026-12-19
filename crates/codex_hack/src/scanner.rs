@@ -90,8 +90,15 @@ fn mark(commands: &mut Commands, target: Option<Entity>, current: &Query<Entity,
 }
 
 /// Lo que el Scanner puede elegir: los objetos con `Inspectable`, menos los ocultos que todavía
-/// no se revelaron con `/scan` (D-153).
-type Pickable<'a> = (Entity, &'a Transform, &'a Inspectable, Has<Unscanned>);
+/// no se revelaron con `/scan` (D-153) y los que tienen `Visibility::Hidden` (por ejemplo, una
+/// inscripción que espera a la luz).
+type Pickable<'a> = (
+    Entity,
+    &'a Transform,
+    &'a Inspectable,
+    Has<Unscanned>,
+    Option<&'a Visibility>,
+);
 
 /// Ordena los objetos al alcance del jugador y marca el más cercano. Sin jugador no toca nada.
 fn refresh(
@@ -106,8 +113,10 @@ fn refresh(
     };
     let items: Vec<_> = objects
         .iter()
-        .filter(|(.., hidden)| !hidden)
-        .map(|(entity, transform, object, _)| {
+        .filter(|(.., unscanned, visibility)| {
+            !unscanned && !matches!(visibility, Some(Visibility::Hidden))
+        })
+        .map(|(entity, transform, object, ..)| {
             (entity, transform.translation.truncate(), &*object.id)
         })
         .collect();
@@ -788,6 +797,50 @@ mod tests {
             object(&mut app, "LATE", 40.);
             app.update();
             assert_eq!(marked(&mut app), vec!["A"]);
+        }
+
+        #[test]
+        fn a_hidden_object_without_unscanned_is_not_picked() {
+            let mut app = app();
+            player(&mut app, 0.);
+            let hidden = object(&mut app, "HIDDEN", 10.);
+            app.world_mut()
+                .entity_mut(hidden)
+                .insert(Visibility::Hidden);
+            object(&mut app, "FAR", 100.);
+            app.update();
+            assert_eq!(marked(&mut app), vec!["FAR"]);
+        }
+
+        #[test]
+        fn the_same_object_is_picked_once_it_is_visible() {
+            let mut app = app();
+            player(&mut app, 0.);
+            let thing = object(&mut app, "SIGN", 10.);
+            app.world_mut().entity_mut(thing).insert(Visibility::Hidden);
+            app.update();
+            assert!(marked(&mut app).is_empty());
+            app.world_mut()
+                .entity_mut(thing)
+                .insert(Visibility::Inherited);
+            app.update();
+            assert_eq!(marked(&mut app), vec!["SIGN"]);
+        }
+
+        #[test]
+        fn cycling_skips_a_hidden_object() {
+            let mut app = app();
+            player(&mut app, 0.);
+            object(&mut app, "A", 10.);
+            let hidden = object(&mut app, "B", 20.);
+            app.world_mut()
+                .entity_mut(hidden)
+                .insert(Visibility::Hidden);
+            object(&mut app, "C", 30.);
+            app.update();
+            tap(&mut app, &[KeyCode::Tab]);
+            tap(&mut app, &[KeyCode::ArrowDown]);
+            assert_eq!(marked(&mut app), vec!["C"]);
         }
 
         #[test]

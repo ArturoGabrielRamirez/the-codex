@@ -7,7 +7,7 @@ use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
-use codex_core::{Discovered, HtmlSource, Inspectable, Inspected, Listens};
+use codex_core::{Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, Listens};
 
 /// Máximo de caracteres de la línea de entrada.
 const MAX_LINE: usize = 80;
@@ -147,7 +147,7 @@ impl Plugin for PanelPlugin {
                         .run_if(resource_changed::<LastResult>.or(resource_changed::<LastCost>)),
                     show_listens,
                     show_html,
-                    discover_rows.run_if(resource_equals(HackMode::Open)),
+                    (discover_rows, discover_on_inspect).run_if(resource_equals(HackMode::Open)),
                     show_error.run_if(resource_changed::<LastMessage>),
                     show_energy.run_if(resource_changed::<Energy>),
                 ),
@@ -452,6 +452,22 @@ fn show_result(
         Some(CodeResult::Applied) => format!("resultado: {label} (sin costo)"),
         _ => format!("resultado: {label}"),
     };
+}
+
+/// Un objeto con `DiscoversOnInspect` enseña sus ids la primera vez que el panel lo muestra con el
+/// modo abierto. Cada objeto se avisa una sola vez.
+fn discover_on_inspect(
+    inspected: Query<(Entity, &DiscoversOnInspect), With<Inspected>>,
+    mut discovered: MessageWriter<Discovered>,
+    mut done: Local<std::collections::HashSet<Entity>>,
+) {
+    for (entity, ids) in &inspected {
+        if done.insert(entity) {
+            for id in ids.0 {
+                discovered.write(Discovered::new(id));
+            }
+        }
+    }
 }
 
 /// La primera vez que el panel muestra la fila `html:` el jugador conoce los atributos, y la
@@ -1303,6 +1319,75 @@ mod tests {
         app.update();
         app.update();
         assert_eq!(crate::seen::ids(&app), ["html.attribute"]);
+    }
+
+    #[test]
+    fn opening_with_a_marked_discoverer_emits_each_id_once() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(DiscoversOnInspect(&["a.one", "b.two"]));
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(crate::seen::ids(&app), ["a.one", "b.two"]);
+        tap(&mut app, KeyCode::Escape);
+        tap(&mut app, KeyCode::Tab);
+        assert_eq!(crate::seen::ids(&app), ["a.one", "b.two"]);
+    }
+
+    #[test]
+    fn nothing_is_discovered_with_the_mode_closed_by_a_discoverer() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let e = marked(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(DiscoversOnInspect(&["a.one"]));
+        app.update();
+        app.update();
+        assert!(crate::seen::ids(&app).is_empty());
+    }
+
+    #[test]
+    fn an_object_without_the_component_emits_no_new_ids() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        tap(&mut app, KeyCode::Tab);
+        assert!(
+            crate::seen::ids(&app)
+                .iter()
+                .all(|i| i.starts_with("html."))
+        );
+    }
+
+    #[test]
+    fn two_different_objects_each_emit_once() {
+        let mut app = app();
+        crate::seen::watch(&mut app);
+        let first = marked(&mut app);
+        app.world_mut()
+            .entity_mut(first)
+            .insert(DiscoversOnInspect(&["a.one"]));
+        tap(&mut app, KeyCode::Tab);
+        let second = app
+            .world_mut()
+            .spawn((
+                Inspectable {
+                    id: "OTHER".into(),
+                    material: "Piedra",
+                    hardness: 1,
+                },
+                DiscoversOnInspect(&["b.two"]),
+            ))
+            .id();
+        app.world_mut().entity_mut(first).remove::<Inspected>();
+        app.world_mut().entity_mut(second).insert(Inspected);
+        app.update();
+        app.world_mut().entity_mut(second).remove::<Inspected>();
+        app.world_mut().entity_mut(first).insert(Inspected);
+        app.update();
+        assert_eq!(crate::seen::ids(&app), ["a.one", "b.two"]);
     }
 
     #[test]

@@ -25,7 +25,7 @@ Hasta la revisión del playtest no se hacen S2 (JS), el resto de S3 (CSS), gener
 |---|---|
 | Al reiniciar la práctica o descansar en el santuario, decidir si el panel vuelve a `Off` y a ocultarse: hoy conserva su estado y sigue revelado | [Q-134](../07-audit/open-questions.md#q-134), con Arturo |
 | Señalar el regreso al riesgo normal después de la primera creación | Feedback y NAVI |
-| Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md#d-126)) | Parser y Scanner |
+| Posición, material y arte definitivos de la inscripción `SIGN_01` ([D-158](../07-audit/decision-log.md#d-158)) | Mapa de las dos pantallas; [guía de estilo](../00-overview/art-style-guide.md) |
 | Zona segura definida, posición final del panel y arte definitivo | Mapa de las dos pantallas; [guía de estilo](../00-overview/art-style-guide.md) |
 | Luz real en vez del velo plano, si se quiere | Simulación (S1) |
 | Pistas del mundo para el `id` `light-btn`: hoy lo da la fila `escucha:` del panel ([D-140](../07-audit/decision-log.md#d-140)); más adelante pueden venir de NAVI o de inscripciones | Diálogos de NAVI o inscripciones |

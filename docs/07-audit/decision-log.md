@@ -1194,6 +1194,21 @@
 - Motivo: un solo modelo físico, sin contrato nuevo que mantener sincronizado con la simulación.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
 
+<a id="d-158"></a>
+## D-158 — La inscripción `SIGN_01` aparece con la luz y se registra al inspeccionarla
+- Fecha: 2026-12-18
+- Responde: la fila `SIGN_01` de [Pendientes del panel de luz](../06-production/prototype-roadmap.md#pendientes-del-panel-de-luz) y «Una pista para volver» de la [spec de la slice](../06-production/vertical-slice-spec.md); concreta [D-126](#d-126).
+- Decisión:
+  - Una inscripción lateral `SIGN_01` **aparece sola cuando se enciende la luz**, sin `/scan` ni `E`. Antes de eso no se ve, el Scanner no la elige y el Hacker Mode no la lee. No lleva `Unscanned`: lo oculto por falta de luz no es lo oculto por escanear, y así `/scan` no la ubica a oscuras.
+  - **«Inspeccionarla»** es que el panel del Hacker Mode la muestre con el modo abierto (el mismo criterio que `html.attribute` y `html.id`). Entonces se desbloquean en el Codex `finding.sign-01` y `css.unknown-property`. Su fila `html:` muestra la propiedad ilegible como `???`.
+  - **Su visibilidad sigue a la luz; la marca del Codex es lo permanente.** Si Q-134 se resuelve reiniciando la luz, la inscripción vuelve a ocultarse y la marca no se pierde.
+  - No tiene colisión, no da recursos, no cambia Energy ni vida y no habilita CSS.
+  - **El Scanner no elige objetos con `Visibility::Hidden`** (hasta ahora solo ignoraba los `Unscanned`).
+- Alternativas descartadas: pedir `/scan` y `E` (se parecía demasiado a la primera creación); una versión atenuada que se «enfoca» con `/scan`; exigir que quede elegida un tiempo (un temporizador para evitar un problema que no lo es); un emisor en `codex_world` (no ve el `HackMode`); un caso especial por id en `codex_hack` (mete un secreto del mundo en el Hacker Mode).
+- Motivo: es la primera vez que el jugador ve que el juego guarda algo que todavía no sabe leer, sin agregarle pasos a una prueba que ya tiene varios.
+- Contrato nuevo en `codex_core` (solo agrega): el componente `DiscoversOnInspect(&[ids])`, reutilizable para cualquier secreto futuro; la entrada del Codex es dato del objeto. **A acordar con Arturo.** La posición (x = -200, a la derecha del panel de luz y antes del pedestal; el lado derecho lo ocupan Naranjoso y el Mímico), el tamaño y el material son provisorios, a la espera del mapa de las dos pantallas.
+- Documentos: [diseño](../superpowers/specs/2026-12-18-sign-01-design.md), [plan](../superpowers/plans/2026-12-18-sign-01.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [CHANGELOG](../../CHANGELOG.md).
+
 <a id="d-159"></a>
 ## D-159 — Las fases del team-plan ordenan la slice
 - Fecha: 2026-12-19

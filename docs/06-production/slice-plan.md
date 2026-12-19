@@ -107,7 +107,7 @@ S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con h
 
 4–6 semanas. Todos los sistemas que la slice usa, con integración semanal. Estado: **En curso (sin publicar)**. Fuente: [team-plan.md](team-plan.md).
 
-Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario, Codex mínimo; SIGN_01 en curso. Faltan patada, empuje, agarrar, inventario, compuerta, NAVI, bloques, backup y Tokens.
+Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario, Codex mínimo, SIGN_01. Faltan patada, empuje, agarrar, inventario, compuerta, NAVI, bloques, backup y Tokens.
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
@@ -120,7 +120,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 | ↳ **H4b** | H4 · Ataques | Mordida con aviso, rodada con empujón y Mímico que muerde al abrirlo. | Arturo | Hecho | [health-plan.md](health-plan.md) |
 | ↳ **H5** | H5 · Curación y santuarios | E cerca del santuario: lo activa, cura un corazón una vez y devuelve la Energy. | Arturo | Hecho | [health-plan.md](health-plan.md) |
 | **CDX** | Codex mínimo | Menú C que pausa, con entradas que se desbloquean al descubrirlas. | Horacio | Hecho | [2026-12-18-codex-minimal.md](../superpowers/plans/2026-12-18-codex-minimal.md) · [decision-log.md](../07-audit/decision-log.md) |
-| **SIGN** | Inscripción SIGN_01 | Aparece con la luz; al inspeccionarla muestra ??? y deja la marca en el Codex. | Horacio | En curso (sin publicar) | `2026-12-18-sign-01.md` (rama sin integrar) · [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **SIGN** | Inscripción SIGN_01 | Aparece con la luz; al inspeccionarla muestra ??? y deja la marca en el Codex. | Horacio | Hecho | [2026-12-18-sign-01.md](../superpowers/plans/2026-12-18-sign-01.md) · [decision-log.md](../07-audit/decision-log.md#d-158) |
 | **A-CTRL** | Control del jugador completo | Moverse, saltar, patear, empujar, agarrar. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | ↳ **A-KICK** | Patada y patada cargada | F patea; mantener carga una patada que cuesta 1 Energy. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | ↳ **A-PUSH** | Empujar y agarrar | Empujar el brasero y el cristal núcleo; agarrar y soltar objetos. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
@@ -249,7 +249,7 @@ Responsable: **Horacio**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.m
 | **BG-2** | Fondo y ambientación de W1 | HTML = estructura y nodos; «reconstruir espacios y carteles». | Arturo | No iniciado | [world-structure.md](../01-narrative/world-structure.md) · [art-direction.md](../00-overview/art-direction.md) |
 | **TIL-2** | Tiles y texturas de W1 | Piedra, madera mojada, agua profunda, andamio, compuerta. | Arturo | No iniciado | [team-plan.md](team-plan.md) |
 | **Z2-1** | Zona segura y panel de luz | /scan ubica el panel oculto, E lo revela, button id="light-btn" lo enciende. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **Z2-2** | Inscripción ??? (SIGN_01) | Casi ilegible; muestra ??? en la propiedad que requiere CSS. | Horacio | En curso (sin publicar) | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **Z2-2** | Inscripción ??? (SIGN_01) | Casi ilegible; muestra ??? en la propiedad que requiere CSS. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-3** | Naranjoso en su patrulla | Va tras una baya; al ver al jugador inclina la cabeza y lo persigue. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-4** | Estanque | Agua profunda con barra de aire. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-5** | Pared | Piedra (hardness 60), madera mojada y bloque débil escondido (hardness 5). | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |

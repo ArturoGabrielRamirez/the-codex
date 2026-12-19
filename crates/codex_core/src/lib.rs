@@ -51,6 +51,12 @@ pub struct Collider {
 #[derive(Component)]
 pub struct Solid;
 
+/// Los ids de `Discovered` que el objeto enseña al jugador la primera vez que el panel del Hacker
+/// Mode lo muestra con el modo abierto. Sirve para cualquier secreto: la entrada del Codex es dato
+/// del objeto y el Hacker Mode no sabe de qué se trata (D-158).
+#[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DiscoversOnInspect(pub &'static [&'static str]);
+
 /// Un objeto con cuerpo físico ([D-156], [D-157]): cae por su peso, se apoya en lo que tenga debajo
 /// (piso, otro objeto o arena) y en el agua flota o se hunde según su `density`. Hace falta un
 /// `Collider`; con `Solid` además el material no lo atraviesa. Quien lo crea (el editor) solo lo
