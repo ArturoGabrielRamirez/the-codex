@@ -9,6 +9,7 @@ use codex_core::{
     LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation, Unscanned,
 };
 
+mod asphyxia;
 mod burning;
 mod combustion;
 mod contact;
@@ -18,6 +19,7 @@ mod pour;
 mod respawn;
 mod sim_view;
 
+pub use asphyxia::{AIR_SECS, Air};
 pub use burning::{Burning, Heat, Wet};
 pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
@@ -45,6 +47,7 @@ impl Plugin for WorldPlugin {
             health::HealthPlugin,
             respawn::RespawnPlugin,
             burning::BurningPlugin,
+            asphyxia::AsphyxiaPlugin,
         ))
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()
