@@ -1292,8 +1292,8 @@
 - Confirma: Arturo. Falta que lo confirme Horacio.
 - Documentos: [`CLAUDE.md`](../../CLAUDE.md).
 
-<a id="d-167"></a>
-## D-167 — Cada mecanismo con listener tiene su propio sistema hasta que haya tres
+<a id="d-169"></a>
+## D-169 — Cada mecanismo con listener tiene su propio sistema hasta que haya tres
 - Fecha: 2026-12-19
 - Responde: diseño de la compuerta `gate-btn` (B-GATE).
 - Decisión: la compuerta se construye **como el panel de luz**: su propio estado y su propio sistema en `codex_world`, que lee `ControlPressed` y responde con `ControlHandled` cuando llega su `id`. En el contrato (`codex_core`) solo se comparte lo que el Hacker Mode necesita mostrar y encontrar (`Listens` y los datos de las filas del panel). **Cuando exista un tercer mecanismo que responda a un control, o un caso que permita ver una relación real entre ellos** (por ejemplo, que en W3 el jugador cambie qué hace un listener, [D-008](#d-008)), se pasa a **un mecanismo genérico de listener**: un solo sistema atiende a todo objeto con `Listens` y cada objeto define su reacción; el panel de luz y la compuerta se rehacen encima.
@@ -1302,8 +1302,8 @@
 - Confirma: Horacio. Falta que lo confirme Arturo (toca `codex_world` y `codex_core`).
 - Documentos: este registro; el diseño de la compuerta lo cita.
 
-<a id="d-168"></a>
-## D-168 — La compuerta `gate-btn`: visible, responde siempre y abierta queda abierta
+<a id="d-170"></a>
+## D-170 — La compuerta `gate-btn`: visible, responde siempre y abierta queda abierta
 - Fecha: 2026-12-19
 - Responde: diseño de la compuerta `gate-btn` (B-GATE); [vertical-slice-spec](../06-production/vertical-slice-spec.md) (Pantalla 2, R-S1, V-5).
 - Decisión: la compuerta es **visible desde el inicio** (no nace oculta como el panel de luz) y **responde siempre**, haya luz o no. Un `button` con `id="gate-btn"` la abre: sube y deja de bloquear el paso y el material. Cualquier otro `id` da `NoEffect`. **Abierta, queda abierta al morir**, igual que el panel de luz queda encendido; si [Q-134](open-questions.md#q-134) se decide distinto, cambian los dos juntos.
@@ -1312,8 +1312,8 @@
 - Confirma: Horacio. Falta que lo confirme Arturo (la compuerta vive en `codex_world`).
 - Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#elementos).
 
-<a id="d-169"></a>
-## D-169 — El listener se muestra en palabras; su script queda como `???` hasta W3
+<a id="d-171"></a>
+## D-171 — El listener se muestra en palabras; su script queda como `???` hasta W3
 - Fecha: 2026-12-19
 - Responde: diseño de la compuerta `gate-btn`; cómo se ve el listener de [D-008](#d-008) en la slice.
 - Decisión: al inspeccionar un mecanismo con listener (el panel de luz y la compuerta), el panel del Hacker Mode muestra `escucha:` (el `id` que espera), **`evento:`** con el nombre real del evento y la acción en palabras (`click → abrir`, `click → encender`) y **`script: ???`** en un color atenuado. El texto JS del listener existe en el objeto pero **no se muestra en la slice**: se muestra en W3, cuando el jugador aprende JS y puede volver a leerlo y modificarlo ([D-008](#d-008)). El `???` del script no desbloquea nada en el Codex, para no competir con `SIGN_01` ([D-126](#d-126)).
@@ -1322,8 +1322,8 @@
 - Confirma: Horacio.
 - Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#elementos).
 
-<a id="d-170"></a>
-## D-170 — Al pulsar un botón, un pulso viaja hasta lo que lo escucha
+<a id="d-172"></a>
+## D-172 — Al pulsar un botón, un pulso viaja hasta lo que lo escucha
 - Fecha: 2026-12-19
 - Responde: diseño de la compuerta `gate-btn`; V-3 y V-5 de la [spec](../06-production/vertical-slice-spec.md#qué-tiene-que-probar).
 - Decisión: al pulsar un botón creado, un pulso visible sale del botón y viaja hasta el objeto que lo escucha; si nadie escucha, se apaga junto al botón con el color de fallo. El pulso **va también hacia un objeto oculto**: es otra manera de encontrar lo oculto, y a su vez un descubrimiento que nadie explica. Solo muestra dónde está: no revela el objeto ni lo deja listo para `E`; revelarlo sigue siendo `/scan` y `E` ([D-153](#d-153)).
@@ -1332,20 +1332,20 @@
 - Confirma: Horacio.
 - Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md).
 
-<a id="d-171"></a>
-## D-171 — «Mecanismos que esperan», un concepto del grupo MUNDO en el Codex
+<a id="d-173"></a>
+## D-173 — «Mecanismos que esperan», un concepto del grupo MUNDO en el Codex
 - Fecha: 2026-12-19
 - Responde: diseño de la compuerta `gate-btn`; [D-155](#d-155).
 - Decisión: el Codex suma un **concepto** en el grupo **MUNDO**, «Mecanismos que esperan»: algunos objetos esperan un control con cierto `id` y hacen algo cuando ocurre su evento. Se desbloquea la primera vez que el panel muestra una fila `evento:`, sea en el panel de luz o en la compuerta; el segundo no suma nada. La entrada `js.event-listener` queda para W3 y puede remitir a esta.
 - Alternativas descartadas: `js.event-listener` en la slice (haría aparecer el grupo JS antes de tiempo); el grupo HTML (el listener no es HTML).
-- Motivo: el concepto se enseña sin nombrar un lenguaje que todavía no se aprende ([D-169](#d-169)).
+- Motivo: el concepto se enseña sin nombrar un lenguaje que todavía no se aprende ([D-171](#d-171)).
 - Confirma: Horacio.
 - Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md).
 
-<a id="d-172"></a>
-## D-172 — El pulso recorre el piso, enciende medio contorno y revela lo oculto que activa
+<a id="d-174"></a>
+## D-174 — El pulso recorre el piso, enciende medio contorno y revela lo oculto que activa
 - Fecha: 2026-12-19
-- Responde: prueba de la compuerta `gate-btn`; reemplaza en parte a [D-170](#d-170) y [D-153](#d-153).
+- Responde: prueba de la compuerta `gate-btn`; reemplaza en parte a [D-172](#d-172) y [D-153](#d-153).
 - Decisión:
   - **Recorrido.** El pulso sale del borde de abajo del botón y recorre la parte de arriba de lo sólido que se apoya en el piso (piso, pedestal, caja, botones creados), subiendo y bajando por cada escalón, hasta la base del objeto que escucha. Una plataforma que flota no cuenta. Va a velocidad constante. La arena y el agua no cuentan: el Hacker Mode no lee la simulación.
   - **Llegada.** Al llegar, el objeto se ilumina con el contorno de `/scan`, pero solo hasta la mitad: el borde de abajo y los dos lados suben desde la base hasta la mitad de su alto. Después se apaga como el destello de `/scan`.

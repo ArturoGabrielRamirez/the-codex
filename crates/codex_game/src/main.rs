@@ -647,7 +647,7 @@ mod tests {
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
-            // El pulso recorre el piso hasta el panel y, al llegar, lo revela (D-172).
+            // El pulso recorre el piso hasta el panel y, al llegar, lo revela (D-174).
             for _ in 0..120 {
                 app.update();
             }

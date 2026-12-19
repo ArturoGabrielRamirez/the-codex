@@ -1,14 +1,14 @@
-//! La compuerta `GATE_01` ([D-168]): un mecanismo con un listener ya escrito que espera un
+//! La compuerta `GATE_01` ([D-170]): un mecanismo con un listener ya escrito que espera un
 //! `<button id="gate-btn">` ([D-008]). Es visible desde el inicio y responde siempre, haya luz o
 //! no. Al abrirse sube y deja de frenar al jugador y al material; abierta, queda abierta, también
 //! al morir: no es un `RoomObject`.
 //!
 //! Tiene su propio sistema, como el panel de luz; con un tercer mecanismo se pasa a un listener
-//! genérico ([D-167]).
+//! genérico ([D-169]).
 //!
 //! [D-008]: ../../../docs/07-audit/decision-log.md
-//! [D-167]: ../../../docs/07-audit/decision-log.md
-//! [D-168]: ../../../docs/07-audit/decision-log.md
+//! [D-169]: ../../../docs/07-audit/decision-log.md
+//! [D-170]: ../../../docs/07-audit/decision-log.md
 
 use bevy::prelude::*;
 use codex_core::{

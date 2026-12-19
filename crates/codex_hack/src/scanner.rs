@@ -266,7 +266,7 @@ fn fade_flash(
     }
 }
 
-/// Medio contorno sobre un objeto: lo pone el pulso al llegar (D-172). El borde de abajo se
+/// Medio contorno sobre un objeto: lo pone el pulso al llegar (D-174). El borde de abajo se
 /// enciende y los lados suben desde la base hasta la mitad del alto; después se apaga.
 #[derive(Component)]
 pub(crate) struct HalfFlash;

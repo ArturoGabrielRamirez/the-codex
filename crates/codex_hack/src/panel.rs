@@ -117,7 +117,7 @@ pub(crate) struct ListensRow;
 #[derive(Component)]
 pub(crate) struct ListensText;
 
-/// La fila `evento:` completa; se oculta si el objeto no tiene `ListenEvent` (D-169).
+/// La fila `evento:` completa; se oculta si el objeto no tiene `ListenEvent` (D-171).
 #[derive(Component)]
 pub(crate) struct EventRow;
 
@@ -125,7 +125,7 @@ pub(crate) struct EventRow;
 #[derive(Component)]
 pub(crate) struct EventText;
 
-/// La fila `script:` completa; se oculta si el objeto no tiene `ListenerScript` (D-169).
+/// La fila `script:` completa; se oculta si el objeto no tiene `ListenerScript` (D-171).
 #[derive(Component)]
 pub(crate) struct ScriptRow;
 
@@ -133,7 +133,7 @@ pub(crate) struct ScriptRow;
 #[derive(Component)]
 pub(crate) struct ScriptText;
 
-/// Lo que muestra la fila `script:` en la slice: el script existe pero todavía no se lee (D-169).
+/// Lo que muestra la fila `script:` en la slice: el script existe pero todavía no se lee (D-171).
 const UNREADABLE_SCRIPT: &str = "???";
 
 /// La fila `html:` completa (etiqueta y valor); se oculta si el objeto no tiene `HtmlSource`.
@@ -300,7 +300,7 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                     ));
                                 });
                                 listener_row(data, EventRow, "evento:", EventText, VALUE, font);
-                                // Atenuado: el script existe, pero todavía no se lee (D-169).
+                                // Atenuado: el script existe, pero todavía no se lee (D-171).
                                 listener_row(data, ScriptRow, "script:", ScriptText, LABEL, font);
                                 data.spawn((
                                     HtmlRow,
@@ -531,7 +531,7 @@ fn discover_on_inspect(
 
 /// La primera vez que el panel muestra la fila `html:` el jugador conoce los atributos, y la
 /// primera vez que muestra `escucha:`, el `id`; la primera vez que muestra `evento:`, que hay
-/// mecanismos que esperan (D-171). Cada uno se avisa una sola vez (Codex).
+/// mecanismos que esperan (D-173). Cada uno se avisa una sola vez (Codex).
 fn discover_rows(
     html: Query<(), (With<Inspected>, With<HtmlSource>)>,
     listens: Query<(), (With<Inspected>, With<Listens>)>,
@@ -585,7 +585,7 @@ fn show_event(
     show_row(&mut row, &mut text, event.is_some(), content);
 }
 
-/// Si el objeto marcado tiene script, muestra `???`: en la slice el código no se muestra (D-169).
+/// Si el objeto marcado tiene script, muestra `???`: en la slice el código no se muestra (D-171).
 fn show_script(
     selected: Query<(), (With<Inspected>, With<ListenerScript>)>,
     mut row: Single<&mut Node, With<ScriptRow>>,
@@ -1608,7 +1608,7 @@ mod tests {
             .query::<&Text>()
             .iter(world)
             .any(|t| t.0.contains("getElementById"));
-        assert!(!leaked, "el script no se muestra en la slice (D-169)");
+        assert!(!leaked, "el script no se muestra en la slice (D-171)");
         app.world_mut().entity_mut(e).remove::<ListenerScript>();
         app.update();
         assert_eq!(display_of::<ScriptRow>(&mut app), Display::None);

@@ -100,7 +100,7 @@ fn reveal_located(
 }
 
 /// Hace aparecer un objeto oculto: deja de estar oculto y se materializa. Lo usan `E` sobre lo
-/// ubicado y el pulso que llega a un mecanismo oculto (D-172). `color` es el de su cuerpo.
+/// ubicado y el pulso que llega a un mecanismo oculto (D-174). `color` es el de su cuerpo.
 pub(crate) fn reveal(commands: &mut Commands, target: Entity, color: Color) {
     commands
         .entity(target)

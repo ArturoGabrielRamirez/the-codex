@@ -361,7 +361,7 @@ fn press_light_button(
 }
 
 /// Al encenderse el panel, la sala oscura se revela. La luz no revela el panel: lo revelan
-/// `/scan` + `E` (D-153) o el pulso del botón que lo activa, en `codex_hack` (D-172).
+/// `/scan` + `E` (D-153) o el pulso del botón que lo activa, en `codex_hack` (D-174).
 fn reveal_room(
     mut commands: Commands,
     mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,

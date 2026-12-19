@@ -200,7 +200,7 @@ fn resolve_press(
     if let Ok((mut sprite, transform)) = button.get_mut(press.entity) {
         sprite.color = color;
         let from = bottom(transform, Some(&*sprite));
-        // El pulso recorre el piso hasta quien escucha ese id, aunque esté oculto (D-172). Si
+        // El pulso recorre el piso hasta quien escucha ese id, aunque esté oculto (D-174). Si
         // alguien respondió pero ningún objeto dice escucharlo, no hay a dónde ir.
         if !press.handled {
             spawn_pulse(&mut commands, vec![from], color, None);

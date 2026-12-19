@@ -1,6 +1,6 @@
 # La compuerta `gate-btn`: diseño
 
-> Estado: aprobado como [D-168](../../07-audit/decision-log.md#d-168) a [D-171](../../07-audit/decision-log.md#d-171) y [D-167](../../07-audit/decision-log.md#d-167); sin ejecutar · Frente B, Horacio · Fuentes: [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (Pantalla 2, «Las 4 soluciones de la pared», V-3, V-5), [D-003](../../07-audit/decision-log.md#d-003), [D-004](../../07-audit/decision-log.md#d-004), [D-008](../../07-audit/decision-log.md#d-008), [D-009](../../07-audit/decision-log.md#d-009), [D-102](../../07-audit/decision-log.md#d-102), [D-126](../../07-audit/decision-log.md#d-126), [D-151](../../07-audit/decision-log.md#d-151), [D-153](../../07-audit/decision-log.md#d-153), [D-155](../../07-audit/decision-log.md#d-155), [D-159](../../07-audit/decision-log.md#d-159), [D-167](../../07-audit/decision-log.md#d-167), [Q-134](../../07-audit/open-questions.md#q-134)
+> Estado: aprobado como [D-170](../../07-audit/decision-log.md#d-170) a [D-173](../../07-audit/decision-log.md#d-173) y [D-169](../../07-audit/decision-log.md#d-169); sin ejecutar · Frente B, Horacio · Fuentes: [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (Pantalla 2, «Las 4 soluciones de la pared», V-3, V-5), [D-003](../../07-audit/decision-log.md#d-003), [D-004](../../07-audit/decision-log.md#d-004), [D-008](../../07-audit/decision-log.md#d-008), [D-009](../../07-audit/decision-log.md#d-009), [D-102](../../07-audit/decision-log.md#d-102), [D-126](../../07-audit/decision-log.md#d-126), [D-151](../../07-audit/decision-log.md#d-151), [D-153](../../07-audit/decision-log.md#d-153), [D-155](../../07-audit/decision-log.md#d-155), [D-159](../../07-audit/decision-log.md#d-159), [D-169](../../07-audit/decision-log.md#d-169), [Q-134](../../07-audit/open-questions.md#q-134)
 
 ## Intención
 
@@ -18,7 +18,7 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): cada sistema se construy
 2. Pulsar un botón creado con `id="gate-btn"` la abre: sube y deja de ser sólida. Cualquier otro `id` da `NoEffect` (sistema actual).
 3. Al inspeccionarla, el panel del Hacker Mode muestra **qué espera** (`escucha:`), **qué evento dispara la acción** (`evento:`) y que **hay un script que todavía no se puede leer** (`script: ???`, atenuado).
 4. El **panel de luz** muestra las mismas filas `evento:` y `script:`.
-5. Al pulsar un botón, un **pulso** visible recorre el piso desde el botón hasta el objeto que lo escucha, le enciende medio contorno y, si estaba oculto, lo revela ([D-172](../../07-audit/decision-log.md#d-172)); si nadie escucha, se apaga en el botón.
+5. Al pulsar un botón, un **pulso** visible recorre el piso desde el botón hasta el objeto que lo escucha, le enciende medio contorno y, si estaba oculto, lo revela ([D-174](../../07-audit/decision-log.md#d-174)); si nadie escucha, se apaga en el botón.
 6. Una entrada de **concepto** en el Codex, «Mecanismos que esperan», que desbloquea el primero de los dos objetos que se inspeccione.
 
 ## No objetivos
@@ -27,7 +27,7 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): cada sistema se construy
 - La entrada `js.event-listener` del Codex o mostrar el JS real: llegan en W3.
 - La salida de la pantalla 2, su posición final y su arte (fase 3, Arturo).
 - Cerrar la compuerta: una vez abierta, queda abierta.
-- Un mecanismo genérico de listener ([D-167](../../07-audit/decision-log.md#d-167)).
+- Un mecanismo genérico de listener ([D-169](../../07-audit/decision-log.md#d-169)).
 
 ## Anti-objetivos
 
@@ -77,11 +77,11 @@ script:   ???                         ← color atenuado
 
 Al pulsar un botón con `E`:
 
-- Si algún objeto responde (`ControlHandled`), un pulso menta sale del borde de abajo del botón y recorre la parte de arriba de lo sólido que se apoya en el piso (piso, pedestal, caja, botones creados), subiendo y bajando por cada escalón, hasta la base de ese objeto. Va a velocidad constante (~500 px/s). Una plataforma que flota no cuenta, ni la arena ni el agua. La reacción del objeto (abrir, encender) ya está en marcha ([D-172](../../07-audit/decision-log.md#d-172)).
+- Si algún objeto responde (`ControlHandled`), un pulso menta sale del borde de abajo del botón y recorre la parte de arriba de lo sólido que se apoya en el piso (piso, pedestal, caja, botones creados), subiendo y bajando por cada escalón, hasta la base de ese objeto. Va a velocidad constante (~500 px/s). Una plataforma que flota no cuenta, ni la arena ni el agua. La reacción del objeto (abrir, encender) ya está en marcha ([D-174](../../07-audit/decision-log.md#d-174)).
 - Al llegar, el objeto se ilumina con el contorno de `/scan` hasta la mitad: el borde de abajo y los dos lados suben desde la base hasta la mitad de su alto, y después se apaga.
 - Si nadie responde (`NoEffect`), el pulso sale y se apaga cerca del botón, con el color de fallo, junto al aviso que ya existe.
-- El pulso viaja **también hacia un objeto oculto** (`Unscanned`, como el panel de luz antes de `/scan`): es otra manera de encontrar lo oculto (Horacio). Al llegar, **lo revela** con la misma materialización que `/scan` + `E`: activar un mecanismo oculto con su botón lo hace aparecer ([D-172](../../07-audit/decision-log.md#d-172)).
-- El pulso lo dibuja el Hacker Mode: busca el objeto con `Listens` de ese `id` y su posición. No depende de `codex_world` ([D-167](../../07-audit/decision-log.md#d-167)).
+- El pulso viaja **también hacia un objeto oculto** (`Unscanned`, como el panel de luz antes de `/scan`): es otra manera de encontrar lo oculto (Horacio). Al llegar, **lo revela** con la misma materialización que `/scan` + `E`: activar un mecanismo oculto con su botón lo hace aparecer ([D-174](../../07-audit/decision-log.md#d-174)).
+- El pulso lo dibuja el Hacker Mode: busca el objeto con `Listens` de ese `id` y su posición. No depende de `codex_world` ([D-169](../../07-audit/decision-log.md#d-169)).
 
 Sirve a V-3 (lo que apareció al escribir es distinto de lo que pasó al pulsar) y a V-5 (el error se ve, no solo se lee).
 
@@ -106,7 +106,7 @@ Cambio común pequeño, a acordar con Arturo e integrar antes (team-plan, «Cóm
 
 Se descartó la compuerta en `codex_hack`: lo sólido y lo que bloquea el paso es del mundo, y el Hacker Mode no depende de `codex_world`.
 
-Elegido A por Horacio. [D-167](../../07-audit/decision-log.md#d-167) fija cuándo pasar a B: con un tercer mecanismo que responda a un control, o un caso que muestre una relación real entre ellos.
+Elegido A por Horacio. [D-169](../../07-audit/decision-log.md#d-169) fija cuándo pasar a B: con un tercer mecanismo que responda a un control, o un caso que muestre una relación real entre ellos.
 
 ## Quién toca qué
 

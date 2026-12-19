@@ -1,4 +1,4 @@
-//! El pulso de un botón pulsado ([D-170], [D-172]): hace visible que algo lo estaba esperando.
+//! El pulso de un botón pulsado ([D-172], [D-174]): hace visible que algo lo estaba esperando.
 //!
 //! Si alguien respondió, un punto menta sale del borde de abajo del botón y recorre la parte de
 //! arriba de lo sólido que se apoya en el piso, subiendo y bajando por cada escalón, hasta la
@@ -6,8 +6,8 @@
 //! estaba oculto, lo revela. Si nadie respondió, el punto se agranda y se apaga junto al botón,
 //! en el color de fallo.
 //!
-//! [D-170]: ../../../docs/07-audit/decision-log.md
 //! [D-172]: ../../../docs/07-audit/decision-log.md
+//! [D-174]: ../../../docs/07-audit/decision-log.md
 
 use crate::{reveal::reveal, scanner::HalfFlash};
 use bevy::prelude::*;
