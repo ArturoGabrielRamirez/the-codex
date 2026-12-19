@@ -211,3 +211,12 @@ Salen de las contradicciones [C-24 a C-50](contradictions.md#auditoría-del-time
 | Q-144 | <a id="q-144"></a>¿`/scan` es el «escaneo de área» que la spec cobra 1 de Energy (E3), o es otra cosa? Si es el mismo, ¿cuesta o es gratis como dice [D-153](decision-log.md#d-153)? | C-45 | Gratis en la slice: el Scanner es la herramienta de V-2 y cobrarlo desalienta inspeccionar. Quitar «escaneo de área 1» del recorte técnico o reservarlo para un escaneo ampliado futuro. | Abierta |
 | Q-145 | <a id="q-145"></a>¿El andamio hace que un `div` sin material cueste Energy (spec) o sigue gratis como en todas partes ([D-139](decision-log.md#d-139))? | C-48 | Gratis, como en D-139: lo que cambia dentro del andamio es la solidez, no el costo. Corregir la spec. | Abierta |
 | Q-146 | <a id="q-146"></a>¿Quién hace el arte, los mapas de las dos pantallas, el sonido básico y los textos de NAVI? D-107 hace a Arturo dueño del arte; el team-plan los lista como «sin dueño fijo». | C-50 | Arte y mapas: Arturo, con Horacio revisando la legibilidad de lo jugable. Textos de NAVI: Horacio escribe (pedagogía) y Arturo revisa el tono (personajes). Sonido: elegir uno al empezar la fase 3. | Abierta |
+
+## Auditoría completa de docs — 2026-12-19
+
+Salen de la revisión completa de `docs/` ([C-51 a C-54](contradictions.md#auditoría-completa-de-docs--2026-12-19)).
+
+| ID | Pregunta | Resuelve | Recomendación | Estado |
+|---|---|---|---|---|
+| Q-147 | <a id="q-147"></a>¿Cuánta es la Energy base? Ningún documento le da número; el código usa 10 (`codex_hack/src/editor.rs`), y el validador de [D-104](decision-log.md#d-104) y las rutas de la pared dependen de ese valor. | Hueco | Fijar 10 para la slice como `PROPUESTA` en la spec y ajustarlo en el playtest. | Abierta |
+| Q-148 | <a id="q-148"></a>¿Qué documentos pueden guardar historia? Hoy la historia vive en el `CHANGELOG`, el decision log, la auditoría y git; quedan dudas con [known-issues](../06-production/known-issues.md) (quién y cuándo se vio cada K-xx), `docs/superpowers/` (planes y diseños con fecha) y las filas tachadas de [endings](../01-narrative/endings.md) y [resources](../03-systems/resources.md). | Criterio | known-issues y `superpowers/` son registros, como el `CHANGELOG`: pueden tener fechas y autores. Las filas tachadas se borran y lo descartado queda solo en el decision log. | Abierta |

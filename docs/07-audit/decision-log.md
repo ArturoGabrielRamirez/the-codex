@@ -637,6 +637,7 @@
 - Responde: Q-83 (mitiga R-52)
 - Decisión: descomponer devuelve **como máximo los materiales usados**; nunca la Energy gastada, nunca Tokens.
 
+<a id="d-104"></a>
 ## D-104 — Recuperar Energy sin farmear
 - Fecha: 2026-12-15
 - Responde: Q-84 (mitiga R-53) · Completa [D-030](decision-log.md) (nueva función del santuario)

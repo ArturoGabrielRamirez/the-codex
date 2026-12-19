@@ -196,7 +196,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 ## C-25 ✅ Resuelta → [D-160](decision-log.md#d-160). Texto original: 🟠 Dos flujos de ramas: `dev` o `main`
 
 - **A** [`CLAUDE.md`](../../CLAUDE.md), [s1-simulation-plan](../06-production/s1-simulation-plan.md#pasos) y [art-workflow](../06-production/art-workflow.md): toda rama sale de `dev` y vuelve a `dev` por PR.
-- **B** [team-plan](../06-production/team-plan.md#secuencia-de-entregas): «Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop`…»; «Cómo trabajar juntos»: «`main` es la base estable».
+- **B** [team-plan](../06-production/team-plan.md#cómo-se-integra): «Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop`…»; «Cómo trabajar juntos»: «`main` es la base estable».
 - **Problema**: quien siga el team-plan abre el PR contra la rama equivocada.
 - **Resolución** ([D-160](decision-log.md#d-160)): vale el flujo de `CLAUDE.md`, que es el que se usa desde la v0.2.0. El team-plan ya lo dice.
 
@@ -256,7 +256,7 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 <a id="c-33"></a>
 ## C-33 ✅ Resuelta (documental). Texto original: 🟠 S0 sin cerrar formalmente y fases solapadas
 
-- **A** [team-plan](../06-production/team-plan.md#d--dos-tareas-en-paralelo): S0 se cierra después de repetir juntos la prueba en ambas máquinas; «solo entonces se cierra S0 y se separan S1 y S3». [prototype-roadmap](../06-production/prototype-roadmap.md): hasta la revisión del playtest no se hacen S2, CSS, generación, hub ni MVP.
+- **A** [team-plan](../06-production/team-plan.md#fases): S0 se cierra después de repetir juntos la prueba en ambas máquinas; «solo entonces se cierra S0 y se separan S1 y S3». [prototype-roadmap](../06-production/prototype-roadmap.md): hasta la revisión del playtest no se hacen S2, CSS, generación, hub ni MVP.
 - **B** `CHANGELOG` v0.3.0: S0 «queda armado a la espera de la prueba conjunta», sin registro posterior. Después se hicieron S1, S3 y sistemas de la fase 2 (vida, enemigos, santuario, Codex, cuerpos físicos) antes de cerrar S3 y antes de la Integración.
 - **Problema**: el orden real no es el escrito, y no se sabe si la prueba de pausa y foco en las dos máquinas se hizo. Tampoco se repitió la medición de S1 en el equipo de Horacio ([D-136](decision-log.md#d-136)).
 - → [Q-142](open-questions.md#q-142)
@@ -361,7 +361,8 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4): las rutas de la pared se llaman S1 a S4.
 - **B** S0 a S3 son los spikes técnicos, y la misma spec los usa en la tabla «Sistemas que hay que construir». El [roadmap](../06-production/prototype-roadmap.md) tiene que aclarar que «no nombran las rutas».
-- **Resolución sugerida**: renombrar las rutas (por ejemplo, P1 a P4, de «pared»).
+- **C** [world-map](../01-narrative/world-map.md) y [runs-and-death](../03-systems/runs-and-death.md): S1, S5… nombran **santuarios** («el santuario activo de W1 = S1», «un enlace S1 ↔ S5»).
+- **Resolución sugerida**: renombrar las rutas (por ejemplo, P1 a P4, de «pared») y los santuarios (por ejemplo, «santuario 1»), y dejar S0 a S4 solo para los spikes.
 
 <a id="c-48"></a>
 ## C-48 🟡 Abierta — 🟡 ¿El `div` sin material cuesta Energy dentro del andamio?
@@ -385,3 +386,37 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **B** el mismo team-plan, «Tareas sin dueño fijo (cualquiera las toma)»: mapas de las dos pantallas, **arte** (personaje, tiles, Mímico, Naranjoso, NAVI), sonido básico y diálogos.
 - **Problema**: el arte figura con dueño y sin dueño, y los mapas, el sonido y los textos de NAVI no tienen responsable. Son justo lo que falta para la fase 3.
 - → [Q-146](open-questions.md#q-146)
+
+## Auditoría completa de docs — 2026-12-19
+
+Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas del timeline. Casi todas son **documentales**.
+
+<a id="c-51"></a>
+## C-51 🟡 Abierta (documental) — 🟡 Preguntas resueltas citadas como abiertas
+
+- **A** [open-questions](open-questions.md): Q-01, Q-02, Q-04, Q-05, Q-06, Q-08, Q-09, Q-11, Q-87 y Q-91 están resueltas.
+- **B** los documentos las citan como abiertas o sin su decisión: [hacker-mode](../03-systems/hacker-mode.md) («¿Hacker Mode pausa el tiempo? — Q-05», resuelta por D-007), [glossary](../00-overview/glossary.md) (estructura de mapa `PENDIENTE`, Q-09), [architecture](../05-technical/architecture.md) (motor, Q-01; mundo como documento, Q-04), [runtime-security](../05-technical/runtime-security.md) (Q-01, Q-02, Q-11), [entity-model](../03-systems/entity-model.md) («¿Cuál manda?», Q-08), [editor](../05-technical/editor.md) (Q-02), [engine-evaluation](../05-technical/engine-evaluation.md) (Q-06), [team-plan](../06-production/team-plan.md#tareas-sin-dueño-fijo-cualquiera-las-toma) (arte, Q-87 y Q-91) y [vertical-slice-spec](../06-production/vertical-slice-spec.md#arte-pendiente) («Q-87 resuelta…» y validar la resolución en S1, Q-16, ya decidida en parte por D-136).
+- **C** [entity-model](../03-systems/entity-model.md) (serialización) y [engine-evaluation](../05-technical/engine-evaluation.md) (librerías y plataforma de distribución) usan `PENDIENTE` sin pregunta asociada, y la [leyenda](../README.md#leyenda-de-estados) exige una.
+- **Resolución sugerida**: citar la decisión en cada lugar y redactar en presente lo que ya está decidido; para cada `PENDIENTE` sin pregunta, abrir una `Q-xx` o pasarlo a `PROPUESTA`.
+
+<a id="c-52"></a>
+## C-52 ✅ Resuelta (documental). Texto original: 🟠 Restos de otros esquemas en las fases
+
+- **A** [D-159](decision-log.md#d-159) y [D-160](decision-log.md#d-160): las fases del [team-plan](../06-production/team-plan.md#fases) son el único esquema, y toda rama sale de `dev`.
+- **B** el mismo team-plan conserva la «Secuencia de entregas» A–D (ya hecha, parte de la fase 0), que pide «A integrada y verificada en `main`» y «dos ramas desde `main`»; la fila de la fase 1 pide 60 FPS «en 512×288» ([D-136](decision-log.md#d-136) fijó 320×180, ver C-30); el encabezado del team-plan dice `PROPUESTA` y el del [roadmap](../06-production/prototype-roadmap.md) «Secuencia técnica `PROPUESTA`. Sustituye el orden histórico de [05 §13]».
+- **Problema**: quien lee el team-plan encuentra dos secuencias y dos ramas base, y las fases figuran como propuesta aunque D-159 las fijó.
+- **Resolución**: el team-plan reemplaza la secuencia de entregas por «Cómo se integra» (ramas desde `dev`, el workspace con sus siete crates y los comandos antes de cada PR); las pruebas de mesa quedan fuera de la slice; la fase 1 pide 320×180 (D-136); los encabezados del team-plan y del roadmap marcan como firmes las fases (D-159) y el flujo de ramas (D-160).
+
+<a id="c-53"></a>
+## C-53 🟡 Abierta (documental) — 🟡 Índice de `docs/` desactualizado
+
+- **A** el contenido actual: hay código, `s1-simulation-plan` se titula «Simulación de materiales (S1)», body-material-interaction y health-plan tienen reglas firmes, y existe `docs/superpowers/` con planes y diseños.
+- **B** [docs/README](../README.md): el título «Concepto cerrado · 17 de diciembre de 2026», 07-audit descrito como «Qué falta decidir antes de construir», el índice con «Plan de S1», body-material y health-plan marcados como propuesta, y sin `superpowers/`.
+- **Resolución sugerida**: reescribir la portada y el índice en presente.
+
+<a id="c-54"></a>
+## C-54 🟡 Abierta (documental) — 🟡 Ideas ya hechas que siguen como guardadas
+
+- **A** el juego y los planes: la asfixia ([D-152](decision-log.md#d-152)), quemarse (H3 del [health-plan](../06-production/health-plan.md)), la gravedad de lo creado (B1 de [body-material-interaction](../03-systems/body-material-interaction.md)), los dos ataques de Naranjoso (H4) y el modelo único de cuerpos y materiales ([D-156](decision-log.md#d-156), [D-157](decision-log.md#d-157)) existen.
+- **B** [ideas](ideas.md): I-18, I-19, I-22, I-25 e I-35 siguen como guardadas, con notas del tipo «depende de que exista HP; hasta entonces queda pendiente»; el README de la auditoría cuenta 37 guardadas.
+- **Resolución sugerida**: cerrarlas como I-02 («Cerrada → …», con la decisión o el paso que las hizo) y actualizar el total.

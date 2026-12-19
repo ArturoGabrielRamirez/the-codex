@@ -18,8 +18,8 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 | Responsable | Piezas | Pendientes |
 |---|---|---|
 | Arturo | 66 | 43 |
-| Horacio | 47 | 32 |
-| Juntos | 52 | 36 |
+| Horacio | 48 | 33 |
+| Juntos | 54 | 36 |
 | A decidir | 5 | 3 |
 
 **Sin responsable, a decidir:**
@@ -42,34 +42,23 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 
 «Hecho» quiere decir integrado en `dev`; «En curso» es trabajo en una rama sin integrar.
 
-## Entrega A · Cierre documental
-
-Cerrar el concepto y la documentación antes de tocar código. Estado: **Hecho**. Fuente: [team-plan.md](team-plan.md).
-
-Solo documentación: Horacio revisa reglas y aprendizaje, Arturo personajes y pistas, ambos la compuerta. Incluye las 20 decisiones de cierre (D-108).
-
-
 ## Fase 0 · Aprender (S0)
 
 Plataforma mínima en Rust y Bevy, pausa y contrato común. Estado: **Hecho**. Fuente: [team-plan.md](team-plan.md).
 
-Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Juntos: integrar la entrega C y luego la D, y probar la pantalla en ambas máquinas. La prueba conjunta en las dos máquinas está hecha.
+Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Juntos: base común, movimiento e inspector, y la prueba en las dos máquinas, hecha.
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
-| **ENT-B** | Entrega B · Pruebas de mesa | Probar en mesa tres misiones del Archivo de rutas. | Juntos | Parcial | [team-plan.md](team-plan.md) · [quests](../04-content/quests/) |
-| ↳ **QST-BC** | Broken Connection · Q-HTML-02 | Misión de W1, después de la compuerta. | Juntos | Fuera de la slice / postergado | [broken-connection.md](../04-content/quests/broken-connection.md) |
-| ↳ **QST-GB** | Growing Bridge · Q-CSS-01 | Misión de W2, ala del Archivo. | Juntos | Fuera de la slice / postergado | [growing-bridge.md](../04-content/quests/growing-bridge.md) |
-| ↳ **QST-WH** | The Way Home · Q-JS-07 | Regreso opcional al Archivo de W1 desde W3. | Juntos | Fuera de la slice / postergado | [the-way-home.md](../04-content/quests/the-way-home.md) |
-| ↳ **QST-UF** | Unbreakable Floor | Quest de W3: HTML + CSS + JS + materiales. | Juntos | Fuera de la slice / postergado | [unbreakable-floor.md](../04-content/quests/unbreakable-floor.md) |
+| **ENT-A** | Cierre documental | El concepto y la documentación, cerrados antes del código. | Juntos | Hecho | [team-plan.md](team-plan.md) |
 | **S0** | S0 · Plataforma mínima y aprendizaje | Plataforma 2D mínima en Rust con Bevy, entrada, pausa y contrato común. | Juntos | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
-| ↳ **S0-C** | Entrega C · Base común | Workspace Cargo con cuatro crates y un objeto de prueba compartido. | Juntos | Hecho | [team-plan.md](team-plan.md) |
+| ↳ **S0-C** | Base común | Workspace Cargo con cuatro crates y un objeto de prueba compartido. | Juntos | Hecho | [team-plan.md](team-plan.md) |
 | ↳ **CR-core** | codex_core | Contrato compartido: identidad, inspección y pausa. | Juntos | Hecho | [codex_core](../../crates/codex_core/) |
 | ↳ **CR-world** | codex_world | Plugin del mundo (frente A). | Arturo | Hecho | [codex_world](../../crates/codex_world/) |
 | ↳ **CR-hack** | codex_hack | Plugin del Hacker Mode (frente B). | Horacio | Hecho | [codex_hack](../../crates/codex_hack/) |
 | ↳ **CR-game** | codex_game | Ventana, escena y registro de plugins. | Juntos | Hecho | [codex_game](../../crates/codex_game/) |
-| ↳ **S0-D1** | Entrega D · Movimiento del jugador | Caminar, saltar, detectar el suelo y colisionar con formas simples. | Arturo | Hecho | [team-plan.md](team-plan.md) |
-| ↳ **S0-D2** | Entrega D · Inspector y Hacker Mode | Abrir y cerrar el panel, capturar el teclado, mostrar el objeto compartido y pausar. | Horacio | Hecho | [team-plan.md](team-plan.md) · [plans](../superpowers/plans/) |
+| ↳ **S0-D1** | Movimiento del jugador | Caminar, saltar, detectar el suelo y colisionar con formas simples. | Arturo | Hecho | [team-plan.md](team-plan.md) |
+| ↳ **S0-D2** | Inspector y Hacker Mode | Abrir y cerrar el panel, capturar el teclado, mostrar el objeto compartido y pausar. | Horacio | Hecho | [team-plan.md](team-plan.md) · [plans](../superpowers/plans/) |
 | ↳ **T1** | T1 · Hacker Mode abrir/cerrar | Estado HackMode; la pausa de Simulation se deriva de él. | Horacio | Hecho | [2026-12-17-hack-mode-open-close.md](../superpowers/plans/2026-12-17-hack-mode-open-close.md) |
 | ↳ **T2** | T2 · Panel con bevy_ui | Reemplaza el Text2d por un panel y una pista. | Horacio | Hecho | [2026-12-17-hack-panel-bevy-ui.md](../superpowers/plans/2026-12-17-hack-panel-bevy-ui.md) |
 | ↳ **T3** | Aspecto del panel | Panel a la derecha, jerarquía y paleta del estado hackeado. | Horacio | Hecho | [2026-12-17-hack-panel-look.md](../superpowers/plans/2026-12-17-hack-panel-look.md) |
@@ -220,6 +209,11 @@ Hasta la revisión del playtest no se hacen S2 (sandbox de JS), el resto de S3 (
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
+| **ENT-B** | Pruebas de mesa del Archivo de rutas | Probar en mesa tres misiones del Archivo de rutas. | Juntos | Fuera de la slice / postergado | [quest-catalog.md](../04-content/quest-catalog.md) · [quests](../04-content/quests/) |
+| ↳ **QST-BC** | Broken Connection · Q-HTML-02 | Misión de W1, después de la compuerta. | Juntos | Fuera de la slice / postergado | [broken-connection.md](../04-content/quests/broken-connection.md) |
+| ↳ **QST-GB** | Growing Bridge · Q-CSS-01 | Misión de W2, ala del Archivo. | Juntos | Fuera de la slice / postergado | [growing-bridge.md](../04-content/quests/growing-bridge.md) |
+| ↳ **QST-WH** | The Way Home · Q-JS-07 | Regreso opcional al Archivo de W1 desde W3. | Juntos | Fuera de la slice / postergado | [the-way-home.md](../04-content/quests/the-way-home.md) |
+| ↳ **QST-UF** | Unbreakable Floor | Quest de W3: HTML + CSS + JS + materiales. | Juntos | Fuera de la slice / postergado | [unbreakable-floor.md](../04-content/quests/unbreakable-floor.md) |
 | **S2** | S2 · Sandbox de JavaScript | Embeber rquickjs o boa; cortar un while(true) sin congelar el juego. | A decidir | Fuera de la slice / postergado | [engine-evaluation.md](../05-technical/engine-evaluation.md) · [team-plan.md](team-plan.md) |
 | **MVP** | MVP | Probar la progresión durante una porción mayor de la campaña. | Juntos | Fuera de la slice / postergado | [mvp-and-vertical-slice.md](mvp-and-vertical-slice.md) |
 | **GEN** | Generación procedural, hub y restauración | Fuera de la slice. | A decidir | Fuera de la slice / postergado | [vertical-slice-spec.md](vertical-slice-spec.md) |
@@ -287,6 +281,8 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
 | [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Abierta / bloqueada |
 | [Q-146](../07-audit/open-questions.md#q-146) | D-107 dice Arturo; el team-plan, sin dueño fijo. | Juntos | Abierta / bloqueada |
+| [Q-147](../07-audit/open-questions.md#q-147) | Ningún documento le da número; el código usa 10. | Horacio | Abierta / bloqueada |
+| [Q-148](../07-audit/open-questions.md#q-148) | known-issues, docs/superpowers/ y filas tachadas. | Juntos | Abierta / bloqueada |
 | [Q-16](../07-audit/open-questions.md) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
 | [Q-126](../07-audit/open-questions.md#q-126) | Hoy 3 de Energy por div de 48×48; a futuro, ¿de un inventario? | Horacio | Abierta / bloqueada |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |

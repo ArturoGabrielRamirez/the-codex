@@ -1,6 +1,6 @@
 # Roadmap de prototipado
 
-> Alcance `FIRME` (D-078, D-082, D-093, D-128). Secuencia técnica `PROPUESTA`. Sustituye el orden histórico de [05 §13] para esta prueba.
+> Alcance `FIRME` (D-078, D-082, D-093, D-128) y fases `FIRME` ([D-159](../07-audit/decision-log.md#d-159)); criterios de paso `PROPUESTA` · Fuente: [05 §13].
 
 Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificación](vertical-slice-spec.md). Los identificadores S0–S3 en este plan nombran pruebas técnicas, no las rutas de la pared.
 

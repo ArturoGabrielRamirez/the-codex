@@ -15,11 +15,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - La fase 0 figura como probada en las dos máquinas; la medición de rendimiento en el equipo de Horacio queda como pendiente en el plan de S1. Resuelve Q-142 y C-33.
 - `CLAUDE.md` describe el proyecto como prototipo con código en Rust y Bevy 0.17.3, y remite al team-plan para la fase en curso. Resuelve C-24.
 - La evaluación de motor ([engine-evaluation](docs/05-technical/engine-evaluation.md)) remite al roadmap para el alcance de cada spike en la slice; su tabla queda como criterio para validar el motor. Resuelve C-29.
+- Auditoría completa de `docs/` ([contradicciones](docs/07-audit/contradictions.md#auditoría-completa-de-docs--2026-12-19), [preguntas](docs/07-audit/open-questions.md#auditoría-completa-de-docs--2026-12-19)): C-51 a C-54 (preguntas resueltas citadas como abiertas, restos de otros esquemas en las fases, índice de `docs/` desactualizado, ideas ya hechas), C-47 suma los santuarios S1 y S5, y Q-147 (Energy base) y Q-148 (qué documentos pueden guardar historia).
+- Las fases tienen un solo esquema: el [team-plan](docs/06-production/team-plan.md) reemplaza la secuencia de entregas A–D por «Cómo se integra» (ramas desde `dev`, los siete crates y los comandos antes de cada PR), la fase 1 pide 320×180 y los encabezados del team-plan y del roadmap marcan como firmes las fases (D-159) y el flujo de ramas (D-160). Resuelve C-52.
 - El plan de vida ([health-plan](docs/06-production/health-plan.md)) describe el sistema en presente: reglas, pasos H1 a H5, una sección por parte (vida, muerte, fuego, asfixia, Naranjoso y Mímico, santuario) y lo que falta. Resuelve C-35.
 - La simulación de materiales ([s1-simulation-plan](docs/06-production/s1-simulation-plan.md)) describe cómo funciona hoy: la grilla, la resolución y la escala, el rendimiento medido y el jugador frente al material. Lo que falta incluye que la arena que cae no levante al jugador (I-39).
 - Cuerpos y materiales ([body-material-interaction](docs/03-systems/body-material-interaction.md)) describe cómo es hoy cada cuerpo frente a cada material, con los objetos creados ya con cuerpo físico (B1), y deja B2 a B5 como propuesta. Q-133 queda resuelta por D-157. Resuelve C-43.
 - El roadmap ([prototype-roadmap](docs/06-production/prototype-roadmap.md)) dice solo lo que hay y lo que falta: sin el avance de S3, sin la escala de la ventana (ya hecha) y sin filas tachadas en los pendientes del panel y del editor. Resuelve C-32 y C-34.
-- Anclas para las decisiones D-004, D-013, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
+- Anclas para las decisiones D-004, D-013, D-104, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
 
 ## [0.16.0] - 2026-12-19
 
