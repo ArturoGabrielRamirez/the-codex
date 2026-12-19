@@ -18,7 +18,7 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 | Responsable | Piezas | Pendientes |
 |---|---|---|
 | Arturo | 68 | 45 |
-| Horacio | 48 | 33 |
+| Horacio | 48 | 31 |
 | Juntos | 54 | 35 |
 | A decidir | 3 | 1 |
 
@@ -27,11 +27,6 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 - **ART-SND** · Sonido básico: fuera del reparto de [D-107](../07-audit/decision-log.md#d-107) ([Q-146](../07-audit/open-questions.md#q-146)).
 - **S2** · Sandbox de JavaScript: Ningún documento le asigna responsable; queda para después de la slice.
 - **GEN** · Generación procedural, hub y restauración: Fuera de la slice y sin responsable asignado.
-
-**Asignados a Arturo** ([D-107](../07-audit/decision-log.md#d-107), resolución de [C-50](../07-audit/contradictions.md#c-50)):
-
-- **MAP-1** · Mapa de la pantalla 1 (LDtk o Tiled).
-- **MAP-2** · Mapa de la pantalla 2 (LDtk o Tiled).
 
 ## Estados
 
@@ -151,7 +146,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 | **B-CTRL** | Controles reasignables y mando | Teclado + mouse y joystick; configuración inicial reasignable. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **RM-SIS** | Integración: sistemas (roadmap, fase 2) | Todos los sistemas de la spec existen y se integran en codex_game. | Juntos | En curso (sin publicar) | [prototype-roadmap.md](prototype-roadmap.md) · [team-plan.md](team-plan.md) |
 | **BM** | Cuerpos y materiales: un solo modelo (I-35) | Análisis y plan por pasos B0–B5 para que todo cuerpo interactúe con todo material. | Juntos | Parcial | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B0** | B0 · Decidir Q-136 a Q-139 | Las cuatro preguntas respondidas y registradas. | Juntos | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B0** | B0 · Decidir [Q-136](../07-audit/open-questions.md#q-136) a [Q-139](../07-audit/open-questions.md#q-139) | Las cuatro preguntas respondidas y registradas. | Juntos | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B1** | B1 · Objetos creados con cuerpo físico | Botones y div caen, se apoyan y flotan o se hunden; el botón se pisa. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [objects.rs](../../crates/codex_world/src/objects.rs) |
 | ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B3** | B3 · Medio enterrado y cavar | Cavar atravesando (opción A, fantasma); siempre hay salida. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
@@ -223,7 +218,7 @@ Hasta la revisión del playtest no se hacen S2 (sandbox de JS), el resto de S3 (
 
 ## Los dos niveles de la slice
 
-Pantalla 1 (final de W0) y pantalla 2 (primera sala de W1), según la [spec](vertical-slice-spec.md). Se arman en la fase 3: el team-plan da la pantalla 1 al frente A y la 2 al frente B. Los mapas quedan a decidir ([Q-146](../07-audit/open-questions.md#q-146)).
+Pantalla 1 (final de W0) y pantalla 2 (primera sala de W1), según la [spec](vertical-slice-spec.md). Se arman en la fase 3: el team-plan da la pantalla 1 al frente A y la 2 al frente B. Los mapas son de Arturo ([D-107](../07-audit/decision-log.md#d-107)).
 
 ### Pantalla 1 · Final de W0, «El despertar»
 
@@ -282,9 +277,7 @@ El motor evalúa la posición, no la ruta ni el código ([D-003](../07-audit/dec
 | Pregunta | Tema | Quién decide | Estado |
 |---|---|---|---|
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
-| [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Resuelta → [D-165](../07-audit/decision-log.md#d-165) |
-| [Q-146](../07-audit/open-questions.md#q-146) | Arte y mapas: Arturo ([D-107](../07-audit/decision-log.md#d-107)); quedan sonido y diálogos. | Juntos | Abierta (parcial) |
-| [Q-147](../07-audit/open-questions.md#q-147) | Energy base = 10 para la slice. | Horacio | Resuelta → [D-164](../07-audit/decision-log.md#d-164) |
+| [Q-146](../07-audit/open-questions.md#q-146) | Arte y mapas: Arturo ([D-107](../07-audit/decision-log.md#d-107)); quedan sonido y diálogos. | Juntos | Parcial |
 | [Q-16](../07-audit/open-questions.md#q-16) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
 | [Q-126](../07-audit/open-questions.md#q-126) | Hoy 3 de Energy por div de 48×48; a futuro, ¿de un inventario? | Horacio | Abierta / bloqueada |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |

@@ -5,7 +5,7 @@
 ## Vida y muerte
 
 - El jugador tiene **vida** y puede **morir**.
-- Fuentes de daño (a confirmar con la matriz de materiales): fuego, ácido, electricidad (sobre todo en agua), caídas, enemigos, trampas.
+- Fuentes de daño: fuego, ácido, electricidad (sobre todo en agua), caídas, enemigos y trampas. Qué daña cada material está en la [matriz de materiales](materials-matrix.md); los valores de la slice, en el [plan de vida](../06-production/health-plan.md).
 - Al morir **vuelve al último santuario** y el tramo se regenera ([D-023](../07-audit/decision-log.md#d-023), reemplaza parcialmente a [D-021](../07-audit/decision-log.md#d-021)). Detalle completo en [runs-and-death](runs-and-death.md).
 - Pierde consumibles, materiales y componentes transportados. Para el progreso persistente, el depósito local, los Tokens y la Energy ver [reglas de reaparición](runs-and-death.md).
 - La vida del jugador está **sellada**: no se modifica por código ([property-permissions](property-permissions.md)).

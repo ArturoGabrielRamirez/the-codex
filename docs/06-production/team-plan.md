@@ -7,7 +7,7 @@
 | | Horacio | Arturo |
 |---|---|---|
 | Experiencia previa en juegos / Rust | Ninguna | Ninguna |
-| Fuerte en | Diseño del juego y su pedagogía (viene definiendo las reglas) | Personajes, lore y arte |
+| Fuerte en | Diseño del juego, sus reglas y su pedagogía | Personajes, lore y arte |
 | Ritmo ideal | 4–6 h por día | 4–6 h por día |
 
 ### Reparto ([D-107](../07-audit/decision-log.md#d-107))
@@ -102,6 +102,6 @@ Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pru
 | **Revisión** | Cada PR lo revisa **el otro**: así los dos conocen todo el código |
 | **Sincronización** | Una charla corta por semana: qué hice, qué sigue, qué me bloquea; demo cruzada |
 | **Tablero** | Lista de tareas con columnas (pendiente / haciendo / revisión / hecho), por frente |
-| **Diseño** | `docs/` sigue siendo la fuente de verdad. Cambios de reglas → `D-xxx` en el decision log, como hasta ahora |
+| **Diseño** | `docs/` sigue siendo la fuente de verdad. Cambios de reglas → `D-xxx` en el decision log |
 | **Decisiones de diseño** | Horacio reglas y pedagogía; Arturo personajes y lore; historia juntos ([D-107](../07-audit/decision-log.md#d-107)) |
 | **Rotación** | Después de la slice, conviene rotar frentes un tiempo para que ninguno sea el único que entiende una mitad |

@@ -195,7 +195,7 @@ Cada sistema se construye en una fase del [team-plan](team-plan.md#fases) ([D-15
 | Santuario, muerte y reaparición, backup de sala | 2 |
 | Diálogo de NAVI + pistas | 2 |
 
-**La slice no necesita el sandbox de JavaScript (spike S2).** Es el más riesgoso, y queda para después de validar lo divertido, como estaba previsto ([engine-evaluation](../05-technical/engine-evaluation.md)).
+**La slice no necesita el sandbox de JavaScript (spike S2).** Es el más riesgoso, y queda para después de validar lo divertido ([engine-evaluation](../05-technical/engine-evaluation.md)).
 
 ### Fuera de la slice
 

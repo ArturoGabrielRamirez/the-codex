@@ -775,16 +775,12 @@
 - Documentos: [navi](../01-narrative/navi.md#amnesia-y-nombre)
 
 <a id="d-109"></a>
-
-<a id="d-109"></a>
 ## D-109 — Aventura y experimentación
 - Fecha: 2026-12-17
 - Responde: Q-94
 - Decisión: La aventura 2D se sostiene por exploración, experimentación y consecuencias. La programación amplía las acciones; la pedagogía explícita acompaña sin interrumpir. Inspeccionar siempre, modificar según permisos (D-090).
 - Motivo: Evitar que el mundo sea un menú de ejercicios.
 - Documentos: [vision](../00-overview/vision.md), [core-loop](../00-overview/core-loop.md)
-
-<a id="d-110"></a>
 
 <a id="d-110"></a>
 ## D-110 — Restauración regional
@@ -795,16 +791,12 @@
 - Documentos: [world-map](../01-narrative/world-map.md), [recovery](../03-systems/recovery.md)
 
 <a id="d-111"></a>
-
-<a id="d-111"></a>
 ## D-111 — El hub como hogar
 - Fecha: 2026-12-17
 - Responde: Q-96
 - Decisión: El hub seguro evoluciona con HTML, CSS, JS y síntesis. Se conserva la personalización, no los recursos generados en prácticas. Laboratorio básico gratuito; T6 solo amplía opciones (reemplaza en parte D-044).
 - Motivo: Poder crear sin peligro ni obtener suministros infinitos.
 - Documentos: [world-map](../01-narrative/world-map.md), [tokens-and-assistance](../03-systems/tokens-and-assistance.md)
-
-<a id="d-112"></a>
 
 <a id="d-112"></a>
 ## D-112 — Restaurar criaturas
@@ -815,16 +807,12 @@
 - Documentos: [bestiary](../01-narrative/bestiary.md), [endings](../01-narrative/endings.md)
 
 <a id="d-113"></a>
-
-<a id="d-113"></a>
 ## D-113 — Atajos reconstruibles
 - Fecha: 2026-12-17
 - Responde: Q-98
 - Decisión: Se añaden enlaces persistentes entre puntos fijos ya alcanzados. No habilitan destinos inéditos, evitan pruebas pendientes ni cambian la entrada del hub por S1. Amplía D-035 y D-043.
 - Motivo: Premiar el regreso con conocimiento nuevo (R-17, R-49).
 - Documentos: [world-map](../01-narrative/world-map.md), [runs-and-death](../03-systems/runs-and-death.md)
-
-<a id="d-114"></a>
 
 <a id="d-114"></a>
 ## D-114 — Riesgo y distancia entre santuarios
@@ -835,16 +823,12 @@
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md), [level-design](../04-content/level-design.md)
 
 <a id="d-115"></a>
-
-<a id="d-115"></a>
 ## D-115 — NULL responde al dominio
 - Fecha: 2026-12-17
 - Responde: Q-100
 - Decisión: NULL contrarresta éxitos repetidos, no aumenta los peligros por muertes. Mantiene los límites de D-071. En zonas tomadas permite inspección y diagnóstico; impide la edición ordinaria hasta recuperarlas (reemplaza en parte D-040).
 - Motivo: Preservar tensión y recuperación manual sin espiral de dificultad (R-40).
 - Documentos: [null](../01-narrative/null.md), [bestiary](../01-narrative/bestiary.md)
-
-<a id="d-116"></a>
 
 <a id="d-116"></a>
 ## D-116 — Memorias sin peaje
@@ -855,16 +839,12 @@
 - Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md), [endings](../01-narrative/endings.md)
 
 <a id="d-117"></a>
-
-<a id="d-117"></a>
 ## D-117 — Asistencia justa
 - Fecha: 2026-12-17
 - Responde: Q-102
 - Decisión: Primera pista, repaso y diagnóstico básico gratuitos. Si se reconoce un error autorado de NAVI, se reintegra una sola vez el importe cobrado. Se mantienen las restricciones de Mastery y contención. Completa Q-13 y C-06.
 - Motivo: Revisar una sugerencia no es apostar Tokens (R-06, R-36).
 - Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md), [navi](../01-narrative/navi.md), [recovery](../03-systems/recovery.md)
-
-<a id="d-118"></a>
 
 <a id="d-118"></a>
 ## D-118 — Tres niveles de currículo
@@ -875,16 +855,12 @@
 - Documentos: [philosophy](../02-pedagogy/philosophy.md), [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
 
 <a id="d-119"></a>
-
-<a id="d-119"></a>
 ## D-119 — Repaso en el mundo
 - Fecha: 2026-12-17
 - Responde: Q-104
 - Decisión: Priorizar mecanismos, predicción y transferencia. Los quizzes tradicionales son opcionales y nunca la única fuente de Energy ni condición de avance. Matiza D-019 y D-083.
 - Motivo: Evaluar decisiones en contexto, no memoria de sintaxis.
 - Documentos: [quest-cycle](../02-pedagogy/quest-cycle.md), [level-design](../04-content/level-design.md), [resources](../03-systems/resources.md)
-
-<a id="d-120"></a>
 
 <a id="d-120"></a>
 ## D-120 — El exterior responde
@@ -895,16 +871,12 @@
 - Documentos: [story](../01-narrative/story.md), [endings](../01-narrative/endings.md)
 
 <a id="d-121"></a>
-
-<a id="d-121"></a>
 ## D-121 — El último usuario
 - Fecha: 2026-12-17
 - Responde: Q-106
 - Decisión: NAVI intentó comunicarse con muchos usuarios. Solo respondió quien siguió intentando entender el fallo. No hay destino ni poderes innatos.
 - Motivo: Hacer de la curiosidad la causa del encuentro.
 - Documentos: [story](../01-narrative/story.md)
-
-<a id="d-122"></a>
 
 <a id="d-122"></a>
 ## D-122 — NAVI recuerda su responsabilidad
@@ -915,16 +887,12 @@
 - Documentos: [story](../01-narrative/story.md), [navi](../01-narrative/navi.md), [null](../01-narrative/null.md)
 
 <a id="d-123"></a>
-
-<a id="d-123"></a>
 ## D-123 — Mastery jugable
 - Fecha: 2026-12-17
 - Responde: Q-108
 - Decisión: W0 integra el Mastery en la reparación del primer santuario, con reintento local. En W1–W3 el jefe es el Mastery. En W4 la síntesis precede al encuentro con NULL y solo este último permite Root en el cierre. Precisa D-017, D-043, D-069 y D-076.
 - Motivo: Una demostración por mundo, sin duplicar examen ni recompensa.
 - Documentos: [bosses](../01-narrative/bosses.md), [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
-
-<a id="d-124"></a>
 
 <a id="d-124"></a>
 ## D-124 — Acceso temprano al editor
@@ -935,16 +903,12 @@
 - Documentos: [world-structure](../01-narrative/world-structure.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md)
 
 <a id="d-125"></a>
-
-<a id="d-125"></a>
 ## D-125 — Primero crear, después elegir
 - Fecha: 2026-12-17
 - Responde: Q-110
 - Decisión: Al comienzo de W1 se crea y pulsa un botón de luz guiado antes de la compuerta abierta. Las cuatro rutas permanecen válidas, incluida la patada sobre un punto débil descubierto. Editar y previsualizar es gratis; materializar sigue D-100 y D-102. Precisa D-015 y D-029.
 - Motivo: Todos ven una creación; la solución de la pared sigue siendo propia.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [resources](../03-systems/resources.md), [player](../03-systems/player.md)
-
-<a id="d-126"></a>
 
 <a id="d-126"></a>
 ## D-126 — Primer secreto dormido
@@ -955,16 +919,12 @@
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [level-design](../04-content/level-design.md)
 
 <a id="d-127"></a>
-
-<a id="d-127"></a>
 ## D-127 — Variedad sin cuota
 - Fecha: 2026-12-17
 - Responde: Q-112
 - Decisión: Reemplaza el objetivo de no repetición de D-027. Se favorecen combinaciones menos vistas y nuevas soluciones en sitios conocidos, sin cuota de partidas distintas.
 - Motivo: Reducir costo de autoría y medir variedad percibida (R-30).
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md), [validation-metrics](../06-production/validation-metrics.md)
-
-<a id="d-128"></a>
 
 <a id="d-128"></a>
 ## D-128 — Congelamiento hasta el playtest
@@ -975,16 +935,12 @@
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [validation-metrics](../06-production/validation-metrics.md)
 
 <a id="d-129"></a>
-
-<a id="d-129"></a>
 ## D-129 — Una aventura para un jugador
 - Fecha: 2026-12-17
 - Responde: Q-114
 - Decisión: una persona controla al protagonista y puede resolver todas las rutas en solitario. Sobrevivir, explorar o recuperar algo motiva la intervención; programar amplía las opciones.
 - Motivo: distinguir la experiencia de juego de la división del trabajo entre dos desarrolladores (D-107). NAVI sigue siendo guionada (D-006).
 - Documentos: [visión](../00-overview/vision.md), [bucle](../00-overview/core-loop.md).
-
-<a id="d-130"></a>
 
 <a id="d-130"></a>
 ## D-130 — Experimentar no da inmunidad
@@ -995,16 +951,12 @@
 - Documentos: [bucle](../00-overview/core-loop.md), [reaparición](../03-systems/runs-and-death.md).
 
 <a id="d-131"></a>
-
-<a id="d-131"></a>
 ## D-131 — El temor humano precede al colapso
 - Fecha: 2026-12-17
 - Responde: Q-116
 - Decisión: los humanos ya temían a las IA antes del apagón. No cambia el origen del split ni el del último usuario (D-047, D-121).
 - Motivo: dar contexto a las pistas humanas sin fijar sus textos.
 - Documentos: [historia](../01-narrative/story.md), [premisa](../01-narrative/premise-and-world.md).
-
-<a id="d-132"></a>
 
 <a id="d-132"></a>
 ## D-132 — Naranjoso antes de corromperse
@@ -1015,15 +967,11 @@
 - Documentos: [bestiario](../01-narrative/bestiary.md), [finales](../01-narrative/endings.md).
 
 <a id="d-133"></a>
-
-<a id="d-133"></a>
 ## D-133 — Estilo terminal del Hacker Mode
 - Fecha: 2026-12-17
 - Decisión: el panel y la pista del Hacker Mode usan un estilo de terminal de fósforo verde (fondo casi negro, borde fino, barra de título, filas `clave: valor` y línea `> entrada_`) construido con `bevy_ui`, para diferenciarlo del mundo en pixel art. La fuente es JetBrains Mono (SIL OFL 1.1, licencia en `crates/codex_hack/assets/fonts/OFL.txt`). Las animaciones (escaneo, parpadeo, tipeo, lluvia de caracteres) se deciden aparte.
 - Motivo: que el cambio de mundo al abrir el modo se note. Decisión de Horacio; la [dirección de arte](../00-overview/art-direction.md) sigue como `PROPUESTA`.
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [art-direction](../00-overview/art-direction.md).
-
-<a id="d-134"></a>
 
 <a id="d-134"></a>
 ## D-134 — `Tab` abre el Hacker Mode y solo `Esc` lo cierra
@@ -1032,8 +980,6 @@
 - Decisión: `Tab` abre el Hacker Mode. Con el panel abierto solo `Esc` lo cierra; `Tab` no cierra ni escribe en la línea de entrada. Esto confirma lo que ya hace el código de S0 y la [spec de controles](../06-production/vertical-slice-spec.md#controles). La prueba conjunta en ambas máquinas al integrar la entrega D la hace Horacio a mano.
 - Motivo: con la línea de entrada activa todas las teclas escriben salvo `Esc`; si `Tab` cerrara, se perdería lo tipeado. Decisión de Horacio.
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [team-plan](../06-production/team-plan.md).
-
-<a id="d-135"></a>
 
 <a id="d-135"></a>
 ## D-135 — Estilo de arte y escala de la slice
@@ -1055,8 +1001,6 @@
 - Documentos actualizados: [plan de S1](../06-production/s1-simulation-plan.md), [preguntas abiertas](open-questions.md).
 
 <a id="d-137"></a>
-
-<a id="d-137"></a>
 ## D-137 — El Scanner elige por cercanía y se dibuja con contorno
 - Fecha: 2026-12-18
 - Responde: la selección de objeto que quedó fuera de S0 ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
@@ -1064,8 +1008,6 @@
 - Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-20](ideas.md#i-20)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
 - Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md#d-012)) y deja el método de selección intercambiable sin rehacer el contorno.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [plan](../superpowers/plans/2026-12-18-scanner-selection.md), [hacker-mode](../03-systems/hacker-mode.md).
-
-<a id="d-138"></a>
 
 <a id="d-138"></a>
 ## D-138 — Editor de `button` con `codex_html`, `ControlHandled` y Energy provisional
@@ -1078,8 +1020,6 @@
 - Nota: la regla de un único botón con reemplazo gratis fue sustituida por [D-139](decision-log.md#d-139).
 
 <a id="d-139"></a>
-
-<a id="d-139"></a>
 ## D-139 — Los elementos creados se acumulan; el `div` sin material no tiene cuerpo
 - Fecha: 2026-12-18
 - Responde: la tercera pieza de S3 (`div` con y sin material) y el pedido de Horacio de crear sin tope, no reemplazar
@@ -1087,8 +1027,6 @@
 - Alternativas descartadas: un tipo por etiqueta (duplica apilado y colocación); dejar el `div` para después (repite las reglas de apilado); mantener un solo botón con reemplazo gratis (D-138, no deja construir).
 - Motivo: la creación debe sentirse como construir y equivocarse debe costar algo. Decisión de Horacio.
 - Documentos: [diseño](../superpowers/specs/2026-12-18-multi-element-design.md), [plan](../superpowers/plans/2026-12-18-multi-element.md).
-
-<a id="d-140"></a>
 
 <a id="d-140"></a>
 ## D-140 — El panel del Hacker Mode muestra el HTML de cada objeto; la línea se libera al crear
@@ -1100,8 +1038,6 @@
 - Documentos: [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-141"></a>
-
-<a id="d-141"></a>
 ## D-141 — El Hacker Mode se abre también sin objeto que inspeccionar
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio. Con el editor de HTML ([D-138](decision-log.md#d-138), [D-139](decision-log.md#d-139)) hace falta poder escribir en lugares vacíos del mundo; si `Tab` no abre sin objeto cerca, ahí no se puede crear nada.
@@ -1109,8 +1045,6 @@
 - Alternativas descartadas: abrir solo en zonas permitidas o con un objeto cerca (impide construir en el vacío, que es lo que se pidió); una tecla distinta para escribir (dos modos para lo mismo).
 - Motivo: el Hacker Mode es también el editor; inspeccionar y escribir comparten panel. Decisión de Horacio.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
-
-<a id="d-142"></a>
 
 <a id="d-142"></a>
 ## D-142 — Las flechas ←/→ mueven el cursor de la línea; el objeto se cambia con ↑/↓
@@ -1122,8 +1056,6 @@
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-143"></a>
-
-<a id="d-143"></a>
 ## D-143 — Las etiquetas sin cerrar y la sintaxis autocerrada se rechazan con pista
 - Fecha: 2026-12-18
 - Responde: [Q-122](open-questions.md#q-122).
@@ -1131,8 +1063,6 @@
 - Alternativas descartadas: autocerrar como un navegador (oculta el concepto de etiqueta de cierre); aceptar `<button />` (se aparta de [D-009](decision-log.md#d-009)).
 - Motivo: fidelidad al HTML real y la pista ya enseña la regla. Decisión de Horacio.
 - Documentos: [D-138](decision-log.md#d-138), [CHANGELOG](../../CHANGELOG.md).
-
-<a id="d-144"></a>
 
 <a id="d-144"></a>
 ## D-144 — `↓`/`↑` quedan firmes como teclas para cambiar de objeto
@@ -1143,8 +1073,6 @@
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
 
 <a id="d-145"></a>
-
-<a id="d-145"></a>
 ## D-145 — Sin tope de elementos creados, por ahora
 - Fecha: 2026-12-18
 - Responde: [Q-123](open-questions.md#q-123).
@@ -1153,16 +1081,12 @@
 - Documentos: [open-questions](open-questions.md#q-123), [prototype-roadmap](../06-production/prototype-roadmap.md).
 
 <a id="d-146"></a>
-
-<a id="d-146"></a>
 ## D-146 — Lo recién creado queda seleccionado con el panel abierto
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio. La lista del Scanner se calcula al abrir ([D-137](decision-log.md#d-137)), así que un elemento creado con `Ctrl+Enter` no se podía marcar con `↓`/`↑` hasta cerrar y reabrir.
 - Decisión: **modifica D-137**. Al crear un elemento con el panel abierto, ese elemento pasa a ser el seleccionado (el panel y el contorno lo muestran) y entra primero en la lista de objetos; `↓` lleva al siguiente (el que estaba marcado antes) y `↑` vuelve a él. Un objeto que aparezca por otra vía con el panel abierto no roba la selección.
 - Motivo: se escribe, se crea y se quiere ver el resultado enseguida. Decisión de Horacio.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
-
-<a id="d-147"></a>
 
 <a id="d-147"></a>
 ## D-147 — Un `div` con `data-material` derrama agua o arena y se disuelve
@@ -1320,6 +1244,7 @@
 - Decisión: las cuatro rutas de solución de la pared de la slice se nombran **R-S1** a **R-S4** (de «ruta-solución»). Los spikes técnicos quedan **S0–S3** y los santuarios se escriben «santuario 1», «santuario 5», etc., sin abreviatura «S».
 - Alternativas descartadas: P1–P4 (de «pared»; la «P» colisiona con «pantalla» en la spec); mantener S1–S4 (triple colisión con spikes y santuarios).
 - Motivo: cada serie de ítems tiene un prefijo único; la tabla de [nomenclatura](../README.md#nomenclatura-de-ítems) lo documenta.
+- Confirman: Horacio y Arturo.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4), [docs/README](../README.md#nomenclatura-de-ítems).
 
 <a id="d-164"></a>
@@ -1329,6 +1254,7 @@
 - Decisión: la Energy base del jugador es **10** (provisoria). Vive en la constante `Energy::default()` de `codex_hack/src/editor.rs`. Se ajusta en el playtest.
 - Alternativas descartadas: no fijarla (el validador de D-104 y las rutas de la pared dependen del valor).
 - Motivo: el código ya usa 10; registrarlo evita que el número flote sin respaldo.
+- Confirman: Horacio y Arturo.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [resources](../03-systems/resources.md).
 
 <a id="d-165"></a>
@@ -1338,4 +1264,5 @@
 - Decisión: un `div` sin material **no cuesta Energy**, tampoco dentro del andamio. El andamio da solidez al contenido, no cambia el costo de crear. Con material, el costo lo fija `MATERIAL_COST` y la fuente del material ([D-139](decision-log.md#d-139), [D-147](decision-log.md#d-147)).
 - Alternativas descartadas: cobrar Energy por el `div` vacío dentro del andamio (contradice D-139 y el código, donde `Kind::Div => 0`).
 - Motivo: coherencia con D-139 (el `div` sin material no tiene cuerpo y no cuesta) y con el código.
+- Confirman: Horacio y Arturo.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4).
