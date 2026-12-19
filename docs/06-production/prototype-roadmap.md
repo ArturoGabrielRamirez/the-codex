@@ -19,7 +19,7 @@ Hasta la revisión del playtest no se hacen S2 (JS), el resto de S3 (CSS), gener
 
 ## Pendientes del panel de luz
 
-`PROPUESTA`. El panel de luz tiene contrato, entidad, `On`/`Off` y velo oscuro; se revela con el Scanner ([D-153](../07-audit/decision-log.md#d-153)) y su encendido se registra en el Codex ([D-155](../07-audit/decision-log.md#d-155)). Faltan estas piezas de la [primera creación](vertical-slice-spec.md#la-primera-creación-d-114-d-125) y de la [pista para volver](vertical-slice-spec.md#una-pista-para-volver-d-126), que son de la **fase 2**:
+`PROPUESTA`. El panel de luz tiene contrato, entidad, `On`/`Off` y velo oscuro; se revela con el Scanner ([D-153](../07-audit/decision-log.md#d-153)) o con el pulso de su botón ([D-174](../07-audit/decision-log.md#d-174)) y su encendido se registra en el Codex ([D-155](../07-audit/decision-log.md#d-155)). Faltan estas piezas de la [primera creación](vertical-slice-spec.md#la-primera-creación-d-114-d-125) y de la [pista para volver](vertical-slice-spec.md#una-pista-para-volver-d-126), que son de la **fase 2**:
 
 | Pendiente | Depende de |
 |---|---|

@@ -93,7 +93,7 @@ SANTUARIO → panel de luz → Naranjoso → estanque → PARED + COMPUERTA → 
 
 1. En la zona segura, el jugador escribe `/scan` en el Hacker Mode y el Scanner ubica un panel oculto, que el jugador revela con `E` al acercarse, y que espera un control con `id="light-btn"` ([D-153](../07-audit/decision-log.md#d-153)). Su comportamiento ya existe ([D-008](../07-audit/decision-log.md#d-008)). NAVI invita a completar un bloque, sin pedir que el jugador entienda JavaScript.
 2. Con bloques o teclado, crear `<button id="light-btn">Luz</button>`. La previsualización es gratis. Aplicar cuesta 1 Energy y el botón aparece (`Applied`); la sala **sigue oscura**.
-3. Pulsarlo en el mundo activa la luz y revela la habitación. Si el `id` no coincide, el botón existe pero la luz no reacciona (`NoEffect`). Corregir el identificador no vuelve a cobrar. Siempre se puede reiniciar la práctica o descansar en el santuario. No hay daño, límite de tiempo ni costo en Tokens.
+3. Pulsarlo en el mundo activa la luz y revela la habitación. Un pulso recorre el piso desde el botón hasta el panel; si el jugador no lo había escaneado, al llegar el pulso el panel aparece ([D-174](../07-audit/decision-log.md#d-174)). Si el `id` no coincide, el botón existe pero la luz no reacciona (`NoEffect`). Corregir el identificador no vuelve a cobrar. Siempre se puede reiniciar la práctica o descansar en el santuario. No hay daño, límite de tiempo ni costo en Tokens.
 4. Al encenderse el panel se registra la primera creación en el Codex. Antes de salir del área segura se señala el regreso al riesgo normal. La práctica completada se conserva al reintentar, sin otra recompensa. El jugador elige cómo cruzar la pared; no se exige otro botón.
 
 ### Una pista para volver ([D-126](../07-audit/decision-log.md#d-126))
@@ -106,7 +106,7 @@ La luz revela una inscripción lateral `SIGN_01` casi ilegible. El Scanner muest
 
 | Elemento | Detalle |
 |---|---|
-| **Compuerta** | Mecanismo con un listener ya escrito que espera un `<button id="gate-btn">` ([D-008](../07-audit/decision-log.md#d-008)). Su script es **inspeccionable** (solo lectura) |
+| **Compuerta** | Mecanismo con un listener ya escrito que espera un `<button id="gate-btn">` ([D-008](../07-audit/decision-log.md#d-008)). Visible y responde siempre, haya luz o no; abierta, queda abierta ([D-170](../07-audit/decision-log.md#d-170)). Al inspeccionarla se lee qué espera y qué evento dispara la acción; su script se ve como `???` hasta W3 ([D-171](../07-audit/decision-log.md#d-171)) |
 | **Pared** | Al costado de la compuerta: una parte de **piedra** (`hardness` 60), una barrera de **madera mojada** por una gotera, y un **bloque débil** escondido en la base (`hardness` 5, se ve con el Scanner) |
 | **Gotera** | Mantiene mojada la madera: mojada no arde ([materials-matrix](../03-systems/materials-matrix.md)) |
 | **Brasero** | Fuente de calor `Movable` (se empuja) |

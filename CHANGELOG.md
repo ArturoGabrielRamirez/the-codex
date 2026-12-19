@@ -6,6 +6,16 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- La compuerta `GATE_01` ([D-170](docs/07-audit/decision-log.md#d-170)): está en la sala de pruebas, a la derecha, visible desde el inicio y tapando un nicho. Un botón con `id="gate-btn"` la abre aunque la sala esté a oscuras: sube y deja pasar al jugador, al agua y a la arena. Abierta, queda abierta también al morir. Con `gatebtn` el botón aparece pero da `NoEffect`. Arte provisional. Módulo nuevo `gate.rs` en `codex_world`; `GATE_BUTTON_ID` y `GateState` en `codex_core`.
+- Las filas `evento:` y `script:` del Hacker Mode ([D-171](docs/07-audit/decision-log.md#d-171)): la compuerta y el panel de luz dicen qué evento dispara su acción (`click → abrir`, `click → encender`) y que tienen un script que todavía no se lee (`???`, atenuado). Componentes `ListenEvent` y `ListenerScript` en `codex_core`.
+- El pulso ([D-172](docs/07-audit/decision-log.md#d-172), [D-174](docs/07-audit/decision-log.md#d-174)): al pulsar un botón, un punto menta sale del borde de abajo del botón y recorre el piso, subiendo y bajando por el pedestal, la caja y lo que esté apoyado, hasta la base de lo que lo escucha. Al llegar, el objeto se ilumina con medio contorno que sube desde la base, y si estaba oculto aparece: crear `light-btn` sin escanear y pulsarlo enciende la luz y revela el panel. Si nadie escucha, el punto se apaga junto al botón en el color de fallo.
+- El concepto «Mecanismos que esperan» en el grupo MUNDO del Codex ([D-173](docs/07-audit/decision-log.md#d-173)): lo desbloquea el primero que se inspeccione entre el panel de luz y la compuerta.
+
+### Documentación
+- [D-174](docs/07-audit/decision-log.md#d-174): el pulso recorre el piso, enciende medio contorno y revela el mecanismo oculto que activa; reemplaza en parte a D-153 (la luz ya no deja el panel oculto si su botón se pulsó) y a D-172.
+- Diseño de la compuerta `gate-btn` ([diseño](docs/superpowers/specs/2026-12-19-gate-btn-design.md)): la compuerta es visible, responde siempre y abierta queda abierta ([D-170](docs/07-audit/decision-log.md#d-170)); el listener se muestra con `escucha:`, `evento:` y `script: ???` hasta W3 ([D-171](docs/07-audit/decision-log.md#d-171)); un pulso viaja del botón a lo que lo escucha, también si está oculto ([D-172](docs/07-audit/decision-log.md#d-172)); y el Codex suma el concepto «Mecanismos que esperan» en el grupo MUNDO ([D-173](docs/07-audit/decision-log.md#d-173)). Cada mecanismo con listener tiene su propio sistema hasta que haya tres ([D-169](docs/07-audit/decision-log.md#d-169)).
+
 ## [0.18.0] - 2026-12-19
 
 ### Añadido

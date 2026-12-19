@@ -6,7 +6,8 @@ use bevy::{
 };
 use codex_core::{
     ControlHandled, ControlPressed, DiscoversOnInspect, HtmlReveal, HtmlSource, Inspectable,
-    Inspected, LIGHT_BUTTON_ID, LightPanelState, Listens, Simulation, Unscanned,
+    Inspected, LIGHT_BUTTON_ID, LightPanelState, ListenEvent, ListenerScript, Listens, Simulation,
+    Unscanned,
 };
 
 mod asphyxia;
@@ -14,6 +15,7 @@ mod burning;
 mod combustion;
 mod contact;
 mod enemies;
+mod gate;
 mod health;
 mod movement;
 mod objects;
@@ -64,7 +66,13 @@ impl Plugin for WorldPlugin {
         .add_message::<codex_core::Discovered>()
         .add_systems(
             Startup,
-            (spawn_room, spawn_solids, spawn_light_panel, spawn_sign),
+            (
+                spawn_room,
+                spawn_solids,
+                spawn_light_panel,
+                spawn_sign,
+                gate::spawn_gate,
+            ),
         )
         .add_systems(
             Update,
@@ -80,6 +88,7 @@ impl Plugin for WorldPlugin {
             (
                 drift.run_if(resource_equals(Simulation::Running)),
                 (press_light_button, reveal_room).chain(),
+                (gate::press_gate_button, gate::raise_gate).chain(),
             ),
         );
     }
@@ -268,6 +277,15 @@ fn spawn_light_panel(mut commands: Commands) {
         },
         // El panel dice qué `id` espera; el `html:` esconde cómo se arma hasta que el jugador lo crea.
         Listens(LIGHT_BUTTON_ID.into()),
+        ListenEvent {
+            event: "click",
+            action: "encender".into(),
+        },
+        // Lo que el jugador va a poder leer en W3 (D-008); en la slice el panel muestra `???`.
+        ListenerScript(
+            r#"document.getElementById("light-btn").addEventListener("click", () => panel.turnOn());"#
+                .into(),
+        ),
         // Muestra `???` hasta que el jugador crea el botón que el panel escucha; entonces se
         // completa y queda así, con la estructura entera de un panel de luz (D-140).
         HtmlSource(r#"<div id="light-panel">???</div>"#.into()),
@@ -343,8 +361,8 @@ fn press_light_button(
     }
 }
 
-/// Al encenderse el panel, la sala oscura se revela. El panel sigue oculto si el jugador no lo
-/// escaneó y accionó (D-153).
+/// Al encenderse el panel, la sala oscura se revela. La luz no revela el panel: lo revelan
+/// `/scan` + `E` (D-153) o el pulso del botón que lo activa, en `codex_hack` (D-174).
 fn reveal_room(
     mut commands: Commands,
     mut panels: Query<(&LightPanelState, &mut Sprite), Changed<LightPanelState>>,
