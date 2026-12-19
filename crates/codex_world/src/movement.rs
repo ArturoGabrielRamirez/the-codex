@@ -35,6 +35,22 @@ pub const WATER_DRAG: f32 = 6.;
 /// Aceleración hacia arriba al nadar (mantener salto), en px/s²: la misma con poca o mucha agua.
 pub const SWIM_ACCEL: f32 = 1500.;
 
+/// Segundos que dura un empujón sin poder caminar.
+const KNOCK_SECS: f32 = 0.3;
+/// Frenado horizontal del empujón, por segundo.
+const KNOCK_DRAG: f32 = 4.;
+
+/// Un golpe que empuja: cambia la velocidad de `target` y le quita el control un momento.
+#[derive(Message, Debug, Clone, Copy)]
+pub struct Knock {
+    pub target: Entity,
+    pub impulse: Vec2,
+}
+
+/// El jugador está siendo empujado: no camina hasta que se acaba el tiempo.
+#[derive(Component, Debug)]
+pub struct Knockback(pub f32);
+
 /// Dónde nace el jugador, y adonde vuelve al morir.
 pub const PLAYER_START: Vec2 = Vec2::new(-400., crate::FLOOR_TOP + PLAYER_HALF.y);
 
@@ -64,12 +80,27 @@ pub struct MovementPlugin;
 
 impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_player).add_systems(
-            Update,
-            (control, physics)
-                .chain()
-                .run_if(resource_equals(Simulation::Running)),
-        );
+        app.add_message::<Knock>()
+            .add_systems(Startup, spawn_player)
+            .add_systems(
+                Update,
+                (apply_knock, control, physics)
+                    .chain()
+                    .run_if(resource_equals(Simulation::Running)),
+            );
+    }
+}
+
+fn apply_knock(
+    mut commands: Commands,
+    mut knocks: MessageReader<Knock>,
+    mut bodies: Query<&mut Velocity>,
+) {
+    for knock in knocks.read() {
+        if let Ok(mut velocity) = bodies.get_mut(knock.target) {
+            velocity.0 = knock.impulse;
+            commands.entity(knock.target).insert(Knockback(KNOCK_SECS));
+        }
     }
 }
 
@@ -91,12 +122,34 @@ fn spawn_player(mut commands: Commands) {
 
 /// Traduce el teclado en velocidad: izquierda/derecha caminan (más lento sobre arena o con agua
 /// encima), salta solo si hay piso y, dentro del agua, mantener salto nada hacia arriba.
+#[allow(clippy::type_complexity)]
 fn control(
+    mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
-    player: Single<(&mut Velocity, &Grounded, &Footing, Has<Dead>), With<Player>>,
+    player: Single<
+        (
+            Entity,
+            &mut Velocity,
+            &Grounded,
+            &Footing,
+            Has<Dead>,
+            Option<&mut Knockback>,
+        ),
+        With<Player>,
+    >,
 ) {
-    let (mut velocity, grounded, footing, dead) = player.into_inner();
+    let (entity, mut velocity, grounded, footing, dead, knock) = player.into_inner();
+    if let Some(mut knock) = knock {
+        knock.0 -= time.delta_secs();
+        if knock.0 <= 0. {
+            commands.entity(entity).remove::<Knockback>();
+        } else {
+            // Empujado: sigue de largo y se va frenando, sin caminar ni saltar.
+            velocity.0.x *= (1. - KNOCK_DRAG * time.delta_secs()).max(0.);
+            return;
+        }
+    }
     if dead {
         // Sin vida no se camina ni se salta: solo se cae donde se está.
         velocity.0.x = 0.;

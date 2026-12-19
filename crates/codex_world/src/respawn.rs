@@ -129,7 +129,7 @@ fn reset_when_black(
         grounded.0 = false;
         commands
             .entity(entity)
-            .remove::<(Dead, Grace, Burning)>()
+            .remove::<(Dead, Grace, Burning, crate::Knockback)>()
             .insert((Heat::default(), Wet::default(), Air::default()));
     }
     if let Some(mut grid) = grid {
