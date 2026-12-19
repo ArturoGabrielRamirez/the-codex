@@ -247,11 +247,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: partir S3 en «S3-HTML» (slice, hecho salvo el `div` con madera, piedra, metal o vidrio) y «S3-CSS» (después de la slice) en engine-evaluation.
 
 <a id="c-32"></a>
-## C-32 🟡 Abierta (documental) — 🟡 El panel de luz: ¿S0 o S3?
+## C-32 ✅ Resuelta (documental). Texto original: 🟡 El panel de luz: ¿S0 o S3?
 
 - **A** [prototype-roadmap](../06-production/prototype-roadmap.md#pendientes-del-panel-de-luz): «El panel de luz **de S0**»; el `CHANGELOG` lo pone en v0.4.0.
 - **B** sus ramas se llamaron `feat/s3-contract` y `feat/s3-light-panel`, y el criterio de S3 es accionarlo.
-- **Resolución sugerida**: aclarar en el roadmap que Arturo construyó el panel en S0 como contrato para que S3 pudiera probarse.
+- **Resolución**: el roadmap describe el panel de luz por lo que tiene hoy, sin atribuirlo a un spike.
 
 <a id="c-33"></a>
 ## C-33 🟡 Abierta — 🟠 S0 sin cerrar formalmente y fases solapadas
@@ -262,11 +262,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - → [Q-142](open-questions.md#q-142)
 
 <a id="c-34"></a>
-## C-34 🟡 Abierta (documental) — 🟡 El roadmap lista como pendiente lo que ya está hecho
+## C-34 ✅ Resuelta (documental). Texto original: 🟡 El roadmap lista como pendiente lo que ya está hecho
 
 - **A** [prototype-roadmap](../06-production/prototype-roadmap.md): «Pendiente: escala de la ventana» con el arreglo previsto; y en el avance de S3, «Falta el `div` con material (`data-material`)».
 - **B** `CHANGELOG` v0.11.0 y [D-136](decision-log.md#d-136): la escala entera y `F11` están hechas. v0.13.0 y [D-147](decision-log.md#d-147): el `div` de agua y arena existe; solo faltan madera, piedra, metal y vidrio (como dice la tabla de más abajo del mismo roadmap).
-- **Resolución sugerida**: marcar la sección de escala como hecha y precisar el párrafo de S3.
+- **Resolución**: el roadmap ya no lista la escala de la ventana (la describe el [plan de S1](../06-production/s1-simulation-plan.md#resolución-y-escala)), y lo que falta de S3 está solo en «Pendientes del editor de HTML».
 
 <a id="c-35"></a>
 ## C-35 ✅ Resuelta (documental). Texto original: 🟡 El plan de salud no refleja lo que se hizo
