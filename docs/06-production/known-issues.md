@@ -2,24 +2,6 @@
 
 Lo que se ve fallar jugando y todavía no se arregló. Cada entrada dice qué se vio, quién lo vio, una hipótesis (sin confirmar) y cómo analizarla. Al arreglarse se pasa al CHANGELOG (`Corregido`) y se saca de acá. Nada de esto está decidido: son notas para analizar a su tiempo.
 
-<a id="k-01"></a>
-## K-01 · El personaje vibra sobre la arena
-
-- **Se vio:** parado sobre arena, el personaje se mueve rápido hacia arriba y abajo, como si rebotara. (Arturo, 2026-12-19)
-- **Hipótesis:** el piso de arena se decide cada cuadro con `contact::sample` (`lift`, `snap_down`) y la arena también se mueve cada paso de simulación (a 64 por segundo, el juego va a otra frecuencia): si el cuerpo se levanta, la medida del cuadro siguiente es distinta y lo baja, y así en vaivén. También puede ser que la gravedad lo hunda una fracción cada cuadro y el levantado lo suba.
-- **Medido (2026-12-19):** parado sobre el montículo de la demo, la `y` oscila entre −10 y −8 con un ciclo de 3 cuadros, un cambio en cada cuadro. Confirma que son `lift` y `snap_down` alternándose, no la arena moviéndose.
-- **Cómo analizarlo:** registrar la `y` del jugador cuadro por cuadro parado sobre un montículo quieto y ver la amplitud; mirar si el `snap_down` y el `lift` se alternan; probar con una zona de histéresis (no volver a medir hasta que cambie algo de más de una celda). Un test que exija que la `y` quede dentro de un margen durante 200 cuadros debería fallar hoy.
-- **Se cruza con:** [I-35](../07-audit/ideas.md#i-35) (el modelo de suelo y enterrado cambia justo esta medición): conviene arreglarlo dentro de B2, no por separado.
-
-<a id="k-02"></a>
-## K-02 · La asfixia empieza con el agua al cuello
-
-- **Se vio:** con el agua llegando al cuello, el jugador ya se asfixia; tendría que hacerlo recién cuando cubra la nariz como mínimo, o la cabeza entera. (Arturo, 2026-12-19)
-- **Causa probable:** `HEAD_ROWS` (6 filas, 18 px) cuenta desde el borde de arriba del `Collider` (66 px), pero el dibujo del jugador mide 96 px con los pies alineados al `Collider`: la **cabeza dibujada sobresale por arriba de la caja**. El borde de arriba de la caja cae a la altura del cuello o del mentón del dibujo, no de la nariz.
-- **Medido en el sprite nuevo (2026-12-19):** el pelo llega a 96 px sobre los pies, la nariz está a 63–72 px, la boca a 60–66 y la caja mide 66 px. Hoy se mide el 50 % de los 18 px de arriba de la caja (el agua a ~57 px, el cuello). Decisión pendiente en [Q-153](../07-audit/open-questions.md#q-153) y [Q-154](../07-audit/open-questions.md#q-154).
-- **Cómo arreglarlo:** medir la cobertura en una banda a la **altura de la nariz del dibujo**, que está por encima de la caja (por ejemplo a 76 a 84 px de los pies), no en la caja; o poner en una constante la altura de la boca y que ese valor siga al sprite cuando cambie (el personaje nuevo es modular). Regla propuesta: respira mientras la nariz esté afuera; se asfixia cuando la nariz queda cubierta.
-- **Se cruza con:** el sprite nuevo del personaje y la caja de colisión (conviene decidir si la caja se ajusta al dibujo). [D-152](../07-audit/decision-log.md#d-152) define el medidor de aire; no dice dónde está la boca.
-
 <a id="k-04"></a>
 ## K-04 · Los objetos no tienen fricción ni inclinación
 

@@ -12,20 +12,42 @@ pub const STEP_UP_CELLS: usize = 4;
 /// Hasta cuántas celdas por encima de los pies se busca arena para apoyarse (al caer sobre un montículo
 /// se entra en él hasta unas pocas celdas antes de notarlo).
 pub const LIFT_RANGE_CELLS: usize = 8;
-/// Filas de arriba del cuerpo que cuentan como la cabeza, para saber si el jugador puede respirar.
-pub const HEAD_ROWS: usize = 6;
+/// Hasta qué profundidad de arena sobre la línea de los pies el jugador está en la **superficie** y
+/// camina normal, en celdas ([D-168](../../../docs/07-audit/decision-log.md#d-168)).
+pub const SURFACE_CELLS: f32 = 2.;
+/// La banda de la nariz, en píxeles del mundo sobre los pies: de la base a la punta de la nariz del
+/// dibujo (la boca queda justo debajo). Si agua o arena la cubren, falta el aire
+/// ([D-167](../../../docs/07-audit/decision-log.md#d-167)). Va con el sprite, no con la caja.
+pub const NOSE_BAND: (f32, f32) = (66., 72.);
+
+/// Cuánto lo cubre la arena que tiene alrededor, por la profundidad promedio sobre la línea de los
+/// pies ([D-168](../../../docs/07-audit/decision-log.md#d-168)).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Zone {
+    /// Hasta [`SURFACE_CELLS`] celdas: camina normal y, quieto, se hunde un poco.
+    #[default]
+    Surface,
+    /// Hasta [`STEP_UP_CELLS`]: pesado, se libera al caminar.
+    Heavy,
+    /// Más profundo: enterrado, se mueve espeso y sale cavando.
+    Buried,
+}
 
 /// Qué toca un cuerpo en la grilla en un instante.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Contact {
-    /// Cuánto hay que subir al cuerpo, en píxeles del mundo, para que quede sobre la arena.
-    pub lift: f32,
+    /// Altura en el mundo de la cima de la arena más alta que hay bajo el cuerpo (entre unas celdas
+    /// dentro de él y una celda bajo los pies): sobre ella se apoya, exacta, sin saltos de a celda.
+    pub support: Option<f32>,
     /// Cuántas celdas de arena hay que subir (`lift` en celdas): si pasa de [`STEP_UP_CELLS`] es una pared.
     pub lift_cells: usize,
     /// Hay arena justo bajo los pies: el cuerpo está parado sobre ella.
     pub sand_below: bool,
-    /// Distancia, en píxeles del mundo, que hay que bajar al cuerpo para apoyarlo en esa arena.
-    pub snap_down: f32,
+    /// Profundidad promedio de la arena sobre la línea de los pies, en celdas, entre las columnas del
+    /// cuerpo: un grano suelto casi no cuenta ([D-168](../../../docs/07-audit/decision-log.md#d-168)).
+    pub depth: f32,
+    /// Suelo, pesado o enterrado según [`Contact::depth`].
+    pub zone: Zone,
     /// Fracción del cuerpo cubierta por agua, de 0 a 1.
     pub water: f32,
     /// Hay agua justo bajo los pies: el jugador está sobre la superficie y puede dar una brazada.
@@ -34,8 +56,8 @@ pub struct Contact {
     pub fire: usize,
     /// Fracción del cuerpo cubierta por arena, de 0 a 1 (arena que lo envuelve, no la que pisa).
     pub sand: f32,
-    /// Fracción de la cabeza (las [`HEAD_ROWS`] filas de arriba) cubierta por agua o arena: el
-    /// material que tapa el aire.
+    /// Fracción de la banda de la nariz ([`NOSE_BAND`]) cubierta por agua o arena: el material que
+    /// tapa el aire.
     pub head_covered: f32,
 }
 
@@ -106,17 +128,34 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
     let below = grid
         .first_row_with(x0, x1, feet, feet + 1, Cell::Sand)
         .is_some();
-    let bottom = center.y - half.y;
-    let surface = SCENE.y / 2. - feet as f32 * cell_h;
+    let support = grid
+        .first_row_with(x0, x1, from, feet + 1, Cell::Sand)
+        .map(|row| SCENE.y / 2. - row as f32 * cell_h);
+    let columns = x1.saturating_sub(x0);
+    let depth = if columns == 0 {
+        0.
+    } else {
+        (x0..x1)
+            .map(|x| {
+                grid.first_row_with(x, x + 1, from, feet, Cell::Sand)
+                    .map_or(0, |row| feet - row)
+            })
+            .sum::<usize>() as f32
+            / columns as f32
+    };
+    let zone = if depth <= SURFACE_CELLS {
+        Zone::Surface
+    } else if depth <= STEP_UP_CELLS as f32 {
+        Zone::Heavy
+    } else {
+        Zone::Buried
+    };
     Contact {
-        lift: lift_cells as f32 * cell_h,
+        support,
         lift_cells,
         sand_below: lift_cells > 0 || below,
-        snap_down: if lift_cells == 0 && below {
-            (bottom - surface).max(0.)
-        } else {
-            0.
-        },
+        depth,
+        zone,
         water,
         water_below: grid
             .first_row_with(x0, x1, feet, feet + 1, Cell::Water)
@@ -134,14 +173,18 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
             grid.count_in(x0, top, x1, feet, Cell::Sand) as f32 / area as f32
         },
         head_covered: {
-            let head_end = (top + HEAD_ROWS).min(feet);
-            let head_area = (x1 - x0) * (head_end - top);
-            if head_area == 0 {
+            let rows = |px: f32| (px / cell_h).round() as usize;
+            let (lo, hi) = (
+                feet.saturating_sub(rows(NOSE_BAND.1)),
+                feet.saturating_sub(rows(NOSE_BAND.0)),
+            );
+            let band_area = columns * hi.saturating_sub(lo);
+            if band_area == 0 {
                 0.
             } else {
-                let covered = grid.count_in(x0, top, x1, head_end, Cell::Water)
-                    + grid.count_in(x0, top, x1, head_end, Cell::Sand);
-                covered as f32 / head_area as f32
+                let covered = grid.count_in(x0, lo, x1, hi, Cell::Water)
+                    + grid.count_in(x0, lo, x1, hi, Cell::Sand);
+                covered as f32 / band_area as f32
             }
         },
     }
@@ -151,7 +194,7 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
 mod tests {
     use super::*;
 
-    const HALF: Vec2 = Vec2::new(18., 33.);
+    const HALF: Vec2 = Vec2::new(18., 43.5);
 
     /// Una grilla de 320×180 (celdas de 3 px) con piso de pared desde la fila 122 (y = -96).
     fn grid() -> Grid {
@@ -178,7 +221,8 @@ mod tests {
         grid.fill_rect(140, 120, 180, 122, Cell::Sand);
         let contact = sample(&grid, standing(0.), HALF);
         assert_eq!(contact.lift_cells, 2);
-        assert!((contact.lift - 6.).abs() < 1e-3);
+        // La cima de la arena (fila 120, y = -90) es donde se apoya, exacta.
+        assert!((contact.support.expect("hay arena") - -90.).abs() < 1e-3);
         assert!(contact.sand_below);
         assert!(contact.lift_cells <= STEP_UP_CELLS);
     }
@@ -200,14 +244,15 @@ mod tests {
         let contact = sample(&grid, center, HALF);
         assert_eq!(contact.lift_cells, 0);
         assert!(contact.sand_below);
-        assert!(contact.snap_down.abs() < 1e-3);
+        // Los pies (y = -90) están justo sobre la cima: el apoyo coincide con ellos.
+        assert!((contact.support.expect("hay arena") - (center.y - HALF.y)).abs() < 1e-3);
     }
 
     #[test]
     fn water_around_the_body_is_counted_by_fraction() {
         let mut grid = grid();
-        // Agua hasta la mitad de la altura del cuerpo (22 filas de alto: la mitad, 11).
-        grid.fill_rect(100, 111, 220, 122, Cell::Water);
+        // Agua hasta la mitad de la altura del cuerpo (29 filas de alto: 14 son casi la mitad).
+        grid.fill_rect(100, 108, 220, 122, Cell::Water);
         let contact = sample(&grid, standing(0.), HALF);
         assert!(
             (contact.water - 0.5).abs() < 0.05,
@@ -242,7 +287,7 @@ mod tests {
     #[test]
     fn sand_covering_the_body_is_measured_as_a_fraction() {
         let mut grid = grid();
-        grid.fill_rect(100, 100, 220, 122, Cell::Sand);
+        grid.fill_rect(100, 93, 220, 122, Cell::Sand);
         let covered = sample(&grid, standing(0.), HALF);
         assert!(covered.sand > 0.9, "enterrado: {}", covered.sand);
         let bare = sample(&self::grid(), standing(0.), HALF);
@@ -250,18 +295,84 @@ mod tests {
     }
 
     #[test]
-    fn only_material_over_the_head_counts_as_covering_it() {
+    fn only_material_over_the_nose_counts_as_covering_the_air() {
+        // La banda de la nariz (66 a 72 px sobre los pies) son las filas 98 y 99.
         let mut grid = grid();
-        // Agua hasta el pecho: las filas 111 a 121 (cabeza en 100 a 105).
+        // Agua hasta el pecho: no llega.
         grid.fill_rect(100, 111, 220, 122, Cell::Water);
         assert_eq!(sample(&grid, standing(0.), HALF).head_covered, 0.);
-        // Agua que llega a la cabeza.
+        // Agua hasta el cuello, apenas bajo la nariz (K-02): todavía se respira.
         grid.fill_rect(100, 100, 220, 112, Cell::Water);
+        assert_eq!(sample(&grid, standing(0.), HALF).head_covered, 0.);
+        // Agua que tapa la mitad de la banda: media cobertura.
+        grid.fill_rect(100, 99, 220, 100, Cell::Water);
+        let half = sample(&grid, standing(0.), HALF).head_covered;
+        assert!((half - 0.5).abs() < 1e-3, "cubierta: {half}");
+        // Agua que cubre la nariz entera: se asfixia.
+        grid.fill_rect(100, 96, 220, 100, Cell::Water);
         assert!(sample(&grid, standing(0.), HALF).head_covered > 0.99);
         // La arena también tapa el aire.
         let mut sandy = self::grid();
-        sandy.fill_rect(100, 100, 220, 106, Cell::Sand);
+        sandy.fill_rect(100, 96, 220, 102, Cell::Sand);
         assert!(sample(&sandy, standing(0.), HALF).head_covered > 0.99);
+    }
+
+    /// Caso 1: arena hasta el pecho alrededor del cuerpo: enterrado.
+    #[test]
+    fn sand_up_to_the_chest_is_buried() {
+        let mut grid = grid();
+        grid.fill_rect(100, 100, 220, 122, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert_eq!(contact.zone, Zone::Buried);
+        assert!(contact.depth > STEP_UP_CELLS as f32);
+    }
+
+    /// Caso 3: un grano a la altura de la nariz tapa aire sin enterrar.
+    #[test]
+    fn a_single_grain_at_the_nose_covers_air_without_burying() {
+        let mut grid = grid();
+        grid.fill_rect(160, 98, 161, 100, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert_eq!(contact.zone, Zone::Surface);
+        assert!(contact.head_covered > 0. && contact.head_covered < 0.5);
+    }
+
+    /// Caso 9: una pendiente que se sube caminando no entierra: hasta 2 celdas es superficie, de 2 a
+    /// 4 pesado.
+    #[test]
+    fn a_step_of_sand_is_surface_up_to_two_cells_and_heavy_up_to_four() {
+        let zone = |cells: usize| {
+            let mut grid = grid();
+            grid.fill_rect(100, 122 - cells, 220, 122, Cell::Sand);
+            sample(&grid, standing(0.), HALF).zone
+        };
+        assert_eq!(zone(1), Zone::Surface);
+        assert_eq!(zone(2), Zone::Surface);
+        assert_eq!(zone(3), Zone::Heavy);
+        assert_eq!(zone(4), Zone::Heavy);
+        assert_eq!(zone(5), Zone::Buried);
+    }
+
+    /// Caso 10: de pie junto a una pared de arena alta, sin tocarla, no está enterrado.
+    #[test]
+    fn standing_next_to_a_tall_wall_is_not_buried() {
+        let mut grid = grid();
+        grid.fill_rect(166, 100, 170, 122, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert_eq!(contact.zone, Zone::Surface);
+        assert_eq!(contact.depth, 0.);
+    }
+
+    /// El promedio de las columnas no se deja engañar por un grano alto suelto (K-01).
+    #[test]
+    fn one_tall_column_among_twelve_does_not_change_the_zone() {
+        let mut grid = grid();
+        grid.fill_rect(160, 114, 161, 122, Cell::Sand);
+        let contact = sample(&grid, standing(0.), HALF);
+        assert!(contact.depth < 1., "profundidad: {}", contact.depth);
+        assert_eq!(contact.zone, Zone::Surface);
+        // Pero el apoyo es la cima: se para sobre la columna alta.
+        assert!(contact.support.is_some());
     }
 
     #[test]
@@ -272,5 +383,6 @@ mod tests {
         let contact = sample(&grid, standing(0.), HALF);
         assert_eq!(contact.lift_cells, 0);
         assert!(!contact.sand_below);
+        assert_eq!(contact.support, None);
     }
 }

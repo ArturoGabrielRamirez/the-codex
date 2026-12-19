@@ -1,6 +1,6 @@
 # Cuerpos y materiales: un solo modelo ([I-35](../07-audit/ideas.md#i-35))
 
-> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0 y B1 están hechos; B2 a B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
+> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0, B1 y B2 están hechos; B3 a B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
 
 ## 1. Cómo es hoy
 
@@ -134,7 +134,7 @@ Cada paso con su PR, de menor a mayor riesgo, y cada uno medible. Una prueba **e
 |---|---|---|---|
 | **B0** | Decidir Q-136 a Q-139 | las cuatro preguntas respondidas ([D-156](../07-audit/decision-log.md#d-156), [D-157](../07-audit/decision-log.md#d-157)) | Hecho |
 | **B1** | Los objetos creados tienen cuerpo, gravedad y soporte | un botón creado junto a la arena no queda tapado; un `div` con material no llena un objeto | Hecho |
-| **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla [K-01](../06-production/known-issues.md#k-01) | Pendiente |
+| **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla K-01 y K-02 | Hecho |
 | **B3** | Medio "enterrado" y cavar atravesando | casos 1, 2, 5, 7 y 22 probados; siempre hay salida; va con [K-05](../06-production/known-issues.md#k-05) | Pendiente |
 | **B4** | Naranjoso lee el material: flota, se frena, lo cubre la arena | casos 16 y 17; el estanque lo lleva y vuelve a su lugar | Pendiente |
 | **B5** | Cavar moviendo granos, midiendo el rendimiento | caso 23 | Pendiente |
