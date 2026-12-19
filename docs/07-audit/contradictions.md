@@ -193,20 +193,20 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: pasar a «prototipo de la vertical slice, fase 2 ([team-plan](../06-production/team-plan.md#fases))» y dejar Bevy como motor en uso, validado por S0 y S1.
 
 <a id="c-25"></a>
-## C-25 🟡 Propuesta, a confirmar por Arturo — 🟠 Dos flujos de ramas: `dev` o `main`
+## C-25 ✅ Resuelta → [D-160](decision-log.md#d-160). Texto original: 🟠 Dos flujos de ramas: `dev` o `main`
 
 - **A** [`CLAUDE.md`](../../CLAUDE.md), [s1-simulation-plan](../06-production/s1-simulation-plan.md#pasos) y [art-workflow](../06-production/art-workflow.md): toda rama sale de `dev` y vuelve a `dev` por PR.
 - **B** [team-plan](../06-production/team-plan.md#secuencia-de-entregas): «Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop`…»; «Cómo trabajar juntos»: «`main` es la base estable».
 - **Problema**: quien siga el team-plan abre el PR contra la rama equivocada.
-- **Resolución propuesta** ([Q-140](open-questions.md#q-140), a confirmar por Arturo): vale el flujo de `CLAUDE.md`, que es el que se usa desde la v0.2.0. El team-plan ya se corrigió en ese sentido.
+- **Resolución** ([D-160](decision-log.md#d-160)): vale el flujo de `CLAUDE.md`, que es el que se usa desde la v0.2.0. El team-plan ya lo dice.
 
 <a id="c-26"></a>
-## C-26 🟡 Propuesta, a confirmar por Arturo — 🟡 `main` quedó en S0
+## C-26 ✅ Resuelta → [D-160](decision-log.md#d-160). Texto original: 🟡 `main` quedó en S0
 
 - **A** [`CLAUDE.md`](../../CLAUDE.md): `main` «queda para versiones estables: se actualiza desde `dev` cuando hay algo para publicar».
 - **B** git: `main` apunta al merge de `feat/s0-foundation`; las versiones v0.2.0 a v0.16.0 se etiquetaron en `dev` y ninguna llegó a `main`.
 - **Problema**: no está dicho qué cuenta como «estable», así que `main` no refleja ninguna versión jugable.
-- **Resolución propuesta** ([Q-140](open-questions.md#q-140), a confirmar por Arturo): `main` se actualiza desde `dev` al cerrar cada fase del team-plan; la próxima vez, al terminar la fase 2. `CLAUDE.md` y el team-plan ya lo dicen.
+- **Resolución** ([D-160](decision-log.md#d-160)): `main` se actualiza desde `dev` al cerrar cada fase del team-plan; la próxima vez, al terminar la fase 2. `CLAUDE.md` y el team-plan ya lo dicen.
 
 <a id="c-27"></a>
 ## C-27 ✅ Resuelta → [D-159](decision-log.md#d-159). Texto original: 🟠 Dos esquemas de fases para la misma slice
@@ -326,11 +326,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: unificar las secciones, mover H1 a v0.15.0 o anotar la excepción, y completar los enlaces.
 
 <a id="c-43"></a>
-## C-43 🟡 Abierta (documental) — 🟡 Restos de antes de D-157
+## C-43 ✅ Resuelta (documental). Texto original: 🟡 Restos de antes de D-157
 
 - **A** [Q-133](open-questions.md#q-133) sigue «Abierta» y figura entre las abiertas del [README de la auditoría](README.md#estado-actual-2026-12-19); la fila **B1** del [plan de cuerpos y materiales](../03-systems/body-material-interaction.md#7-plan-por-pasos-propuesto) dice «Superficie por columna en `codex_core` + `element_position` la usa».
 - **B** [Q-139](open-questions.md#q-139) reemplaza a Q-133 y [D-157](decision-log.md#d-157) la resuelve: «**No hay contrato de superficie**»; la sección 10 del mismo plan confirma que B1 se hizo así.
-- **Resolución sugerida**: cerrar Q-133 → D-157 y reescribir la fila B1.
+- **Resolución**: Q-133 queda resuelta por D-157, y el plan de cuerpos y materiales describe B1 como lo que es: los objetos creados tienen cuerpo, gravedad y soporte, sin contrato de superficie.
 
 <a id="c-44"></a>
 ## C-44 🟡 Abierta (documental) — 🟡 Las guías de arte dan la Q-16 por abierta

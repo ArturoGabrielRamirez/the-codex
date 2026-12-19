@@ -10,9 +10,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Auditoría del timeline de la slice: 27 contradicciones nuevas, C-24 a C-50 (en su mayoría documentales: planes y roadmap desactualizados, dos flujos de ramas, dos esquemas de fases, la mordida de Naranjoso, `/scan` y el `div` sin material con costos distintos en la spec, D-156 usada dos veces entre `dev` y `feat/sign-01`, el arte con y sin dueño), y siete preguntas, Q-140 a Q-146. Estado de la auditoría actualizado al 2026-12-19.
 - Plan de la vertical slice ([slice-plan](docs/06-production/slice-plan.md), `PROPUESTA`): cada pieza con su fase, estado, responsable y quién la hizo según los PR, y el desglose de los dos niveles en zonas, fondos, tiles y mapas.
 - Fases únicas de la slice ([D-159](docs/07-audit/decision-log.md#d-159)): las fases del team-plan ordenan todo; el roadmap da el criterio de paso y parte la Integración en sistemas (fase 2) y armado (fase 3); la spec ubica cada sistema en su fase. Resuelve C-27 y C-28.
-- Flujo de ramas propuesto, a confirmar por Arturo (Q-140): el team-plan adopta el de `CLAUDE.md` y `main` se actualiza al cerrar cada fase.
+- Flujo de ramas ([D-160](docs/07-audit/decision-log.md#d-160)): toda rama sale de `dev` y vuelve a `dev`, y `main` se actualiza al cerrar cada fase del team-plan. Resuelve C-25 y C-26.
 - El plan de vida ([health-plan](docs/06-production/health-plan.md)) describe el sistema en presente: reglas, pasos H1 a H5, una sección por parte (vida, muerte, fuego, asfixia, Naranjoso y Mímico, santuario) y lo que falta. Resuelve C-35.
 - La simulación de materiales ([s1-simulation-plan](docs/06-production/s1-simulation-plan.md)) describe cómo funciona hoy: la grilla, la resolución y la escala, el rendimiento medido y el jugador frente al material. Lo que falta incluye que la arena que cae no levante al jugador (I-39).
+- Cuerpos y materiales ([body-material-interaction](docs/03-systems/body-material-interaction.md)) describe cómo es hoy cada cuerpo frente a cada material, con los objetos creados ya con cuerpo físico (B1), y deja B2 a B5 como propuesta. Q-133 queda resuelta por D-157. Resuelve C-43.
 - Anclas para las decisiones D-004, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
 
 ## [0.16.0] - 2026-12-19

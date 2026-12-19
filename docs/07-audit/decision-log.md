@@ -1135,3 +1135,13 @@
 - Motivo: el team-plan es el más detallado y ya reparte el trabajo por frente; el roadmap aporta lo que al team-plan le falta, el criterio de paso.
 - Confirman: Horacio y Arturo.
 - Documentos: [team-plan](../06-production/team-plan.md#fases), [prototype-roadmap](../06-production/prototype-roadmap.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#sistemas-que-hay-que-construir), [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos), [art-workflow](../06-production/art-workflow.md).
+
+<a id="d-160"></a>
+## D-160 — Flujo de ramas: todo pasa por `dev`, y `main` se actualiza al cerrar cada fase
+- Fecha: 2026-12-19
+- Responde: [Q-140](open-questions.md#q-140), de [C-25](contradictions.md#c-25) y [C-26](contradictions.md#c-26).
+- Decisión: toda rama de trabajo sale de `dev` y vuelve a `dev` por PR, como dice [`CLAUDE.md`](../../CLAUDE.md). `main` es la rama estable: se actualiza desde `dev` al cerrar cada fase del [team-plan](../06-production/team-plan.md#fases) ([D-159](#d-159)); la próxima vez, al terminar la fase 2.
+- Alternativas descartadas: todo contra `main`, como decía el team-plan (obliga a cambiar la forma de trabajar desde la v0.2.0); actualizar `main` en cada versión (lo vuelve un espejo de `dev`); solo en hitos grandes (`main` quedaría meses sin moverse).
+- Motivo: es el flujo que se usa desde la v0.2.0, y cerrar una fase da un corte con sentido para la versión estable.
+- Confirman: Horacio y Arturo.
+- Documentos: [`CLAUDE.md`](../../CLAUDE.md), [team-plan](../06-production/team-plan.md).
