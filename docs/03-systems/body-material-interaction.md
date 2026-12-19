@@ -125,6 +125,7 @@ Revisado contra [game-breaking-risks](../07-audit/game-breaking-risks.md): los c
 
 ## 7. Plan por pasos propuesto
 
+Las decisiones que faltan para B2 y B3 están en el [plan de preguntas](../07-audit/open-questions.md#plan-de-preguntas-de-b2--2026-12-19) (Q-149 a Q-158).
 Cada paso con su PR, de menor a mayor riesgo, y cada uno medible. Una prueba **en el juego** de cada paso, con el jugador y la arena a la vista, además de los tests.
 
 | Paso | Qué | Cómo saber que anda | Estado |

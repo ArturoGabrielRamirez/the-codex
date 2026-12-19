@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- Plan de preguntas de B2 ([Q-149 a Q-158](docs/07-audit/open-questions.md#plan-de-preguntas-de-b2--2026-12-19)): dónde termina el suelo y empieza el enterrado, qué pasa cuando cae arena encima, cómo se mueve y se sale cavando, el aire con arena y la altura de la boca, la caja contra el dibujo, la salida garantizada, agua y arena a la vez, el daño de una pila y el Hacker Mode enterrado. Con dos medidas nuevas: K-01 oscila 2 px cada 3 cuadros, y la boca está a 60–66 px, al borde de la caja de 66 px.
+
 ## [0.17.1] - 2026-12-19
 
 Rendimiento con mucho material: el juego deja de desplomarse con media sala de arena o agua.
