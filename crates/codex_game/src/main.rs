@@ -833,6 +833,28 @@ mod tests {
                 .translation = to.extend(1.);
         }
 
+        /// Las pruebas a ojo de Naranjoso, el Mímico y el santuario necesitan que el jugador llegue
+        /// a todos los lados de la sala: caminando y saltando, sin teletransportarse, tiene que
+        /// poder cruzar el montículo, el pedestal y la caja, y bajar del otro lado.
+        #[test]
+        fn the_player_can_walk_and_jump_to_the_right_side_of_the_room() {
+            let mut app = scene();
+            hold(&mut app, KeyCode::KeyD);
+            let mut furthest = f32::MIN;
+            for frame in 0..400 {
+                if frame % 15 == 0 {
+                    tap(&mut app, KeyCode::Space);
+                } else {
+                    app.update();
+                }
+                furthest = furthest.max(pos(&mut app).x);
+                if furthest > 250. {
+                    break;
+                }
+            }
+            assert!(furthest > 250., "llegó hasta x = {furthest}");
+        }
+
         /// El montículo de arena de la demo: su cima está a unos 70 px sobre el piso, en x = -200.
         #[test]
         fn stands_on_top_of_the_sand_instead_of_sinking_into_it() {
