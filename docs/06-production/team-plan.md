@@ -86,7 +86,7 @@ Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pru
 ## Tareas sin dueño fijo (cualquiera las toma)
 
 - Mapas de las 2 pantallas (LDtk o Tiled).
-- Arte: personaje, tiles, Mímico, Naranjoso, NAVI ([Q-87](../07-audit/open-questions.md), [Q-91](../07-audit/open-questions.md)).
+- Arte: personaje, tiles, Mímico, Naranjoso, NAVI ([guía de estilo](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135), [D-105](../07-audit/decision-log.md#d-105)).
 - Sonido básico.
 - Escribir y ajustar diálogos.
 

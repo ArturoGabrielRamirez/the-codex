@@ -392,12 +392,12 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas del timeline. Casi todas son **documentales**.
 
 <a id="c-51"></a>
-## C-51 🟡 Abierta (documental) — 🟡 Preguntas resueltas citadas como abiertas
+## C-51 ✅ Resuelta (documental). Texto original: 🟡 Preguntas resueltas citadas como abiertas
 
 - **A** [open-questions](open-questions.md): Q-01, Q-02, Q-04, Q-05, Q-06, Q-08, Q-09, Q-11, Q-87 y Q-91 están resueltas.
 - **B** los documentos las citan como abiertas o sin su decisión: [hacker-mode](../03-systems/hacker-mode.md) («¿Hacker Mode pausa el tiempo? — Q-05», resuelta por D-007), [glossary](../00-overview/glossary.md) (estructura de mapa `PENDIENTE`, Q-09), [architecture](../05-technical/architecture.md) (motor, Q-01; mundo como documento, Q-04), [runtime-security](../05-technical/runtime-security.md) (Q-01, Q-02, Q-11), [entity-model](../03-systems/entity-model.md) («¿Cuál manda?», Q-08), [editor](../05-technical/editor.md) (Q-02), [engine-evaluation](../05-technical/engine-evaluation.md) (Q-06), [team-plan](../06-production/team-plan.md#tareas-sin-dueño-fijo-cualquiera-las-toma) (arte, Q-87 y Q-91) y [vertical-slice-spec](../06-production/vertical-slice-spec.md#arte-pendiente) («Q-87 resuelta…» y validar la resolución en S1, Q-16, ya decidida en parte por D-136).
 - **C** [entity-model](../03-systems/entity-model.md) (serialización) y [engine-evaluation](../05-technical/engine-evaluation.md) (librerías y plataforma de distribución) usan `PENDIENTE` sin pregunta asociada, y la [leyenda](../README.md#leyenda-de-estados) exige una.
-- **Resolución sugerida**: citar la decisión en cada lugar y redactar en presente lo que ya está decidido; para cada `PENDIENTE` sin pregunta, abrir una `Q-xx` o pasarlo a `PROPUESTA`.
+- **Resolución**: cada lugar cita su decisión y dice en presente lo decidido; los temas ya resueltos se borraron de las listas de pendientes. La serialización remite a [G-05](gaps.md#g-05) y la plataforma de distribución a [G-14](gaps.md#g-14), y la [leyenda](../README.md#leyenda-de-estados) acepta para un `PENDIENTE` una pregunta o un hueco.
 
 <a id="c-52"></a>
 ## C-52 ✅ Resuelta (documental). Texto original: 🟠 Restos de otros esquemas en las fases

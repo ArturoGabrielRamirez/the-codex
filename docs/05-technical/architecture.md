@@ -55,8 +55,6 @@ La arquitectura soporta la promesa de **interacción universal**: el jugador int
 
 ## Pendiente
 
-- **Motor y plataforma** — [Q-01](../07-audit/open-questions.md)
-- **Mundo como documento** (cómo un selector CSS resuelve entidades) — [G-01](../07-audit/gaps.md#g-01), [Q-04](../07-audit/open-questions.md)
 - Serialización del modelo de objetos [00 §17]
 - Guardado y persistencia — [G-05](../07-audit/gaps.md#g-05)
 - Historial causal (log de eventos para feedback y Discoveries) — [G-19](../07-audit/gaps.md#g-19)

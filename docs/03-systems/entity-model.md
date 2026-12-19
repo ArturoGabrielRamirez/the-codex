@@ -55,11 +55,11 @@ Las capacidades son **contratos** que declaran qué puede hacer un objeto dentro
 
 - ⚠️ **Redundancias a resolver**:
   - `state` aparece como **campo** de entidad (`active`, `frozen`, `burning`) y como **propiedad** (`"state": "solid"`). Son dos cosas distintas (estado de comportamiento vs. estado de la materia). Propuesta: `properties.phase` (solid/liquid/gas) y `state` como conjunto de flags.
-  - `destructible` es **propiedad** (`false`) y también **capacidad** (`Destructible`). ¿Cuál manda? Si una roca tiene `destructible: false` pero capacidad `Destructible`, ¿qué significa `setProperty("destructible", true)` sobre un objeto sin la capacidad? Ver [Q-08](../07-audit/open-questions.md).
+  - `destructible` es **propiedad** (`false`) y también **capacidad** (`Destructible`). Manda la capacidad: las capacidades no se cambian por código ([D-012](../07-audit/decision-log.md#d-012)), y la propiedad solo describe el estado del objeto.
   - `Solid` (capacidad) vs. `state: "solid"` (propiedad): nombres que colisionan.
 - ⚠️ Falta en el modelo: **permisos por propiedad** (lectura, escritura, rango válido, nivel de acceso requerido, costo) — crítico para [R-01](../07-audit/game-breaking-risks.md#r-01).
 - ⚠️ Falta: visibilidad de propiedades por herramienta (algunas requieren inspección avanzada [03 §10]).
 - ⚠️ Falta: relación entidad ↔ nodo del "documento" (tag, `class`, padre/hijos) — [G-01](../07-audit/gaps.md#g-01).
 - ⚠️ Falta: flag de **objeto crítico/protegido** para evitar softlocks — [R-09](../07-audit/game-breaking-risks.md#r-09).
 - ⚠️ El jugador también es una entidad. ¿Qué propiedades suyas son accesibles? — [R-03](../07-audit/game-breaking-risks.md#r-03).
-- Serialización de objetos, componentes, propiedades y capacidades: `PENDIENTE` [00 §17].
+- Serialización de objetos, componentes, propiedades y capacidades: `PENDIENTE` [00 §17] ([G-05](../07-audit/gaps.md#g-05)).

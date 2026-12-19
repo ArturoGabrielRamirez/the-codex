@@ -29,7 +29,7 @@ Cada documento (y a veces cada sección) indica su estado:
 
 - **`FIRME`** — principio definido en la fuente o decisión tomada y registrada en el [decision log](07-audit/decision-log.md). No se cambia sin registrar una nueva decisión.
 - **`PROPUESTA`** — idea de diseño ya explorada, pero que es semilla de contenido, no cerrada.
-- **`PENDIENTE`** — decisión abierta. Debe tener una pregunta asociada en [open-questions](07-audit/open-questions.md).
+- **`PENDIENTE`** — decisión abierta. Debe tener una pregunta asociada en [open-questions](07-audit/open-questions.md) o un hueco en [gaps](07-audit/gaps.md).
 
 ## Referencias cruzadas
 

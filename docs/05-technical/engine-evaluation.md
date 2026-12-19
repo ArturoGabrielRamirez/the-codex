@@ -1,6 +1,6 @@
 # Evaluación de motor y stack
 
-> Estado: `FIRME` en dirección (**Rust**, [D-013](../07-audit/decision-log.md)) · Librerías concretas `PENDIENTE` de validar con spikes · Plataforma de distribución `PENDIENTE`
+> Estado: `FIRME` en dirección (**Rust**, [D-013](../07-audit/decision-log.md)) · Librerías en uso: Bevy 0.17.3 y `html5ever`; el motor JS (S2) y las de CSS (`lightningcss`, `taffy`) se validan después de la slice · Plataforma de distribución `PENDIENTE` ([G-14](../07-audit/gaps.md#g-14))
 
 ## Qué tiene que soportar el motor (requisitos derivados de la documentación)
 
@@ -10,7 +10,7 @@
 | E2 | Simulación de celdas tipo Noita en zonas (miles a cientos de miles de celdas por frame) | **Alta en rendimiento** | [03 §1, §11] |
 | E3 | Modelo de entidades con propiedades, capacidades y componentes | Media | [03 §5] |
 | E4 | **Parsear HTML y CSS** escritos por el jugador | Media | [05 §3] |
-| E5 | **Layout CSS real** (block, flex, grid) para entidades `LayoutBound` | **Alta** si se hace a mano | [Q-06](../07-audit/open-questions.md) |
+| E5 | **Layout CSS real** (block, flex, grid) para entidades `LayoutBound` | **Alta** si se hace a mano | [D-011](../07-audit/decision-log.md#d-011) |
 | E6 | **Ejecutar JavaScript del jugador en un sandbox** con límite de instrucciones/memoria y una API propia | **Alta** | [05 §7] |
 | E7 | Editor de código dentro del juego (resaltado, autocompletado, errores) | Media-alta | [05 §8] |
 | E8 | UI rica: Hacker Mode, The Codex con búsqueda, diálogos de NAVI | Media | [00 §4, §11] |
@@ -90,7 +90,3 @@ Costo esperado del port: rendimiento algo menor (sobre todo la simulación sin h
 ## Orden recomendado
 
 S0 (aprender) → S1 (simulación) → S3 (HTML/CSS → mundo) → S2 (sandbox JS). S2 va último porque es el que puede activar el plan B (híbrido).
-
-## Preguntas para el diseñador
-
-- ¿El objetivo es PC nativo (Steam), navegador, o ambos? (Bevy permite ambos, pero condiciona algunas librerías: `rquickjs` compila a WebAssembly con más dificultad que `boa`.)

@@ -203,4 +203,4 @@ CSS, JavaScript del jugador, generación procedural, hub, restauración regional
 
 ## Arte pendiente
 
-Q-87 resuelta ([D-135](../07-audit/decision-log.md#d-135), [guía de estilo](../00-overview/art-style-guide.md)). Validar la resolución y escala de la simulación en S1 (Q-16). Usar formas provisorias hasta que haya sprites. Los controles iniciales y el tono se prueban sin reabrir el alcance (D-128).
+La [guía de estilo](../00-overview/art-style-guide.md) fija el estilo y la escala del arte ([D-135](../07-audit/decision-log.md#d-135)), y la grilla de simulación usa 320×180 ([D-136](../07-audit/decision-log.md#d-136)). Usar formas provisorias hasta que haya sprites. Los controles iniciales y el tono se prueban sin reabrir el alcance (D-128).

@@ -9,7 +9,7 @@
 |---|---|---|
 | **THE CODEX** | Nombre del juego. | |
 | **The Codex** | Objeto/documento in-game y registro de conocimiento del jugador. | [codex.md](../02-pedagogy/codex.md) |
-| **World** | Etapa de aprendizaje (World 0–4). | Estructura de mapa `PENDIENTE` ([Q-09](../07-audit/open-questions.md)) |
+| **World** | Etapa de aprendizaje (World 0–4). | Mundo como sitio web con hub ([D-010](../07-audit/decision-log.md#d-010), [D-035](../07-audit/decision-log.md#d-035)); ver [world-map](../01-narrative/world-map.md) |
 | **Quest** | Objetivo con estado verificable; sigue el ciclo Discovery→Unlock. | [quest-cycle.md](../02-pedagogy/quest-cycle.md) |
 | **Physical World** | Capa de simulación material: sólidos, líquidos, gases, temperatura, etc. | |
 | **Code World** | Capa digital: nodos, presentación, eventos, scripts, datos, energía, corrupción, APIs. | |

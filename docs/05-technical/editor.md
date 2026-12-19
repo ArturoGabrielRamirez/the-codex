@@ -19,9 +19,9 @@ Selección y **bloques guiados** → **fragmentos de código** → **escritura l
 - (b) un **subconjunto seguro** de código real, o
 - (c) una **progresión desde bloques/guiado hacia código libre**?
 
-Las fuentes apuntan a (b)+(c): subconjunto real con progresión. Ver [Q-02](../07-audit/open-questions.md).
+Subconjunto real con progresión ([D-009](../07-audit/decision-log.md#d-009)).
 
-## Código real + extensiones del juego (aclaración de Q-02)
+## Código real + extensiones del juego ([D-009](../07-audit/decision-log.md#d-009))
 
 Propuesta: todo lo que el jugador escribe es **sintaxis real** de HTML, CSS y JS, y lo que se aprende funciona igual en un navegador. Lo exclusivo del juego existe, pero vive en un espacio **separado y con nombre propio**, igual que un navegador agrega `document` y `window` encima de JavaScript.
 

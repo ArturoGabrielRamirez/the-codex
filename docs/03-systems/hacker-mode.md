@@ -4,7 +4,7 @@
 
 Hacker Mode convierte el mundo en un **sistema observable y modificable**. **No es una pantalla de trucos**: es la **interfaz de investigación** que enseña a leer el estado del mundo y construir hipótesis.
 
-El jugador selecciona un objeto y consulta su **ID, propiedades, capacidades, conexiones, scripts y estado**.
+El jugador selecciona un objeto y consulta su **ID, propiedades, capacidades, conexiones, scripts y estado**. Abrir el Hacker Mode pausa el mundo ([D-007](../07-audit/decision-log.md#d-007)).
 
 ## Niveles de acceso
 
@@ -57,5 +57,4 @@ Cualquier opción respeta: nunca en Mastery, nunca sobre The Codex ni sobre el j
 
 - **Root Access F**: en pausa, ver [ideas](../07-audit/ideas.md)
 - ¿Alcance de selección? ¿Puedo inspeccionar/modificar un objeto fuera de pantalla, detrás de una pared, en otra sala? — [R-04](../07-audit/game-breaking-risks.md#r-04)
-- ¿Hacker Mode pausa el tiempo? — [Q-05](../07-audit/open-questions.md)
 - ¿Los niveles de acceso son **del jugador** (skills globales) o **del objeto** (cada objeto tiene un nivel de protección)? Probablemente ambos: el jugador tiene un nivel, el objeto requiere un nivel.

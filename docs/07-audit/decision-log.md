@@ -58,6 +58,7 @@
 - Motivo: control total del balance y de la pedagogía; funciona offline.
 - Documentos actualizados: [navi](../01-narrative/navi.md), [tokens-and-assistance](../03-systems/tokens-and-assistance.md)
 
+<a id="d-007"></a>
 ## D-007 — El mundo se pausa al editar código / Hacker Mode
 - Fecha: 2026-12-15
 - Responde: Q-05 (resuelve G-03)
@@ -77,24 +78,28 @@
 - Implicancias: se confirma el **backtracking** como pilar; cada mundo necesita un catálogo de elementos dormidos y qué herramienta los despierta; hay que cuidar [R-17](game-breaking-risks.md#r-17) (recompensas) y que modificar listeners viejos no genere softlocks ([R-09](game-breaking-risks.md#r-09)).
 - Documentos actualizados: [curriculum-html](../02-pedagogy/curriculum-html.md), [world-structure](../01-narrative/world-structure.md)
 
+<a id="d-009"></a>
 ## D-009 — Código real + extensiones del juego separadas
 - Fecha: 2026-12-15
 - Responde: Q-02 (aceptada en principio; detalle de gramática por mundo pendiente → G-06)
 - Decisión: el jugador escribe **sintaxis real** de HTML/CSS/JS que funciona en un navegador. Lo exclusivo del juego vive aparte, bajo `world.*`, y **nunca se disfraza de real** (no existen propiedades CSS inventadas como `hardness`). The Codex marca cada entrada como "Web real" o "Solo en THE CODEX".
-- Documentos: [editor](../05-technical/editor.md#código-real--extensiones-del-juego-aclaración-de-q-02)
+- Documentos: [editor](../05-technical/editor.md#código-real--extensiones-del-juego-d-009)
 
+<a id="d-010"></a>
 ## D-010 — El mundo como sitio web: sala = documento, mapa = sitemap
 - Fecha: 2026-12-15
 - Responde: Q-04 (aceptada en principio; tamaño de sala, hub y límites entre regiones pendientes) · Resuelve G-01 en lo conceptual
 - Decisión: mundo = sitio; región = sección; **sala = documento**; objeto = elemento; conexión entre salas = `<a>`. El jugador ve pixel art; Hacker Mode es el "Inspeccionar elemento". El mapa crece al **reparar enlaces** rotos. El alcance de selectores y World API es la sala actual.
 - Documentos: [world-map](../01-narrative/world-map.md)
 
+<a id="d-011"></a>
 ## D-011 — CSS afecta lo que lee presentación/layout, nunca el material
 - Fecha: 2026-12-15
 - Responde: Q-06 (aceptada en principio; lista de entidades `LayoutBound` y topes pendientes) · Resuelve C-01 en lo conceptual
 - Decisión: CSS afecta (1) el render, (2) la colisión de entidades `LayoutBound`, (3) dispositivos diseñados para leer presentación (sensores de color, cámaras). `transform` es solo visual. Nunca afecta dureza, temperatura, peso, conductividad, salud, materia simulada, al jugador ni otras salas.
 - Documentos: [css-world-effects](../03-systems/css-world-effects.md)
 
+<a id="d-012"></a>
 ## D-012 — Permisos por propiedad
 - Fecha: 2026-12-15
 - Responde: Q-08 (aceptada en principio; tablas por tipo de entidad y costos pendientes) · Mitiga R-01–R-04
@@ -247,6 +252,7 @@
 - Decisión: el valor base sube con **mejoras en santuarios** (pagadas con recursos del tramo) y con un **salto al completar el Mastery** de cada mundo.
 - Documentos: [resources](../03-systems/resources.md), [runs-and-death](../03-systems/runs-and-death.md)
 
+<a id="d-035"></a>
 ## D-035 — Hub de NAVI con viaje restringido
 - Fecha: 2026-12-15
 - Responde: Q-09 · **Reemplaza parcialmente: D-030** (viaje rápido entre cualquier santuario) y retira el uso de Energy **E6**
@@ -646,6 +652,7 @@
   - **B.** Algunas salas tienen **nodos de recarga lenta** que se rellenan con el tiempo hasta un tope chico.
   - **C.** El validador de salas garantiza que lo **obligatorio** para salir cueste como máximo la Energy base, y que siempre haya **camino de vuelta** al último santuario (sin caídas de un solo sentido que lo impidan), o una fuente en la sala.
 
+<a id="d-105"></a>
 ## D-105 — Equipo, ritmo y arte
 - Fecha: 2026-12-15
 - Responde: Q-89 (parcial), Q-90, Q-91
