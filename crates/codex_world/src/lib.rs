@@ -310,7 +310,7 @@ fn spawn_sign(mut commands: Commands) {
         RevealedByLight,
         Visibility::Hidden,
         Sprite::from_color(Color::srgb(0.42, 0.4, 0.36), Vec2::new(30., 48.)),
-        Transform::from_xyz(340., FLOOR_TOP + 24., 1.),
+        Transform::from_xyz(-200., FLOOR_TOP + 24., 1.),
     ));
 }
 

@@ -1093,3 +1093,17 @@
 - Motivo: es una sola criatura para diseñar, dibujar y balancear su vida y su daño; refuerza el eje "presentación contra comportamiento" que ya tiene Naranjoso; y una sola pista de inspección sirve para todas las formas.
 - Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md)).
 - Documentos: [bestiary](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md).
+
+## D-156 — La inscripción `SIGN_01` aparece con la luz y se registra al inspeccionarla
+- Fecha: 2026-12-18
+- Responde: la fila `SIGN_01` de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y «Una pista para volver» de la [spec de la slice](../06-production/vertical-slice-spec.md); concreta [D-126](#d-126).
+- Decisión:
+  - Una inscripción lateral `SIGN_01` **aparece sola cuando se enciende la luz**, sin `/scan` ni `E`. Antes de eso no se ve, el Scanner no la elige y el Hacker Mode no la lee. No lleva `Unscanned`: lo oculto por falta de luz no es lo oculto por escanear, y así `/scan` no la ubica a oscuras.
+  - **«Inspeccionarla»** es que el panel del Hacker Mode la muestre con el modo abierto (el mismo criterio que `html.attribute` y `html.id`). Entonces se desbloquean en el Codex `finding.sign-01` y `css.unknown-property`. Su fila `html:` muestra la propiedad ilegible como `???`.
+  - **Su visibilidad sigue a la luz; la marca del Codex es lo permanente.** Si Q-134 se resuelve reiniciando la luz, la inscripción vuelve a ocultarse y la marca no se pierde.
+  - No tiene colisión, no da recursos, no cambia Energy ni vida y no habilita CSS.
+  - **El Scanner no elige objetos con `Visibility::Hidden`** (hasta ahora solo ignoraba los `Unscanned`).
+- Alternativas descartadas: pedir `/scan` y `E` (se parecía demasiado a la primera creación); una versión atenuada que se «enfoca» con `/scan`; exigir que quede elegida un tiempo (un temporizador para evitar un problema que no lo es); un emisor en `codex_world` (no ve el `HackMode`); un caso especial por id en `codex_hack` (mete un secreto del mundo en el Hacker Mode).
+- Motivo: es la primera vez que el jugador ve que el juego guarda algo que todavía no sabe leer, sin agregarle pasos a una prueba que ya tiene varios.
+- Contrato nuevo en `codex_core` (solo agrega): el componente `DiscoversOnInspect(&[ids])`, reutilizable para cualquier secreto futuro; la entrada del Codex es dato del objeto. **A acordar con Arturo.** La posición (x = -200, a la derecha del panel de luz y antes del pedestal; el lado derecho lo ocupan Naranjoso y el Mímico), el tamaño y el material son provisorios, a la espera del mapa de las dos pantallas.
+- Documentos: [diseño](../superpowers/specs/2026-12-18-sign-01-design.md), [plan](../superpowers/plans/2026-12-18-sign-01.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [CHANGELOG](../../CHANGELOG.md).

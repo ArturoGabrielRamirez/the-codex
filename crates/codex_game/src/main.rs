@@ -768,6 +768,127 @@ mod tests {
             }
             assert_eq!(unlocked(&app), before);
         }
+
+        fn sign_parts(app: &mut App) -> (Entity, Visibility, bool) {
+            let world = app.world_mut();
+            let (entity, visibility) = world
+                .query::<(Entity, &Inspectable, &Visibility)>()
+                .iter(world)
+                .find(|(_, i, _)| i.id == "SIGN_01")
+                .map(|(e, _, v)| (e, *v))
+                .unwrap();
+            // `Located` es privado de `codex_hack`: se lo busca por el nombre del componente.
+            let located = world
+                .inspect_entity(entity)
+                .unwrap()
+                .any(|c| c.name().to_string().contains("Located"));
+            (entity, visibility, located)
+        }
+
+        fn walk_player_to(app: &mut App, x: f32) {
+            let world = app.world_mut();
+            let mut query = world.query_filtered::<&mut Transform, With<codex_core::Player>>();
+            query.single_mut(world).unwrap().translation.x = x;
+            // El Scanner vuelve a elegir el objeto más cercano con el modo cerrado.
+            app.update();
+            app.update();
+        }
+
+        #[test]
+        fn the_sign_is_invisible_and_unreadable_in_the_dark() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            walk_player_to(&mut app, -200.);
+            let shown = peek(&mut app);
+            assert!(!shown.contains("SIGN_01"), "{shown}");
+            assert_eq!(sign_parts(&mut app).1, Visibility::Hidden);
+        }
+
+        #[test]
+        fn scanning_in_the_dark_does_not_locate_or_reveal_the_sign() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            walk_player_to(&mut app, -200.);
+            scan_and_close(&mut app);
+            press_e(&mut app);
+            let (_, visibility, located) = sign_parts(&mut app);
+            assert_eq!(visibility, Visibility::Hidden);
+            assert!(!located);
+        }
+
+        #[test]
+        fn lighting_the_room_makes_the_sign_visible() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, RIGHT_ID);
+            press_e(&mut app);
+            assert_eq!(sign_parts(&mut app).1, Visibility::Inherited);
+        }
+
+        fn light_the_room(app: &mut App) {
+            write_and_apply(app, RIGHT_ID);
+            press_e(app);
+        }
+
+        #[test]
+        fn inspecting_the_sign_unlocks_both_codex_entries() {
+            let mut app = scene();
+            app.update();
+            light_the_room(&mut app);
+            walk_player_to(&mut app, -200.);
+            let shown = peek(&mut app);
+            assert!(shown.contains("SIGN_01"), "{shown}");
+            let found = unlocked(&app);
+            assert!(found.contains(&"finding.sign-01".to_string()), "{found:?}");
+            assert!(
+                found.contains(&"css.unknown-property".to_string()),
+                "{found:?}"
+            );
+        }
+
+        #[test]
+        fn the_sign_entries_survive_a_room_reset() {
+            let mut app = scene();
+            app.update();
+            light_the_room(&mut app);
+            walk_player_to(&mut app, -200.);
+            peek(&mut app);
+            let before = unlocked(&app);
+            app.world_mut().write_message(codex_core::RoomReset);
+            for _ in 0..3 {
+                app.update();
+            }
+            assert_eq!(unlocked(&app), before);
+            assert!(before.contains(&"finding.sign-01".to_string()));
+        }
+
+        #[test]
+        fn the_sign_does_not_change_energy_or_block_the_player() {
+            let mut app = scene();
+            app.update();
+            light_the_room(&mut app);
+            let energy = readout(app.world_mut());
+            walk_player_to(&mut app, -200.);
+            peek(&mut app);
+            let world = app.world_mut();
+            let (entity, ..) = sign_parts_world(world);
+            assert!(world.get::<codex_core::Solid>(entity).is_none());
+            assert!(readout(world).contains("energy: 9"), "{energy}");
+        }
+
+        fn sign_parts_world(world: &mut World) -> (Entity,) {
+            let e = world
+                .query::<(Entity, &Inspectable)>()
+                .iter(world)
+                .find(|(_, i)| i.id == "SIGN_01")
+                .map(|(e, _)| e)
+                .unwrap();
+            (e,)
+        }
     }
 
     mod player {
