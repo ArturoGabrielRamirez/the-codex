@@ -6,6 +6,12 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- Los FPS ya no se desploman con mucha arena o agua (K-03, [s1-simulation-plan](docs/06-production/s1-simulation-plan.md#mucho-material)): `codex_sim` se compila optimizada también en `dev` (la simulación era unas 30 veces más lenta sin optimizar), los bloques de la grilla que llevan 20 pasos quietos duermen hasta que algo cambia cerca, y el reloj del juego avanza a lo sumo 0,1 s por cuadro para no recuperar de golpe los pasos atrasados. La montaña de arena a 320×180 pasó de 28 a 194 FPS en `debug`; en `release` un mundo quieto cuesta 0,1 % del presupuesto en vez de 3 a 40 %.
+
+### Agregado
+- `CODEX_SCENE=montana|lago|avalancha|inundacion` para medir el juego con mucho material, y escenas nuevas (lago, montaña, avalancha, inundación) en el benchmark de la simulación, que ahora compara recorrer todo contra dormir. `Grid::set_sleeping` y `Grid::awake_chunks`.
+
 ## [0.17.0] - 2026-12-19
 
 La inscripción `SIGN_01` aparece con la luz y deja su marca en el Codex: la primera pista de algo que el jugador todavía no sabe leer. Y la documentación queda auditada y en presente.

@@ -40,7 +40,7 @@ Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive c
 
 ## Rendimiento
 
-Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilación `release`. `PROPUESTA`: esa es la PC objetivo. Falta repetir la medición en el equipo de Horacio. En `debug` la simulación es unas 30 veces más lenta ([K-03](known-issues.md#k-03)).
+Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilación `release`. `PROPUESTA`: esa es la PC objetivo. Falta repetir la medición en el equipo de Horacio. En `debug` sin optimizar la simulación era unas 30 veces más lenta; `Cargo.toml` la compila optimizada también en `dev` (ver «Mucho material»).
 
 **Solo la simulación** (`cargo run --release -p codex_sim --example bench`, un hilo, sin Bevy). El presupuesto de un paso a 64 por segundo es de 15,6 ms. "A píxeles" es lo que cuesta pasar la grilla a la textura, que se paga en cada paso donde algo cambia. Las celdas ocupadas incluyen las del piso sólido; la escena "lluvia" tiene un desagüe para que siempre haya material en movimiento.
 
@@ -65,7 +65,32 @@ Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilació
 | 512×288 | quieta | 678 y 664 | 1,5 ms | 3,7 ms |
 | 512×288 | con lluvia | 613 y 625 | 1,6 ms | 5,5 ms |
 
-La simulación, en un hilo y sin optimizar, usa menos del 9 % del presupuesto a 512×288 y menos del 26 % a 960×540. Las regiones activas y los varios hilos ([D-089](../07-audit/decision-log.md#d-089)) quedan como reserva. Son escenas sintéticas, no una sala jugada.
+La simulación, en un hilo, usa menos del 9 % del presupuesto a 512×288 y menos del 26 % a 960×540 con todo en movimiento. Son escenas sintéticas, no una sala jugada.
+
+### Mucho material
+
+Con media sala llena de arena o agua el juego bajaba a 20–30 FPS en `debug` (y a 3–6 si el material estaba cayendo). Tres cosas lo resolvieron:
+
+1. **`codex_sim` se compila optimizada en `dev`** (`[profile.dev.package.codex_sim] opt-level = 3`). La simulación son bucles sobre decenas de miles de celdas: sin optimizar costaba unos 6 ms por paso a 320×180 contra 0,2 ms en `release`. El resto del juego sigue compilando rápido.
+2. **Los bloques quietos duermen.** La grilla se divide en bloques de 32×16 celdas. Un bloque sin cambios durante 20 pasos seguidos no se recorre hasta que algo cambia cerca: una celda que se mueve, material vertido, o un sólido que aparece, se mueve o desaparece. Al cambiar un bloque despiertan los vecinos (dos a cada costado, porque el agua busca huecos hasta 64 celdas, y uno arriba y abajo). Fuego y humo nunca duermen, porque se gastan solos. Un bloque dormido reacciona a lo sumo un paso más tarde que si se recorriera todo; la masa se conserva y el resultado es casi el mismo celda por celda (tests `sleeping_gives_the_same_result_as_stepping_everything` y los de despertar). `Grid::set_sleeping(false)` lo apaga para comparar.
+3. **El reloj del juego avanza a lo sumo 0,1 s por cuadro** (`MAX_FRAME_SECS`). Si un cuadro tarda más, el juego va en cámara lenta en vez de recuperar de golpe todos los pasos atrasados, que hacían el cuadro siguiente más lento todavía.
+
+**Solo la simulación, `release`, recorriendo todo y durmiendo** (`cargo run --release -p codex_sim --example bench`; del presupuesto de 15,6 ms; "píxeles" se paga solo cuando algo cambió):
+
+| Grilla | Escena | Recorriendo todo | Durmiendo | Bloques despiertos |
+|---|---|---|---|---|
+| 320×180 | reposo (arena y charco) | 2,8 % | 0,1 % | 0 de 120 |
+| 320×180 | lago (media sala de agua) | 4,5 % | 0,1 % | 0 de 120 |
+| 320×180 | montaña de arena | 4,3 % | 1,9 % | 32 de 120 (aún se desmorona) |
+| 320×180 | lluvia continua | 2,9 % | 2,7 % | 90 de 120 |
+| 960×540 | reposo | 23,7 % | 9,5 % | 43 de 1020 |
+| 960×540 | lago | 37,8 % | 0,6 % | 0 de 1020 |
+| 960×540 | montaña de arena | 39,9 % | 20,1 % | 179 de 1020 |
+| 960×540 | lluvia continua | 29,4 % | 24,2 % | 720 de 1020 |
+
+**En el juego completo, `debug`** (`CODEX_SCENE=montana`, uno de `montana`, `lago`, `avalancha` o `inundacion`; sin límite de FPS, redibujando toda la grilla en cada cuadro): la montaña a 320×180 pasó de **28 a 194 FPS**, y la avalancha de 43 a 195.
+
+**Lo que no mejora:** cuando el material se mueve en toda la sala (lluvia continua, incendio) casi todos los bloques están despiertos y el costo es el de siempre, y pasar la grilla a la textura sigue siendo completo. A 960×540 con todo en movimiento queda cerca de un cuarto del presupuesto. Reservas, de menor a mayor trabajo: pasar a píxeles solo los bloques que cambiaron, acotar la búsqueda de huecos del agua ([`WATER_SPREAD`]) y repartir los bloques en varios hilos ([D-089](../07-audit/decision-log.md#d-089)).
 
 ## El jugador y el material
 

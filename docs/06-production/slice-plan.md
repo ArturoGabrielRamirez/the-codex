@@ -157,7 +157,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 | ↳ **K-02** | K-02 · La asfixia empieza con el agua al cuello | Mide la cabeza desde la caja, que queda a la altura del cuello del dibujo. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
 | ↳ **K-04** | K-04 · Los objetos no tienen fricción ni inclinación | Un botón sobre la arena queda derecho y no resbala. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
 | ↳ **K-05** | K-05 · El agua no actúa como agua con los cuerpos | No frena la caída ni hace flotar bien; el charco no frena al caminar. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
-| **K-03** | K-03 · Los FPS caen con mucha arena o agua | 3 a 6 FPS en debug con media pantalla de material. | Juntos | No iniciado | [known-issues.md](known-issues.md) |
+| **K-03** | Rendimiento con mucho material | `codex_sim` optimizada en `dev`, bloques quietos que duermen y tope de tiempo por cuadro: la montaña de arena pasó de 28 a 194 FPS en `debug`. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md#mucho-material) |
 
 ## Fase 3 · Armado de la slice
 

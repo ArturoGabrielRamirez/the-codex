@@ -36,6 +36,7 @@ fn main() {
         grid,
         bench_seconds: bench,
         stress: measure::stress_from_env(),
+        scene: measure::scene_from_env(),
     });
     app.run();
 }
