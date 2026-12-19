@@ -6,7 +6,7 @@ JavaScript modifica el mundo por **dos caras**:
 
 | Cara | Qué toca | Sintaxis | ¿Funciona en un navegador? |
 |---|---|---|---|
-| **DOM real** | Estructura y presentación de la sala (el documento) | `document.getElementById`, `addEventListener`, `classList`, `style`… | ✅ Sí |
+| **DOM real** | Estructura y presentación de la sala (el documento) | `document.getElementById`, `addEventListener`, `classList`, `style`… | Sí |
 | **`world.*`** | Física, materiales, energía y lo propio del juego | `world.getObject(id).setProperty(...)` | ❌ Solo en THE CODEX |
 
 Ambas usan **los mismos `id`**: el elemento `#wall-042` del DOM y `world.getObject("wall-042")` son el mismo objeto visto desde dos lados. El DOM cambia **cómo es y cómo se ve**; `world.*` cambia **de qué está hecho y cómo se comporta físicamente** ([D-004](../07-audit/decision-log.md)).
@@ -90,9 +90,9 @@ Reglas de `spawn` y fabricación ([D-098](../07-audit/decision-log.md)):
 | Familia | Ejemplos | Ver | Cambiar | Cómo | Costo |
 |---|---|---|---|---|---|
 | **Identidad** | `id`, `type`, `material` | Scanner | ❌ | — | — |
-| **Estructura** | hijos, atributos, texto | HTML Access | ✅ | DOM (W1 editor, W3 JS) | Informativo gratis; interactivos (`button`, `a`, `input`) poca Energy; sólido o de material según material ([D-099](../07-audit/decision-log.md), [D-100](../07-audit/decision-log.md), [D-102](../07-audit/decision-log.md)) |
-| **Presentación** | color, tamaño de layout, posición de layout, visibilidad | CSS Override | ✅ con topes | CSS / `element.style` | Gratis |
-| **Física** | `hardness`, `mass`, `friction`, `conductivity`, `flammable` | Avanzada | ✅ con rango | `setProperty` (JS Injection) | Energy |
+| **Estructura** | hijos, atributos, texto | HTML Access | Sí | DOM (W1 editor, W3 JS) | Informativo gratis; interactivos (`button`, `a`, `input`) poca Energy; sólido o de material según material ([D-099](../07-audit/decision-log.md), [D-100](../07-audit/decision-log.md), [D-102](../07-audit/decision-log.md)) |
+| **Presentación** | color, tamaño de layout, posición de layout, visibilidad | CSS Override | Sí, con topes | CSS / `element.style` | Gratis |
+| **Física** | `hardness`, `mass`, `friction`, `conductivity`, `flammable` | Avanzada | Sí, con rango | `setProperty` (JS Injection) | Energy |
 | **Termodinámica** | `temperature` | Scanner | ❌ por código (solo con calor/frío reales) | — | — |
 | **Capacidades** | `Solid`, `Destructible`… | Scanner | ❌ (lo que el objeto **es**) | — | — |
 | **Protegido** | objetivos de quest, jugador, objetos `Protected` | Sí | ❌ | — | — |

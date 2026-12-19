@@ -27,7 +27,7 @@ Propuesta: todo lo que el jugador escribe es **sintaxis real** de HTML, CSS y JS
 
 | Tipo | Ejemplo | ¿Funciona en un navegador? | Marca en The Codex |
 |---|---|---|---|
-| Real | `<button id="door-btn">`, `.bridge { width: 200px }`, `if`, `addEventListener` | ✅ Sí | 🌐 Web real |
+| Real | `<button id="door-btn">`, `.bridge { width: 200px }`, `if`, `addEventListener` | Sí | 🌐 Web real |
 | Del juego | `world.getObject("STONE_042")`, `wall.setProperty("hardness", 40)`, `world.spawn("water")` | ❌ No | 🎮 Solo en THE CODEX |
 
 Regla: **nada del juego se disfraza de real**. Nunca inventar una propiedad CSS falsa (`hardness: 0;` en CSS); lo físico siempre va por `world.*`.

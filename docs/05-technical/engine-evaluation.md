@@ -23,16 +23,16 @@
 
 | Req. | En Rust | Evaluación |
 |---|---|---|
-| E1 | **Bevy** (ECS, el más activo), **Macroquad** (simple), **Fyrox** | ✅ Resuelto |
-| E2 | Rust es ideal: sin GC, control de memoria, fácil paralelizar por chunks. Hay simulaciones "falling sand" conocidas hechas en Rust | ✅ **Punto fuerte** |
-| E3 | El ECS de Bevy encaja casi 1:1 con entidad/capacidad/componente | ✅ **Punto fuerte** |
-| E4 | `html5ever` (parser HTML de Servo), `cssparser` / `lightningcss` | ✅ Crates maduros |
-| E5 | **`taffy`**: implementa layout CSS **block, flexbox y grid** en Rust (lo usa la UI de Bevy) | ✅ **Muy fuerte**: resuelve el problema más difícil del proyecto |
+| E1 | **Bevy** (ECS, el más activo), **Macroquad** (simple), **Fyrox** | Resuelto |
+| E2 | Rust es ideal: sin GC, control de memoria, fácil paralelizar por chunks. Hay simulaciones "falling sand" conocidas hechas en Rust | **Punto fuerte** |
+| E3 | El ECS de Bevy encaja casi 1:1 con entidad/capacidad/componente | **Punto fuerte** |
+| E4 | `html5ever` (parser HTML de Servo), `cssparser` / `lightningcss` | Crates maduros |
+| E5 | **`taffy`**: implementa layout CSS **block, flexbox y grid** en Rust (lo usa la UI de Bevy) | **Muy fuerte**: resuelve el problema más difícil del proyecto |
 | E6 | `boa_engine` (motor JS escrito en Rust) o `rquickjs` (QuickJS embebido, con *interrupt handler* para cortar loops infinitos) | ⚠️ Viable, pero es lo que más hay que validar |
 | E7 | `egui`/`bevy_egui` tienen editor de texto básico; un editor de código bueno hay que construirlo | ⚠️ **Punto débil** |
 | E8 | `bevy_egui` o UI de Bevy; funciona, pero cuesta más que HTML real | ⚠️ Trabajo extra |
-| E9 | `serde` + ECS: muy cómodo | ✅ |
-| E10 | Nativo (Windows/Mac/Linux) + exportación a **WebAssembly** | ✅ |
+| E9 | `serde` + ECS: muy cómodo | Sí |
+| E10 | Nativo (Windows/Mac/Linux) + exportación a **WebAssembly** | Sí |
 
 ### Riesgos de Rust
 
@@ -69,7 +69,7 @@ Si S1, S2 y S3 pasan en Rust, Rust queda decidido y la parte débil (editor de c
 
 | Tipo de velocidad | Rust | Comentario |
 |---|---|---|
-| **Ejecución** (FPS, simulación) | ✅ Excelente | Es donde el juego lo necesita: la grilla de materiales. |
+| **Ejecución** (FPS, simulación) | Excelente | Es donde el juego lo necesita: la grilla de materiales. |
 | **Código del jugador** (JS embebido) | ≈ Neutral | QuickJS/Boa son más lentos que V8, pero los scripts del jugador son chicos: no es cuello de botella. |
 | **Desarrollo** (iterar, compilar, aprender) | ⚠️ Más lento | Curva de aprendizaje sin experiencia previa; compilaciones largas. Mitigación: S0, *dynamic linking* de Bevy en desarrollo, prototipos chicos. |
 

@@ -176,7 +176,7 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 | [world-api](../05-technical/world-api.md) | Solo internamente: el listener de la compuerta, la detección de visión de Naranjoso y los resultados de estado. El jugador no escribe JS |
 | [materials-matrix](../03-systems/materials-matrix.md) | Piedra, madera, bloque débil, agua, fuego, humo |
 | Estados de resultado | `SyntaxError`, `Denied`, `Applied`, `NoEffect`, `Unsupported` |
-| Energy | Base 10; botón 1; patada cargada 1; escaneo de área 1 (E1, E2, E3, [D-032](../07-audit/decision-log.md)) |
+| Energy | Base 10 ([D-164](../07-audit/decision-log.md#d-164)); botón 1; patada cargada 1; escaneo de área 1 (E1, E2, E3, [D-032](../07-audit/decision-log.md)) |
 
 ### Sistemas que hay que construir
 

@@ -13,22 +13,25 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 - **Arturo:** frente A, el mundo (jugador, simulación, materiales, criaturas, santuario), y los personajes, el lore y el arte.
 - **Horacio:** frente B, el código (Hacker Mode, editor, HTML → mundo, feedback, NAVI como sistema), y la última palabra en reglas de juego y pedagogía.
 - **Juntos:** el contrato en `codex_core`, lo que necesita de los dos frentes y lo que el plan pone en trabajo conjunto (pruebas, playtest).
-- **A decidir:** lo que ningún documento asigna. El team-plan lista mapas, arte, sonido y diálogos como «sin dueño fijo», lo que choca con D-107 en el arte ([C-50](../07-audit/contradictions.md#c-50) → [Q-146](../07-audit/open-questions.md#q-146)).
+- **A decidir** ([Q-146](../07-audit/open-questions.md#q-146)): sonido y diálogos; mapas y arte ya están en Arturo ([D-107](../07-audit/decision-log.md#d-107), [C-50](../07-audit/contradictions.md#c-50)).
 
 | Responsable | Piezas | Pendientes |
 |---|---|---|
-| Arturo | 66 | 43 |
+| Arturo | 68 | 45 |
 | Horacio | 48 | 33 |
 | Juntos | 54 | 35 |
-| A decidir | 5 | 3 |
+| A decidir | 3 | 1 |
 
 **Sin responsable, a decidir:**
 
-- **ART-SND** · Sonido básico: «Tarea sin dueño fijo» en el team-plan y fuera del reparto de D-107 (Q-146).
+- **ART-SND** · Sonido básico: fuera del reparto de [D-107](../07-audit/decision-log.md#d-107) ([Q-146](../07-audit/open-questions.md#q-146)).
 - **S2** · Sandbox de JavaScript: Ningún documento le asigna responsable; queda para después de la slice.
 - **GEN** · Generación procedural, hub y restauración: Fuera de la slice y sin responsable asignado.
-- **MAP-1** · Mapa de la pantalla 1: Mapas de las dos pantallas: «tarea sin dueño fijo» (Q-146).
-- **MAP-2** · Mapa de la pantalla 2: Mapas de las dos pantallas: «tarea sin dueño fijo» (Q-146).
+
+**Asignados a Arturo** ([D-107](../07-audit/decision-log.md#d-107), resolución de [C-50](../07-audit/contradictions.md#c-50)):
+
+- **MAP-1** · Mapa de la pantalla 1 (LDtk o Tiled).
+- **MAP-2** · Mapa de la pantalla 2 (LDtk o Tiled).
 
 ## Estados
 
@@ -176,7 +179,7 @@ Frente A: pantalla 1 completa. Frente B: pantalla 2 completa. Juntos: las cuatro
 | **ART-MIM** | Mímico | Sin base: diseñarlo. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | **ART-NAVI** | NAVI y NULL: identidad visual | Sin identidad visual definida. | Arturo | No iniciado | [art-direction.md](../00-overview/art-direction.md) |
 | **ART-OBJ** | Objetos de escena | Santuario, panel de luz, estanque, pared con compuerta, andamio, SIGN_01. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
-| **ART-SND** | Sonido básico | Tarea sin dueño fijo. | A decidir | No iniciado | [team-plan.md](team-plan.md) |
+| **ART-SND** | Sonido básico | Sin responsable ([Q-146](../07-audit/open-questions.md#q-146)). | A decidir | No iniciado | [team-plan.md](team-plan.md) |
 | **ART-NULL** | Interferencia de NULL al salir | Unos segundos de silencio y la interferencia final. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 
 ## Fase 4 · Playtest
@@ -230,7 +233,7 @@ Responsable: **Arturo**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.md
 
 | ID | Elemento | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
-| **MAP-1** | Mapa de la pantalla 1 | Mapa en LDtk o Tiled (tarea sin dueño fijo). | A decidir | No iniciado | [team-plan.md](team-plan.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
+| **MAP-1** | Mapa de la pantalla 1 | Mapa en LDtk o Tiled. | Arturo | No iniciado | [team-plan.md](team-plan.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
 | **BG-1** | Fondo y ambientación de W0 | Estructuras incompletas, luces que parpadean, mecanismos detenidos y restos de interfaces. | Arturo | No iniciado | [world-structure.md](../01-narrative/world-structure.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **TIL-1** | Tiles y texturas de W0 | Plataformas rotas, piso, bloque débil, ruinas. | Arturo | No iniciado | [team-plan.md](team-plan.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **Z1-1** | Inicio | Una pantalla vieja se enciende; mensaje entrecortado de una IA sin nombre. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
@@ -247,7 +250,7 @@ Responsable: **Horacio**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.m
 
 | ID | Elemento | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
-| **MAP-2** | Mapa de la pantalla 2 | Mapa en LDtk o Tiled, con la plantilla que varía posiciones. | A decidir | No iniciado | [team-plan.md](team-plan.md) |
+| **MAP-2** | Mapa de la pantalla 2 | Mapa en LDtk o Tiled, con la plantilla que varía posiciones. | Arturo | No iniciado | [team-plan.md](team-plan.md) |
 | **BG-2** | Fondo y ambientación de W1 | HTML = estructura y nodos; «reconstruir espacios y carteles». | Arturo | No iniciado | [world-structure.md](../01-narrative/world-structure.md) · [art-direction.md](../00-overview/art-direction.md) |
 | **TIL-2** | Tiles y texturas de W1 | Piedra, madera mojada, agua profunda, andamio, compuerta. | Arturo | No iniciado | [team-plan.md](team-plan.md) |
 | **Z2-1** | Zona segura y panel de luz | /scan ubica el panel oculto, E lo revela, button id="light-btn" lo enciende. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
@@ -279,9 +282,9 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 | Pregunta | Tema | Quién decide | Estado |
 |---|---|---|---|
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
-| [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Abierta / bloqueada |
-| [Q-146](../07-audit/open-questions.md#q-146) | D-107 dice Arturo; el team-plan, sin dueño fijo. | Juntos | Abierta / bloqueada |
-| [Q-147](../07-audit/open-questions.md#q-147) | Ningún documento le da número; el código usa 10. | Horacio | Abierta / bloqueada |
+| [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Resuelta → [D-165](../07-audit/decision-log.md#d-165) |
+| [Q-146](../07-audit/open-questions.md#q-146) | Arte y mapas: Arturo ([D-107](../07-audit/decision-log.md#d-107)); quedan sonido y diálogos. | Juntos | Abierta (parcial) |
+| [Q-147](../07-audit/open-questions.md#q-147) | Energy base = 10 para la slice. | Horacio | Resuelta → [D-164](../07-audit/decision-log.md#d-164) |
 | [Q-16](../07-audit/open-questions.md) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
 | [Q-126](../07-audit/open-questions.md#q-126) | Hoy 3 de Energy por div de 48×48; a futuro, ¿de un inventario? | Horacio | Abierta / bloqueada |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |
