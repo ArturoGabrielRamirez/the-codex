@@ -7,7 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
-- La inscripción `SIGN_01` ([D-156](docs/07-audit/decision-log.md#d-156), [D-126](docs/07-audit/decision-log.md#d-126)): aparece sola cuando se enciende la luz, a la derecha del panel de luz. Al inspeccionarla el panel muestra su identidad y la propiedad ilegible como `???`, y se desbloquean en el Codex `finding.sign-01` y `css.unknown-property`. Es la primera pista de algo que el jugador todavía no puede leer: no bloquea nada ni da recursos. Componente nuevo `DiscoversOnInspect` en `codex_core`, que sirve para cualquier secreto futuro. El Scanner ya no elige objetos con `Visibility::Hidden`.
+- La inscripción `SIGN_01` ([D-158](docs/07-audit/decision-log.md#d-158), [D-126](docs/07-audit/decision-log.md#d-126)): aparece sola cuando se enciende la luz, a la derecha del panel de luz. Al inspeccionarla el panel muestra su identidad y la propiedad ilegible como `???`, y se desbloquean en el Codex `finding.sign-01` y `css.unknown-property`. Es la primera pista de algo que el jugador todavía no puede leer: no bloquea nada ni da recursos. Componente nuevo `DiscoversOnInspect` en `codex_core`, que sirve para cualquier secreto futuro. El Scanner ya no elige objetos con `Visibility::Hidden`.
 
 ## [0.15.0] - 2026-12-18
 

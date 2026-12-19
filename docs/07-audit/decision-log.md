@@ -1094,7 +1094,7 @@
 - Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md)).
 - Documentos: [bestiary](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md).
 
-## D-156 — La inscripción `SIGN_01` aparece con la luz y se registra al inspeccionarla
+## D-158 — La inscripción `SIGN_01` aparece con la luz y se registra al inspeccionarla
 - Fecha: 2026-12-18
 - Responde: la fila `SIGN_01` de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y «Una pista para volver» de la [spec de la slice](../06-production/vertical-slice-spec.md); concreta [D-126](#d-126).
 - Decisión:

@@ -295,7 +295,7 @@ struct RevealedByLight;
 /// Los ids del Codex que enseña la inscripción al inspeccionarla.
 const SIGN_DISCOVERIES: &[&str] = &["finding.sign-01", "css.unknown-property"];
 
-/// La inscripción `SIGN_01` (D-126, D-156): aparece con la luz y la propiedad que necesita CSS
+/// La inscripción `SIGN_01` (D-126, D-158): aparece con la luz y la propiedad que necesita CSS
 /// se lee `???`. No colisiona, no da nada y no bloquea el paso. Arte provisional: un rectángulo.
 /// Nace con `Visibility::Hidden` y sin `Unscanned`, así `/scan` no la ubica en la oscuridad.
 fn spawn_sign(mut commands: Commands) {

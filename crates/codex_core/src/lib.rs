@@ -53,7 +53,7 @@ pub struct Solid;
 
 /// Los ids de `Discovered` que el objeto enseña al jugador la primera vez que el panel del Hacker
 /// Mode lo muestra con el modo abierto. Sirve para cualquier secreto: la entrada del Codex es dato
-/// del objeto y el Hacker Mode no sabe de qué se trata (D-156).
+/// del objeto y el Hacker Mode no sabe de qué se trata (D-158).
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub struct DiscoversOnInspect(pub &'static [&'static str]);
 
