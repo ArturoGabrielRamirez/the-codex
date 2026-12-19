@@ -917,7 +917,7 @@
 - Responde: Q-16 (resolución; la pregunta de simular todo el mundo o solo zonas sigue en D-038/D-089)
 - Decisión: la grilla de simulación de la slice es de **320×180 celdas**, una por píxel de arte del lienzo nativo ([D-135](#d-135--estilo-de-arte-y-escala-de-la-slice)). La escena se dibuja con el mayor factor entero del lienzo que entre en la ventana (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras si sobra; `F11` alterna pantalla completa sin bordes. La interfaz se escala con la escena.
 - Alternativas descartadas: 512×288 (también rinde, pero no divide 1920×1080 ni coincide con los píxeles del arte); 960×540 (cabe en el presupuesto, ~26 %, pero no deja margen para el resto del juego).
-- Motivo: [medición de S1](../06-production/s1-simulation-plan.md#mediciones): con las reglas completas, 320×180 usa ~4 % del presupuesto de un paso y el juego pasa de 850 FPS; divide exacto las pantallas 16:9 comunes.
+- Motivo: [medición de S1](../06-production/s1-simulation-plan.md#rendimiento): con las reglas completas, 320×180 usa ~4 % del presupuesto de un paso y el juego pasa de 850 FPS; divide exacto las pantallas 16:9 comunes.
 - Reversible: es provisoria hasta repetir la medición en el equipo de Horacio y en uno modesto; cambiarla es solo `CODEX_GRID`/constantes, no reglas.
 - Documentos actualizados: [plan de S1](../06-production/s1-simulation-plan.md), [preguntas abiertas](open-questions.md).
 

@@ -12,6 +12,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Fases únicas de la slice ([D-159](docs/07-audit/decision-log.md#d-159)): las fases del team-plan ordenan todo; el roadmap da el criterio de paso y parte la Integración en sistemas (fase 2) y armado (fase 3); la spec ubica cada sistema en su fase. Resuelve C-27 y C-28.
 - Flujo de ramas propuesto, a confirmar por Arturo (Q-140): el team-plan adopta el de `CLAUDE.md` y `main` se actualiza al cerrar cada fase.
 - El plan de vida ([health-plan](docs/06-production/health-plan.md)) describe el sistema en presente: reglas, pasos H1 a H5, una sección por parte (vida, muerte, fuego, asfixia, Naranjoso y Mímico, santuario) y lo que falta. Resuelve C-35.
+- La simulación de materiales ([s1-simulation-plan](docs/06-production/s1-simulation-plan.md)) describe cómo funciona hoy: la grilla, la resolución y la escala, el rendimiento medido y el jugador frente al material. Lo que falta incluye que la arena que cae no levante al jugador (I-39).
 - Anclas para las decisiones D-004, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
 
 ## [0.16.0] - 2026-12-19
