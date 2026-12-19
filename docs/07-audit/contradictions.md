@@ -179,3 +179,207 @@
 - **A** [04 §3] / [navi](../01-narrative/navi.md#arco): al inicio NAVI sabe mucho más que el jugador.
 - **B** [D-058](decision-log.md): NAVI no recuerda ni su nombre.
 - **Resolución sugerida**: la amnesia es de **identidad e historia** (quién es, qué pasó con NULL, el Modelo), no **técnica**: sigue sabiendo cómo funciona el mundo y el código. Por eso puede enseñar desde el principio, pero no puede explicar por qué el mundo está roto. → [Q-88](open-questions.md)
+
+## Auditoría del timeline de la slice — 2026-12-19
+
+Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`, las ramas y el código para armar el timeline de la vertical slice. La mayoría son **documentales**: se corrigen actualizando el texto, sin decidir reglas nuevas. Las que necesitan una decisión apuntan a su `Q-xx`. Los responsables siguen [D-107](decision-log.md#d-107): Horacio reglas y pedagogía, Arturo personajes, lore y arte.
+
+<a id="c-24"></a>
+## C-24 🟡 Abierta (documental) — 🟡 `CLAUDE.md` dice que todavía no hay código
+
+- **A** [`CLAUDE.md`](../../CLAUDE.md), «Estado del proyecto»: «Fase de **diseño**. Todavía no hay código. Motor decidido: **Rust** (Bevy candidato…)».
+- **B** [`CHANGELOG`](../../CHANGELOG.md): siete crates, tests y la v0.16.0 publicada; el código usa Bevy 0.17.3.
+- **Problema**: es lo primero que lee cualquier sesión nueva y describe un proyecto que ya no existe.
+- **Resolución sugerida**: pasar a «prototipo de la vertical slice, fase 2 ([team-plan](../06-production/team-plan.md#fases))» y dejar Bevy como motor en uso, validado por S0 y S1.
+
+<a id="c-25"></a>
+## C-25 🟡 Abierta — 🟠 Dos flujos de ramas: `dev` o `main`
+
+- **A** [`CLAUDE.md`](../../CLAUDE.md), [s1-simulation-plan](../06-production/s1-simulation-plan.md#pasos) y [art-workflow](../06-production/art-workflow.md): toda rama sale de `dev` y vuelve a `dev` por PR.
+- **B** [team-plan](../06-production/team-plan.md#secuencia-de-entregas): «Cada rama corta sale de `main` actualizado y propone un PR hacia `main`. No se usan ramas por persona, `develop`…»; «Cómo trabajar juntos»: «`main` es la base estable».
+- **Problema**: quien siga el team-plan abre el PR contra la rama equivocada.
+- **Resolución sugerida**: el team-plan adopta el flujo de `CLAUDE.md`, que es el que se usa desde la v0.2.0. → [Q-140](open-questions.md#q-140)
+
+<a id="c-26"></a>
+## C-26 🟡 Abierta — 🟡 `main` quedó en S0
+
+- **A** [`CLAUDE.md`](../../CLAUDE.md): `main` «queda para versiones estables: se actualiza desde `dev` cuando hay algo para publicar».
+- **B** git: `main` apunta al merge de `feat/s0-foundation`; las versiones v0.2.0 a v0.16.0 se etiquetaron en `dev` y ninguna llegó a `main`.
+- **Problema**: no está dicho qué cuenta como «estable», así que `main` no refleja ninguna versión jugable.
+- → [Q-140](open-questions.md#q-140)
+
+<a id="c-27"></a>
+## C-27 🟡 Abierta — 🟠 Dos esquemas de fases para la misma slice
+
+- **A** [prototype-roadmap](../06-production/prototype-roadmap.md): cinco pasos (S0, S1, S3, Integración, Playtest).
+- **B** [team-plan](../06-production/team-plan.md#fases): fases 0 a 4 (Aprender, Spikes, Sistemas de la slice, Armado, Playtest), con «Sistemas» y «Armado» separados y duraciones propias.
+- **También**: S1 dura 1–2 semanas en [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos) y la fase 1 dura 2–4 en el team-plan. Las duraciones (11–18 semanas en total) ya no sirven para planificar: S0, S1, la parte HTML de S3 y media fase 2 se hicieron entre el 17 y el 19-12-2026.
+- **Problema**: no hay una sola forma de decir «en qué fase estamos».
+- **Resolución sugerida**: que manden las fases del team-plan (más detalladas) y que el roadmap mapee sus pasos sobre ellas: Integración = fases 2 y 3. Reestimar desde la fase 2. → [Q-141](open-questions.md#q-141)
+
+<a id="c-28"></a>
+## C-28 🟡 Abierta — 🟡 La spec asigna a S0 sistemas que el team-plan pone en la fase 2
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#sistemas-que-hay-que-construir), columna «Spike que lo valida»: santuario, muerte, reaparición y backup → **S0**; también Energy, vida, inventario, Mímico, Naranjoso y diálogo de NAVI.
+- **B** [team-plan](../06-production/team-plan.md#fases): santuario, muerte, Energy, inventario, Mímico, Naranjoso y NAVI son de la **fase 2**. [prototype-roadmap](../06-production/prototype-roadmap.md): el santuario aparece en la **Integración** («W0 con Mímico y santuario»). En el código el santuario llegó con H5, en la fase 2.
+- **Problema**: el mismo sistema figura en tres momentos distintos; la columna de la spec mezcla «spike que lo valida» con «cuándo se construye».
+- **Resolución sugerida**: cambiar la columna de la spec por «Fase» con los valores del team-plan; el santuario básico es de la fase 2 y el santuario roto con cristales (Mastery de W0, [D-123](decision-log.md#d-123)) de la fase 3. → [Q-141](open-questions.md#q-141)
+
+<a id="c-29"></a>
+## C-29 🟡 Abierta (documental) — 🟡 S0 definido de dos maneras
+
+- **A** [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos): S0 es aprender (The Rust Book cap. 1–10, ejemplos de Bevy, mini plataformero), con el criterio de leer y modificar código Bevy sin bloquearse.
+- **B** [prototype-roadmap](../06-production/prototype-roadmap.md): plataforma mínima, entrada, pausa y contrato común; seleccionar un objeto pausa y cerrar el editor devuelve el control.
+- **Resolución sugerida**: engine-evaluation remite al roadmap para el alcance de S0.
+
+<a id="c-30"></a>
+## C-30 🟡 Abierta (documental) — 🟡 S1: materiales y resolución del criterio
+
+- **A** [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos): S1 con arena, agua, fuego y **roca**; criterio de 60 FPS o más a **512×288**.
+- **B** [prototype-roadmap](../06-production/prototype-roadmap.md) y [s1-simulation-plan](../06-production/s1-simulation-plan.md): agua, fuego y humo (la arena se sumó, la roca no). [D-136](decision-log.md#d-136) eligió **320×180**.
+- **Resolución sugerida**: anotar en engine-evaluation que el criterio se cumplió a 512×288 y que la slice usa 320×180; la roca no hace falta para la slice (la piedra de la pared es un objeto rígido).
+
+<a id="c-31"></a>
+## C-31 🟡 Abierta (documental) — 🟡 S3: con o sin CSS
+
+- **A** [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos): S3 es HTML **y CSS** → mundo (`lightningcss`, `taffy`); criterio: cambiar `width` de un puente y caminar sobre él.
+- **B** [prototype-roadmap](../06-production/prototype-roadmap.md): «Solo la parte HTML de S3»; criterio: crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel. [team-plan](../06-production/team-plan.md#fases): `button`/`div` con `html5ever`.
+- **Resolución sugerida**: partir S3 en «S3-HTML» (slice, hecho salvo el `div` con madera, piedra, metal o vidrio) y «S3-CSS» (después de la slice) en engine-evaluation.
+
+<a id="c-32"></a>
+## C-32 🟡 Abierta (documental) — 🟡 El panel de luz: ¿S0 o S3?
+
+- **A** [prototype-roadmap](../06-production/prototype-roadmap.md#pendientes-del-panel-de-luz): «El panel de luz **de S0**»; el `CHANGELOG` lo pone en v0.4.0.
+- **B** sus ramas se llamaron `feat/s3-contract` y `feat/s3-light-panel`, y el criterio de S3 es accionarlo.
+- **Resolución sugerida**: aclarar en el roadmap que Arturo construyó el panel en S0 como contrato para que S3 pudiera probarse.
+
+<a id="c-33"></a>
+## C-33 🟡 Abierta — 🟠 S0 sin cerrar formalmente y fases solapadas
+
+- **A** [team-plan](../06-production/team-plan.md#d--dos-tareas-en-paralelo): S0 se cierra después de repetir juntos la prueba en ambas máquinas; «solo entonces se cierra S0 y se separan S1 y S3». [prototype-roadmap](../06-production/prototype-roadmap.md): hasta la revisión del playtest no se hacen S2, CSS, generación, hub ni MVP.
+- **B** `CHANGELOG` v0.3.0: S0 «queda armado a la espera de la prueba conjunta», sin registro posterior. Después se hicieron S1, S3 y sistemas de la fase 2 (vida, enemigos, santuario, Codex, cuerpos físicos) antes de cerrar S3 y antes de la Integración.
+- **Problema**: el orden real no es el escrito, y no se sabe si la prueba de pausa y foco en las dos máquinas se hizo. Tampoco se repitió la medición de S1 en el equipo de Horacio ([D-136](decision-log.md#d-136)).
+- → [Q-142](open-questions.md#q-142)
+
+<a id="c-34"></a>
+## C-34 🟡 Abierta (documental) — 🟡 El roadmap lista como pendiente lo que ya está hecho
+
+- **A** [prototype-roadmap](../06-production/prototype-roadmap.md): «Pendiente: escala de la ventana» con el arreglo previsto; y en el avance de S3, «Falta el `div` con material (`data-material`)».
+- **B** `CHANGELOG` v0.11.0 y [D-136](decision-log.md#d-136): la escala entera y `F11` están hechas. v0.13.0 y [D-147](decision-log.md#d-147): el `div` de agua y arena existe; solo faltan madera, piedra, metal y vidrio (como dice la tabla de más abajo del mismo roadmap).
+- **Resolución sugerida**: marcar la sección de escala como hecha y precisar el párrafo de S3.
+
+<a id="c-35"></a>
+## C-35 🟡 Abierta (documental) — 🟡 El plan de salud no refleja lo que se hizo
+
+- **A** [health-plan](../06-production/health-plan.md#alcance-de-la-primera-versión): la tabla de alcance tiene solo H1, H2 y H3; «Lo que se queda afuera (por ahora)» lista ahogo y asfixia, curación, Energy y santuarios; «Decisiones propuestas» propone medios corazones y medio corazón cada ~0,7 s de fuego.
+- **B** el mismo documento tiene después «Cómo quedó H4» (enemigos y ataques) y «Cómo quedó H5» (santuarios) sin fila en la tabla; la asfixia se hizo ([D-152](decision-log.md#d-152)); [D-150](decision-log.md#d-150) fijó cuartos de corazón y [D-148](decision-log.md#d-148) el período sin daño.
+- **Resolución sugerida**: sumar H4 y H5 a la tabla con su estado, y mover a «historia» las secciones superadas.
+
+<a id="c-36"></a>
+## C-36 🟡 Abierta — 🟠 La mordida de Naranjoso: un corazón o medio
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso) («te sigue y muerde (1 corazón)») y [the-way-home](../04-content/quests/the-way-home.md).
+- **B** el código y el [health-plan](../06-production/health-plan.md#cómo-quedaron-los-ataques-h4-segunda-parte): medio corazón (2 cuartos) la mordida y un cuarto la rodada. El health-plan dice que los textos de la slice no cambian «hasta que se confirme el medio corazón», pero no hay `D-xxx` que lo confirme.
+- → [Q-143](open-questions.md#q-143)
+
+<a id="c-37"></a>
+## C-37 🟡 Abierta — 🟡 Cuándo y cuánto muerde el Mímico
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#pantalla-1--final-de-world-0-el-despertar): «Si el Mímico muerde», sin decir qué lo dispara; la primera versión de H4 mordía al tocarlo.
+- **B** la segunda versión de H4 muerde al intentar **abrirlo** con `E` a menos de 24 px (3 cuartos), y despierto sigue mordiendo.
+- → [Q-132](open-questions.md#q-132) (sumar el disparo a la respuesta).
+
+<a id="c-38"></a>
+## C-38 🟡 Abierta — 🟡 La tecla del backup escribe en la línea
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles): restaurar backup = mantener `R` dentro del Hacker Mode.
+- **B** [D-138](decision-log.md#d-138): con el Hacker Mode abierto `R` es una letra que se escribe.
+- → [Q-125](open-questions.md#q-125)
+
+<a id="c-39"></a>
+## C-39 🟡 Abierta (documental) — 🟡 El Codex: ¿dos clases de entrada o tres?
+
+- **A** título de [D-155](decision-log.md#d-155) y [plan del Codex mínimo](../superpowers/plans/2026-12-18-codex-minimal.md): «dos clases de entrada» (Concepto y Hallazgo).
+- **B** cuerpo de D-155 y `CHANGELOG` v0.15.0: **tres** clases (Habilidad, Concepto, Hallazgo).
+- **También**: D-155 está escrita antes que D-154 en el log (se renumeró al fusionar), y dice que los textos son «un borrador mío, a revisar por Horacio» sin autor claro.
+- **Resolución sugerida**: corregir el título y el plan, reordenar, y nombrar al autor del borrador.
+
+<a id="c-40"></a>
+## C-40 🟡 Abierta (documental) — 🟡 Planes ejecutados que parecen sin empezar
+
+- **A** [`docs/superpowers/plans/`](../superpowers/plans/): `button-editor` (0 de 33 casillas), `codex-minimal` (0/42), `multi-element` (0/24), `scanner-selection` (0/25) y `sign-01` (0/22) tienen todas las casillas sin marcar. `scanner-selection` dice además `←`/`→` para cambiar de objeto y que el Hacker Mode no se abre sin objeto cerca.
+- **B** el `CHANGELOG` los da por hechos; [D-142](decision-log.md#d-142)/[D-144](decision-log.md#d-144) pasaron a `↓`/`↑` y [D-141](decision-log.md#d-141) abre el modo siempre. Los planes de S0 sí marcaron sus casillas.
+- **Resolución sugerida**: marcar las casillas o poner «ejecutado» en el encabezado, como en `scanner-reveals-panel`, con una nota de «superado por» donde cambió el diseño.
+
+<a id="c-41"></a>
+## C-41 🟡 Abierta — 🟡 El panel de luz sobrevive al reinicio de la sala
+
+- **A** [D-151](decision-log.md#d-151): al morir la sala vuelve a su estado inicial.
+- **B** el panel conserva su estado porque la [spec](../06-production/vertical-slice-spec.md#muerte-en-la-slice) pide conservar la práctica completada y [D-153](decision-log.md#d-153) dice que lo revelado queda revelado.
+- → [Q-134](open-questions.md#q-134)
+
+<a id="c-42"></a>
+## C-42 🟡 Abierta (documental) — 🟡 Desprolijidades del `CHANGELOG`
+
+- **A** [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/), que el `CHANGELOG` dice seguir: una sección por tipo de cambio y enlaces de comparación por versión.
+- **B** v0.14.0 tiene dos secciones «Agregado»; H1 figura en v0.14.0 aunque su PR (#37) se integró después del PR de esa versión (#38); los enlaces de comparación al pie llegan solo hasta v0.2.0.
+- **Resolución sugerida**: unificar las secciones, mover H1 a v0.15.0 o anotar la excepción, y completar los enlaces.
+
+<a id="c-43"></a>
+## C-43 🟡 Abierta (documental) — 🟡 Restos de antes de D-157
+
+- **A** [Q-133](open-questions.md#q-133) sigue «Abierta» y figura entre las abiertas del [README de la auditoría](README.md#estado-actual-2026-12-19); la fila **B1** del [plan de cuerpos y materiales](../03-systems/body-material-interaction.md#7-plan-por-pasos-propuesto) dice «Superficie por columna en `codex_core` + `element_position` la usa».
+- **B** [Q-139](open-questions.md#q-139) reemplaza a Q-133 y [D-157](decision-log.md#d-157) la resuelve: «**No hay contrato de superficie**»; la sección 10 del mismo plan confirma que B1 se hizo así.
+- **Resolución sugerida**: cerrar Q-133 → D-157 y reescribir la fila B1.
+
+<a id="c-44"></a>
+## C-44 🟡 Abierta (documental) — 🟡 Las guías de arte dan la Q-16 por abierta
+
+- **A** [art-style-guide](../00-overview/art-style-guide.md#resolución-y-escala): «La escala de la simulación sigue abierta (Q-16)… si S1 cambia el canvas, se revisa esta tabla». [art-direction](../00-overview/art-direction.md#pendiente): resolución base pendiente.
+- **B** [D-136](decision-log.md#d-136): la grilla es 320×180, igual al canvas.
+- **Resolución sugerida**: remitir a D-136 y dejar abierto solo lo que sigue provisorio (repetir la medición en el equipo de Horacio).
+
+<a id="c-45"></a>
+## C-45 🟡 Abierta — 🟡 ¿Escanear cuesta Energy?
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#lo-que-la-slice-usa-de-cada-borrador): «Energy: base 10; botón 1; patada cargada 1; **escaneo de área 1** (E1, E2, E3)».
+- **B** [D-153](decision-log.md#d-153): `/scan` es **gratis**.
+- **Problema**: no está dicho si `/scan` es el «escaneo de área» de E3 o una cosa distinta.
+- → [Q-144](open-questions.md#q-144)
+
+<a id="c-46"></a>
+## C-46 🟡 Abierta (documental) — 🟡 Los atributos del Mímico y de Naranjoso
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md): el Scanner muestra `class="chest"` pero `type: mimic`; Naranjoso tiene `class="friendly"` pero «su script dice `bite`».
+- **B** el código ([health-plan](../06-production/health-plan.md#cómo-quedó-h4-naranjoso-y-mímico-primera-versión)): `data-type="mimic"` y `data-behavior="bite"`.
+- **Resolución sugerida**: alinear la spec con el HTML real, que además enseña `data-*`.
+
+<a id="c-47"></a>
+## C-47 🟡 Abierta (documental) — 🟡 S1–S4 nombran dos cosas
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4): las rutas de la pared se llaman S1 a S4.
+- **B** S0 a S3 son los spikes técnicos, y la misma spec los usa en la tabla «Sistemas que hay que construir». El [roadmap](../06-production/prototype-roadmap.md) tiene que aclarar que «no nombran las rutas».
+- **Resolución sugerida**: renombrar las rutas (por ejemplo, P1 a P4, de «pared»).
+
+<a id="c-48"></a>
+## C-48 🟡 Abierta — 🟡 ¿El `div` sin material cuesta Energy dentro del andamio?
+
+- **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4): «un `div` sin material en su interior **consume Energy**».
+- **B** [D-139](decision-log.md#d-139): el `div` sin material no tiene cuerpo y **no cuesta Energy**.
+- → [Q-145](open-questions.md#q-145)
+
+<a id="c-49"></a>
+## C-49 🟡 Abierta — 🟠 Dos decisiones con el mismo número: D-156
+
+- **A** `dev` (v0.16.0): [D-156](decision-log.md#d-156) = «Los objetos tienen cuerpo físico; cavar empieza atravesando…»; D-157 también ya existe.
+- **B** la rama `feat/sign-01` (sin integrar) usa D-156 para «La inscripción `SIGN_01` aparece con la luz…», y así la citan su `CHANGELOG`, el roadmap, el diseño y el plan.
+- **Problema**: al integrar `feat/sign-01` quedarían dos D-156 y los enlaces apuntarían a la equivocada. Las decisiones son inmutables, así que no se puede renumerar la que ya está en `dev`.
+- **Resolución sugerida**: antes de abrir el PR de `feat/sign-01`, renumerar su decisión a **D-158** y actualizar todas sus menciones.
+
+<a id="c-50"></a>
+## C-50 🟡 Abierta — 🟡 El arte: ¿de Arturo o sin dueño fijo?
+
+- **A** [D-107](decision-log.md#d-107) y [team-plan](../06-production/team-plan.md#reparto-d-107): Arturo es «dueño de personajes, lore y arte», incluida la guía de estilo y los prompts para generar sprites.
+- **B** el mismo team-plan, «Tareas sin dueño fijo (cualquiera las toma)»: mapas de las dos pantallas, **arte** (personaje, tiles, Mímico, Naranjoso, NAVI), sonido básico y diálogos.
+- **Problema**: el arte figura con dueño y sin dueño, y los mapas, el sonido y los textos de NAVI no tienen responsable. Son justo lo que falta para la fase 3.
+- → [Q-146](open-questions.md#q-146)

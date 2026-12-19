@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- Auditoría del timeline de la slice: 27 contradicciones nuevas, C-24 a C-50 (en su mayoría documentales: planes y roadmap desactualizados, dos flujos de ramas, dos esquemas de fases, la mordida de Naranjoso, `/scan` y el `div` sin material con costos distintos en la spec, D-156 usada dos veces entre `dev` y `feat/sign-01`, el arte con y sin dueño), y siete preguntas, Q-140 a Q-146. Estado de la auditoría actualizado al 2026-12-19.
+
 ## [0.16.0] - 2026-12-19
 
 Los objetos creados tienen cuerpo físico: caen, se apoyan y flotan o se hunden. Y quedan anotados los problemas conocidos del primer ciclo de pruebas.

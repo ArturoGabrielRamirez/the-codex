@@ -24,15 +24,15 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 3. Se actualizan los documentos afectados (estado `PENDIENTE` → `FIRME`).
 4. Se marcan las `C`/`R`/`G` relacionadas como **Resuelta → D-xxx**.
 
-## Estado actual (2026-12-17, cierre conceptual)
+## Estado actual (2026-12-19)
 
 | Tipo | Total | Sin cerrar |
 |---|---|---|
-| Contradicciones | 23 | 0 |
+| Contradicciones | 50 | 27: C-24 a C-50 ([auditoría del timeline](contradictions.md#auditoría-del-timeline-de-la-slice--2026-12-19)) |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 139 | Q-118–Q-120, Q-124–Q-126, Q-132–Q-135 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
+| Preguntas | 146 | Q-118–Q-120, Q-124–Q-126, Q-132–Q-135 y Q-140–Q-146 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |
 | Decisiones | 157 | — |
-| Ideas registradas | 37 | 35 guardadas; I-02 e I-33 resueltas |
+| Ideas registradas | 39 | 37 guardadas; I-02 e I-33 resueltas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).
