@@ -226,11 +226,11 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución sugerida**: cambiar la columna de la spec por «Fase» con los valores del team-plan; el santuario básico es de la fase 2 y el santuario roto con cristales (Mastery de W0, [D-123](decision-log.md#d-123)) de la fase 3. → [Q-141](open-questions.md#q-141)
 
 <a id="c-29"></a>
-## C-29 🟡 Abierta (documental) — 🟡 S0 definido de dos maneras
+## C-29 ✅ Resuelta (documental). Texto original: 🟡 S0 definido de dos maneras
 
 - **A** [engine-evaluation](../05-technical/engine-evaluation.md#cómo-decidir-spikes-técnicos): S0 es aprender (The Rust Book cap. 1–10, ejemplos de Bevy, mini plataformero), con el criterio de leer y modificar código Bevy sin bloquearse.
 - **B** [prototype-roadmap](../06-production/prototype-roadmap.md): plataforma mínima, entrada, pausa y contrato común; seleccionar un objeto pausa y cerrar el editor devuelve el control.
-- **Resolución sugerida**: engine-evaluation remite al roadmap para el alcance de S0.
+- **Resolución**: la tabla de engine-evaluation da el criterio para validar el motor, y remite al roadmap para el alcance de cada spike en la slice y el criterio de paso de fase.
 
 <a id="c-30"></a>
 ## C-30 🟡 Abierta (documental) — 🟡 S1: materiales y resolución del criterio

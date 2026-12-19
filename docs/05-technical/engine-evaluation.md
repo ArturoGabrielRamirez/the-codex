@@ -52,7 +52,7 @@
 
 ## Cómo decidir: spikes técnicos
 
-En lugar de decidir en abstracto, propongo **3 prototipos descartables** que atacan los riesgos reales. Cada uno tiene criterio de éxito medible.
+Cuatro spikes atacan los riesgos reales del motor; cada uno tiene un criterio de éxito medible.
 
 | Spike | Qué construir | Éxito si… |
 |---|---|---|
@@ -61,9 +61,9 @@ En lugar de decidir en abstracto, propongo **3 prototipos descartables** que ata
 | **S2 — Sandbox JS** | Embeber `rquickjs` o `boa`; exponer `world.getObject(id).setProperty(...)`; ejecutar `while(true){}` | El loop infinito se corta solo, devuelve `RuntimeError` y el juego no se congela; la API modifica una entidad del ECS |
 | **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo |
 
-La duración de cada spike la da su fase en el [team-plan](../06-production/team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
+En la slice, el alcance de cada spike y el criterio para pasar de fase los da el [roadmap](../06-production/prototype-roadmap.md); la duración, su fase en el [team-plan](../06-production/team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
 
-Si los tres pasan en Rust, Rust queda decidido y la parte débil (editor de código) se resuelve con `egui` o con el modelo híbrido. Si **S2** falla o es muy costoso, el híbrido (Rust para el mundo, web para el código) es el plan B natural.
+Si S1, S2 y S3 pasan en Rust, Rust queda decidido y la parte débil (editor de código) se resuelve con `egui` o con el modelo híbrido. Si **S2** falla o es muy costoso, el híbrido (Rust para el mundo, web para el código) es el plan B natural.
 
 ## Qué significa "rápido" en este proyecto
 
