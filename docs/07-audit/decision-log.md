@@ -1281,3 +1281,13 @@
 - Motivo: coherencia con D-139 (el `div` sin material no es sólido y no cuesta) y con el código.
 - Confirman: Horacio y Arturo.
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4).
+
+<a id="d-166"></a>
+## D-166 — La documentación va directo a `dev`, sin pull request
+- Fecha: 2026-12-19
+- Complementa: [D-160](#d-160).
+- Decisión: los cambios de **solo documentación** (`docs/`, `CHANGELOG.md` sin versión, `CLAUDE.md`, registros de auditoría) se commitean y se suben **directo a `dev`**, sin rama ni PR. Todo lo que toque código sigue saliendo de `dev` en una rama y volviendo por PR ([D-160](#d-160)); si un cambio mezcla código y documentación, va por PR. La documentación sola no suma versión.
+- Alternativas descartadas: un PR por cada cambio de documentación (gasta números de PR en cambios sin código y ensucia el historial de versiones).
+- Motivo: los PR de documentación son muchos y chicos; con los versionados se acumulan números de PR que no aportan nada.
+- Confirma: Arturo. Falta que lo confirme Horacio.
+- Documentos: [`CLAUDE.md`](../../CLAUDE.md).
