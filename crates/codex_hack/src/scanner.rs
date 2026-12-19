@@ -68,6 +68,8 @@ impl Plugin for ScannerPlugin {
                         .run_if(|mode: Res<HackMode>| *mode == HackMode::Open),
                     sync_flash,
                     fade_flash,
+                    sync_half_flash,
+                    rise_half_flash,
                     sync_outline,
                 )
                     .chain(),
@@ -264,6 +266,127 @@ fn fade_flash(
     }
 }
 
+/// Medio contorno sobre un objeto: lo pone el pulso al llegar (D-172). El borde de abajo se
+/// enciende y los lados suben desde la base hasta la mitad del alto; después se apaga.
+#[derive(Component)]
+pub(crate) struct HalfFlash;
+
+/// Contorno del medio destello: hijo del objeto, con el borde de abajo y los dos lados como hijos.
+#[derive(Component)]
+struct HalfGhost {
+    age: f32,
+    /// Tamaño del contorno entero, en unidades del objeto.
+    size: Vec2,
+}
+
+/// Uno de los lados que suben en el medio destello.
+#[derive(Component)]
+struct RisingSide;
+
+/// Lo que tardan los lados en subir hasta la mitad, en segundos.
+const HALF_RISE_SECONDS: f32 = 0.35;
+
+/// Lo que dura el medio destello entero, en segundos: como el de `/scan`.
+const HALF_FLASH_SECONDS: f32 = 1.5;
+
+/// Grosor de los lados del medio destello, como los de `frame_edges`.
+const HALF_EDGE: f32 = 2.;
+
+/// Alto de cada lado que sube cuando el medio destello lleva `age` segundos, para un contorno
+/// de alto `height`: crece desde casi nada hasta la mitad, menos el borde de abajo.
+fn rising_height(height: f32, age: f32) -> f32 {
+    let full = (height / 2. - HALF_EDGE).max(0.);
+    full * (age / HALF_RISE_SECONDS).clamp(0., 1.)
+}
+
+/// Pone el medio contorno en cada objeto marcado con `HalfFlash` y quita la marca. Si ya tenía
+/// uno, lo reemplaza: el pulso nuevo vuelve a encenderlo desde la base.
+fn sync_half_flash(
+    mut commands: Commands,
+    images: Res<Assets<Image>>,
+    marked: Query<(Entity, &Sprite, &Transform), With<HalfFlash>>,
+    ghosts: Query<(Entity, &ChildOf), With<HalfGhost>>,
+) {
+    for (entity, sprite, transform) in &marked {
+        commands.entity(entity).remove::<HalfFlash>();
+        for (ghost, parent) in &ghosts {
+            if parent.parent() == entity {
+                commands.entity(ghost).despawn();
+            }
+        }
+        let Some(base) = sprite
+            .custom_size
+            .or_else(|| images.get(&sprite.image).map(Image::size_f32))
+        else {
+            continue;
+        };
+        let size = outline_size(base, transform.scale.x);
+        let (w, h, t) = (size.x, size.y, HALF_EDGE);
+        commands
+            .spawn((
+                HalfGhost { age: 0., size },
+                Transform::from_xyz(0., 0., -0.5),
+                // Siempre visible: el objeto puede estar recién revelándose.
+                Visibility::Visible,
+                ChildOf(entity),
+            ))
+            .with_children(|ghost| {
+                ghost.spawn((
+                    Sprite::from_color(GHOST_COLOR, Vec2::new(w, t)),
+                    Transform::from_xyz(0., -(h - t) / 2., 0.),
+                ));
+                for x in [-(w - t) / 2., (w - t) / 2.] {
+                    ghost.spawn((
+                        RisingSide,
+                        Sprite::from_color(GHOST_COLOR, Vec2::new(t, 0.)),
+                        Transform::from_xyz(x, -h / 2. + t, 0.),
+                    ));
+                }
+            });
+    }
+}
+
+/// Sube los lados del medio contorno y después lo apaga; al terminar lo quita.
+fn rise_half_flash(
+    mut commands: Commands,
+    time: Res<Time>,
+    mut ghosts: Query<(Entity, &mut HalfGhost, &Children)>,
+    mut sides: Query<(&mut Sprite, &mut Transform, Has<RisingSide>)>,
+) {
+    for (entity, mut ghost, children) in &mut ghosts {
+        ghost.age += time.delta_secs();
+        if ghost.age >= HALF_FLASH_SECONDS {
+            commands.entity(entity).despawn();
+            continue;
+        }
+        let fade = ((ghost.age - HALF_RISE_SECONDS) / (HALF_FLASH_SECONDS - HALF_RISE_SECONDS))
+            .clamp(0., 1.);
+        let alpha = GHOST_COLOR.alpha() * (1. - fade);
+        let rise = rising_height(ghost.size.y, ghost.age);
+        for child in children.iter() {
+            let Ok((mut sprite, mut transform, rising)) = sides.get_mut(child) else {
+                continue;
+            };
+            sprite.color = GHOST_COLOR.with_alpha(alpha);
+            if rising {
+                sprite.custom_size = Some(Vec2::new(HALF_EDGE, rise));
+                transform.translation.y = -ghost.size.y / 2. + HALF_EDGE + rise / 2.;
+            }
+        }
+    }
+}
+
+/// Cuántos medios contornos tiene `parent`. Para las pruebas de otros módulos.
+#[cfg(test)]
+pub(crate) fn half_ghosts_of(app: &mut App, parent: Entity) -> usize {
+    let world = app.world_mut();
+    world
+        .query_filtered::<&ChildOf, With<HalfGhost>>()
+        .iter(world)
+        .filter(|c| c.parent() == parent)
+        .count()
+}
+
 /// Objetos marcados que llevan el contorno de relleno del Scanner.
 type Outlinable = (With<Inspected>, Without<Hollow>);
 
@@ -345,6 +468,16 @@ mod tests {
     fn step_with_zero_or_one_item_stays() {
         assert_eq!(step(0, 0, 1), 0);
         assert_eq!(step(1, 0, -1), 0);
+    }
+
+    #[test]
+    fn the_half_outline_sides_rise_from_the_base_to_the_middle() {
+        let h = 60.;
+        assert_eq!(rising_height(h, 0.), 0.);
+        let full = rising_height(h, HALF_RISE_SECONDS);
+        // La punta de cada lado, medida desde el centro del contorno, queda en la mitad.
+        assert_eq!(-h / 2. + HALF_EDGE + full, 0.);
+        assert_eq!(rising_height(h, HALF_FLASH_SECONDS), full);
     }
 
     #[test]

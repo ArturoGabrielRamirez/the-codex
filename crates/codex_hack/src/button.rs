@@ -7,10 +7,10 @@
 use crate::{
     HackMode,
     editor::{BUTTON_COLOR, CodeResult, Created, LastMessage, LastResult, shown_id},
-    pulse::spawn_pulse,
+    pulse::{spawn_pulse, surface_path},
 };
-use bevy::prelude::*;
-use codex_core::{ControlHandled, ControlPressed, Inspectable, Listens, Player};
+use bevy::{ecs::system::SystemParam, prelude::*};
+use codex_core::{Collider, ControlHandled, ControlPressed, Inspectable, Listens, Player, Solid};
 
 /// Distancia máxima, en píxeles de mundo, del jugador al botón para pulsarlo. Valor provisional.
 pub(crate) const PRESS_RADIUS: f32 = 80.;
@@ -165,7 +165,7 @@ fn resolve_press(
     mut message: ResMut<LastMessage>,
     mut notice: ResMut<Notice>,
     mut button: Query<(&mut Sprite, &Transform), With<Created>>,
-    listeners: Query<(&Listens, &Transform)>,
+    world: PulseWorld,
 ) {
     let Some(press) = &mut pending.0 else {
         return;
@@ -199,23 +199,54 @@ fn resolve_press(
     // Si el botón desapareció mientras esperaba, el resultado vale igual, sin parpadeo ni pulso.
     if let Ok((mut sprite, transform)) = button.get_mut(press.entity) {
         sprite.color = color;
-        // El pulso va hacia quien escucha ese id, aunque esté oculto, sin revelarlo (D-170).
-        // Si alguien respondió pero ningún objeto dice escucharlo, no hay a dónde ir.
-        let from = transform.translation.truncate();
+        let from = bottom(transform, Some(&*sprite));
+        // El pulso recorre el piso hasta quien escucha ese id, aunque esté oculto (D-172). Si
+        // alguien respondió pero ningún objeto dice escucharlo, no hay a dónde ir.
         if !press.handled {
-            spawn_pulse(&mut commands, from, None, color);
-        } else if let Some((_, target)) = listeners.iter().find(|(l, _)| l.0 == press.id) {
-            spawn_pulse(
-                &mut commands,
-                from,
-                Some(target.translation.truncate()),
-                color,
-            );
+            spawn_pulse(&mut commands, vec![from], color, None);
+        } else if let Some((target, _, at, body)) =
+            world.listeners.iter().find(|(_, l, ..)| l.0 == press.id)
+        {
+            // Ni el botón ni el destino son piso: el pulso sale de uno y llega al otro.
+            let floor: Vec<Rect> = world
+                .solids
+                .iter()
+                .filter(|(e, ..)| *e != press.entity && *e != target)
+                .map(|(_, t, c)| Rect::from_center_half_size(t.translation.truncate(), c.half))
+                .collect();
+            let path = surface_path(from, bottom(at, body), &floor);
+            spawn_pulse(&mut commands, path, color, Some(target));
         }
         commands
             .entity(press.entity)
             .insert(Flash(Timer::from_seconds(FLASH_SECS, TimerMode::Once)));
     }
+}
+
+/// Quien dice escuchar un `id`, con su posición y su cuerpo, si tiene.
+type Listener = (
+    Entity,
+    &'static Listens,
+    &'static Transform,
+    Option<&'static Sprite>,
+);
+
+/// Lo sólido por donde camina el pulso: piso, pedestal, caja, botones creados.
+type Walkable = (Entity, &'static Transform, &'static Collider);
+
+/// Lo que el pulso necesita del mundo: quién escucha y por dónde se camina.
+#[derive(SystemParam)]
+struct PulseWorld<'w, 's> {
+    listeners: Query<'w, 's, Listener, Without<Created>>,
+    solids: Query<'w, 's, Walkable, (With<Solid>, Without<Player>)>,
+}
+
+/// El punto medio del borde de abajo de un objeto: según su sprite, o su centro si no tiene tamaño.
+fn bottom(transform: &Transform, sprite: Option<&Sprite>) -> Vec2 {
+    let half = sprite
+        .and_then(|s| s.custom_size)
+        .map_or(0., |size| size.y * transform.scale.y / 2.);
+    transform.translation.truncate() - Vec2::new(0., half)
 }
 
 /// Al terminar el parpadeo, el botón vuelve a su color.
@@ -711,11 +742,13 @@ mod tests {
     }
 
     /// Algo del mundo que escucha `light-btn`, en `at`.
+    /// Algo que escucha `light-btn`, de 20 × 40 con la base en `at`.
     fn listener_at(app: &mut App, at: Vec2) -> Entity {
         app.world_mut()
             .spawn((
                 codex_core::Listens("light-btn".into()),
-                Transform::from_translation(at.extend(0.)),
+                Sprite::from_color(Color::WHITE, Vec2::new(20., 40.)),
+                Transform::from_translation((at + Vec2::new(0., 20.)).extend(0.)),
             ))
             .id()
     }
@@ -729,16 +762,45 @@ mod tests {
             .collect()
     }
 
+    /// El borde de abajo del botón de prueba.
+    fn button_bottom() -> Vec2 {
+        near() - Vec2::new(0., BUTTON_SIZE.y / 2.)
+    }
+
+    /// Fotogramas (a 1/60 s) para que el pulso que acaba de salir llegue.
+    fn until_it_arrives(app: &mut App) {
+        let pulse = &pulses(app)[0];
+        updates(app, (pulse.duration() * 60.) as u32 + 3);
+    }
+
     #[test]
-    fn a_handled_press_sends_a_pulse_toward_the_listener() {
+    fn a_handled_press_sends_a_pulse_from_the_button_bottom_to_the_listener_base() {
         let mut app = app_with_button("light-btn", near(), true);
-        listener_at(&mut app, Vec2::new(-200., 0.));
+        let target = listener_at(&mut app, Vec2::new(-200., 0.));
         press_and_resolve(&mut app);
         let found = pulses(&mut app);
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0].from, near());
-        assert_eq!(found[0].to, Vec2::new(-200., 0.));
+        assert_eq!(found[0].path.first(), Some(&button_bottom()));
+        assert_eq!(found[0].path.last(), Some(&Vec2::new(-200., 0.)));
         assert_eq!(found[0].color, SUCCESS_COLOR);
+        assert_eq!(found[0].target, Some(target));
+    }
+
+    #[test]
+    fn the_pulse_follows_the_floor_over_a_solid_in_the_way() {
+        let mut app = app_with_button("light-btn", near(), true);
+        app.world_mut().spawn((
+            codex_core::Solid,
+            codex_core::Collider {
+                half: Vec2::new(10., 20.),
+            },
+            Transform::from_xyz(-100., button_bottom().y + 20., 0.),
+        ));
+        listener_at(&mut app, Vec2::new(-200., button_bottom().y));
+        press_and_resolve(&mut app);
+        let path = &pulses(&mut app)[0].path;
+        let top = button_bottom().y + 40.;
+        assert!(path.iter().any(|p| p.y == top), "{path:?}");
     }
 
     #[test]
@@ -748,8 +810,9 @@ mod tests {
         press_and_resolve(&mut app);
         let found = pulses(&mut app);
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0].from, found[0].to);
+        assert_eq!(found[0].path, vec![button_bottom()]);
         assert_eq!(found[0].color, FAILURE_COLOR);
+        assert_eq!(found[0].target, None);
     }
 
     #[test]
@@ -761,27 +824,54 @@ mod tests {
     }
 
     #[test]
-    fn the_pulse_disappears_after_its_time() {
+    fn the_pulse_disappears_when_it_arrives_and_lights_half_an_outline() {
         let mut app = app_with_button("light-btn", near(), true);
-        listener_at(&mut app, Vec2::new(-200., 0.));
+        let target = listener_at(&mut app, Vec2::new(-200., 0.));
         press_and_resolve(&mut app);
-        updates(&mut app, (crate::pulse::PULSE_SECS * 60.) as u32 + 3);
+        assert_eq!(crate::scanner::half_ghosts_of(&mut app, target), 0);
+        until_it_arrives(&mut app);
         assert!(pulses(&mut app).is_empty());
+        assert_eq!(crate::scanner::half_ghosts_of(&mut app, target), 1);
     }
 
     #[test]
-    fn a_pulse_toward_a_hidden_listener_does_not_reveal_it() {
+    fn a_wrong_id_lights_nothing() {
+        let mut app = app_with_button("lightbtn", near(), true);
+        let target = listener_at(&mut app, Vec2::new(-200., 0.));
+        press_and_resolve(&mut app);
+        updates(&mut app, (crate::pulse::PULSE_SECS * 60.) as u32 + 3);
+        assert!(pulses(&mut app).is_empty());
+        assert_eq!(crate::scanner::half_ghosts_of(&mut app, target), 0);
+    }
+
+    #[test]
+    fn a_hidden_listener_stays_hidden_until_the_pulse_arrives_and_then_appears() {
         let mut app = app_with_button("light-btn", near(), true);
         let hidden = listener_at(&mut app, Vec2::new(-200., 0.));
         app.world_mut()
             .entity_mut(hidden)
             .insert((codex_core::Unscanned, Visibility::Hidden));
         press_and_resolve(&mut app);
-        assert_eq!(pulses(&mut app).len(), 1);
-        updates(&mut app, (crate::pulse::PULSE_SECS * 60.) as u32 + 3);
+        assert!(
+            app.world()
+                .entity(hidden)
+                .contains::<codex_core::Unscanned>()
+        );
+        until_it_arrives(&mut app);
         let entity = app.world().entity(hidden);
-        assert!(entity.contains::<codex_core::Unscanned>());
-        assert_eq!(entity.get::<Visibility>(), Some(&Visibility::Hidden));
+        assert!(!entity.contains::<codex_core::Unscanned>());
+        assert_eq!(entity.get::<Visibility>(), Some(&Visibility::Inherited));
+    }
+
+    #[test]
+    fn a_listener_that_vanishes_mid_flight_is_harmless() {
+        let mut app = app_with_button("light-btn", near(), true);
+        let target = listener_at(&mut app, Vec2::new(-200., 0.));
+        press_and_resolve(&mut app);
+        let duration = pulses(&mut app)[0].duration();
+        app.world_mut().entity_mut(target).despawn();
+        updates(&mut app, (duration * 60.) as u32 + 3);
+        assert!(pulses(&mut app).is_empty());
     }
 
     #[test]

@@ -640,14 +640,24 @@ mod tests {
         }
 
         #[test]
-        fn creating_the_right_button_without_scanning_still_lights_the_room_but_not_the_panel() {
+        fn without_scanning_the_right_button_lights_the_room_and_its_pulse_reveals_the_panel() {
             let mut app = scene();
             app.update();
             write_and_apply(&mut app, RIGHT_ID);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
-            assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+            // El pulso recorre el piso hasta el panel y, al llegar, lo revela (D-172).
+            for _ in 0..120 {
+                app.update();
+            }
+            assert_eq!(panel_visibility(&mut app), Visibility::Inherited);
+            let world = app.world_mut();
+            let hidden = world
+                .query_filtered::<Has<codex_core::Unscanned>, With<LightPanelState>>()
+                .single(world)
+                .unwrap();
+            assert!(!hidden, "revelado, el Scanner ya lo puede elegir");
         }
 
         fn unlocked(app: &App) -> Vec<String> {
