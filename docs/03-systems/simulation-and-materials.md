@@ -8,7 +8,7 @@
 
 El mundo no es una colección de objetos con animaciones predefinidas: es un conjunto de **reglas consistentes** que genera consecuencias **comprensibles** y, en ocasiones, **sorprendentes**.
 
-## Enfoque decidido ([D-038](../07-audit/decision-log.md))
+## Enfoque decidido ([D-038](../07-audit/decision-log.md#d-038))
 
 - **Todo es mutable a nivel objeto**: cualquier elemento en pantalla puede cambiar dimensión, forma, posición y propiedades, y es interactivo.
 - **Celda a celda solo para lo puntual**: partículas, líquidos, gases, arena, fuego.
@@ -70,18 +70,18 @@ Materiales implícitos mencionados en ejemplos pero no listados: **Stone/Rock** 
 
 | Regla | Decisión |
 |---|---|
-| **Reacciones en cadena** | Se detienen en los bordes de la sala, pierden fuerza con la distancia y tienen tope de entidades afectadas por segundo ([D-087](../07-audit/decision-log.md)) |
-| **Región activa** | Solo se simula la sala actual y los bordes de las vecinas; al salir, la sala se congela tal cual y continúa al volver ([D-089](../07-audit/decision-log.md)) |
+| **Reacciones en cadena** | Se detienen en los bordes de la sala, pierden fuerza con la distancia y tienen tope de entidades afectadas por segundo ([D-087](../07-audit/decision-log.md#d-087)) |
+| **Región activa** | Solo se simula la sala actual y los bordes de las vecinas; al salir, la sala se congela tal cual y continúa al volver ([D-089](../07-audit/decision-log.md#d-089)) |
 
 ## Alcance MVP
 
-La slice emplea piedra, madera, bloque débil, agua, fuego y humo. El ácido queda para W3 con *Unbreakable Floor* (D-093). El MVP está postergado (D-128).
+La slice emplea piedra, madera, bloque débil, agua, fuego y humo. El ácido queda para W3 con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md#d-093)). El MVP está postergado ([D-128](../07-audit/decision-log.md#d-128)).
 
 ## Notas de auditoría / pendientes
 
-- ✅ Lo digital (Data, Energy de máquinas, Corruption) vive en el **grafo de conexiones**; los virus son híbridos ([D-037](../07-audit/decision-log.md), [viruses](viruses.md)).
-- ✅ Energy vs. Electricity vs. Tokens — [D-018](../07-audit/decision-log.md).
-- ✅ Regiones activas — [D-089](../07-audit/decision-log.md). Reacciones en cadena — [D-087](../07-audit/decision-log.md). Softlocks — [D-016](../07-audit/decision-log.md), [D-094](../07-audit/decision-log.md).
-- ✅ Verbos físicos, inventario y daño al jugador — [D-015](../07-audit/decision-log.md), [D-020](../07-audit/decision-log.md).
+- Lo digital (Data, Energy de máquinas, Corruption) vive en el **grafo de conexiones**; los virus son híbridos ([D-037](../07-audit/decision-log.md#d-037), [viruses](viruses.md)).
+- Energy vs. Electricity vs. Tokens: definidos en [D-018](../07-audit/decision-log.md#d-018).
+- Regiones activas: [D-089](../07-audit/decision-log.md#d-089). Reacciones en cadena: [D-087](../07-audit/decision-log.md#d-087). Softlocks: [D-016](../07-audit/decision-log.md#d-016), [D-094](../07-audit/decision-log.md#d-094).
+- Verbos físicos, inventario y daño al jugador: [D-015](../07-audit/decision-log.md#d-015), [D-020](../07-audit/decision-log.md#d-020).
 - 🟡 Matriz completa con unidades: borrador en [materials-matrix](materials-matrix.md).
-- ⚠️ Tamaño de celda vs. tamaño de sprite/tile — [Q-16](../07-audit/open-questions.md)
+- ⚠️ Tamaño de celda vs. tamaño de sprite/tile — resolución 320×180 fijada por [D-136](../07-audit/decision-log.md#d-136); la proporción celda/sprite queda abierta ([Q-16](../07-audit/open-questions.md#q-16)).

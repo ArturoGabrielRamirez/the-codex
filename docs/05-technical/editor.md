@@ -27,18 +27,18 @@ Propuesta: todo lo que el jugador escribe es **sintaxis real** de HTML, CSS y JS
 
 | Tipo | Ejemplo | ¿Funciona en un navegador? | Marca en The Codex |
 |---|---|---|---|
-| Real | `<button id="door-btn">`, `.bridge { width: 200px }`, `if`, `addEventListener` | ✅ Sí | 🌐 Web real |
+| Real | `<button id="door-btn">`, `.bridge { width: 200px }`, `if`, `addEventListener` | Sí | 🌐 Web real |
 | Del juego | `world.getObject("STONE_042")`, `wall.setProperty("hardness", 40)`, `world.spawn("water")` | ❌ No | 🎮 Solo en THE CODEX |
 
 Regla: **nada del juego se disfraza de real**. Nunca inventar una propiedad CSS falsa (`hardness: 0;` en CSS); lo físico siempre va por `world.*`.
 
 ## Persistencia del código
 
-> `FIRME` [D-075](../07-audit/decision-log.md)
+> `FIRME` [D-075](../07-audit/decision-log.md#d-075)
 
 - Lo que el jugador escribe en una sala **queda en esa sala** mientras el tramo exista.
 - Al **regenerarse el tramo** (muerte, nueva visita desde el hub) la sala vuelve a su estado original.
-- **Recetas**: el jugador puede guardar fragmentos de código en The Codex y reutilizarlos, pero tiene que **pegarlos y adaptarlos** a cada sala (los IDs, propiedades y contexto cambian). No hay soluciones automáticas globales. Bloqueadas en los Mastery ([D-080](../07-audit/decision-log.md)).
+- **Recetas**: el jugador puede guardar fragmentos de código en The Codex y reutilizarlos, pero tiene que **pegarlos y adaptarlos** a cada sala (los IDs, propiedades y contexto cambian). No hay soluciones automáticas globales. Bloqueadas en los Mastery ([D-080](../07-audit/decision-log.md#d-080)).
 
 ## Pendiente
 

@@ -1,10 +1,10 @@
 # Simulación de materiales (S1)
 
-> Estado: S1 hecho; los números son provisorios y viven en constantes del código (`PROPUESTA`) · Frente A, Arturo ([D-107](../07-audit/decision-log.md)) · Fila S1 del [roadmap](prototype-roadmap.md) · Fase 1 del [team-plan](team-plan.md#fases)
+> Estado: S1 hecho; los números son provisorios y viven en constantes del código (`PROPUESTA`) · Frente A, Arturo ([D-107](../07-audit/decision-log.md#d-107)) · Fila S1 del [roadmap](prototype-roadmap.md) · Fase 1 del [team-plan](team-plan.md#fases)
 
 ## Objetivo
 
-Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive con los objetos rígidos (piso, caja de madera, jugador). Es la prueba de que la simulación tipo Noita entra en Rust con Bevy ([D-038](../07-audit/decision-log.md)).
+Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive con los objetos rígidos (piso, caja de madera, jugador). Es la prueba de que la simulación tipo Noita entra en Rust con Bevy ([D-038](../07-audit/decision-log.md#d-038)).
 
 **Criterio de S1** (roadmap):
 1. El agua impide que la madera arda; al secarse, puede arder.
@@ -40,7 +40,7 @@ Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive c
 
 ## Rendimiento
 
-Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilación `release`. `PROPUESTA`: esa es la PC objetivo. Falta repetir la medición en el equipo de Horacio. En `debug` la simulación es unas 30 veces más lenta ([K-03](known-issues.md#k-03--los-fps-caen-con-mucha-arena-o-agua)).
+Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilación `release`. `PROPUESTA`: esa es la PC objetivo. Falta repetir la medición en el equipo de Horacio. En `debug` la simulación es unas 30 veces más lenta ([K-03](known-issues.md#k-03)).
 
 **Solo la simulación** (`cargo run --release -p codex_sim --example bench`, un hilo, sin Bevy). El presupuesto de un paso a 64 por segundo es de 15,6 ms. "A píxeles" es lo que cuesta pasar la grilla a la textura, que se paga en cada paso donde algo cambia. Las celdas ocupadas incluyen las del piso sólido; la escena "lluvia" tiene un desagüe para que siempre haya material en movimiento.
 
@@ -65,22 +65,11 @@ Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilació
 | 512×288 | quieta | 678 y 664 | 1,5 ms | 3,7 ms |
 | 512×288 | con lluvia | 613 y 625 | 1,6 ms | 5,5 ms |
 
-La simulación, en un hilo y sin optimizar, usa menos del 9 % del presupuesto a 512×288 y menos del 26 % a 960×540. Las regiones activas y los varios hilos ([D-089](../07-audit/decision-log.md)) quedan como reserva. Son escenas sintéticas, no una sala jugada.
+La simulación, en un hilo y sin optimizar, usa menos del 9 % del presupuesto a 512×288 y menos del 26 % a 960×540. Las regiones activas y los varios hilos ([D-089](../07-audit/decision-log.md#d-089)) quedan como reserva. Son escenas sintéticas, no una sala jugada.
 
 ## El jugador y el material
 
-El material no empuja al jugador; él lo pisa o lo atraviesa según lo que toque ([I-15](../07-audit/ideas.md)). La grilla es la fuente de verdad: el jugador no se marca como sólido en ella. [`contact.rs`](../../crates/codex_world/src/contact.rs) mide, desde su caja, cuánta arena hay en sus pies y qué fracción de su cuerpo está en agua, y [`movement.rs`](../../crates/codex_world/src/movement.rs) usa esa medición. Números a ojo, para ajustar jugando.
-
-- **Arena = suelo:** si hay arena dentro de sus pies, se lo sube hasta apoyarlo encima. Sube escalones de hasta `STEP_UP_CELLS` (4 celdas, 12 px); una pared de arena más alta lo frena como una caja. Se busca arena hasta `LIFT_RANGE_CELLS` (8 celdas) sobre los pies. Caminar sobre arena va al `SAND_WALK_FACTOR` (60 %) de la velocidad, y desde ella se puede saltar.
-- **Agua:** con el cuerpo sumergido, el empuje anula `WATER_BUOYANCY` (90 %) de la gravedad y el agua frena (`WATER_DRAG`), así que **se hunde de a poco**; mantener salto **nada hacia arriba** (`SWIM_ACCEL`). Caminar dentro del agua es más lento (hasta `WATER_WALK_SLOW`, 50 %).
-- **Fuego y asfixia:** el jugador se quema y se queda sin aire según el [plan de vida](health-plan.md#fuego).
-- **Inicio:** el jugador nace en x = −400, a la izquierda del montículo de arena de la sala (−280…−120).
-- **Lo que falta:**
-  - Que el humo lo afecte.
-  - Que la arena o el agua que caen sobre él no lo levanten: hoy el contacto lo sube y queda montado encima de lo que cae. Se quiere que se mantenga abajo y la arena lo entierre de a poco ([I-39](../07-audit/ideas.md)).
-  - Que se quede quieto sobre la arena: hoy vibra ([K-01](known-issues.md#k-01--el-personaje-vibra-sobre-la-arena)).
-  - Que el agua frene y haga flotar como agua de verdad ([K-05](known-issues.md#k-05--el-agua-no-se-comporta-como-agua-con-los-cuerpos)).
-  - El plan para todo eso está en [cuerpos y materiales](../03-systems/body-material-interaction.md).
+Resumen de S1: el jugador no es sólido en la grilla; `contact.rs` mide el contacto con arena y agua, y `movement.rs` lo usa para ajustar la velocidad y la flotación. Constantes provisorias: `STEP_UP_CELLS` (4), `SAND_WALK_FACTOR` (60 %), `WATER_BUOYANCY` (90 %), `WATER_WALK_SLOW` (50 %). El jugador nace en x = −400. El modelo completo de cuerpos y materiales (pasos B0–B5) está en [body-material-interaction](../03-systems/body-material-interaction.md); lo que falta (enterrar en vez de levantar, vibración, agua realista, humo) se resuelve allí.
 
 ## Riesgos
 
@@ -93,8 +82,8 @@ Revisados contra [game-breaking-risks](../07-audit/game-breaking-risks.md):
 - **Rendimiento:** no se usa una entidad de Bevy por celda. La grilla es un arreglo plano y se actualiza en un solo sistema; la textura se sube una vez por cuadro.
 - **Determinismo:** reglas locales sin azar escondido; el azar sale de una semilla guardada ([principios de simulación](../03-systems/simulation-and-materials.md#principios-de-simulación-y-rendimiento)).
 - **Estado lógico y visual separados:** la textura es solo el dibujo; la fuente de verdad es la grilla.
-- **Reacciones en cadena:** tope por segundo y borde de sala ([D-087](../07-audit/decision-log.md)).
-- **Alcance:** nada de ácido, arena de uso jugable, electricidad ni datos. Quedan fuera de la slice ([D-093](../07-audit/decision-log.md), [D-128](../07-audit/decision-log.md)).
+- **Reacciones en cadena:** tope por segundo y borde de sala ([D-087](../07-audit/decision-log.md#d-087)).
+- **Alcance:** nada de ácido, arena de uso jugable, electricidad ni datos. Quedan fuera de la slice ([D-093](../07-audit/decision-log.md#d-093), [D-128](../07-audit/decision-log.md#d-128)).
 
 ## Contrato con el frente de código
 

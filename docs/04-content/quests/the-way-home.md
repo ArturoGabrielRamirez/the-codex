@@ -1,6 +1,6 @@
 # The Way Home · Q-JS-07
 
-> `PROPUESTA` · W3, regreso opcional al Archivo de W1. Fuera de la slice. D-008, D-012, D-112, D-132. Hipótesis de guía y adaptación: [Q-119 y Q-120](../../07-audit/open-questions.md#q-119).
+> `PROPUESTA` · W3, regreso opcional al Archivo de W1. Fuera de la slice. [D-008](../../07-audit/decision-log.md#d-008), [D-012](../../07-audit/decision-log.md#d-012), [D-112](../../07-audit/decision-log.md#d-112), [D-132](../../07-audit/decision-log.md#d-132). Hipótesis de guía y adaptación: [Q-119 y Q-120](../../07-audit/open-questions.md#q-119).
 
 ## Situación y entrada
 

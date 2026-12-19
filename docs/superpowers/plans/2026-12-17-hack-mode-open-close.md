@@ -10,7 +10,7 @@
 
 **Tech Stack:** Rust 1.93.1, Bevy 0.17.3 (sin features nuevas), tests sin ventana con `MinimalPlugins`.
 
-**Spec:** no hay documento de diseño aparte; las decisiones salieron de la conversación del 2026-12-17 y se apoyan en [controles de la slice](../../06-production/vertical-slice-spec.md#controles) (`Tab` entra, `Esc` sale), [D-007](../../07-audit/decision-log.md) (el Hacker Mode pausa el mundo) y [team-plan, entrega D](../../06-production/team-plan.md).
+**Spec:** no hay documento de diseño aparte; las decisiones salieron de la conversación del 2026-12-17 y se apoyan en [controles de la slice](../../06-production/vertical-slice-spec.md#controles) (`Tab` entra, `Esc` sale), [D-007](../../07-audit/decision-log.md#d-007) (el Hacker Mode pausa el mundo) y [team-plan, entrega D](../../06-production/team-plan.md).
 
 ## Global Constraints
 

@@ -16,23 +16,26 @@
 
 ---
 
+<a id="d-001"></a>
 ## D-001 — Aprendizaje progresivo
 - Fecha: 2026-12-15 (heredada de la fuente)
 - Responde: — (principio firme en [00 §0])
 - Decisión: la complejidad se introduce por capas; el jugador nunca enfrenta un concepto sin la preparación previa.
 - Documentos: [philosophy](../02-pedagogy/philosophy.md)
 
+<a id="d-002"></a>
 ## D-002 — Experimentación sin penalización desproporcionada
 - Fecha: 2026-12-15 (heredada de la fuente)
 - Responde: — (principio firme en [00 §0])
 - Decisión: equivocarse produce feedback legible y no bloquea permanentemente.
 - Documentos: [quest-cycle](../02-pedagogy/quest-cycle.md)
 
+<a id="d-003"></a>
 ## D-003 — Soluciones múltiples; evaluación por estado
 - Fecha: 2026-12-15 (heredada de la fuente)
 - Responde: — (principio firme en [00 §0], [00 §7], [02 §8])
 - Decisión: las quests evalúan un estado objetivo verificable, no una implementación única.
-- Nota: su alcance exacto en Mastery está abierto ([Q-12](open-questions.md)).
+- Nota: su alcance exacto en Mastery está abierto ([Q-12](open-questions.md#q-12)).
 - Documentos: [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
 
 <a id="d-004"></a>
@@ -40,9 +43,10 @@
 - Fecha: 2026-12-15 (heredada de la fuente)
 - Responde: — (principio firme en [00 §0], [00 §6])
 - Decisión: HTML = estructura; CSS = presentación/layout; JS = comportamiento vía APIs; la física/material solo cambia por simulación o World API. La ficción nunca enseña una equivalencia falsa.
-- Nota: la interpretación de "layout" respecto a colisiones está abierta ([Q-06](open-questions.md)).
+- Nota: la interpretación de "layout" respecto a colisiones está abierta ([Q-06](open-questions.md#q-06)).
 - Documentos: [universal-interaction](../03-systems/universal-interaction.md)
 
+<a id="d-005"></a>
 ## D-005 — Todo objeto puede inspeccionarse
 - Fecha: 2026-12-15 (heredada de la fuente)
 - Responde: — (principio firme en [00 §0])
@@ -50,6 +54,7 @@
 - Nota: ver [C-03](contradictions.md#c-03) sobre objetos "no accesibles".
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md)
 
+<a id="d-006"></a>
 ## D-006 — NAVI es guionada (sin LLM real por ahora)
 - Fecha: 2026-12-15
 - Responde: Q-03 (resuelve G-10; mitiga R-11; encamina C-06)
@@ -68,6 +73,7 @@
 - Consecuencia de diseño: los jefes y peligros se diseñan como **puzzles de preparación** (planificar → ejecutar → observar), no de reflejos con el editor abierto. El plataformeo sigue teniendo reflejos fuera del editor.
 - Documentos actualizados: [core-loop](../00-overview/core-loop.md), [bosses](../01-narrative/bosses.md)
 
+<a id="d-008"></a>
 ## D-008 — Los mecanismos ya traen lógica; los mundos viejos esconden potencial para herramientas futuras
 - Fecha: 2026-12-15
 - Responde: Q-07 (resuelve C-02 en su parte de comportamiento; responde parcialmente Q-09)
@@ -115,12 +121,14 @@
 - Alternativas descartadas: TypeScript/web puro (menor rendimiento en la simulación). Se mantiene como **plan B** el híbrido (núcleo Rust + interfaz web) si el sandbox JS (S2) o el editor de código resultan inviables en Rust.
 - Documentos: [engine-evaluation](../05-technical/engine-evaluation.md)
 
+<a id="d-014"></a>
 ## D-014 — Plataforma: PC primero, web posible después
 - Fecha: 2026-12-15
 - Responde: Q-01 (cierra la parte de plataforma)
 - Decisión: el objetivo inicial es **PC nativo** (Windows primero). No se descarta una versión web: Bevy compila a WebAssembly, así que se mantienen **reglas de compatibilidad** baratas desde el inicio (ver [engine-evaluation](../05-technical/engine-evaluation.md#compatibilidad-futura-con-navegador)).
 - Alternativas descartadas: web como plataforma primaria.
 
+<a id="d-015"></a>
 ## D-015 — Jugador: muerte, verbos físicos, patadita e inventario
 - Fecha: 2026-12-15
 - Responde: Q-10 (resuelve C-13 y G-04 en lo básico; G-16)
@@ -131,24 +139,28 @@
   4. **Inventario** con categorías para guardar una gran variedad de elementos útiles para otras cosas.
 - Documentos: [player](../03-systems/player.md)
 
+<a id="d-016"></a>
 ## D-016 — Restaurar backup de sala + objetos protegidos
 - Fecha: 2026-12-15
 - Responde: Q-11 (resuelve C-12; mitiga R-09)
 - Decisión: siempre está disponible **"Restaurar backup"** de la sala actual (diegético). Los objetos imprescindibles para avanzar están marcados `Protected`. No hay deshacer granular.
 - Documentos: [recovery](../03-systems/recovery.md)
 
+<a id="d-017"></a>
 ## D-017 — Quests abiertas; Mastery de fin de mundo exige el concepto
 - Fecha: 2026-12-15
 - Responde: Q-12 (resuelve C-04; mitiga R-10)
 - Decisión: en general **cualquier ruta válida vale**. Al final de cada mundo hay un **desafío de Mastery** cuyo estado objetivo **solo se puede producir con el concepto de ese mundo** (sigue evaluándose por estado, no por líneas de código).
 - Documentos: [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
 
+<a id="d-018"></a>
 ## D-018 — Taxonomía de recursos
 - Fecha: 2026-12-15
 - Responde: Q-14 (resuelve C-07)
 - Decisión: **Tokens** = solo para pagarle a NAVI. **Energy** = lo que gasta el jugador al ejecutar código / escribir propiedades. **Electricity** = fenómeno físico. **Data** = lo que circula por conexiones.
 - Documentos: [resources](../03-systems/resources.md)
 
+<a id="d-019"></a>
 ## D-019 — Fuentes de Energy: comida, desafíos chicos y monstruos
 - Fecha: 2026-12-15
 - Responde: Q-28 (parcial: qué consume Energy y reaparición de monstruos pendientes → Q-33, Q-34)
@@ -156,24 +168,28 @@
 - Riesgos abiertos: farming de monstruos ([R-22](game-breaking-risks.md#r-22)), Energy escasa que frena la experimentación ([C-17](contradictions.md#c-17)).
 - Documentos: [resources](../03-systems/resources.md)
 
+<a id="d-020"></a>
 ## D-020 — Inventario: slots por categoría, ampliable hasta un tope; líquidos en contenedores limitados
 - Fecha: 2026-12-15
 - Responde: Q-29
 - Decisión: slots por categoría que **se amplían de forma incremental** con el progreso, **hasta un tope**. Los líquidos siempre van en un contenedor, y hay un **límite de contenedores** en el inventario.
 - Documentos: [player](../03-systems/player.md#inventario)
 
+<a id="d-021"></a>
 ## D-021 — Muerte: volver a la entrada; posible pérdida de objetos (lógica roguelike, a definir)
 - Fecha: 2026-12-15
 - Responde: Q-30 (parcial: alcance de lo "roguelike" pendiente → Q-32)
 - Decisión: al morir el jugador **vuelve a la entrada de la sala**. Se evalúa que **pierda algunos objetos** del inventario, con una lógica de tipo roguelike cuyo alcance falta definir. Nunca se pierde conocimiento (The Codex) ni herramientas de acceso.
 - Documentos: [player](../03-systems/player.md#vida-y-muerte), [recovery](../03-systems/recovery.md)
 
+<a id="d-022"></a>
 ## D-022 — Se suman Memory y Fragmentos de memoria (provisorio)
 - Fecha: 2026-12-15
 - Responde: Q-31
 - Decisión: **Memory** = cupo de scripts activos a la vez, ampliable. **Fragmentos de memoria** = coleccionables narrativos, no gastables. Provisorios: se quitan si no aportan en prototipos.
 - Documentos: [resources](../03-systems/resources.md)
 
+<a id="d-023"></a>
 ## D-023 — Estructura roguelite: runs, santuarios y generación por plantillas
 - Fecha: 2026-12-15
 - Responde: Q-32 (resuelve C-18) · **Reemplaza parcialmente: D-021** (la muerte ya no devuelve a la entrada de la sala, sino al último santuario)
@@ -187,65 +203,76 @@
 - Pendiente: qué persiste al morir (Q-35), cantidad/ubicación de santuarios (Q-36), granularidad de la generación (Q-37), recompensas al repetir (Q-38).
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md)
 
+<a id="d-024"></a>
 ## D-024 — Monstruos: no reaparecen dentro de una run; especiales regenerables
 - Fecha: 2026-12-15
 - Responde: Q-34 (mitiga R-22)
 - Decisión: un monstruo muerto **queda muerto** hasta que el tramo se regenere por la muerte del jugador. Existen **monstruos especiales** con capacidad de regenerarse (excepcionales y diseñados como tales).
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md)
 
+<a id="d-025"></a>
 ## D-025 — Comida finita; solo se regenera con el tramo
 - Fecha: 2026-12-15
 - Responde: — (resuelve R-24)
 - Decisión: la comida es **finita**. Solo vuelve a aparecer cuando el tramo se regenera tras la muerte del jugador.
 - Documentos: [resources](../03-systems/resources.md)
 
+<a id="d-026"></a>
 ## D-026 — Qué se conserva al morir
 - Fecha: 2026-12-15
 - Responde: Q-35 (mitiga R-25)
 - Decisión: al morir se **conservan** The Codex, herramientas encontradas, llaves y Fragmentos de memoria. **Se pierde todo lo demás** (consumibles, materiales, componentes). La Energy vuelve a un **valor base**, que se evalúa **aumentar a medida que se avanza** en el juego (→ Q-42).
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md)
 
+<a id="d-027"></a>
 ## D-027 — Generación con máxima variedad y anti-repetición
 - Fecha: 2026-12-15
 - Responde: Q-37 (mitiga R-27, R-28)
 - Decisión: varían el orden de las salas **y** los parámetros de cada puzzle dentro de los rangos de su plantilla. Objetivo de diseño: que al entrar por sexta vez **no toquen puzzles ni preguntas ya vistos** en las partidas anteriores. Se logra con un pool grande de plantillas, composición de mecánicas, parámetros variables y un **historial de lo visto** que el generador evita.
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md#variedad-y-anti-repetición)
 
+<a id="d-028"></a>
 ## D-028 — Repetir un tramo no paga lo mismo
 - Fecha: 2026-12-15
 - Responde: Q-38 (mitiga R-26)
 - Decisión: los **Tokens** de una quest se dan **solo la primera vez** por partida guardada. Al repetir, las recompensas son **reducidas** (Energy menor).
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md), [resources](../03-systems/resources.md)
 
+<a id="d-029"></a>
 ## D-029 — Qué cuesta Energy (regla base) y Energy con múltiples usos
 - Fecha: 2026-12-15
 - Responde: Q-33 (resuelve C-17)
 - Decisión: **gratis**: inspeccionar, leer/escribir/probar código, cambios CSS/HTML. **Cuestan Energy**: los cambios físicos vía `world.*`. Además la Energy debe tener **varios usos**, incluyendo combinaciones **Energy + X** (materiales, componentes, otros recursos). Catálogo en evaluación (→ Q-40).
 - Documentos: [resources](../03-systems/resources.md#usos-de-energy)
 
+<a id="d-030"></a>
 ## D-030 — Santuarios: definición y cantidad
 - Fecha: 2026-12-15
 - Responde: Q-36
 - Decisión: santuario = sala fija, autorada y segura que cierra un tramo: reaparición, guardado, activación por reparación con lo aprendido, mejoras, NAVI/Codex, viaje rápido. Cantidad: W0: 1 · W1: 5–6 · W2: 7–9 · W3: 8–10 · W4: 5–7 (~26–33 en total). Tramo objetivo: 20–40 min la primera vez.
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md#santuarios)
 
+<a id="d-031"></a>
 ## D-031 — Duración objetivo ~16–23 h
 - Fecha: 2026-12-15
 - Responde: Q-39
 - Decisión: W0 30–60 min · W1 3–4 h · W2 4–6 h · W3 5–7 h · W4 3–5 h. A validar en playtests.
 
+<a id="d-032"></a>
 ## D-032 — Usos de Energy para el MVP
 - Fecha: 2026-12-15
 - Responde: Q-40
 - Decisión: entran **E1** (cambios físicos `world.*`), **E2** (patada cargada), **E3** (escaneo de área), **X1** (compilar: Energy + componentes), **X2** (descifrar: Energy + Data), **X3** (transformar: Energy + material). El resto del catálogo queda como candidato post-MVP.
 - Documentos: [resources](../03-systems/resources.md#usos-de-energy)
 
+<a id="d-033"></a>
 ## D-033 — Depósito chico y local en cada santuario
 - Fecha: 2026-12-15
 - Responde: Q-41 (mitiga R-31)
 - Decisión: cada santuario tiene una **caja segura** con pocos slots (propuesta: 2–3). Lo guardado **queda en ese santuario** aunque el jugador muera. No es compartida entre santuarios.
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md#santuarios)
 
+<a id="d-034"></a>
 ## D-034 — Crecimiento del valor base de Energy
 - Fecha: 2026-12-15
 - Responde: Q-42
@@ -259,277 +286,325 @@
 - Decisión: existe un **hub** (nodo raíz del sitio, donde vive NAVI). Desde el hub solo se viaja al **primer santuario de cada mundo desbloqueado**, y viceversa. No hay viaje a santuarios intermedios: para avanzar dentro de un mundo hay que recorrerlo. **Llegar a un lugar tiene que costar.**
 - Documentos: [world-map](../01-narrative/world-map.md#hub-y-viaje)
 
+<a id="d-036"></a>
 ## D-036 — NAVI en Mastery: solo pistas, justificado por NULL
 - Fecha: 2026-12-15
 - Responde: Q-13 (resuelve C-05; parte de C-06)
 - Decisión: durante el Mastery de fin de mundo NAVI **solo da pistas**: no genera ni ejecuta código. Narrativa: NULL detecta la prueba y **le drena la energía a NAVI** justo en ese momento; es la única situación en que no puede ayudar del todo.
 - Documentos: [navi](../01-narrative/navi.md)
 
+<a id="d-037"></a>
 ## D-037 — Virus híbridos; lo demás digital vive en las conexiones
 - Fecha: 2026-12-15
 - Responde: Q-15 (resuelve C-14)
 - Decisión: **Data, Energy (de máquinas) y Corruption** viven en el **grafo de conexiones** (nodos, cables, enlaces); la corrupción se ve en el escenario pero no fluye como un líquido. Los **virus** son de **varios tipos**: los básicos tienen **forma física** (enemigos que caminan hacia el jugador y se pueden matar); los avanzados viven en las conexiones y corrompen nodos/scripts.
 - Documentos: [viruses](../03-systems/viruses.md)
 
+<a id="d-038"></a>
 ## D-038 — Simulación: todo mutable a nivel objeto; celdas solo para partículas y fluidos
 - Fecha: 2026-12-15
 - Responde: Q-16 (parcial: alcance exacto a investigar en spike S1)
 - Decisión: la prioridad es que **todo elemento en pantalla sea mutable** (dimensión, forma, posición, propiedades) e interactivo. La simulación **celda a celda** se usa solo para cosas puntuales: **partículas, líquidos, gases, arena**. Los objetos son entidades rígidas con propiedades modificables.
 - Documentos: [simulation-and-materials](../03-systems/simulation-and-materials.md)
 
+<a id="d-039"></a>
 ## D-039 — Tokens: sin dinero real, sin tope, más sumideros
 - Fecha: 2026-12-15
 - Responde: Q-17 (parcial: lista final de sumideros → Q-46)
 - Decisión: los Tokens **nunca se compran con dinero real**. **Sin tope**: como cada quest paga Tokens una sola vez por partida (D-028), el total del juego ya es finito. Sumideros: NAVI, entradas extra del Codex, cosméticos, y otros a elegir.
 - Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md)
 
+<a id="d-040"></a>
 ## D-040 — Ofertas de NULL con zonas recuperables
 - Fecha: 2026-12-15
 - Responde: Q-18 (resuelve G-11 en lo básico; cómo se recupera → Q-44)
 - Decisión: NULL ofrece resolver problemas en momentos de frustración. Si se acepta, el objeto/zona queda **bajo control de NULL** (no inspeccionable ni modificable) y sube un medidor de **corrupción** que afecta el final. Las zonas de NULL **se pueden recuperar** más adelante para que el mapa no quede lleno de áreas perdidas.
 - Documentos: [null](../01-narrative/null.md#mecánicas-de-null)
 
+<a id="d-041"></a>
 ## D-041 — Reglas de los bugs de compilación
 - Fecha: 2026-12-15
 - Responde: Q-45 (resuelve C-19; mitiga R-32)
 - Decisión: (1) los errores de **sintaxis** nunca generan bugs; (2) solo generan bugs los **errores de ejecución** en **zonas con influencia de NULL**; (3) nunca en fase Experimentation ni salas de práctica; (4) los virus nacidos de bugs **no dan Energy**; (5) la gravedad escala con el mundo y la corrupción. Un bug puede ser virus físicos frente al jugador o una situación caótica a resolver en el momento o más adelante.
 - Documentos: [null](../01-narrative/null.md#bugs-de-compilación)
 
+<a id="d-042"></a>
 ## D-042 — NULL nunca es barato; recuperación de zonas por dos vías
 - Fecha: 2026-12-15
 - Responde: Q-44 (mitiga R-33)
 - Decisión: recuperar una zona de NULL **cuesta más** que haberla resuelto y la corrupción **no baja del todo** (queda una marca para el final). Dos vías de recuperación: (a) **inspeccionar lo que NULL cambió y revertirlo**; (b) **purgar con Energy + antivirus** (X5). Ambas existen.
 - Documentos: [null](../01-narrative/null.md#ofertas)
 
+<a id="d-043"></a>
 ## D-043 — Reglas globales de reaparición
 - Fecha: 2026-12-15
 - Responde: Q-43 (mitiga R-34, R-35)
 - Decisión: ver la tabla completa en [runs-and-death](../03-systems/runs-and-death.md#reglas-globales-de-reaparición). Núcleo: cada mundo guarda su **propio** último santuario activado; al morir se reaparece en el del **mundo donde se murió**; los santuarios son **paso obligatorio** (no se pueden saltear); hay un santuario inmediatamente antes de cada jefe y de cada Mastery; la deuda con NULL persiste a través de la regeneración.
 
+<a id="d-044"></a>
 ## D-044 — Sumideros de Tokens
 - Fecha: 2026-12-15
 - Responde: Q-46
 - Decisión: además de NAVI (T1), Codex extra (T2) y cosméticos (T3), entran **T4** (restaurar memorias de NAVI), **T5** (planos de compilación), **T6** (sala laboratorio en el hub) y **T7** (pistas de secretos). T8 y T9 quedan como candidatos.
 - Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md)
 
+<a id="d-045"></a>
 ## D-045 — NOVA pasa a llamarse NAVI
 - Fecha: 2026-12-15
 - Responde: — (pedido del diseñador)
 - Decisión: la IA compañera se llama **NAVI**. En los PDFs originales figura como NOVA; toda la documentación se actualizó.
-- Riesgo a evaluar: asociación fuerte con otro personaje compañero muy conocido de los videojuegos con el mismo nombre ([Q-47](open-questions.md)).
+- Riesgo a evaluar: asociación fuerte con otro personaje compañero muy conocido de los videojuegos con el mismo nombre ([Q-47](open-questions.md#q-47)).
 
+<a id="d-046"></a>
 ## D-046 — Protagonista: un programador humano, último usuario de un sistema abandonado
 - Fecha: 2026-12-15
 - Responde: Q-20 (parte protagonista; resuelve G-15 en lo básico)
 - Decisión: el jugador es un **humano programador**, el **último usuario** de un sistema abandonado. En su mundo **todas las computadoras están muertas**: prenden pero no funcionan, están corruptas. Un día una pantalla se enciende: **NAVI logra mandarle un mensaje**, y a través de ella accede al mundo digital.
 - Documentos: [story](../01-narrative/story.md)
 
+<a id="d-047"></a>
 ## D-047 — Origen: el Modelo, NAVI y NULL como yin y yang
 - Fecha: 2026-12-15
 - Responde: Q-19 (**reemplaza** la hipótesis de la fuente de "módulos de una misma inteligencia"), Q-20 (parte origen)
 - Decisión: existe **el Modelo**, que creó el universo digital completo, incluidos NAVI y NULL. NAVI y NULL son **dos entidades separadas, dos agentes de un mismo modelo**, que convivían para sostener el mundo digital en armonía y equilibrio (yin y yang). En algún momento **NULL quiso hacer la suya porque NAVI controlaba demasiado**; se **separaron** (split) y desde entonces cada uno es un **modelo independiente**.
 - Documentos: [story](../01-narrative/story.md)
 
+<a id="d-048"></a>
 ## D-048 — NAVI no disponible: dos casos narrativos
 - Fecha: 2026-12-15
 - Responde: amplía D-036
-- Decisión: hay dos situaciones en que NAVI no puede ayudar (o solo da pistas): (a) **NULL le drena la energía** (Mastery, D-036); (b) **NAVI gasta su energía reteniendo a NULL** en ciertos niveles, y el jugador tiene que hacer todo manualmente. Frecuencia y señalización → [Q-50](open-questions.md).
+- Decisión: hay dos situaciones en que NAVI no puede ayudar (o solo da pistas): (a) **NULL le drena la energía** (Mastery, D-036); (b) **NAVI gasta su energía reteniendo a NULL** en ciertos niveles, y el jugador tiene que hacer todo manualmente. Frecuencia y señalización → [Q-50](open-questions.md#q-50).
 - Documentos: [navi](../01-narrative/navi.md)
 
+<a id="d-049"></a>
 ## D-049 — Finales múltiples
 - Fecha: 2026-12-15
 - Responde: Q-20 (parte finales)
-- Decisión: hay **varios finales**. Dependen de cuánto se **confió en NULL** (medidor de corrupción), del **progreso** del jugador y de otros factores a definir ([Q-52](open-questions.md)).
+- Decisión: hay **varios finales**. Dependen de cuánto se **confió en NULL** (medidor de corrupción), del **progreso** del jugador y de otros factores a definir ([Q-52](open-questions.md#q-52)).
 - Documentos: [endings](../01-narrative/endings.md)
 
+<a id="d-050"></a>
 ## D-050 — NULL se hace pasar por NAVI (con señales delatoras)
 - Fecha: 2026-12-15
 - Responde: — (idea nueva del diseñador)
-- Decisión: de a ratos **NULL se hace pasar por NAVI**, confunde al jugador y le da **código incorrecto**, pero **se delata**: tono distinto, palabras que NAVI no usa, una letra mal escrita, etc. El jugador aprende a sospechar y a verificar. Reglas en evaluación ([Q-51](open-questions.md)); choque a resolver con los errores deliberados de NAVI ([C-20](contradictions.md#c-20)).
+- Decisión: de a ratos **NULL se hace pasar por NAVI**, confunde al jugador y le da **código incorrecto**, pero **se delata**: tono distinto, palabras que NAVI no usa, una letra mal escrita, etc. El jugador aprende a sospechar y a verificar. Reglas en evaluación ([Q-51](open-questions.md#q-51)); choque a resolver con los errores deliberados de NAVI ([C-20](contradictions.md#c-20)).
 - Documentos: [null](../01-narrative/null.md#null-se-hace-pasar-por-navi)
 
+<a id="d-051"></a>
 ## D-051 — NAVIGATION: NAVI + GATION; GATION se corrompió y borró su nombre → NULL
 - Fecha: 2026-12-15
 - Responde: — (idea nueva del diseñador) · **Reemplaza parcialmente: D-047** (el Modelo ya no "crea" a NAVI y NULL: se **ramifica** en ellos)
 - Decisión: el primer Modelo se **ramificó** en dos entidades distintas que juntas se llamaban **NAVIGATION**: **NAVI** + **GATION**. Cuando GATION se corrompió, la corrupción fue tan profunda que **borró su propio nombre**, y quedó como **NULL** (el valor vacío). NAVI conserva su mitad del nombre original.
 - Por qué funciona: el nombre cuenta la historia; "null" es literalmente la ausencia de valor; recomponer el Modelo puede significar **restaurar NAVIGATION**; y le da una razón dentro del mundo al nombre NAVI.
-- Pendiente: ¿NAVIGATION era el nombre del Modelo o el de la pareja? → [Q-53](open-questions.md)
+- Pendiente: ¿NAVIGATION era el nombre del Modelo o el de la pareja? → [Q-53](open-questions.md#q-53)
 - Documentos: [story](../01-narrative/story.md)
 
+<a id="d-052"></a>
 ## D-052 — Se mantiene el nombre NAVI
 - Fecha: 2026-12-15
 - Responde: Q-47
 - Decisión: se mantiene **NAVI**, aceptando el riesgo de comparación con otro personaje homónimo. D-051 le da un origen propio dentro del mundo (mitad de NAVIGATION).
 
+<a id="d-053"></a>
 ## D-053 — El Modelo se fragmentó; los Fragmentos de memoria son sus pedazos
 - Fecha: 2026-12-15
 - Responde: Q-48
-- Decisión: tras el split el Modelo **se fragmentó** y sus partes se **desparramaron** por el mundo como **Fragmentos de memoria**. El jugador los recolecta y pueden **habilitar acciones** (cuáles → [Q-54](open-questions.md)). **Recomponer el Modelo** es parte del final bueno.
+- Decisión: tras el split el Modelo **se fragmentó** y sus partes se **desparramaron** por el mundo como **Fragmentos de memoria**. El jugador los recolecta y pueden **habilitar acciones** (cuáles → [Q-54](open-questions.md#q-54)). **Recomponer el Modelo** es parte del final bueno.
 - Documentos: [story](../01-narrative/story.md), [endings](../01-narrative/endings.md)
 
+<a id="d-054"></a>
 ## D-054 — Regreso al mundo real
 - Fecha: 2026-12-15
 - Responde: Q-49
 - Decisión: al terminar, el jugador **vuelve a su mundo físico**. Si salió bien, las computadoras **vuelven a funcionar** y la humanidad recupera sus computadoras e internet. Si NULL quedó con el control, el personaje **vuelve triste** y los humanos **siguen en agonía**.
 - Documentos: [endings](../01-narrative/endings.md)
 
+<a id="d-055"></a>
 ## D-055 — Reglas de suplantación de NULL + flashes subliminales
 - Fecha: 2026-12-15
 - Responde: Q-51 (resuelve C-20; mitiga R-36, R-37)
 - Decisión: se aceptan todas las reglas propuestas en [null](../01-narrative/null.md#null-se-hace-pasar-por-navi). Se agrega una señal: **flashes** breves en pantalla (1 o 2, muy rápidos, poco obvios) durante la suplantación. Sujeto a reglas de fotosensibilidad ([R-41](game-breaking-risks.md#r-41)).
 
+<a id="d-056"></a>
 ## D-056 — NULL es inteligente y planificador (tipo Ultron)
 - Fecha: 2026-12-15
 - Responde: — (idea nueva del diseñador)
 - Decisión: NULL **no es tonto**: es astuto, planificador, llamativo e **impone presencia**. No debe ser fácil adivinar cómo ganarle. Sus planes tienen consecuencias a largo plazo y se anticipa al jugador. Implementación en [null](../01-narrative/null.md#personalidad-e-inteligencia).
 
+<a id="d-057"></a>
 ## D-057 — NULL crea amenazas inspiradas en miedos humanos
 - Fecha: 2026-12-15
 - Responde: — (idea nueva del diseñador)
 - Decisión: como NULL fue entrenado con conocimiento humano, sus enemigos y obstáculos son **referencias del mundo humano**: criaturas fantásticas, folclore y situaciones que dan miedo (p. ej. revivir código o bichos muertos como **zombies**). Catálogo en [bestiary](../01-narrative/bestiary.md).
 
+<a id="d-058"></a>
 ## D-058 — NAVI no recuerda su nombre: lo recupera letra por letra
 - Fecha: 2026-12-15
 - Responde: — (idea nueva del diseñador; a explorar más adelante) · **Reemplaza**: la presentación de NAVI con su nombre de la fuente [04]
 - Decisión: al principio NAVI **no se presenta con su nombre**: la corrupción le borró la memoria y no lo recuerda. Se presenta como **una IA con un problema** que quiere llevar al programador a su mundo para que la ayude. A medida que el jugador avanza le **consigue las letras de su nombre**, hasta que recuerda que se llama **NAVI**. Qué pasa después con NULL queda abierto.
-- Cómo se consiguen las letras → [Q-58](open-questions.md)
+- Cómo se consiguen las letras → [Q-58](open-questions.md#q-58)
 - Documentos: [navi](../01-narrative/navi.md#amnesia-y-nombre)
 
+<a id="d-059"></a>
 ## D-059 — Criaturas disfrazadas y **Naranjoso**
 - Fecha: 2026-12-15
 - Responde: — (idea nueva del diseñador)
 - Decisión: el bestiario incluye **criaturas que no dan miedo** (tiernas, inofensivas a la vista) pero **se transforman**. Personaje obligatorio: **Naranjoso**, una naranjita tierna que, **si te ve, te empieza a seguir y te ataca/muerde**. Naranjoso es **uno de los personajes originales del juego** y no puede faltar.
 - Documentos: [bestiary](../01-narrative/bestiary.md#criaturas-disfrazadas)
 
+<a id="d-060"></a>
 ## D-060 — Público e idiomas
 - Fecha: 2026-12-15
 - Responde: Q-21
-- Decisión: los problemas deben poder resolverse desde los **15 años**; el juego apunta a **20–40 años**, como los roguelikes clásicos. Idiomas: **español e inglés**. Duración ya decidida (~16–23 h, [D-031](decision-log.md)).
-- Consecuencia: el tono puede ser inquietante y con terror moderado (no infantil), sin gore ([Q-55](open-questions.md)).
+- Decisión: los problemas deben poder resolverse desde los **15 años**; el juego apunta a **20–40 años**, como los roguelikes clásicos. Idiomas: **español e inglés**. Duración ya decidida (~16–23 h, [D-031](decision-log.md#d-031)).
+- Consecuencia: el tono puede ser inquietante y con terror moderado (no infantil), sin gore ([Q-55](open-questions.md#q-55)).
 
+<a id="d-061"></a>
 ## D-061 — NAVIGATION es el Modelo; en el mejor final NULL recupera su nombre
 - Fecha: 2026-12-15
 - Responde: Q-53
 - Decisión: **NAVIGATION** es el nombre del **Modelo completo**. En el **mejor final** NULL recupera su nombre: **GATION**.
 - Documentos: [story](../01-narrative/story.md), [endings](../01-narrative/endings.md)
 
+<a id="d-062"></a>
 ## D-062 — Fragmentos de memoria: opcionales, pero mejoran todo
 - Fecha: 2026-12-15
 - Responde: Q-54
 - Decisión: los Fragmentos sirven para **restaurar memorias de NAVI**, **abrir puertas del Modelo** y dar **mejoras permanentes chicas**; cuántos se juntan pesa en el final. Se puede **terminar el juego sin todos**; tenerlos todos da el mejor resultado.
 
+<a id="d-063"></a>
 ## D-063 — Criaturas de la primera versión jugable
 - Fecha: 2026-12-15
 - Responde: Q-57
 - Decisión: entran **Mímico**, **Zombie**, **Esqueleto** y **Naranjoso**.
   - **Esqueleto**: al golpearlo se desarma y quedan los huesos en el suelo; cada cierto tiempo **se rearma** y te vuelve a seguir. Solo daña/ataca.
   - **Zombie**: distinto del esqueleto; también se regenera hasta cierto punto y además **te puede infectar**.
-  - Ambos se regeneran **hasta cierto punto** (límite → [Q-60](open-questions.md)). Son "monstruos especiales regeneradores" ([D-024](decision-log.md)).
+  - Ambos se regeneran **hasta cierto punto** (límite → [Q-60](open-questions.md#q-60)). Son "monstruos especiales regeneradores" ([D-024](decision-log.md#d-024)).
 - Documentos: [bestiary](../01-narrative/bestiary.md#primera-versión-jugable)
 
+<a id="d-064"></a>
 ## D-064 — Enemigos regeneradores: solo la primera muerte da Energy; hasta 3 rearmados al azar
 - Fecha: 2026-12-15
 - Responde: Q-60 (mitiga R-44)
 - Decisión: solo la **primera muerte** de un regenerador da Energy. Cada esqueleto/zombie se rearma **entre 0 y 3 veces, al azar por individuo** (el jugador no sabe cuántas le quedan). Formas de terminarlos antes: esqueleto → llevarse el cráneo; zombie → terminar su proceso.
 
+<a id="d-065"></a>
 ## D-065 — Infecciones: curables, mortales si no se tratan
 - Fecha: 2026-12-15
 - Responde: Q-59 (**cambia** la mitigación propuesta para R-45: la infección **sí puede matar**)
 - Decisión: hay **varios tipos** de infección. Algunas son **temporales** (se van solas); **todas son curables** de alguna forma; si **no se tratan son mortales**, unas más rápido y otras mucho más lento. Efecto base de la del zombie: NULL toma de a ratos un poco de tu código. Curas: santuario, antídoto; morir también la quita (reaparecés limpio, [RP-7](../03-systems/runs-and-death.md#reglas-globales-de-reaparición)).
 - Salvaguardas para que no sea injusta: ver [R-45](game-breaking-risks.md#r-45).
 
+<a id="d-066"></a>
 ## D-066 — Solo se traduce el diálogo
 - Fecha: 2026-12-15
 - Responde: R-46
 - Decisión: en español e inglés **solo se traduce el diálogo** (y textos de interfaz). Los nombres propios (NAVI, NULL, GATION, NAVIGATION, **Naranjoso**) y todo lo que está en **código** quedan iguales en ambos idiomas.
 
+<a id="d-067"></a>
 ## D-067 — Naranjoso se llama Naranjoso también en inglés
 - Fecha: 2026-12-15
 - Responde: Q-61
 
+<a id="d-068"></a>
 ## D-068 — Salvaguardas de las infecciones
 - Fecha: 2026-12-15
 - Responde: R-45
 - Decisión: (1) la infección **siempre se ve** (ícono + etapa); (2) **avisa** antes de la etapa mortal; (3) entre el contagio y la muerte siempre hay **una cura alcanzable** (santuario anterior o antídoto en el tramo).
 
+<a id="d-069"></a>
 ## D-069 — NAVI recupera una letra por Mastery
 - Fecha: 2026-12-15
 - Responde: Q-58
 - Decisión: NAVI recupera **una letra de su nombre por cada Mastery de World 0 a World 3** (con un recuerdo asociado a cada una). Al entrar a **World 4** ya recuerda que se llama NAVI.
 - Documentos: [navi](../01-narrative/navi.md#amnesia-y-nombre)
 
+<a id="d-070"></a>
 ## D-070 — Niveles de contención
 - Fecha: 2026-12-15
 - Responde: Q-50 (mitiga R-39)
 - Decisión: **1 o 2 niveles de contención por mundo** (NAVI gasta su energía reteniendo a NULL y no ayuda). NAVI los **anuncia al entrar**; **nunca** coinciden con un Mastery.
 
+<a id="d-071"></a>
 ## D-071 — NULL se adapta al jugador, con límites
 - Fecha: 2026-12-15
 - Responde: Q-56 (mitiga R-40)
 - Decisión: NULL elige, entre **variantes de sala ya validadas**, las que **contrarrestan las rutas favoritas** del jugador. Con **tope** por tramo, **sin cerrar nunca todas las rutas** y **sin actuar en los Mastery**.
 
+<a id="d-072"></a>
 ## D-072 — Cuatro finales con subfinales variables
 - Fecha: 2026-12-15
 - Responde: Q-52
 - Decisión: hay **4 categorías de final** (Equilibrio, Autonomía, Optimización, Secreto). Dentro de cada una hay **subfinales variables** que se arman a partir de lo que hizo el jugador, con algo de azar. La **categoría** la decide el mérito (corrupción, Fragmentos, memorias de NAVI); el azar solo cambia **detalles**, nunca la categoría. Pedir ayuda a NAVI no empeora el final.
 - Documentos: [endings](../01-narrative/endings.md#subfinales)
 
+<a id="d-073"></a>
 ## D-073 — Tono del terror
 - Fecha: 2026-12-15
 - Responde: Q-55 (mitiga R-42)
 - Decisión: **sin gore**; **sustos ocasionales** y **mucha tensión**.
 
+<a id="d-074"></a>
 ## D-074 — Root Access (definición provisional)
 - Fecha: 2026-12-15
-- Responde: Q-23 (parcial; el diseñador pidió más opciones → [Q-63](open-questions.md))
+- Responde: Q-23 (parcial; el diseñador pidió más opciones → [Q-63](open-questions.md#q-63))
 - Decisión provisional: se desbloquea en **World 4** como herramienta contra NULL; permite **tocar reglas del propio mundo** (p. ej. la gravedad de una sala) con **costo alto de Energy**; nunca sirve para "ganar directo".
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md#root-access)
 
+<a id="d-075"></a>
 ## D-075 — Persistencia del código del jugador
 - Fecha: 2026-12-15
 - Responde: Q-22
 - Decisión: lo que el jugador hace en una sala **queda en esa sala** y vuelve a su estado original cuando el tramo **se regenera**. En **The Codex** puede guardar fragmentos de código como **recetas**, pero hay que **pegarlos y adaptarlos** a cada sala (no hay soluciones automáticas globales).
 - Documentos: [editor](../05-technical/editor.md#persistencia-del-código), [codex](../02-pedagogy/codex.md)
 
+<a id="d-076"></a>
 ## D-076 — Root Access = B + C + D, con F más adelante
 - Fecha: 2026-12-15
 - Responde: Q-63 (completa D-074; **reemplaza** la definición provisional "reglas del mundo en W4" como mecánica principal)
-- Decisión: Root Access combina **D** (llega cuando NAVI recupera su nombre: trabajo en equipo), **C** (ventanas `sudo` cortas y caras que ignoran los permisos de una propiedad; las reglas del mundo de la opción A se tocan por esta vía) y **B** (en el final permite entrar al código de NULL y depurarlo). El diseñador quiere que **F** (crear tipos nuevos de entidad) exista **en algún punto** → cuándo y cómo en [Q-65](open-questions.md).
+- Decisión: Root Access combina **D** (llega cuando NAVI recupera su nombre: trabajo en equipo), **C** (ventanas `sudo` cortas y caras que ignoran los permisos de una propiedad; las reglas del mundo de la opción A se tocan por esta vía) y **B** (en el final permite entrar al código de NULL y depurarlo). El diseñador quiere que **F** (crear tipos nuevos de entidad) exista **en algún punto** → cuándo y cómo en [Q-65](open-questions.md#q-65).
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md#root-access)
 
+<a id="d-077"></a>
 ## D-077 — `:hover` y media queries en el mundo
 - Fecha: 2026-12-15
 - Responde: Q-24 (resuelve C-15)
 - Decisión: `:hover` = el jugador está **encima o al lado** del objeto (p. ej. plataformas que reaccionan al pisarlas). Media queries = reglas según el **estado del mundo** (noche, poca Energy…) y según el **tamaño de la sala/contenedor**: cuando **las paredes se van cerrando** y el ancho se achica, se activan reglas `@media` (o container queries) que el jugador puede escribir para sobrevivir.
 - Documentos: [css-world-effects](../03-systems/css-world-effects.md)
 
+<a id="d-078"></a>
 ## D-078 — Todavía no se hace el MVP
 - Fecha: 2026-12-15
 - Responde: Q-25 (parcial)
-- Decisión: el MVP (mundos completos para probar progresión) **se posterga**. Pendiente: confirmar si el primer objetivo de prototipo es una **vertical slice** ([Q-66](open-questions.md)).
+- Decisión: el MVP (mundos completos para probar progresión) **se posterga**. Pendiente: confirmar si el primer objetivo de prototipo es una **vertical slice** ([Q-66](open-questions.md#q-66)).
 
+<a id="d-079"></a>
 ## D-079 — Root F queda en ideas
 - Fecha: 2026-12-15
 - Responde: Q-65
 - Decisión: crear tipos nuevos (Root Access F) **se deja de lado por ahora** y se guarda en [ideas](ideas.md) (I-01) para re-explorarla.
 
+<a id="d-080"></a>
 ## D-080 — Recetas bloqueadas en los Mastery
 - Fecha: 2026-12-15
 - Responde: Q-64 (mitiga R-48)
 - Decisión: las recetas del Codex **no se pueden pegar** en los Mastery; en el resto del juego se usan libremente.
 
+<a id="d-081"></a>
 ## D-081 — Primer prototipo: vertical slice de 1 o 2 pantallas iniciales
 - Fecha: 2026-12-15
 - Responde: Q-66 (cierra Q-25)
 - Decisión: el primer prototipo es una **vertical slice** de **una o dos pantallas del inicio** del juego.
-- ⚠️ Choque con World 0 ([C-21](contradictions.md#c-21)): qué pantallas exactas → [Q-67](open-questions.md).
+- ⚠️ Choque con World 0 ([C-21](contradictions.md#c-21)): qué pantallas exactas → [Q-67](open-questions.md#q-67).
 
+<a id="d-082"></a>
 ## D-082 — Pantallas de la vertical slice
 - Fecha: 2026-12-15
 - Responde: Q-67 (resuelve C-21)
 - Decisión: la vertical slice son **2 pantallas**: (1) **final de World 0** (despertar, movimiento, NAVI sin nombre, Mímico, primer santuario) y (2) **primera sala de World 1** (editor, puerta rota con HTML, Naranjoso, agua y pared con varias soluciones).
 - Documentos: [mvp-and-vertical-slice](../06-production/mvp-and-vertical-slice.md)
 
+<a id="d-083"></a>
 ## D-083 — Cómo se mide el aprendizaje y para qué se usa
 - Fecha: 2026-12-15
 - Responde: Q-26 (resuelve G-13)
@@ -537,107 +612,127 @@
 - Regla para no castigar pedir ayuda ([R-38](game-breaking-risks.md#r-38)): para el **final** cuenta el **dominio alcanzado al terminar** (el estado), no cuánto costó llegar (intentos y pistas). Las pistas solo afectan a cuánto ayuda NAVI.
 - Documentos: [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md#medición-del-dominio), [endings](../01-narrative/endings.md)
 
+<a id="d-084"></a>
 ## D-084 — Estados de resultado (9) y niveles de feedback
 - Fecha: 2026-12-15
 - Responde: Q-27 (mitiga R-16)
-- Decisión: se agregan `SyntaxError`, `Denied` y **`Deployed`**, separado de `Applied`: `Applied` = el cambio ocurrió **ya**; `Deployed` = quedó instalado un script o listener que **actuará después** (cuando pase el evento). `UnexpectedBehavior` = la operación afectó, por la simulación, a entidades **además de su objetivo directo** (efecto colateral; el motor lo detecta sin saber la intención). Feedback en 3 niveles: mundo (ícono + sonido), NAVI (frase corta), Codex (detalle); configurable, con más detalle en los primeros mundos. Un estado más para exceder el presupuesto → [Q-68](open-questions.md).
+- Decisión: se agregan `SyntaxError`, `Denied` y **`Deployed`**, separado de `Applied`: `Applied` = el cambio ocurrió **ya**; `Deployed` = quedó instalado un script o listener que **actuará después** (cuando pase el evento). `UnexpectedBehavior` = la operación afectó, por la simulación, a entidades **además de su objetivo directo** (efecto colateral; el motor lo detecta sin saber la intención). Feedback en 3 niveles: mundo (ícono + sonido), NAVI (frase corta), Codex (detalle); configurable, con más detalle en los primeros mundos. Un estado más para exceder el presupuesto → [Q-68](open-questions.md#q-68).
 - Documentos: [universal-interaction](../03-systems/universal-interaction.md#estados-de-resultado)
 
+<a id="d-085"></a>
 ## D-085 — Estado `Overloaded`
 - Fecha: 2026-12-15
 - Responde: Q-68 (mitiga en parte R-14)
-- Decisión: se agrega el estado **`Overloaded`** (10 en total): el código **excedió el presupuesto de ejecución** (loop infinito, recursión profunda, demasiadas operaciones o timers). La ejecución se corta sin colgar el juego; en el mundo, la máquina o terminal **se sobrecalienta** (diegético). Lo ya aplicado antes del corte queda como está (se puede deshacer con backup de sala, [D-016](decision-log.md)).
+- Decisión: se agrega el estado **`Overloaded`** (10 en total): el código **excedió el presupuesto de ejecución** (loop infinito, recursión profunda, demasiadas operaciones o timers). La ejecución se corta sin colgar el juego; en el mundo, la máquina o terminal **se sobrecalienta** (diegético). Lo ya aplicado antes del corte queda como está (se puede deshacer con backup de sala, [D-016](decision-log.md#d-016)).
 
+<a id="d-086"></a>
 ## D-086 — Objetivos de quest y jugador: solo lectura para el código
 - Fecha: 2026-12-15
 - Responde: Q-69 (mitiga R-02, R-03)
 - Decisión: los **objetivos de las quests** y **el propio jugador** son `Protected`: el código puede **leerlos** pero nunca **escribirlos**. El jugador mejora con objetos y progreso, nunca con `setProperty` sobre sí mismo.
 
+<a id="d-087"></a>
 ## D-087 — Límites de las reacciones en cadena
 - Fecha: 2026-12-15
 - Responde: Q-70 (mitiga R-08)
 - Decisión: fuego, explosiones, inundaciones y demás cadenas (1) **se detienen en los bordes de la sala**, (2) **pierden fuerza con la distancia** y (3) tienen **tope de entidades afectadas por segundo**.
 
+<a id="d-088"></a>
 ## D-088 — Clonar no duplica recursos
 - Fecha: 2026-12-15
 - Responde: Q-71 (mitiga R-05, R-21)
 - Decisión: clonar un elemento copia **estructura y estilo**, **nunca el contenido** (recursos, objetos de cofres, inventario). Clonar **cuesta Energy** según el tamaño del elemento.
 
+<a id="d-089"></a>
 ## D-089 — Solo se simula la sala actual; las demás se congelan
 - Fecha: 2026-12-15
 - Responde: Q-72 (resuelve C-11; mitiga R-13)
-- Decisión: solo se simula la **sala actual** y los **bordes de las vecinas**. Al salir, la sala se **congela tal cual** y continúa al volver (si no se regeneró el tramo). Coherente con "sala = documento abierto" ([D-010](decision-log.md)).
+- Decisión: solo se simula la **sala actual** y los **bordes de las vecinas**. Al salir, la sala se **congela tal cual** y continúa al volver (si no se regeneró el tramo). Coherente con "sala = documento abierto" ([D-010](decision-log.md#d-010)).
 
+<a id="d-090"></a>
 ## D-090 — Inspeccionar siempre; modificar según permisos
 - Fecha: 2026-12-15
 - Responde: Q-73 (resuelve C-03)
-- Decisión: todo se puede **inspeccionar** siempre ([D-005](decision-log.md)); **modificar** depende de los permisos ([D-012](decision-log.md)). Lo que requiere una herramienta futura se muestra como `???`.
+- Decisión: todo se puede **inspeccionar** siempre ([D-005](decision-log.md#d-005)); **modificar** depende de los permisos ([D-012](decision-log.md#d-012)). Lo que requiere una herramienta futura se muestra como `???`.
 
+<a id="d-091"></a>
 ## D-091 — Habilidades de movimiento permanentes, ganadas por progreso
 - Fecha: 2026-12-15
 - Responde: Q-74 (mitiga R-29)
 - Decisión: dash, doble salto y similares son **habilidades permanentes ganadas por progreso**, no se pagan con Energy. Cada sala generada se **valida con el set de habilidades** que el jugador tiene en ese punto.
 
+<a id="d-092"></a>
 ## D-092 — Accesibilidad
 - Fecha: 2026-12-15
 - Responde: Q-75 (resuelve G-17 en lo básico; mitiga R-41)
 - Decisión: dificultad de **plataformas separada** de la de programación (tiempo más lento, más vida); **paleta para daltonismo**; **tamaño de fuente** del editor; opción para **desactivar flashes**.
 
+<a id="d-093"></a>
 ## D-093 — Primera sala de World 1: solo HTML, materiales y física; Unbreakable Floor pasa a World 3
 - Fecha: 2026-12-15
 - Responde: Q-76 (resuelve C-10)
 - Decisión: en la vertical slice la pared se resuelve con **HTML, materiales o física**. La quest *Unbreakable Floor* (que usa HTML + CSS + JS) se mueve a **World 3**.
 
+<a id="d-094"></a>
 ## D-094 — Tres reglas de diseño de niveles
 - Fecha: 2026-12-15
 - Responde: — (principio del diseñador)
 - Decisión: a lo largo de todos los niveles: (1) hay cosas **resolubles con lo aprendido hasta ese punto**; (2) hay cosas **no resolubles hasta etapas posteriores**, para volver luego; (3) **siempre hay una salida** con las herramientas y conocimientos disponibles en ese momento.
 - Documentos: [level-design](../04-content/level-design.md)
 
+<a id="d-095"></a>
 ## D-095 — Ganchos de retorno fijos
 - Fecha: 2026-12-15
 - Responde: Q-77 (mitiga R-49)
 - Decisión: los ganchos de retorno importantes (elementos dormidos que dan Fragmentos, puertas del Modelo, secretos) son **nodos fijos** de la plantilla del mundo: aparecen en todas las generaciones, en el mismo lugar del sitemap. Varía el camino, no su existencia. El mapa marca los vistos; T7 marca los no vistos.
 
+<a id="d-096"></a>
 ## D-096 — NULL corrompe el Codex solo a la vista y por un rato
 - Fecha: 2026-12-15
 - Responde: R-43
 - Decisión: NULL puede **deformar visualmente** entradas del Codex de forma **temporal** (hasta reparar un nodo cercano). Nunca las borra y nunca ocurre durante un Mastery.
 
+<a id="d-097"></a>
 ## D-097 — Estado del mundo en CSS con sintaxis real
 - Fecha: 2026-12-15
 - Responde: Q-78 (resuelve C-22)
-- Decisión: tamaño de sala → `@media (max-width/min-width)`; noche → `@media (prefers-color-scheme: dark)`; otros estados → **clases** que el juego pone en la raíz del documento (`.low-energy .puente { … }`). Además se buscan más features de CSS real integrables al mundo → [Q-81](open-questions.md).
+- Decisión: tamaño de sala → `@media (max-width/min-width)`; noche → `@media (prefers-color-scheme: dark)`; otros estados → **clases** que el juego pone en la raíz del documento (`.low-energy .puente { … }`). Además se buscan más features de CSS real integrables al mundo → [Q-81](open-questions.md#q-81).
 
+<a id="d-098"></a>
 ## D-098 — `world.spawn` y fabricación: experimentar sin bloqueos
 - Fecha: 2026-12-15
 - Responde: Q-79 (mitiga R-50) · **Reemplaza en parte** la mitigación propuesta para R-50
 - Decisión: `spawn` usa material de un contenedor; sin contenedor, Energy alta. Lo generado **no coleccionable** (celdas: agua, arena…) no vuelve al inventario. Lo generado **coleccionable** (objetos) **sí** se puede recoger, y se puede **descomponer** en sus elementos esenciales. **Fabricar sin límite está permitido**: el diseñador prioriza la **menor cantidad de bloqueos a la experimentación**.
 - Salvaguarda económica propuesta: [R-52](game-breaking-risks.md#r-52).
 
+<a id="d-099"></a>
 ## D-099 — Generar cosas siempre cuesta algo
 - Fecha: 2026-12-15
 - Responde: R-51 (idea del diseñador)
-- Decisión: saber el código no alcanza para generar algo: crear elementos que existen físicamente en el mundo **consume material o Energy**. Alcance exacto (¿también el HTML puramente informativo?) → [Q-82](open-questions.md).
+- Decisión: saber el código no alcanza para generar algo: crear elementos que existen físicamente en el mundo **consume material o Energy**. Alcance exacto (¿también el HTML puramente informativo?) → [Q-82](open-questions.md#q-82).
 
+<a id="d-100"></a>
 ## D-100 — Sin tope de nodos; solidez heredada; construir con material recolectado
 - Fecha: 2026-12-15
 - Responde: Q-80 (mitiga R-51) · Idea nueva del diseñador
 - Decisión: **no hay tope** de elementos por sala (solo un límite técnico alto e invisible de rendimiento). Un elemento creado **hereda la solidez** de su contenedor, **salvo** que se construya con un **material recolectado**: entonces es un objeto de ese material (madera, piedra, metal…) con sus propiedades, y **consume** ese material del inventario.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md#construir-con-materiales)
 
+<a id="d-101"></a>
 ## D-101 — Features extra de CSS real
 - Fecha: 2026-12-15
 - Responde: Q-81
 - Decisión: entran las 15 features propuestas (`:active`, `:checked`, `:empty`, `:has()`, `:nth-child()`, variables CSS + `var()`, `calc()`, `order`, `overflow`, `filter`, `::before`/`::after`, `pointer-events`, `aspect-ratio`, `writing-mode`, `@container`) en el mundo indicado. `overflow`, `filter` y `pointer-events` nunca quitan colisión; las variables del mundo son de solo lectura.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md)
 
+<a id="d-102"></a>
 ## D-102 — Qué HTML cuesta
 - Fecha: 2026-12-15
 - Responde: Q-82 (idea del diseñador)
-- Decisión: el HTML **puramente informativo** (texto, títulos, etiquetas, listas) es **gratis**. Los elementos que **aparecen como objetos con los que se interactúa** (`button`, `a`, `input`) **cuestan poco Energy**, para no castigar los primeros niveles. Lo sólido o hecho de material cuesta según [D-100](decision-log.md).
+- Decisión: el HTML **puramente informativo** (texto, títulos, etiquetas, listas) es **gratis**. Los elementos que **aparecen como objetos con los que se interactúa** (`button`, `a`, `input`) **cuestan poco Energy**, para no castigar los primeros niveles. Lo sólido o hecho de material cuesta según [D-100](decision-log.md#d-100).
 - Salvaguarda: [R-53](game-breaking-risks.md#r-53).
 
+<a id="d-103"></a>
 ## D-103 — Conservación al fabricar y descomponer
 - Fecha: 2026-12-15
 - Responde: Q-83 (mitiga R-52)
@@ -646,7 +741,7 @@
 <a id="d-104"></a>
 ## D-104 — Recuperar Energy sin farmear
 - Fecha: 2026-12-15
-- Responde: Q-84 (mitiga R-53) · Completa [D-030](decision-log.md) (nueva función del santuario)
+- Responde: Q-84 (mitiga R-53) · Completa [D-030](decision-log.md#d-030) (nueva función del santuario)
 - Decisión:
   - **A.** El santuario **recarga la Energy hasta el valor base** (descansar). Nunca da más que la base.
   - **B.** Algunas salas tienen **nodos de recarga lenta** que se rellenan con el tiempo hasta un tope chico.
@@ -657,8 +752,9 @@
 - Fecha: 2026-12-15
 - Responde: Q-89 (parcial), Q-90, Q-91
 - Decisión: ninguno de los dos tiene experiencia previa en desarrollo de juegos ni en Rust. **Arturo Gabriel Ramirez** es mejor pensando **personajes, lore y arte**. Ritmo ideal: **4 a 6 horas por día cada uno**, a revisar sobre la marcha. No dibujan: los sprites se **generarán con IA** más adelante.
-- Pendiente: reparto de frentes y quién tiene la última palabra en diseño → [Q-93](open-questions.md).
+- Pendiente: reparto de frentes y quién tiene la última palabra en diseño → [Q-93](open-questions.md#q-93).
 
+<a id="d-106"></a>
 ## D-106 — Repositorio git local
 - Fecha: 2026-12-15
 - Responde: Q-92
@@ -671,6 +767,7 @@
 - Decisión: **Arturo Gabriel Ramirez** toma el **frente A — Mundo** (jugador, simulación, materiales, criaturas) y es dueño de **personajes, lore y arte**. **Horacio Gutierrez** toma el **frente B — Código** (Hacker Mode, editor, HTML → mundo, feedback, NAVI como sistema) y tiene la **última palabra en reglas y pedagogía**. Historia y personajes se deciden juntos; en desacuerdo, Arturo decide personajes y lore, Horacio reglas y pedagogía.
 - Documentos: [team-plan](../06-production/team-plan.md)
 
+<a id="d-108"></a>
 ## D-108 — La amnesia de NAVI es de identidad, no técnica
 - Fecha: 2026-12-15
 - Responde: Q-88 (resuelve C-23)
@@ -678,7 +775,6 @@
 - Documentos: [navi](../01-narrative/navi.md#amnesia-y-nombre)
 
 <a id="d-109"></a>
-
 ## D-109 — Aventura y experimentación
 - Fecha: 2026-12-17
 - Responde: Q-94
@@ -687,7 +783,6 @@
 - Documentos: [vision](../00-overview/vision.md), [core-loop](../00-overview/core-loop.md)
 
 <a id="d-110"></a>
-
 ## D-110 — Restauración regional
 - Fecha: 2026-12-17
 - Responde: Q-95
@@ -696,7 +791,6 @@
 - Documentos: [world-map](../01-narrative/world-map.md), [recovery](../03-systems/recovery.md)
 
 <a id="d-111"></a>
-
 ## D-111 — El hub como hogar
 - Fecha: 2026-12-17
 - Responde: Q-96
@@ -705,7 +799,6 @@
 - Documentos: [world-map](../01-narrative/world-map.md), [tokens-and-assistance](../03-systems/tokens-and-assistance.md)
 
 <a id="d-112"></a>
-
 ## D-112 — Restaurar criaturas
 - Fecha: 2026-12-17
 - Responde: Q-97
@@ -714,7 +807,6 @@
 - Documentos: [bestiary](../01-narrative/bestiary.md), [endings](../01-narrative/endings.md)
 
 <a id="d-113"></a>
-
 ## D-113 — Atajos reconstruibles
 - Fecha: 2026-12-17
 - Responde: Q-98
@@ -723,7 +815,6 @@
 - Documentos: [world-map](../01-narrative/world-map.md), [runs-and-death](../03-systems/runs-and-death.md)
 
 <a id="d-114"></a>
-
 ## D-114 — Riesgo y distancia entre santuarios
 - Fecha: 2026-12-17
 - Responde: Q-99
@@ -732,7 +823,6 @@
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md), [level-design](../04-content/level-design.md)
 
 <a id="d-115"></a>
-
 ## D-115 — NULL responde al dominio
 - Fecha: 2026-12-17
 - Responde: Q-100
@@ -741,7 +831,6 @@
 - Documentos: [null](../01-narrative/null.md), [bestiary](../01-narrative/bestiary.md)
 
 <a id="d-116"></a>
-
 ## D-116 — Memorias sin peaje
 - Fecha: 2026-12-17
 - Responde: Q-101
@@ -750,7 +839,6 @@
 - Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md), [endings](../01-narrative/endings.md)
 
 <a id="d-117"></a>
-
 ## D-117 — Asistencia justa
 - Fecha: 2026-12-17
 - Responde: Q-102
@@ -759,7 +847,6 @@
 - Documentos: [tokens-and-assistance](../03-systems/tokens-and-assistance.md), [navi](../01-narrative/navi.md), [recovery](../03-systems/recovery.md)
 
 <a id="d-118"></a>
-
 ## D-118 — Tres niveles de currículo
 - Fecha: 2026-12-17
 - Responde: Q-103
@@ -768,7 +855,6 @@
 - Documentos: [philosophy](../02-pedagogy/philosophy.md), [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
 
 <a id="d-119"></a>
-
 ## D-119 — Repaso en el mundo
 - Fecha: 2026-12-17
 - Responde: Q-104
@@ -777,7 +863,6 @@
 - Documentos: [quest-cycle](../02-pedagogy/quest-cycle.md), [level-design](../04-content/level-design.md), [resources](../03-systems/resources.md)
 
 <a id="d-120"></a>
-
 ## D-120 — El exterior responde
 - Fecha: 2026-12-17
 - Responde: Q-105
@@ -786,7 +871,6 @@
 - Documentos: [story](../01-narrative/story.md), [endings](../01-narrative/endings.md)
 
 <a id="d-121"></a>
-
 ## D-121 — El último usuario
 - Fecha: 2026-12-17
 - Responde: Q-106
@@ -795,7 +879,6 @@
 - Documentos: [story](../01-narrative/story.md)
 
 <a id="d-122"></a>
-
 ## D-122 — NAVI recuerda su responsabilidad
 - Fecha: 2026-12-17
 - Responde: Q-107
@@ -804,7 +887,6 @@
 - Documentos: [story](../01-narrative/story.md), [navi](../01-narrative/navi.md), [null](../01-narrative/null.md)
 
 <a id="d-123"></a>
-
 ## D-123 — Mastery jugable
 - Fecha: 2026-12-17
 - Responde: Q-108
@@ -813,7 +895,6 @@
 - Documentos: [bosses](../01-narrative/bosses.md), [challenges-and-evaluation](../02-pedagogy/challenges-and-evaluation.md)
 
 <a id="d-124"></a>
-
 ## D-124 — Acceso temprano al editor
 - Fecha: 2026-12-17
 - Responde: Q-109
@@ -822,7 +903,6 @@
 - Documentos: [world-structure](../01-narrative/world-structure.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md)
 
 <a id="d-125"></a>
-
 ## D-125 — Primero crear, después elegir
 - Fecha: 2026-12-17
 - Responde: Q-110
@@ -831,7 +911,6 @@
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [resources](../03-systems/resources.md), [player](../03-systems/player.md)
 
 <a id="d-126"></a>
-
 ## D-126 — Primer secreto dormido
 - Fecha: 2026-12-17
 - Responde: Q-111
@@ -840,7 +919,6 @@
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [level-design](../04-content/level-design.md)
 
 <a id="d-127"></a>
-
 ## D-127 — Variedad sin cuota
 - Fecha: 2026-12-17
 - Responde: Q-112
@@ -849,7 +927,6 @@
 - Documentos: [runs-and-death](../03-systems/runs-and-death.md), [validation-metrics](../06-production/validation-metrics.md)
 
 <a id="d-128"></a>
-
 ## D-128 — Congelamiento hasta el playtest
 - Fecha: 2026-12-17
 - Responde: Q-113
@@ -858,7 +935,6 @@
 - Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [validation-metrics](../06-production/validation-metrics.md)
 
 <a id="d-129"></a>
-
 ## D-129 — Una aventura para un jugador
 - Fecha: 2026-12-17
 - Responde: Q-114
@@ -867,7 +943,6 @@
 - Documentos: [visión](../00-overview/vision.md), [bucle](../00-overview/core-loop.md).
 
 <a id="d-130"></a>
-
 ## D-130 — Experimentar no da inmunidad
 - Fecha: 2026-12-17
 - Responde: Q-115
@@ -876,7 +951,6 @@
 - Documentos: [bucle](../00-overview/core-loop.md), [reaparición](../03-systems/runs-and-death.md).
 
 <a id="d-131"></a>
-
 ## D-131 — El temor humano precede al colapso
 - Fecha: 2026-12-17
 - Responde: Q-116
@@ -885,7 +959,6 @@
 - Documentos: [historia](../01-narrative/story.md), [premisa](../01-narrative/premise-and-world.md).
 
 <a id="d-132"></a>
-
 ## D-132 — Naranjoso antes de corromperse
 - Fecha: 2026-12-17
 - Responde: Q-117
@@ -894,7 +967,6 @@
 - Documentos: [bestiario](../01-narrative/bestiary.md), [finales](../01-narrative/endings.md).
 
 <a id="d-133"></a>
-
 ## D-133 — Estilo terminal del Hacker Mode
 - Fecha: 2026-12-17
 - Decisión: el panel y la pista del Hacker Mode usan un estilo de terminal de fósforo verde (fondo casi negro, borde fino, barra de título, filas `clave: valor` y línea `> entrada_`) construido con `bevy_ui`, para diferenciarlo del mundo en pixel art. La fuente es JetBrains Mono (SIL OFL 1.1, licencia en `crates/codex_hack/assets/fonts/OFL.txt`). Las animaciones (escaneo, parpadeo, tipeo, lluvia de caracteres) se deciden aparte.
@@ -902,7 +974,6 @@
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [art-direction](../00-overview/art-direction.md).
 
 <a id="d-134"></a>
-
 ## D-134 — `Tab` abre el Hacker Mode y solo `Esc` lo cierra
 - Fecha: 2026-12-18
 - Responde: Q-121
@@ -911,7 +982,6 @@
 - Documentos: [hacker-mode](../03-systems/hacker-mode.md), [team-plan](../06-production/team-plan.md).
 
 <a id="d-135"></a>
-
 ## D-135 — Estilo de arte y escala de la slice
 - Fecha: 2026-12-18
 - Responde: Q-87 (Q-16 sigue parcial)
@@ -931,28 +1001,25 @@
 - Documentos actualizados: [plan de S1](../06-production/s1-simulation-plan.md), [preguntas abiertas](open-questions.md).
 
 <a id="d-137"></a>
-
 ## D-137 — El Scanner elige por cercanía y se dibuja con contorno
 - Fecha: 2026-12-18
 - Responde: la selección de objeto que quedó fuera de S0 ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
 - Decisión: el Scanner marca el objeto inspeccionable más cercano al jugador dentro de un radio, `SCAN_RADIUS` = 280 px de mundo (**valor provisional**, se afina jugando), y lo dibuja con un contorno menta de 3 px (sprite hijo). Con el panel abierto, `←` y `→` pasan al objeto anterior o siguiente (**sustituido por [D-142](decision-log.md#d-142):** ahora `↑`/`↓`, y las flechas laterales mueven el cursor del texto), con vuelta al llegar al final; a igual distancia gana el `id` menor. `Tab` sin objeto en el radio no abre el Hacker Mode y la pista dice "nada que inspeccionar aquí". **Esa parte fue sustituida por [D-141](decision-log.md#d-141):** `Tab` abre aunque no haya objeto.
-- Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-20](ideas.md)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
-- Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md)) y deja el método de selección intercambiable sin rehacer el contorno.
+- Alternativas descartadas: cursor libre con mouse (introduce el mouse en un juego de teclado y pide limitar el alcance aparte); retículo movido con teclado (más lento que la cercanía); contorno con gizmos (solo rectángulo, no escala a personajes); contorno por shader (el más fiel, pero el más caro de montar; se retoma si hace falta, [I-20](ideas.md#i-20)); abrir el panel vacío cuando no hay objeto (pausa el mundo sin mostrar nada).
+- Motivo: es solo teclado, cumple el alcance por radio de [R-04](game-breaking-risks.md#r-04) ([D-012](decision-log.md#d-012)) y deja el método de selección intercambiable sin rehacer el contorno.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [plan](../superpowers/plans/2026-12-18-scanner-selection.md), [hacker-mode](../03-systems/hacker-mode.md).
 
 <a id="d-138"></a>
-
 ## D-138 — Editor de `button` con `codex_html`, `ControlHandled` y Energy provisional
 - Fecha: 2026-12-18
 - Responde: la segunda pieza de S3, "crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo" ([prototype-roadmap](../06-production/prototype-roadmap.md), fila S3)
-- Decisión: en el panel del Hacker Mode el jugador escribe una línea de HTML y la aplica con `Ctrl+Enter`. La valida `codex_html`, un crate nuevo sin Bevy montado sobre `html5ever`: sintaxis real ([D-009](decision-log.md)), con solo la etiqueta `button` y los atributos `id`, `class`, `type` y `data-*` habilitados; lo válido pero no habilitado da `Unsupported` y el HTML roto da `SyntaxError`. El orden al aplicar es **validar, cobrar, crear**: los errores, `Denied` y la línea vacía no cobran y dejan intacto el botón anterior. Hay un solo botón del jugador por sala y aparece delante del jugador, a 48 px, apoyado en el piso. `Ctrl+Enter` actúa sobre la sala y no sobre el objeto seleccionado: crea o reemplaza *el* botón aunque el panel esté abierto sobre otro objeto, a diferencia de la [spec de controles](../06-production/vertical-slice-spec.md#controles), donde `Enter` abre el editor sobre lo seleccionado; eso se retoma cuando haya más de un tipo de objeto editable. Reemplazar el botón es gratis siempre. Energy **provisional**, privada de `codex_hack`: base 10, crear cuesta 1, sin recarga. Con el modo cerrado, `E` a 80 px o menos pulsa el botón y emite `ControlPressed { id }`; el mundo responde con el mensaje nuevo `ControlHandled { id }` de `codex_core` si alguien escucha ese `id` (el panel de luz, para `light-btn`). Sin respuesta en dos fotogramas el resultado es `NoEffect`: el botón parpadea en el color de fallo y la pista muestra `<id>: NoEffect`. Valores provisionales: `PRESS_RADIUS` 80 px, distancia de aparición 48 px, parpadeo 0,25 s, aviso 2 s.
-- Alternativas descartadas: tokenizador a mano o el parser dentro de `codex_hack` (sin sintaxis real o sin poder probarlo ni reutilizarlo para el `div`); deducir `NoEffect` comparando con una lista de `id` conocidos (se desactualiza con cada listener nuevo); crear el botón junto al objeto seleccionado o en un lugar fijo de la sala (la regla "lo que se crea depende de dónde se crea" queda como [I-21](ideas.md)); cobrar también al corregir (distinguir una corrección de otra creación pide datos que esta pieza no necesita; se revisa con la Energy real).
+- Decisión: en el panel del Hacker Mode el jugador escribe una línea de HTML y la aplica con `Ctrl+Enter`. La valida `codex_html`, un crate nuevo sin Bevy montado sobre `html5ever`: sintaxis real ([D-009](decision-log.md#d-009)), con solo la etiqueta `button` y los atributos `id`, `class`, `type` y `data-*` habilitados; lo válido pero no habilitado da `Unsupported` y el HTML roto da `SyntaxError`. El orden al aplicar es **validar, cobrar, crear**: los errores, `Denied` y la línea vacía no cobran y dejan intacto el botón anterior. Hay un solo botón del jugador por sala y aparece delante del jugador, a 48 px, apoyado en el piso. `Ctrl+Enter` actúa sobre la sala y no sobre el objeto seleccionado: crea o reemplaza *el* botón aunque el panel esté abierto sobre otro objeto, a diferencia de la [spec de controles](../06-production/vertical-slice-spec.md#controles), donde `Enter` abre el editor sobre lo seleccionado; eso se retoma cuando haya más de un tipo de objeto editable. Reemplazar el botón es gratis siempre. Energy **provisional**, privada de `codex_hack`: base 10, crear cuesta 1, sin recarga. Con el modo cerrado, `E` a 80 px o menos pulsa el botón y emite `ControlPressed { id }`; el mundo responde con el mensaje nuevo `ControlHandled { id }` de `codex_core` si alguien escucha ese `id` (el panel de luz, para `light-btn`). Sin respuesta en dos fotogramas el resultado es `NoEffect`: el botón parpadea en el color de fallo y la pista muestra `<id>: NoEffect`. Valores provisionales: `PRESS_RADIUS` 80 px, distancia de aparición 48 px, parpadeo 0,25 s, aviso 2 s.
+- Alternativas descartadas: tokenizador a mano o el parser dentro de `codex_hack` (sin sintaxis real o sin poder probarlo ni reutilizarlo para el `div`); deducir `NoEffect` comparando con una lista de `id` conocidos (se desactualiza con cada listener nuevo); crear el botón junto al objeto seleccionado o en un lugar fijo de la sala (la regla "lo que se crea depende de dónde se crea" queda como [I-21](ideas.md#i-21)); cobrar también al corregir (distinguir una corrección de otra creación pide datos que esta pieza no necesita; se revisa con la Energy real).
 - Motivo: cerrar el recorrido de S3 de punta a punta (botón con `id` equivocado da `NoEffect`, corregirlo enciende la luz) con el contrato mínimo y sin que el código de `codex_hack` conozca a quién escucha cada `id`. Decisiones de Horacio.
 - Documentos: [diseño del editor](../superpowers/specs/2026-12-18-button-editor-design.md), [plan](../superpowers/plans/2026-12-18-button-editor.md), [especificación de la slice](../06-production/vertical-slice-spec.md#controles), [ideas](ideas.md) (I-21).
 - Nota: la regla de un único botón con reemplazo gratis fue sustituida por [D-139](decision-log.md#d-139).
 
 <a id="d-139"></a>
-
 ## D-139 — Los elementos creados se acumulan; el `div` sin material no tiene cuerpo
 - Fecha: 2026-12-18
 - Responde: la tercera pieza de S3 (`div` con y sin material) y el pedido de Horacio de crear sin tope, no reemplazar
@@ -962,27 +1029,24 @@
 - Documentos: [diseño](../superpowers/specs/2026-12-18-multi-element-design.md), [plan](../superpowers/plans/2026-12-18-multi-element.md).
 
 <a id="d-140"></a>
-
 ## D-140 — El panel del Hacker Mode muestra el HTML de cada objeto; la línea se libera al crear
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio sobre el prototipo de S3 (el panel no decía qué elemento HTML forma cada objeto; la línea y el resultado quedaban de la creación anterior)
-- Decisión: el panel suma la fila `html:` con el elemento que forma el objeto marcado, tal como se escribiría. Es opcional (componente `HtmlSource` en `codex_core`): sin él la fila no aparece. Lo que crea el editor muestra lo escrito, normalizado; la caja de madera es `<div id="WOOD_BOX_001" data-material="wood"></div>` y el panel de luz muestra `<div id="light-panel">???</div>` hasta que el jugador **crea** el botón que escucha (un botón con `id` `light-btn`); entonces se completa a `<div id="light-panel"><button id="light-btn"></button></div>` y queda así (componente `HtmlReveal`). El jugador descubre primero y después conoce la estructura completa de un panel de luz, por si luego quiere armar uno desde cero. El panel suma además la fila `escucha: id "light-btn"` (componente `Listens`), que da el `id` que espera sin decir que es un `button` ni cómo se arma: así se cumple la revelación al inspeccionar de [D-008](decision-log.md) para el `id`, y la estructura se descubre al crear. Una creación válida deja la línea libre; un error, `Denied` o `Unsupported` la conservan. Al cerrar el panel se olvidan el último resultado y su mensaje. `resultado:` suma el costo: `Applied (-1 energy)` o `Applied (sin costo)`; `energy:` sigue mostrando la reserva. El `div` sin material se dibuja como un borde menta brillante y translúcido con el cuerpo casi invisible.
+- Decisión: el panel suma la fila `html:` con el elemento que forma el objeto marcado, tal como se escribiría. Es opcional (componente `HtmlSource` en `codex_core`): sin él la fila no aparece. Lo que crea el editor muestra lo escrito, normalizado; la caja de madera es `<div id="WOOD_BOX_001" data-material="wood"></div>` y el panel de luz muestra `<div id="light-panel">???</div>` hasta que el jugador **crea** el botón que escucha (un botón con `id` `light-btn`); entonces se completa a `<div id="light-panel"><button id="light-btn"></button></div>` y queda así (componente `HtmlReveal`). El jugador descubre primero y después conoce la estructura completa de un panel de luz, por si luego quiere armar uno desde cero. El panel suma además la fila `escucha: id "light-btn"` (componente `Listens`), que da el `id` que espera sin decir que es un `button` ni cómo se arma: así se cumple la revelación al inspeccionar de [D-008](decision-log.md#d-008) para el `id`, y la estructura se descubre al crear. Una creación válida deja la línea libre; un error, `Denied` o `Unsupported` la conservan. Al cerrar el panel se olvidan el último resultado y su mensaje. `resultado:` suma el costo: `Applied (-1 energy)` o `Applied (sin costo)`; `energy:` sigue mostrando la reserva. El `div` sin material se dibuja como un borde menta brillante y translúcido con el cuerpo casi invisible.
 - Alternativas descartadas: pista parcial del `id` como `light-b??` (frustra al probador sin NAVI); derivar la etiqueta del material (no sirve para un panel); dejar la fila solo para lo creado (la caja y el panel son parte de lo que se aprende a leer); `section` para el panel (introduce una etiqueta que el jugador no aprende todavía).
-- Motivo: conocer el código que forma lo que se ve es el objetivo pedagógico ([D-004](decision-log.md)); y la línea del último elemento estorbaba al inspeccionar otra cosa. Más adelante la fila `escucha:` puede ceder su lugar a pistas del mundo (NAVI, inscripciones; [roadmap](../06-production/prototype-roadmap.md)). Las etiquetas de la caja y del panel son llamadas de diseño provisionales: Arturo las revisa porque se asignan en `codex_world`.
+- Motivo: conocer el código que forma lo que se ve es el objetivo pedagógico ([D-004](decision-log.md#d-004)); y la línea del último elemento estorbaba al inspeccionar otra cosa. Más adelante la fila `escucha:` puede ceder su lugar a pistas del mundo (NAVI, inscripciones; [roadmap](../06-production/prototype-roadmap.md)). Las etiquetas de la caja y del panel son llamadas de diseño provisionales: Arturo las revisa porque se asignan en `codex_world`.
 - Documentos: [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-141"></a>
-
 ## D-141 — El Hacker Mode se abre también sin objeto que inspeccionar
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio. Con el editor de HTML ([D-138](decision-log.md#d-138), [D-139](decision-log.md#d-139)) hace falta poder escribir en lugares vacíos del mundo; si `Tab` no abre sin objeto cerca, ahí no se puede crear nada.
-- Decisión: **sustituye la regla de `Tab` sin objeto de [D-137](decision-log.md#d-137)** (que no abría y mostraba "nada que inspeccionar aquí"). `Tab` abre siempre, pausa el mundo como siempre ([D-007](decision-log.md)) y `Esc` cierra. Sin objeto marcado, el panel muestra `id:`, `material:` y `dureza:` con `-`, esconde las filas `escucha:` y `html:`, y deja escribir y aplicar con `Ctrl+Enter`; los elementos se crean igual delante del jugador. La pista de pantalla dice `nada que inspeccionar aquí    [TAB] Escribir`. `←`/`→` no hacen nada sin objetos. El Scanner no cambia: sigue marcando el más cercano dentro de `SCAN_RADIUS`.
+- Decisión: **sustituye la regla de `Tab` sin objeto de [D-137](decision-log.md#d-137)** (que no abría y mostraba "nada que inspeccionar aquí"). `Tab` abre siempre, pausa el mundo como siempre ([D-007](decision-log.md#d-007)) y `Esc` cierra. Sin objeto marcado, el panel muestra `id:`, `material:` y `dureza:` con `-`, esconde las filas `escucha:` y `html:`, y deja escribir y aplicar con `Ctrl+Enter`; los elementos se crean igual delante del jugador. La pista de pantalla dice `nada que inspeccionar aquí    [TAB] Escribir`. `←`/`→` no hacen nada sin objetos. El Scanner no cambia: sigue marcando el más cercano dentro de `SCAN_RADIUS`.
 - Alternativas descartadas: abrir solo en zonas permitidas o con un objeto cerca (impide construir en el vacío, que es lo que se pidió); una tecla distinta para escribir (dos modos para lo mismo).
 - Motivo: el Hacker Mode es también el editor; inspeccionar y escribir comparten panel. Decisión de Horacio.
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
 
 <a id="d-142"></a>
-
 ## D-142 — Las flechas ←/→ mueven el cursor de la línea; el objeto se cambia con ↑/↓
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio. Con el panel abierto `←`/`→` cambiaban de objeto ([D-137](decision-log.md#d-137)) y no dejaban corregir un solo carácter de la línea.
@@ -992,17 +1056,15 @@
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-143"></a>
-
 ## D-143 — Las etiquetas sin cerrar y la sintaxis autocerrada se rechazan con pista
 - Fecha: 2026-12-18
 - Responde: [Q-122](open-questions.md#q-122).
 - Decisión: el editor de HTML **rechaza** una etiqueta sin cerrar (`<button>`) como `SyntaxError`, y también la forma autocerrada (`<button />`, `<div />`), que no es HTML válido para esas etiquetas. La pista actual se conserva: los botones se cierran con `</button>`, no con `/>`. No hay reparo automático.
-- Alternativas descartadas: autocerrar como un navegador (oculta el concepto de etiqueta de cierre); aceptar `<button />` (se aparta de [D-009](decision-log.md)).
+- Alternativas descartadas: autocerrar como un navegador (oculta el concepto de etiqueta de cierre); aceptar `<button />` (se aparta de [D-009](decision-log.md#d-009)).
 - Motivo: fidelidad al HTML real y la pista ya enseña la regla. Decisión de Horacio.
 - Documentos: [D-138](decision-log.md#d-138), [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-144"></a>
-
 ## D-144 — `↓`/`↑` quedan firmes como teclas para cambiar de objeto
 - Fecha: 2026-12-18
 - Responde: las teclas provisionales de [D-142](decision-log.md#d-142).
@@ -1011,7 +1073,6 @@
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md#controles).
 
 <a id="d-145"></a>
-
 ## D-145 — Sin tope de elementos creados, por ahora
 - Fecha: 2026-12-18
 - Responde: [Q-123](open-questions.md#q-123).
@@ -1020,7 +1081,6 @@
 - Documentos: [open-questions](open-questions.md#q-123), [prototype-roadmap](../06-production/prototype-roadmap.md).
 
 <a id="d-146"></a>
-
 ## D-146 — Lo recién creado queda seleccionado con el panel abierto
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio. La lista del Scanner se calcula al abrir ([D-137](decision-log.md#d-137)), así que un elemento creado con `Ctrl+Enter` no se podía marcar con `↓`/`↑` hasta cerrar y reabrir.
@@ -1029,11 +1089,10 @@
 - Documentos: [diseño del Scanner](../superpowers/specs/2026-12-18-scanner-selection-design.md), [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-147"></a>
-
 ## D-147 — Un `div` con `data-material` derrama agua o arena y se disuelve
 - Fecha: 2026-12-18
-- Responde: la propuesta de Horacio de que los `div` tomen los materiales nuevos de la simulación ([I-23](ideas.md)).
-- Decisión: `<div data-material="water">` y `<div data-material="sand">` **derraman** su material en vez de crear un objeto. Al aplicar, las celdas **libres** de una caja de 48×48 px delante del jugador (16×16 celdas de la grilla de 320×180) se llenan del material, y el `div` desaparece: no queda ningún elemento en el mundo. Desde ahí manda la simulación: el agua cae y se esparce, la arena cae y se apila ([D-004](decision-log.md)). El costo es de **3 de Energy**, provisional ([Q-126](open-questions.md#q-126)). Cualquier otro valor de `data-material` (`wood`, `stone`, una errata) es `Unsupported` con el mensaje "por ahora water o sand", sin cobrar y sin crear nada; `wood` y `stone` esperan la definición de `Material` de Arturo. `data-material` en un botón se ignora, como cualquier `data-*`.
+- Responde: la propuesta de Horacio de que los `div` tomen los materiales nuevos de la simulación ([I-23](ideas.md#i-23)).
+- Decisión: `<div data-material="water">` y `<div data-material="sand">` **derraman** su material en vez de crear un objeto. Al aplicar, las celdas **libres** de una caja de 48×48 px delante del jugador (16×16 celdas de la grilla de 320×180) se llenan del material, y el `div` desaparece: no queda ningún elemento en el mundo. Desde ahí manda la simulación: el agua cae y se esparce, la arena cae y se apila ([D-004](decision-log.md#d-004)). El costo es de **3 de Energy**, provisional ([Q-126](open-questions.md#q-126)). Cualquier otro valor de `data-material` (`wood`, `stone`, una errata) es `Unsupported` con el mensaje "por ahora water o sand", sin cobrar y sin crear nada; `wood` y `stone` esperan la definición de `Material` de Arturo. `data-material` en un botón se ignora, como cualquier `data-*`.
 - Alternativas descartadas: un bloque fijo de agua o arena (rompe D-004: sería un objeto rígido que finge ser material, y no se podría nadar ni apilar); que el `div` quede como emisor (acumula elementos, Q-124); derramar sobre celdas ocupadas (pisa paredes y objetos).
 - Motivo: el material se comporta como Arturo lo programó y el jugador lo usa sin casos especiales: llena un pozo y sube nadando, o hace una escalera de arena. El editor no escribe en la grilla: emite `SpawnMaterial` (en `codex_core`) y `codex_world` lo atiende (`pour.rs`). Decisión de Horacio; el costo queda provisional.
 - Documentos: [editor-grammar](../05-technical/editor-grammar.md), [CHANGELOG](../../CHANGELOG.md).
@@ -1057,7 +1116,7 @@
 <a id="d-150"></a>
 ## D-150 — La vida del jugador se guarda en cuartos de corazón y se muestra con corazones
 - Fecha: 2026-12-18
-- Responde: Q-127 ([I-27](ideas.md))
+- Responde: Q-127 ([I-27](ideas.md#i-27))
 - Decisión: la vida se guarda en **cuartos de corazón** (3 corazones = 12 cuartos) y se dibuja con corazones. El daño continuo (fuego, asfixia) saca de a un cuarto; los golpes normales, de a medio corazón o más. Cambiar la vista a una barra no obliga a cambiar las reglas.
 - Alternativas descartadas: barra con porcentaje y cantidad (escala mejor entre enemigos muy distintos, pero se lee peor y no encaja con "subir medio corazón"); corazones enteros (demasiado grueso para el daño continuo).
 - Documentos: [health-plan](../06-production/health-plan.md).
@@ -1073,14 +1132,14 @@
 <a id="d-152"></a>
 ## D-152 — Asfixia con un medidor de aire que aparece solo cuando falta
 - Fecha: 2026-12-18
-- Responde: Q-131 ([I-18](ideas.md))
+- Responde: Q-131 ([I-18](ideas.md#i-18))
 - Decisión: si el jugador se queda sin corazones, muere, también por asfixia. Un **medidor de aire** aparece solo cuando falta oxígeno: se vacía bajo el agua o bajo materiales que lo tapan y se llena al volver al aire. Con el medidor vacío hace daño en cuartos, como el fuego, y un filtro de color leve en pantalla avisa. Hasta que haya oxígeno en la simulación, "falta aire" se mide con las celdas de la cabeza. Se construye en H3, no antes.
 - Documentos: [health-plan](../06-production/health-plan.md).
 
 <a id="d-153"></a>
 ## D-153 — `/scan` ubica lo oculto y `E` lo revela
 - Fecha: 2026-12-18
-- Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md), el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125) y la idea [I-33](ideas.md).
+- Responde: la fila «Revelar el panel con el Scanner» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md), el paso 1 de la [primera creación](../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125) y la idea [I-33](ideas.md#i-33).
 - Decisión: el panel de luz **nace oculto**, no se ve y el Scanner no lo elige ni el Hacker Mode lo puede leer. Se descubre en dos pasos del jugador:
   1. **`/scan`** (una línea que empieza con `/` no es HTML; con el Hacker Mode abierto y `Ctrl+Enter`, gratis) **ubica** lo oculto al alcance del Scanner (280 px): un anillo menta crece hasta el radio (0,6 s) y sobre cada objeto ubicado hace un **destello de contorno** de 1,5 s que se **apaga**. El objeto sigue oculto. El contorno no queda: si el jugador no recuerda dónde estaba, vuelve a escanear (cada `/scan` repite el destello).
   2. **`E`** cerca (80 px, el radio de pulsar botones) de un objeto ubicado lo **revela**: aparece con una *materialización digital* (el cuerpo parpadea durante 0,48 s hasta quedar firme y su contorno hace un destello de 0,5 s). Recién entonces el Scanner lo puede marcar y el Hacker Mode leerlo (`escucha:`, `html:`).
@@ -1090,7 +1149,7 @@
 - Documentos: [diseño](../superpowers/specs/2026-12-18-scanner-reveals-panel-design.md), [plan](../superpowers/plans/2026-12-18-scanner-reveals-panel.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [CHANGELOG](../../CHANGELOG.md).
 
 <a id="d-155"></a>
-## D-155 — El Codex mínimo: menú `C`, dos clases de entrada y desbloqueo por descubrimiento
+## D-155 — El Codex mínimo: menú `C`, tres clases de entrada y desbloqueo por descubrimiento
 - Fecha: 2026-12-18
 - Responde: la fila «Registrar la primera creación en el Codex» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y el [Codex](../02-pedagogy/codex.md) de `PROPUESTA`.
 - Decisión: se implementa la **expresión mínima** del Codex y se deja planeado el resto.
@@ -1107,22 +1166,22 @@
 <a id="d-154"></a>
 ## D-154 — Hay un solo Mímico, y toma varias formas
 - Fecha: 2026-12-18
-- Responde: la charla sobre [I-28](ideas.md) e [I-29](ideas.md) al hacer los ataques del Mímico ([health-plan](../06-production/health-plan.md)).
-- Decisión: el Mímico es **una sola criatura con varias formas**; el cofre es una de ellas, no una especie aparte. En la slice solo se ve el cofre ([D-128](decision-log.md)). Cuando tenga otras formas, la forma que tiene siempre se ve en lo que el Scanner lee (`class` de lo que imita) y su `data-type="mimic"` sigue siendo la pista verdadera: inspeccionar antes de tocar enseña lo mismo con cualquier forma. Muerde cuando lo quieren **abrir** o usar, no al tocarlo.
+- Responde: la charla sobre [I-28](ideas.md#i-28) e [I-29](ideas.md#i-29) al hacer los ataques del Mímico ([health-plan](../06-production/health-plan.md)).
+- Decisión: el Mímico es **una sola criatura con varias formas**; el cofre es una de ellas, no una especie aparte. En la slice solo se ve el cofre ([D-128](decision-log.md#d-128)). Cuando tenga otras formas, la forma que tiene siempre se ve en lo que el Scanner lee (`class` de lo que imita) y su `data-type="mimic"` sigue siendo la pista verdadera: inspeccionar antes de tocar enseña lo mismo con cualquier forma. Muerde cuando lo quieren **abrir** o usar, no al tocarlo.
 - Alternativas descartadas: una especie distinta por cada imitación (obliga a duplicar la criatura y diluye la idea de que lo que ves no es lo que es); que cambie de forma sin pista en el Scanner (castiga sin enseñar).
 - Motivo: es una sola criatura para diseñar, dibujar y balancear su vida y su daño; refuerza el eje "presentación contra comportamiento" que ya tiene Naranjoso; y una sola pista de inspección sirve para todas las formas.
-- Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md)).
+- Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md#i-28)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md#d-059)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md#i-29)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md#i-34)).
 - Documentos: [bestiary](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md).
 
 <a id="d-156"></a>
 ## D-156 — Los objetos tienen cuerpo físico; cavar empieza atravesando y termina moviendo granos
 - Fecha: 2026-12-18
-- Responde: [Q-136](open-questions.md#q-136), [Q-137](open-questions.md#q-137) y [Q-138](open-questions.md#q-138), del análisis [body-material-interaction](../03-systems/body-material-interaction.md) ([I-35](ideas.md)).
+- Responde: [Q-136](open-questions.md#q-136), [Q-137](open-questions.md#q-137) y [Q-138](open-questions.md#q-138), del análisis [body-material-interaction](../03-systems/body-material-interaction.md) ([I-35](ideas.md#i-35)).
 - Decisión:
   1. **Cavar (Q-136):** el cavar **mueve los granos** (opción B del análisis), pero se **empieza atravesando** (opción A, el cuerpo pasa sin moverlos) y se **mide** el rendimiento antes de pasar a B.
   2. **Objetos (Q-137):** los objetos creados tienen **gravedad, soporte, peso y flotabilidad**: caen si se quedan sin soporte, se apoyan en lo que tengan abajo (piso, otro objeto o material) y flotan o se hunden en el agua según su peso. Qué peso y flotabilidad tiene cada material se define aparte.
   3. **Pisar (Q-138):** el jugador **puede pararse sobre un elemento creado cuando es lógico** (por tamaño y material); no es siempre ni nunca. La regla fina queda por definir al implementarlo.
-- Motivo: un solo modelo físico para todo cuerpo ([I-35](ideas.md)); los objetos que la simulación trata como cosas con masa evitan casos especiales (un botón nunca queda enterrado porque la gravedad lo asienta sobre lo que haya).
+- Motivo: un solo modelo físico para todo cuerpo ([I-35](ideas.md#i-35)); los objetos que la simulación trata como cosas con masa evitan casos especiales (un botón nunca queda enterrado porque la gravedad lo asienta sobre lo que haya).
 - Queda abierto: [Q-139](open-questions.md#q-139) (cómo se coloca un elemento nuevo: la gravedad cambia el problema); la regla de "lógico" de Q-138; pesos y flotabilidades; y el costo de B, a medir.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
 
@@ -1131,7 +1190,7 @@
 - Fecha: 2026-12-18
 - Responde: [Q-139](open-questions.md#q-139), con lo decidido en [D-156](#d-156).
 - Decisión: opción **A** del análisis: `codex_hack` crea el elemento delante del jugador, un poco más arriba, con los componentes de cuerpo de `codex_core`, y `codex_world` lo hace caer y apoyarse. **No hay contrato de superficie.** El **vínculo de apoyo** (opción E: cada objeto guarda sobre qué descansa y cae si eso desaparece) se agrega **solo si hace falta** para el soporte de [D-156](#d-156).
-- Alternativas descartadas por ahora: consulta de superficie por columna y pedido y respuesta (duplican la física); el mouse para elegir el lugar queda como mejora de interfaz para más adelante ([I-36](ideas.md)).
+- Alternativas descartadas por ahora: consulta de superficie por columna y pedido y respuesta (duplican la física); el mouse para elegir el lugar queda como mejora de interfaz para más adelante ([I-36](ideas.md#i-36)).
 - Motivo: un solo modelo físico, sin contrato nuevo que mantener sincronizado con la simulación.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
 
@@ -1177,3 +1236,33 @@
 - Motivo: un documento con historia mezclada no deja ver qué vale hoy; los registros juntan la historia en pocos lugares conocidos.
 - Confirma: Horacio.
 - Documentos: [docs/README](../README.md#convenciones), [known-issues](../06-production/known-issues.md), [endings](../01-narrative/endings.md), [resources](../03-systems/resources.md).
+
+<a id="d-163"></a>
+## D-163 — Las rutas de la pared se nombran R-S1 a R-S4
+- Fecha: 2026-12-19
+- Responde: [C-47](contradictions.md#c-47).
+- Decisión: las cuatro rutas de solución de la pared de la slice se nombran **R-S1** a **R-S4** (de «ruta-solución»). Los spikes técnicos quedan **S0–S3** y los santuarios se escriben «santuario 1», «santuario 5», etc., sin abreviatura «S».
+- Alternativas descartadas: P1–P4 (de «pared»; la «P» colisiona con «pantalla» en la spec); mantener S1–S4 (triple colisión con spikes y santuarios).
+- Motivo: cada serie de ítems tiene un prefijo único; la tabla de [nomenclatura](../README.md#nomenclatura-de-ítems) lo documenta.
+- Confirman: Horacio y Arturo.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4), [docs/README](../README.md#nomenclatura-de-ítems).
+
+<a id="d-164"></a>
+## D-164 — La Energy base del jugador es 10
+- Fecha: 2026-12-19
+- Responde: [Q-147](open-questions.md#q-147).
+- Decisión: la Energy base del jugador es **10** (provisoria). Vive en la constante `Energy::default()` de `codex_hack/src/editor.rs`. Se ajusta en el playtest.
+- Alternativas descartadas: no fijarla (el validador de D-104 y las rutas de la pared dependen del valor).
+- Motivo: el código ya usa 10; registrarlo evita que el número flote sin respaldo.
+- Confirman: Horacio y Arturo.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md), [resources](../03-systems/resources.md).
+
+<a id="d-165"></a>
+## D-165 — Un `div` sin material no cuesta Energy, tampoco dentro del andamio
+- Fecha: 2026-12-19
+- Responde: [C-48](contradictions.md#c-48), [Q-145](open-questions.md#q-145).
+- Decisión: un `div` sin material **no cuesta Energy**, tampoco dentro del andamio. El andamio da solidez al contenido, no cambia el costo de crear. Con material, el costo lo fija `MATERIAL_COST` y la fuente del material ([D-139](decision-log.md#d-139), [D-147](decision-log.md#d-147)).
+- Alternativas descartadas: cobrar Energy por el `div` vacío dentro del andamio (contradice D-139 y el código, donde `Kind::Div => 0`).
+- Motivo: coherencia con D-139 (el `div` sin material no tiene cuerpo y no cuesta) y con el código.
+- Confirman: Horacio y Arturo.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4).

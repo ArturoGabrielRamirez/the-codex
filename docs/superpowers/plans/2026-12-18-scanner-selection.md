@@ -17,7 +17,7 @@
 - `SCAN_RADIUS = 280.` px de mundo, valor provisional (spec, "Llamadas que hice yo").
 - Contorno de `3.` px en pantalla, color menta del panel (`BORDER`, `Color::srgb_u8(60, 200, 140)`).
 - Empate de distancia: gana el `id` menor. Las flechas dan la vuelta al llegar al final.
-- `Tab` solo abre y `Esc` solo cierra; con el panel abierto `Tab` es una tecla más (D-134).
+- `Tab` solo abre y `Esc` solo cierra; con el panel abierto `Tab` es una tecla más ([D-134](../../07-audit/decision-log.md#d-134)).
 - Texto de la pista sin objeto: `nada que inspeccionar aquí`.
 - No tocar `codex_core` ni el código de `codex_world`. Documentos en español, identificadores en inglés.
 - `cargo test --workspace --locked` en verde antes de cada commit.
@@ -161,12 +161,12 @@ git commit -m "Dibujar el contorno menta sobre el objeto seleccionado"
 ### Task 4: Registro de la decisión y del cambio
 
 **Files:**
-- Modify: `docs/07-audit/decision-log.md` (D-137 al final)
+- Modify: `docs/07-audit/decision-log.md` ([D-137](../../07-audit/decision-log.md#d-137) al final)
 - Modify: `docs/07-audit/README.md` (contador de decisiones: 135 → 136)
 - Modify: `CHANGELOG.md` (en `[Sin publicar]`)
 - Modify: `docs/06-production/prototype-roadmap.md` (en "Pendientes del panel de luz", nota de que el Scanner de selección ya existe; el panel sigue visible desde el inicio hasta la siguiente pieza)
 
-- [ ] **Step 1: D-137 — El Scanner elige por cercanía y se dibuja con contorno.** Con el formato de D-135 (Fecha 2026-12-18, Responde, Decisión, Alternativas descartadas, Motivo, Documentos actualizados). Decisión: selección automática por cercanía con cambio por flechas, `Tab` sin objeto no abre, contorno como sprite hijo menta, radio provisional de 280 px. Descartadas: cursor con mouse, retículo con teclado, gizmos, shader. Enlazar R-04/D-012 y el [diseño](../specs/2026-12-18-scanner-selection-design.md).
+- [ ] **Step 1: [D-137](../../07-audit/decision-log.md#d-137) — El Scanner elige por cercanía y se dibuja con contorno.** Con el formato de [D-135](../../07-audit/decision-log.md#d-135) (Fecha 2026-12-18, Responde, Decisión, Alternativas descartadas, Motivo, Documentos actualizados). Decisión: selección automática por cercanía con cambio por flechas, `Tab` sin objeto no abre, contorno como sprite hijo menta, radio provisional de 280 px. Descartadas: cursor con mouse, retículo con teclado, gizmos, shader. Enlazar R-04/D-012 y el [diseño](../specs/2026-12-18-scanner-selection-design.md).
 - [ ] **Step 2: CHANGELOG** bajo `[Sin publicar]` → `### Agregado`: el Scanner de selección; `### Cambiado`: `Tab` no abre sin objeto cercano. Anotar también I-20 en ideas.
 - [ ] **Step 3: Actualizar el contador y el roadmap** como indican los archivos de arriba.
 - [ ] **Step 4: Verificar.** Run: `cargo test --workspace --locked` · Expected: todo en verde (los docs no deberían afectarlo).
@@ -174,7 +174,7 @@ git commit -m "Dibujar el contorno menta sobre el objeto seleccionado"
 
 ```bash
 git add docs CHANGELOG.md
-git commit -m "Registrar D-137: el Scanner elige por cercania y se dibuja con contorno"
+git commit -m "Registrar [D-137](../../07-audit/decision-log.md#d-137): el Scanner elige por cercania y se dibuja con contorno"
 ```
 
 ---

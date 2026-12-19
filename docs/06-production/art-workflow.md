@@ -2,7 +2,7 @@
 
 > Estado: `PROPUESTA` · Complementa la [guía de estilo](../00-overview/art-style-guide.md) y el [plan del equipo](team-plan.md#arte-con-ia)
 
-Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora. El dueño del arte es Arturo ([D-107](../07-audit/decision-log.md)).
+Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora. El dueño del arte es Arturo ([D-107](../07-audit/decision-log.md#d-107)).
 
 ## Herramientas
 
@@ -15,9 +15,9 @@ Cómo se hacen y se pulen los sprites con dos personas, sin pagar nada por ahora
 | Aseprite | Lo mismo que LibreSprite, con más funciones | De pago (o compilar para uso personal, según su [EULA](https://github.com/aseprite/aseprite/blob/main/EULA.txt)) | No hace falta ahora |
 | Servidores MCP y generadores con IA | Generar sprites sin base | Créditos | Se decide al empezar la fase 3 ([roadmap](prototype-roadmap.md)) |
 
-**Límites de la versión online** (probados el 2026-12-18): corre en el navegador, sin cuentas ni edición compartida, así que no sirve para trabajar a la vez. Se maneja con el mouse. Su consola de scripts existe, pero no se le puede escribir de forma fiable desde una herramienta automática. Para trabajar en conjunto se usa git, no el navegador.
+**Límites de la versión online:** corre en el navegador, sin cuentas ni edición compartida, así que no sirve para trabajar a la vez. Se maneja con el mouse. Su consola de scripts existe, pero no se le puede escribir de forma fiable desde una herramienta automática. Para trabajar en conjunto se usa git, no el navegador.
 
-**Piskel** (probado el 2026-12-18): editor de 32×32 por defecto, con cuadros, capas y paletas. Expone su API de JavaScript (`pskl`) en la página: pintar un píxel por código y leerlo de vuelta funcionó. Sin verificar: exportar un PNG desde la página, cargar `codex-palette.gpl` y si el proyecto sobrevive a recargar la pestaña (hay que exportar y guardar el PNG seguido). Revisar su licencia antes de depender de él.
+**Piskel:** editor de 32×32 por defecto, con cuadros, capas y paletas. Expone su API de JavaScript (`pskl`) en la página: pintar un píxel por código y leerlo de vuelta funcionó. Sin verificar: exportar un PNG desde la página, cargar `codex-palette.gpl` y si el proyecto sobrevive a recargar la pestaña (hay que exportar y guardar el PNG seguido). Revisar su licencia antes de depender de él.
 
 ## Reparto del trabajo
 

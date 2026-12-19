@@ -1,6 +1,6 @@
 # Permisos de propiedades (qué se puede cambiar por código)
 
-> Estado: `PROPUESTA` — explica [Q-08](../07-audit/open-questions.md) · Mitiga [R-01](../07-audit/game-breaking-risks.md#r-01)–[R-04](../07-audit/game-breaking-risks.md#r-04)
+> Estado: `PROPUESTA` — explica [Q-08](../07-audit/open-questions.md#q-08) · Mitiga [R-01](../07-audit/game-breaking-risks.md#r-01)–[R-04](../07-audit/game-breaking-risks.md#r-04)
 
 ## La idea en simple
 
@@ -30,12 +30,12 @@ Todas son válidas y el juego queda roto.
 
 | Propiedad | Ver | Cambiar | Rango | Herramienta | Costo |
 |---|---|---|---|---|---|
-| `id` | ✅ Scanner | ❌ | — | — | — |
-| `material` | ✅ Scanner | ❌ | — | — | — |
-| `color` (presentación) | ✅ | ✅ | cualquier color | CSS Override | 0 |
-| `hardness` | 🔒 inspección avanzada | ✅ | 20–100 | JS Injection | 1 Energy cada 10 puntos |
-| `temperature` | ✅ Scanner | ❌ por código (solo por calor/frío reales) | — | — | — |
-| capacidad `Destructible` | ✅ | ❌ (es lo que el objeto *es*) | — | — | — |
+| `id` | Sí (Scanner) | ❌ | — | — | — |
+| `material` | Sí (Scanner) | ❌ | — | — | — |
+| `color` (presentación) | Sí | Sí | cualquier color | CSS Override | 0 |
+| `hardness` | 🔒 inspección avanzada | Sí | 20–100 | JS Injection | 1 Energy cada 10 puntos |
+| `temperature` | Sí (Scanner) | ❌ por código (solo por calor/frío reales) | — | — | — |
+| capacidad `Destructible` | Sí | ❌ (es lo que el objeto *es*) | — | — | — |
 
 Resultado: el jugador puede bajar la dureza hasta 20 (no a 0), y eso **combina** con otra ruta (romperla con una máquina, o acelerar el ácido). La pared sigue importando.
 
@@ -55,8 +55,8 @@ Resultado: el jugador puede bajar la dureza hasta 20 (no a 0), y eso **combina**
 
 | Regla | Decisión |
 |---|---|
-| **Objetivos de quest y jugador** | `Protected`: el código los puede leer, nunca escribir. El jugador mejora con objetos y progreso ([D-086](../07-audit/decision-log.md)) |
-| **Clonar elementos** | Copia estructura y estilo, nunca contenido ni recursos; cuesta Energy según el tamaño ([D-088](../07-audit/decision-log.md)) |
+| **Objetivos de quest y jugador** | `Protected`: el código los puede leer, nunca escribir. El jugador mejora con objetos y progreso ([D-086](../07-audit/decision-log.md#d-086)) |
+| **Clonar elementos** | Copia estructura y estilo, nunca contenido ni recursos; cuesta Energy según el tamaño ([D-088](../07-audit/decision-log.md#d-088)) |
 
 ## Cómo se ve para el jugador
 

@@ -1,6 +1,6 @@
 # Qué puede afectar CSS en el mundo
 
-> Estado: `PROPUESTA` — amplía [Q-06](../07-audit/open-questions.md) · Respeta [D-004](../07-audit/decision-log.md)
+> Estado: `PROPUESTA` — amplía [Q-06](../07-audit/open-questions.md#q-06) · Respeta [D-004](../07-audit/decision-log.md#d-004)
 
 ## Regla general propuesta
 
@@ -34,9 +34,9 @@ Esto es fiel a la web real: CSS cambia **cómo se ve y dónde está cada caja**,
 | `overflow` | Recorta o deja salir contenido de un contenedor | Un contenedor con `overflow: hidden` oculta una plataforma; con `visible` la deja asomar | — |
 | `transform` (`rotate`, `scale`, `translate`) | **Solo visual**, no cambia layout ni colisión (como en la web) | Enseñanza: rotar una rampa no la hace caminable → hay que cambiar el layout | Lección clave de la diferencia visual vs. layout |
 | `transition` / `@keyframes` / `animation` | **Plataformas móviles**, puertas que se deslizan, ciclos | Sincronizar una plataforma animada para cruzar un abismo | Solo `LayoutBound` transmite movimiento al jugador; duración mínima |
-| `:hover` | El jugador está **encima o al lado** del objeto ([D-077](../07-audit/decision-log.md)) | Plataformas que reaccionan al pisarlas; paneles que revelan pistas al acercarse | W2 |
+| `:hover` | El jugador está **encima o al lado** del objeto ([D-077](../07-audit/decision-log.md#d-077)) | Plataformas que reaccionan al pisarlas; paneles que revelan pistas al acercarse | W2 |
 | `:focus` / `:active` | Estado al interactuar con un control | Botón que cambia al pulsarlo | — |
-| media queries | Reglas según el **tamaño de la sala/contenedor** (no la pantalla real) y el **estado del mundo** (noche, poca Energy) ([D-077](../07-audit/decision-log.md)) | **Paredes que se cierran**: cuando el ancho baja de cierto valor se activa tu `@media (max-width: …)` y la estructura se reorganiza (una plataforma se vuelve escalera, un hueco se abre) | W2–W4 |
+| media queries | Reglas según el **tamaño de la sala/contenedor** (no la pantalla real) y el **estado del mundo** (noche, poca Energy) ([D-077](../07-audit/decision-log.md#d-077)) | **Paredes que se cierran**: cuando el ancho baja de cierto valor se activa tu `@media (max-width: …)` y la estructura se reorganiza (una plataforma se vuelve escalera, un hueco se abre) | W2–W4 |
 | Selectores, cascada, especificidad | Qué regla gana cuando varias apuntan al mismo objeto | NULL deja reglas propias con más especificidad; el jugador tiene que superarlas | Gran mecánica para *The Shapeshifter* y NULL |
 
 ## Qué CSS **nunca** hace

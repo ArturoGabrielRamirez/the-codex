@@ -1,6 +1,6 @@
 # Broken Connection · Q-HTML-02
 
-> `PROPUESTA` · W1, después de la compuerta, fuera de la slice. D-003, D-008, D-010, D-094/095, D-102. Ver [mapa dirigido](../../01-narrative/world-map.md#archivo-de-rutas).
+> `PROPUESTA` · W1, después de la compuerta, fuera de la slice. [D-003](../../07-audit/decision-log.md#d-003), [D-008](../../07-audit/decision-log.md#d-008), [D-010](../../07-audit/decision-log.md#d-010), D-094/095, [D-102](../../07-audit/decision-log.md#d-102). Ver [mapa dirigido](../../01-narrative/world-map.md#archivo-de-rutas).
 
 ## Situación y entrada
 
@@ -29,7 +29,7 @@ Entrada de mesa: banco del Atrio, 3 corazones, 0 Energy, mochila vacía, sin Tok
 | `AT_SERVICE` | Paso protegido | Corredor del Atrio a la Galería, sin costo. No depende de A. |
 | `GA_HIGH`, `AR_BACK` | Enlaces protegidos | Pasarela → Archivo y Archivo → Atrio. Solo lectura, uso gratuito. |
 
-Modificar un enlace existente no crea otro interactivo: en esta propuesta cuesta 0. Crear uno nuevo sigue D-102. Los destinos válidos son los de la plantilla y nunca habilitan el arco superior en W1. El objetivo se cumple al estar dentro del Archivo **con `AR_BACK` transitable**, sin exigir una edición.
+Modificar un enlace existente no crea otro interactivo: en esta propuesta cuesta 0. Crear uno nuevo sigue [D-102](../../07-audit/decision-log.md#d-102). Los destinos válidos son los de la plantilla y nunca habilitan el arco superior en W1. El objetivo se cumple al estar dentro del Archivo **con `AR_BACK` transitable**, sin exigir una edición.
 
 ## Recorridos de mesa
 

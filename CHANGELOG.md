@@ -26,6 +26,16 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Cuerpos y materiales ([body-material-interaction](docs/03-systems/body-material-interaction.md)) describe cómo es hoy cada cuerpo frente a cada material, con los objetos creados ya con cuerpo físico (B1), y deja B2 a B5 como propuesta. Q-133 queda resuelta por D-157. Resuelve C-43.
 - El roadmap ([prototype-roadmap](docs/06-production/prototype-roadmap.md)) dice solo lo que hay y lo que falta: sin el avance de S3, sin la escala de la ventana (ya hecha) y sin filas tachadas en los pendientes del panel y del editor. Resuelve C-32 y C-34.
 - Anclas para las decisiones D-004, D-007, D-009 a D-013, D-035, D-104, D-105, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
+- Las rutas de la pared se llaman R-S1 a R-S4; los spikes quedan S0–S3 y los santuarios se escriben con su número ([D-163](docs/07-audit/decision-log.md#d-163)). La portada de [docs/](docs/README.md#nomenclatura-de-ítems) tiene una tabla con cada prefijo de ítem. Resuelve C-47.
+- La Energy base del jugador es 10 ([D-164](docs/07-audit/decision-log.md#d-164)). Resuelve Q-147.
+- Un `div` sin material no cuesta Energy, tampoco dentro del andamio ([D-165](docs/07-audit/decision-log.md#d-165)). Resuelve Q-145 y C-48.
+- La spec y el bestiario usan `data-type="mimic"` y `data-behavior="bite"`, como el HTML real. Resuelve C-46.
+- El arte y los mapas de la slice son de Arturo en el [team-plan](docs/06-production/team-plan.md#tareas-pendientes-por-responsable) ([D-107](docs/07-audit/decision-log.md#d-107)); el sonido y los diálogos siguen sin dueño (Q-146). Resuelve C-50.
+- Las ideas ya hechas o decididas (I-18, I-19, I-22, I-25 e I-35) figuran como cerradas en [ideas](docs/07-audit/ideas.md). Resuelve C-54.
+- Segundo pase de auditoría: ~1100 links internos con anchors `#d-xxx`/`#q-xxx`/`#i-xx` en 76 archivos; 135 anchors `<a id>` nuevos en decision-log.md; 530+ D-xxx en texto plano convertidos a links; 4 contradicciones documentales cerradas (C-30, C-31, C-39, C-44); arqueología de slice-plan (R-S1–R-S4) limpiada; skill `doc-audit` actualizada con verificación de anchors.
+- Las anclas de las preguntas y las ideas van dentro de su fila, así las tablas no muestran filas vacías; el decision log no repite anclas y no quedan enlaces rotos.
+- Los últimos textos con fechas o con historia pasan a presente: art-workflow, player, team-plan, la spec y el estado de la auditoría.
+- El [plan de la slice](docs/06-production/slice-plan.md) vuelve a salir del timeline: los mapas son de Arturo, Q-145 y Q-147 salen de las preguntas abiertas y las decisiones enlazan a su entrada.
 
 ## [0.16.0] - 2026-12-19
 
@@ -259,6 +269,21 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.2.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...dev
+[0.16.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.15.0...v0.16.0
+[0.15.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.12.1...v0.13.0
+[0.12.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ArturoGabrielRamirez/the-codex/releases/tag/v0.1.0

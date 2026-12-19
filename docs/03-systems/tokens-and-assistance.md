@@ -1,6 +1,6 @@
 # Economía de Tokens y asistencia de NAVI
 
-> `FIRME` D-028, D-036, D-039, D-044 con ajustes de D-111, D-116 y D-117. Balance de costos: `PROPUESTA` (G-09).
+> `FIRME` [D-028](../07-audit/decision-log.md#d-028), [D-036](../07-audit/decision-log.md#d-036), [D-039](../07-audit/decision-log.md#d-039), [D-044](../07-audit/decision-log.md#d-044) con ajustes de [D-111](../07-audit/decision-log.md#d-111), [D-116](../07-audit/decision-log.md#d-116) y [D-117](../07-audit/decision-log.md#d-117). Balance de costos: `PROPUESTA` (G-09).
 
 ## Tokens
 
@@ -10,23 +10,23 @@ Moneda o recurso de **energía computacional / capacidad de procesamiento dispon
 - **Sumideros**: solicitar asistencia o ejecutar intervenciones especiales de NAVI.
 - **Costo de oportunidad**: gastar Tokens en una ayuda inmediata implica no tenerlos para otra intervención posterior.
 
-## Reglas de economía ([D-039](../07-audit/decision-log.md))
+## Reglas de economía ([D-039](../07-audit/decision-log.md#d-039))
 
 - **Nunca** se compran con dinero real.
-- **Sin tope**: cada quest paga Tokens una sola vez por partida ([D-028](../07-audit/decision-log.md)), así que el total del juego ya es finito.
-- Nunca se fabrican ni se convierten desde otros recursos ([D-018](../07-audit/decision-log.md)).
+- **Sin tope**: cada quest paga Tokens una sola vez por partida ([D-028](../07-audit/decision-log.md#d-028)), así que el total del juego ya es finito.
+- Nunca se fabrican ni se convierten desde otros recursos ([D-018](../07-audit/decision-log.md#d-018)).
 
 ## Sumideros (en qué se gastan)
 
 | # | Sumidero | Estado |
 |---|---|---|
-| T1 | Asistencia de NAVI (tabla de abajo) | ✅ |
-| T2 | Entradas extra del Codex (curiosidades, historia de conceptos, ejemplos avanzados) | ✅ |
-| T3 | Cosméticos (personaje, The Codex, santuarios, temas de colores del editor) | ✅ |
-| T4 | Vía opcional para recuerdos secundarios. Todos se pueden obtener también con progreso y Fragmentos. | D-116 |
-| T5 | **Planos de compilación**: recetas nuevas para X1 (Energy + componentes) | ✅ |
-| T6 | Ampliaciones opcionales del laboratorio del hub. La práctica básica es gratuita y no exporta recursos. | D-111 |
-| T7 | **Pistas de secretos**: NAVI marca en el mapa dónde hay elementos dormidos | ✅ |
+| T1 | Asistencia de NAVI (tabla de abajo) | Incluido |
+| T2 | Entradas extra del Codex (curiosidades, historia de conceptos, ejemplos avanzados) | Incluido |
+| T3 | Cosméticos (personaje, The Codex, santuarios, temas de colores del editor) | Incluido |
+| T4 | Vía opcional para recuerdos secundarios. Todos se pueden obtener también con progreso y Fragmentos. | Incluido ([D-116](../07-audit/decision-log.md#d-116)) |
+| T5 | **Planos de compilación**: recetas nuevas para X1 (Energy + componentes) | Incluido |
+| T6 | Ampliaciones opcionales del laboratorio del hub. La práctica básica es gratuita y no exporta recursos. | Incluido ([D-111](../07-audit/decision-log.md#d-111)) |
+| T7 | **Pistas de secretos**: NAVI marca en el mapa dónde hay elementos dormidos | Incluido |
 | T8 | **Desafíos opcionales difíciles** (variantes "hard" de quests, con recompensas cosméticas o de Codex) | Propuesta |
 | T9 | **Sitemap del tramo**: revelar el mapa del tramo actual al entrar | Propuesta |
 
@@ -81,7 +81,7 @@ El jugador puede:
 
 NAVI opera **dentro de la misma API** que el jugador y recibe **feedback real del motor**; una IA podría generar soluciones que el runtime no soporta [05 §12].
 
-## Garantías de asistencia (D-116, D-117)
+## Garantías de asistencia ([D-116](../07-audit/decision-log.md#d-116), [D-117](../07-audit/decision-log.md#d-117))
 
 - Las memorias esenciales se obtienen por progreso y Fragmentos, nunca por compra. Los Fragmentos no se consumen. Se puede alcanzar cualquier final con cero Tokens disponibles si se cumplen sus demás requisitos.
 - El diagnóstico gratuito explica por qué una operación falló. Una revisión avanzada puede proponer una estrategia y sí tiene costo. En Mastery solo se ofrecen pistas; en contención rigen las [limitaciones narrativas](../01-narrative/navi.md).

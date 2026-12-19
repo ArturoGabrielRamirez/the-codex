@@ -37,6 +37,6 @@
 | V-3, V-5, V-6 | Qué esperaba que ocurriera, qué cambió al crear y al pulsar, cómo explicó el error y la solidez. |
 | V-4 | Primer intento, ruta de salida, variantes propias, intervención de NAVI. No contar la práctica como ruta. |
 | V-7, V-9 | Qué recuerda de NAVI y Naranjoso, si vio la inscripción, si entendió que puede volver. |
-| V-10 | Muertes, restauraciones, pérdidas percibidas y estrategia tras reintentar. Distinguir una decisión nueva de un simple cambio de cifras (D-127). |
+| V-10 | Muertes, restauraciones, pérdidas percibidas y estrategia tras reintentar. Distinguir una decisión nueva de un simple cambio de cifras ([D-127](../07-audit/decision-log.md#d-127)). |
 
 **Revisión:** ninguna salida puede omitir la primera creación ni quedar bloqueada. Buscar al menos tres rutas espontáneas distintas entre cinco jugadores (V-4). Si una domina, revisar costos y legibilidad antes de añadir contenido. Si crear y pulsar se confunden o morir desalienta probar, ajustar el panel o los reintentos y repetir. Registrar también qué no se pudo observar. No iniciar el MVP automáticamente.

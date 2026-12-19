@@ -1,6 +1,6 @@
 # Tabla de materiales e interacciones
 
-> Estado: `PROPUESTA` (borrador completo para revisar) · Resuelve [G-08](../07-audit/gaps.md#g-08) · Base: [D-038](../07-audit/decision-log.md) (objetos rígidos + celdas para partículas y fluidos), [D-087](../07-audit/decision-log.md), [D-089](../07-audit/decision-log.md)
+> Estado: `PROPUESTA` (borrador completo para revisar) · Resuelve [G-08](../07-audit/gaps.md#g-08) · Base: [D-038](../07-audit/decision-log.md#d-038) (objetos rígidos + celdas para partículas y fluidos), [D-087](../07-audit/decision-log.md#d-087), [D-089](../07-audit/decision-log.md#d-089)
 
 Los números son **punto de partida** para el spike S1 y los playtests: lo importante es que las reglas sean **consistentes y legibles** para que el jugador pueda armar hipótesis.
 
@@ -9,12 +9,12 @@ Los números son **punto de partida** para el spike S1 y los playtests: lo impor
 | Magnitud | Unidad | Rango | Notas |
 |---|---|---|---|
 | Temperatura | grados (°, estilo Celsius) | −50 a 2000 | 20° = ambiente |
-| `hardness` | 0–100 | 0 = se rompe con la patada básica; 100 = irrompible por medios físicos | La patada rompe ≤ 10 en varios golpes ([D-015](../07-audit/decision-log.md)) |
+| `hardness` | 0–100 | 0 = se rompe con la patada básica; 100 = irrompible por medios físicos | La patada rompe ≤ 10 en varios golpes ([D-015](../07-audit/decision-log.md#d-015)) |
 | `mass` | kg de juego | 1–1000 | Decide si se puede empujar, cargar o `move` (y su costo) |
 | `conductivity` | 0–1 | 0 aislante · 1 conductor perfecto | Electricidad y señales |
 | `flammable` | sí/no + temperatura de ignición | — | |
 | `acidResistance` | 0–1 | 0 se corroe rápido · 1 inmune | |
-| Tiempo | ticks (60 por segundo de juego) | — | El mundo se pausa al editar ([D-007](../07-audit/decision-log.md)) |
+| Tiempo | ticks (60 por segundo de juego) | — | El mundo se pausa al editar ([D-007](../07-audit/decision-log.md#d-007)) |
 
 ## Materiales
 
@@ -42,14 +42,14 @@ Los números son **punto de partida** para el spike S1 y los playtests: lo impor
 | **Humo** | gas | 0.05 | Se disipa | Bloquea la vista (también la de Naranjoso) y activa sensores |
 | **Ceniza** | granular | 0.5 | — | Resto de lo quemado |
 
-### Puente y digital (grafo de conexiones, [D-037](../07-audit/decision-log.md))
+### Puente y digital (grafo de conexiones, [D-037](../07-audit/decision-log.md#d-037))
 
 | Sistema | Viaja por | Notas |
 |---|---|---|
 | **Electricidad** | Objetos y celdas con `conductivity` > 0.5 | Activa mecanismos; daña al jugador si está en agua electrificada |
 | **Data** | Conexiones (cables, enlaces `a`) | Alimenta sistemas digitales; se descifra con X2 |
 | **Energy (de máquinas)** | Conexiones | Ver [resources](resources.md) |
-| **Corrupción** | Conexiones y nodos | La propaga NULL; se purga con X5 o se revierte ([D-042](../07-audit/decision-log.md)) |
+| **Corrupción** | Conexiones y nodos | La propaga NULL; se purga con X5 o se revierte ([D-042](../07-audit/decision-log.md#d-042)) |
 
 ## Matriz de interacciones
 
@@ -73,7 +73,7 @@ Filas: lo que **actúa**. Columnas: lo que **recibe**. `—` = no interactúan.
 | Agua hierve / se congela | 100° / 0° |
 | Arena → vidrio | 1500° (o Energy + arena con X3) |
 | Corrosión del ácido | `hardness` baja `(1 − acidResistance) × 2` por tick de contacto; cada celda de ácido se gasta tras 30 ticks |
-| Calor del fuego | +50° por tick a lo adyacente, pierde fuerza con la distancia ([D-087](../07-audit/decision-log.md)) |
+| Calor del fuego | +50° por tick a lo adyacente, pierde fuerza con la distancia ([D-087](../07-audit/decision-log.md#d-087)) |
 
 ## Efectos sobre el jugador
 
@@ -88,12 +88,12 @@ Filas: lo que **actúa**. Columnas: lo que **recibe**. `—` = no interactúan.
 | Hielo | Menos fricción |
 | Escudo (X6) | Anula un tipo de daño por un tiempo |
 
-## Mezcla de la vertical slice ([D-082](../07-audit/decision-log.md))
+## Mezcla de la vertical slice ([D-082](../07-audit/decision-log.md#d-082))
 
-Agua, fuego/fuente de calor, piedra, madera, bloque débil. El ácido entra en World 3 junto con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md)).
+Agua, fuego/fuente de calor, piedra, madera, bloque débil. El ácido entra en World 3 junto con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md#d-093)).
 
 ## Pendiente
 
 - Validar números y costo de simulación en el spike S1.
-- Tamaño de celda vs. sprite — [Q-16](../07-audit/open-questions.md).
+- Tamaño de celda vs. sprite — resolución 320×180 fijada por [D-136](../07-audit/decision-log.md#d-136); la proporción celda/sprite queda abierta ([Q-16](../07-audit/open-questions.md#q-16)).
 - Materiales propios de World 2–4 (p. ej. materiales "de estilo" que reaccionan a CSS, cristales de datos).

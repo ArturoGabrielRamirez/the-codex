@@ -1,16 +1,16 @@
 # Plan de trabajo en equipo
 
-> Estado: `FIRME` el reparto ([D-107](../07-audit/decision-log.md#d-107)), las fases ([D-159](../07-audit/decision-log.md#d-159)) y el flujo de ramas ([D-160](../07-audit/decision-log.md#d-160)); `PROPUESTA` las duraciones y la forma de trabajar · Equipo: **Horacio Gutierrez** y **Arturo Gabriel Ramirez** ([D-105](../07-audit/decision-log.md))
+> Estado: `FIRME` el reparto ([D-107](../07-audit/decision-log.md#d-107)), las fases ([D-159](../07-audit/decision-log.md#d-159)) y el flujo de ramas ([D-160](../07-audit/decision-log.md#d-160)); `PROPUESTA` las duraciones y la forma de trabajar · Equipo: **Horacio Gutierrez** y **Arturo Gabriel Ramirez** ([D-105](../07-audit/decision-log.md#d-105))
 
-## El equipo ([D-105](../07-audit/decision-log.md))
+## El equipo ([D-105](../07-audit/decision-log.md#d-105))
 
 | | Horacio | Arturo |
 |---|---|---|
 | Experiencia previa en juegos / Rust | Ninguna | Ninguna |
-| Fuerte en | Diseño del juego y su pedagogía (viene definiendo las reglas) | Personajes, lore y arte |
+| Fuerte en | Diseño del juego, sus reglas y su pedagogía | Personajes, lore y arte |
 | Ritmo ideal | 4–6 h por día | 4–6 h por día |
 
-### Reparto ([D-107](../07-audit/decision-log.md))
+### Reparto ([D-107](../07-audit/decision-log.md#d-107))
 
 | Persona | Frente | Además |
 |---|---|---|
@@ -32,7 +32,7 @@ Objetivo: que los dos avancen **al mismo tiempo** sin pisarse, desde aprender Ru
 
 El juego se parte naturalmente en dos mitades que se tocan en un solo punto: **el modelo de entidades** ([entity-model](../03-systems/entity-model.md)).
 
-| Frente | Qué es | Spike propio | Responsable ([D-107](../07-audit/decision-log.md)) |
+| Frente | Qué es | Spike propio | Responsable ([D-107](../07-audit/decision-log.md#d-107)) |
 |---|---|---|---|
 | **A — Mundo** | Todo lo que se mueve, cae, arde y muerde: jugador, simulación, materiales, criaturas, santuario | **S1** (simulación) | Arturo |
 | **B — Código** | Todo lo que se lee y se escribe: Hacker Mode, Scanner, editor, parser HTML, listeners, feedback, NAVI | **S3** (HTML → mundo) | Horacio |
@@ -76,17 +76,20 @@ Las fases ordenan toda la slice ([D-159](../07-audit/decision-log.md#d-159)). El
 | Fase | Estado | Duración estimada | Frente A — Mundo | Frente B — Código | Juntos |
 |---|---|---|---|---|---|
 | **0. Aprender (S0)** | Hecha: probada en las dos máquinas | — | Movimiento y colisiones simples | Inspector, pausa y foco | Base común, movimiento e inspector; prueba en las dos máquinas |
-| **1. Spikes (S1 ‖ S3)** | Abierta: falta el `div` con madera, piedra, metal o vidrio | — | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS a 320×180 ([D-136](../07-audit/decision-log.md#d-136)) | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
+| **1. Spikes (S1 ‖ S3)** | Abierta. Hecho: Scanner con selección ([D-137](../07-audit/decision-log.md#d-137), [D-144](../07-audit/decision-log.md#d-144)), editor con `button`/`div`/`data-material` de agua y arena ([D-138](../07-audit/decision-log.md#d-138), [D-139](../07-audit/decision-log.md#d-139), [D-147](../07-audit/decision-log.md#d-147)), multi-elemento ([D-145](../07-audit/decision-log.md#d-145)), Codex mínimo ([D-155](../07-audit/decision-log.md#d-155)), cuerpos con física ([D-156](../07-audit/decision-log.md#d-156), [D-157](../07-audit/decision-log.md#d-157)). Falta: `div` con madera, piedra, metal o vidrio; demo cruzada | — | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS a 320×180 ([D-136](../07-audit/decision-log.md#d-136)) | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
 | **2. Sistemas de la slice** | En curso | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
 | **3. Armado de la slice** | Pendiente | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |
 | **4. Playtest** | Pendiente | 1–2 semanas | — | — | 5+ jugadores, medir [V-1 a V-10](validation-metrics.md) |
 
 Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pruebas.
 
-## Tareas sin dueño fijo (cualquiera las toma)
+## Tareas pendientes por responsable
 
+**Arturo** ([D-107](../07-audit/decision-log.md#d-107) — dueño de personajes, lore y arte):
+- Arte: personaje, tiles, Mímico, Naranjoso, NAVI ([guía de estilo](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135)).
 - Mapas de las 2 pantallas (LDtk o Tiled).
-- Arte: personaje, tiles, Mímico, Naranjoso, NAVI ([guía de estilo](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135), [D-105](../07-audit/decision-log.md#d-105)).
+
+**A decidir** ([Q-146](../07-audit/open-questions.md#q-146)):
 - Sonido básico.
 - Escribir y ajustar diálogos.
 
@@ -99,6 +102,6 @@ Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pru
 | **Revisión** | Cada PR lo revisa **el otro**: así los dos conocen todo el código |
 | **Sincronización** | Una charla corta por semana: qué hice, qué sigue, qué me bloquea; demo cruzada |
 | **Tablero** | Lista de tareas con columnas (pendiente / haciendo / revisión / hecho), por frente |
-| **Diseño** | `docs/` sigue siendo la fuente de verdad. Cambios de reglas → `D-xxx` en el decision log, como hasta ahora |
-| **Decisiones de diseño** | Horacio reglas y pedagogía; Arturo personajes y lore; historia juntos ([D-107](../07-audit/decision-log.md)) |
+| **Diseño** | `docs/` sigue siendo la fuente de verdad. Cambios de reglas → `D-xxx` en el decision log |
+| **Decisiones de diseño** | Horacio reglas y pedagogía; Arturo personajes y lore; historia juntos ([D-107](../07-audit/decision-log.md#d-107)) |
 | **Rotación** | Después de la slice, conviene rotar frentes un tiempo para que ninguno sea el único que entiende una mitad |

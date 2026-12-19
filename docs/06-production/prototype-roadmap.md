@@ -1,6 +1,6 @@
 # Roadmap de prototipado
 
-> Alcance `FIRME` (D-078, D-082, D-093, D-128) y fases `FIRME` ([D-159](../07-audit/decision-log.md#d-159)); criterios de paso `PROPUESTA` · Fuente: [05 §13].
+> Alcance `FIRME` ([D-078](../07-audit/decision-log.md#d-078), [D-082](../07-audit/decision-log.md#d-082), [D-093](../07-audit/decision-log.md#d-093), [D-128](../07-audit/decision-log.md#d-128)) y fases `FIRME` ([D-159](../07-audit/decision-log.md#d-159)); criterios de paso `PROPUESTA` · Fuente: [05 §13].
 
 Usar [dos frentes de trabajo](team-plan.md) y los límites de la [especificación](vertical-slice-spec.md). Los identificadores S0–S3 en este plan nombran pruebas técnicas, no las rutas de la pared.
 
@@ -25,7 +25,7 @@ Hasta la revisión del playtest no se hacen S2 (JS), el resto de S3 (CSS), gener
 |---|---|
 | Al reiniciar la práctica o descansar en el santuario, decidir si el panel vuelve a `Off` y a ocultarse: hoy conserva su estado y sigue revelado | [Q-134](../07-audit/open-questions.md#q-134), con Arturo |
 | Señalar el regreso al riesgo normal después de la primera creación | Feedback y NAVI |
-| Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md)) | Parser y Scanner |
+| Inscripción `SIGN_01` que la luz revela y marca local del secreto ([D-126](../07-audit/decision-log.md#d-126)) | Parser y Scanner |
 | Zona segura definida, posición final del panel y arte definitivo | Mapa de las dos pantallas; [guía de estilo](../00-overview/art-style-guide.md) |
 | Luz real en vez del velo plano, si se quiere | Simulación (S1) |
 | Pistas del mundo para el `id` `light-btn`: hoy lo da la fila `escucha:` del panel ([D-140](../07-audit/decision-log.md#d-140)); más adelante pueden venir de NAVI o de inscripciones | Diálogos de NAVI o inscripciones |
@@ -62,7 +62,7 @@ Candidatas revisadas, sin probar: Aseprite AI Artist (MIT, requiere Aseprite) y 
 | Etiquetas `p` y `span` | [vertical-slice-spec](vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md) |
 | Modo bloques / completar, además de la escritura libre | [editor-grammar](../05-technical/editor-grammar.md) |
 | Recoger, desarmar o borrar lo creado (se decide con Arturo) | [Q-124](../07-audit/open-questions.md#q-124) |
-| Historial de líneas escritas (↑ y ↓ eligen objeto, D-142) | [D-142](../07-audit/decision-log.md#d-142) |
+| Historial de líneas escritas (↑ y ↓ eligen objeto, [D-142](../07-audit/decision-log.md#d-142)) | [D-142](../07-audit/decision-log.md#d-142) |
 | Energy: tope por sala y recarga fuera del santuario (comida, bayas) | [D-138](../07-audit/decision-log.md#d-138) |
 | Texto dentro del botón (hoy se ignora) y atributos sin efecto (`class`, `type`, `data-*`, que se admiten) | [D-138](../07-audit/decision-log.md#d-138) |
 | Tope de elementos creados (por ahora sin tope) | [D-145](../07-audit/decision-log.md#d-145) |

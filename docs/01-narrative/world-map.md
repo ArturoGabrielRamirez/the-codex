@@ -1,6 +1,6 @@
 # Mapa del mundo y "el mundo como documento"
 
-> `FIRME` D-010, D-035, D-095, D-110, D-111 y D-113. Diagramas y ejemplos de ambientación: `PROPUESTA`.
+> `FIRME` [D-010](../07-audit/decision-log.md#d-010), [D-035](../07-audit/decision-log.md#d-035), [D-095](../07-audit/decision-log.md#d-095), [D-110](../07-audit/decision-log.md#d-110), [D-111](../07-audit/decision-log.md#d-111) y [D-113](../07-audit/decision-log.md#d-113). Diagramas y ejemplos de ambientación: `PROPUESTA`.
 
 ## Idea central: el jugador nunca "ve un documento"
 
@@ -36,7 +36,7 @@ El mundo está fragmentado: muchos **enlaces están rotos**. El mapa del juego e
 - Una sala **sin descubrir** no aparece en el mapa.
 - Una sala **descubierta pero desconectada** aparece en gris, con el enlace roto marcado (esto es la quest *Broken Connection*).
 - Reparar un `<a>` conecta dos salas y las une en el mapa: el mapa crece **porque el jugador reconstruye el mundo**, no solo porque camina.
-- Al volver con herramientas nuevas ([D-008](../07-audit/decision-log.md)), el mapa marca salas con **elementos dormidos** ya legibles (por ejemplo, un ícono de "algo cambió acá" después de aprender CSS).
+- Al volver con herramientas nuevas ([D-008](../07-audit/decision-log.md#d-008)), el mapa marca salas con **elementos dormidos** ya legibles (por ejemplo, un ícono de "algo cambió acá" después de aprender CSS).
 
 ```
   MAPA (sitemap)
@@ -57,11 +57,11 @@ Otra vía: Atrio ──A reparada──→ Archivo ──regreso──→ Atrio
 
 El texto entre `<a>` y `</a>` rotula la puerta; `href` determina adónde apunta. `#archive` busca un `id` en el documento actual; si falta, no lleva al Archivo. `archive.html` señala otro documento desde el Atrio, y `archive.html#upper` apunta a una sección de ese documento. En el juego se cruza el umbral para navegar: HTML no crea teletransportes.
 
-La plantilla autoriza origen y destino, sin saltar santuarios ni Mastery. La edición solo toca la sala actual; al salir, su simulación queda congelada según D-089. Al regenerar, conservar el recuerdo del Archivo y comprobar otra vez qué flechas funcionan. Una corrección local no es un atajo permanente (D-075, D-095, D-113).
+La plantilla autoriza origen y destino, sin saltar santuarios ni Mastery. La edición solo toca la sala actual; al salir, su simulación queda congelada según [D-089](../07-audit/decision-log.md#d-089). Al regenerar, conservar el recuerdo del Archivo y comprobar otra vez qué flechas funcionan. Una corrección local no es un atajo permanente ([D-075](../07-audit/decision-log.md#d-075), [D-095](../07-audit/decision-log.md#d-095), [D-113](../07-audit/decision-log.md#d-113)).
 
 ## Hub y viaje
 
-[D-035](../07-audit/decision-log.md): el **hub** es el nodo raíz del sitio, donde vive NAVI.
+[D-035](../07-audit/decision-log.md#d-035): el **hub** es el nodo raíz del sitio, donde vive NAVI.
 
 ```
                  [HUB — NAVI]
@@ -74,19 +74,19 @@ La plantilla autoriza origen y destino, sin saltar santuarios ni Mastery. La edi
 - Desde el hub solo se viaja al **primer santuario** de cada mundo desbloqueado (y de vuelta).
 - En la primera visita hay que recorrer el mundo y reparar sus santuarios en orden. En visitas posteriores se puede acortar el camino restaurando enlaces.
 
-### Atajos persistentes (D-113)
+### Atajos persistentes ([D-113](../07-audit/decision-log.md#d-113))
 
 Un atajo une dos nodos fijos ya alcanzados en el mismo mundo. Al reparar el enlace y al usarlo, comprobar que los santuarios y las pruebas del recorrido ya estén completados. El mapa distingue estos enlaces de los accesos temporales. El hub sigue conectado solo con S1; no hay teletransporte libre ni destinos arbitrarios.
 
 Ejemplo: tras alcanzar S5, el jugador repara un enlace S1 ↔ S5. Al regresar desde el hub puede usarlo aunque cambien las salas intermedias. Llegar a S5 lo vuelve el santuario activo, sin pagar de nuevo las recompensas. El atajo no limpia la corrupción de lo que se deja atrás (RP-9).
 
-### Restauración regional (D-110)
+### Restauración regional ([D-110](../07-audit/decision-log.md#d-110))
 
 Los hitos confirmados se conservan por región y se representan en cada generación. La restauración cambia imagen, sonido y actividad; la corrupción pendiente sigue siendo visible. Una caja desplazada, un puente improvisado o una criatura derrotada pertenecen a la run. Ver [recuperación](../03-systems/recovery.md).
 
 `PROPUESTA`: cuando se recupera el núcleo del Atrio vuelve a circular el agua, se enciende la maquinaria y se suma una melodía. La versión que controla NULL también funciona, pero es uniforme y silenciosa. Una reparación estética no sustituye la validación de rutas.
 
-### El hub como hogar (D-111)
+### El hub como hogar ([D-111](../07-audit/decision-log.md#d-111))
 
 | Etapa | Qué puede hacer el jugador |
 |---|---|
@@ -100,7 +100,7 @@ La personalización del hogar se guarda. El laboratorio básico es gratuito, ofr
 
 ## Generación por run
 
-Con [D-023](../07-audit/decision-log.md) las salas de cada tramo se generan a partir de plantillas, respetando el orden de mundos. El mapa (sitemap) se arma de nuevo en cada tramo regenerado; los santuarios y las salas de Mastery quedan fijos. Ver [runs-and-death](../03-systems/runs-and-death.md).
+Con [D-023](../07-audit/decision-log.md#d-023) las salas de cada tramo se generan a partir de plantillas, respetando el orden de mundos. El mapa (sitemap) se arma de nuevo en cada tramo regenerado; los santuarios y las salas de Mastery quedan fijos. Ver [runs-and-death](../03-systems/runs-and-death.md).
 
 ## Ventajas para el código
 

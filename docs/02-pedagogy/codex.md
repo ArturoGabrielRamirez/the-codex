@@ -51,9 +51,9 @@ interface CodexKnowledgeEntry {
 }
 ```
 
-## Recetas ([D-075](../07-audit/decision-log.md))
+## Recetas ([D-075](../07-audit/decision-log.md#d-075))
 
-Sección donde el jugador guarda fragmentos de su propio código para reutilizarlos. Se pegan en el editor y hay que adaptarlos a cada sala. **No se pueden pegar en los Mastery** ([D-080](../07-audit/decision-log.md)).
+Sección donde el jugador guarda fragmentos de su propio código para reutilizarlos. Se pegan en el editor y hay que adaptarlos a cada sala. **No se pueden pegar en los Mastery** ([D-080](../07-audit/decision-log.md#d-080)).
 
 ## Requisitos
 

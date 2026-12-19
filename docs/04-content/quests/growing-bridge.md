@@ -1,6 +1,6 @@
 # Growing Bridge · Q-CSS-01
 
-> `PROPUESTA` · W2, ala del Archivo, fuera de la slice. D-007, D-011, D-094, D-130. Comparación de muerte: [Q-118](../../03-systems/runs-and-death.md#comparacion-de-mesa).
+> `PROPUESTA` · W2, ala del Archivo, fuera de la slice. [D-007](../../07-audit/decision-log.md#d-007), [D-011](../../07-audit/decision-log.md#d-011), [D-094](../../07-audit/decision-log.md#d-094), [D-130](../../07-audit/decision-log.md#d-130). Comparación de muerte: [Q-118](../../03-systems/runs-and-death.md#comparacion-de-mesa).
 
 ## Situación y entrada
 

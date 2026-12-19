@@ -1,6 +1,6 @@
 # `/scan` ubica lo oculto y `E` lo revela: diseño
 
-> Estado: aprobado como [D-153](../../07-audit/decision-log.md#d-153); ejecutado · Frente B, Horacio · Nace de [I-33](../../07-audit/ideas.md)
+> Estado: aprobado como [D-153](../../07-audit/decision-log.md#d-153); ejecutado · Frente B, Horacio · Nace de [I-33](../../07-audit/ideas.md#i-33)
 
 ## Intención
 
@@ -12,7 +12,7 @@ La [primera creación](../../06-production/vertical-slice-spec.md#la-primera-cre
 - Dos acciones del jugador: **`/scan`** (ubica) y **`E`** cerca de lo ubicado (revela).
 - El contorno de `/scan` **se apaga**: si el jugador no recuerda dónde estaba, vuelve a escanear.
 - Revelar lleva una breve animación de materialización.
-- Escanear es ubicar; el HTML es actuar (el listener, D-008): crear `light-btn` no hace aparecer al panel.
+- Escanear es ubicar; el HTML es actuar (el listener, [D-008](../../07-audit/decision-log.md#d-008)): crear `light-btn` no hace aparecer al panel.
 - El mecanismo es genérico: `SIGN_01` y otros secretos lo reutilizan.
 
 ## No objetivos

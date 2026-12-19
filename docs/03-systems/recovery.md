@@ -1,6 +1,6 @@
 # Recuperación: restaurar backup y objetos protegidos
 
-> Estado: `FIRME` ([D-016](../07-audit/decision-log.md)) · Fuentes: auditoría (C-12, R-09)
+> Estado: `FIRME` ([D-016](../07-audit/decision-log.md#d-016)) · Fuentes: auditoría (C-12, R-09)
 
 ## Restaurar backup
 
@@ -9,7 +9,7 @@
 - Vuelve la sala al estado en que estaba **cuando el jugador entró**.
 - No hay deshacer granular (línea por línea): las consecuencias importan.
 
-### Qué se restaura (D-016, D-110, D-117)
+### Qué se restaura ([D-016](../07-audit/decision-log.md#d-016), [D-110](../07-audit/decision-log.md#d-110), [D-117](../07-audit/decision-log.md#d-117))
 
 Restaurar es gratuito. El punto de partida es la sala al entrar, con el inventario y la Energy de entonces. Si se confirma un hito permanente dentro de la sala, se conserva también su costo: el backup no devuelve los materiales comprometidos ni habilita cobrar la recompensa de nuevo.
 
@@ -29,4 +29,4 @@ Ejemplo: entrar con 3 Tokens, pagar 1 por una pista y restaurar deja 2. Si NAVI 
 
 ### Interacción con la muerte
 
-Con [D-023](../07-audit/decision-log.md) la muerte devuelve al último santuario y regenera el tramo, así que restaurar el backup de una sala no puede deshacer la penalidad de morir ([R-23](../07-audit/game-breaking-risks.md#r-23) resuelto por diseño). Ver [runs-and-death](runs-and-death.md).
+Con [D-023](../07-audit/decision-log.md#d-023) la muerte devuelve al último santuario y regenera el tramo, así que restaurar el backup de una sala no puede deshacer la penalidad de morir ([R-23](../07-audit/game-breaking-risks.md#r-23) resuelto por diseño). Ver [runs-and-death](runs-and-death.md).
