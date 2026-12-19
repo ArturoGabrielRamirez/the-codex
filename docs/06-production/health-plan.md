@@ -115,6 +115,23 @@ Módulo `enemies.rs`. Dibujos provisorios (cuadrados de color) y números provis
 - **Todavía no:** la patada y el empuje del jugador a los enemigos, que se esquive rodando por encima o que se estrelle la rodada de Naranjoso contra una pared y quede aturdido, y que rodar dependa de la vida o la especie ([I-30](../07-audit/ideas.md)).
 - **Verificado:** 12 tests nuevos (aviso de la mordida y esquive, aviso de la rodada y empujón, el empujón quita el control y se acaba, Mímico dormido que no muerde al tocarlo, que muerde al abrirlo y no desde lejos, y despierto que sigue mordiendo); la suite completa pasa. Como el jugador todavía no llega al lado derecho de la sala, no pude verlos animados en el juego: los avisos (agrandarse, encogerse y girar al rodar) están probados por la lógica, no a ojo.
 
+## Cómo quedó H5 (curación y santuarios, primera versión)
+
+Módulo `sanctuary.rs`. `PROPUESTA`; lo que falta decidir está en [Q-135](../07-audit/open-questions.md#q-135).
+
+| Qué | Regla |
+|---|---|
+| Dónde | un santuario en la sala, a la izquierda del inicio (x = −450), dibujo provisorio: un pilar menta que brilla |
+| Cómo se usa | `E` a menos de 40 px. Más corto que pulsar un botón (80 px) para que quien pulsa `E` por un botón creado junto al inicio no descanse sin querer |
+| Qué hace | lo vuelve el **santuario activo** (ahí se reaparece al morir, [runs-and-death](../03-systems/runs-and-death.md)) y la **Energy vuelve a su base** ([resources](../03-systems/resources.md), mensaje `Rested`) |
+| Cuánto cura | **un corazón (4 cuartos)**, sin pasar el máximo |
+| Escasez | cura **una sola vez**: queda apagado (gris) hasta que se muera y la sala se rehaga. Descansar con la vida llena activa el santuario pero no gasta la cura |
+| Al morir | el jugador reaparece 50 px a la derecha del santuario activo (si no hay ninguno, en el inicio, que coincide hoy) y el santuario vuelve a curar |
+
+- **Contrato:** `codex_core::Rested` se emite al descansar. `codex_hack` lo lee (`restore_energy_on_rest`, en `editor.rs`) para devolver la Energy a su base, igual que con `RoomReset`: es el segundo cambio chico que hago del lado de Horacio.
+- **Todavía no:** curación fuera de los santuarios (alimento, antídotos), corazones máximos ganables ([I-26](../07-audit/ideas.md)), el santuario como paso obligatorio que se repara ([D-123](../07-audit/decision-log.md)), la caja segura, varios santuarios por mundo y la animación de descansar. Tampoco hay un cartel de "E: descansar" (necesita la fuente de texto del juego).
+- **Verificado:** 10 tests nuevos de `sanctuary.rs` (cura un corazón y activa; cura una vez; con vida llena no gasta; tope; lejos y sin `E` no pasa; `E` en el punto de inicio no descansa por accidente; anuncia el descanso; muerto no descansa; reaparece en el santuario activo y se renueva; sin santuario vuelve al inicio) y 1 de `codex_hack` (Energy a su base); la suite completa pasa. **No lo vi en el juego**: la ventana no tomó el foco para la prueba de teclado.
+
 ## Decisiones propuestas
 
 `PROPUESTA`, para revisar antes de programar:

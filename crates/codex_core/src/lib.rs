@@ -76,6 +76,13 @@ pub enum Simulation {
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
 pub struct RoomReset;
 
+/// El jugador descansó en un santuario ([D-151], `PROPUESTA` H5): quien tenga estado propio que se
+/// recupera al descansar (la Energy) lo restaura al leer este mensaje.
+///
+/// [D-151]: ../../../docs/07-audit/decision-log.md
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Rested;
+
 /// Id del control que el panel de luz espera (spec de la slice, D-114 y D-125).
 pub const LIGHT_BUTTON_ID: &str = "light-btn";
 
