@@ -730,9 +730,117 @@ mod tests {
                     "html.id",
                     "skill.hacker-mode",
                     "skill.scanner",
-                    "skill.write-code"
+                    "skill.write-code",
+                    "world.waiting-mechanisms"
                 ]
             );
+        }
+
+        const GATE_RIGHT: &str = "<button id=\"gate-btn\">Abrir</button>";
+        const GATE_WRONG: &str = "<button id=\"gatebtn\">Abrir</button>";
+
+        fn gate(app: &mut App) -> codex_core::GateState {
+            let world = app.world_mut();
+            *world
+                .query::<&codex_core::GateState>()
+                .single(world)
+                .unwrap()
+        }
+
+        #[test]
+        fn gate_btn_opens_the_gate_even_in_the_dark() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, GATE_RIGHT);
+            press_e(&mut app);
+            assert_eq!(gate(&mut app), codex_core::GateState::Open);
+            assert_eq!(veils(&mut app), 1, "la sala sigue oscura");
+        }
+
+        #[test]
+        fn gatebtn_gives_no_effect_and_the_gate_stays_closed() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, GATE_WRONG);
+            press_e(&mut app);
+            assert_eq!(gate(&mut app), codex_core::GateState::Closed);
+            let text = readout(app.world_mut());
+            assert!(text.contains("gatebtn: NoEffect"), "{text}");
+        }
+
+        #[test]
+        fn the_gate_stays_open_after_dying() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, GATE_RIGHT);
+            press_e(&mut app);
+            app.world_mut().write_message(codex_core::RoomReset);
+            for _ in 0..5 {
+                app.update();
+            }
+            assert_eq!(gate(&mut app), codex_core::GateState::Open);
+        }
+
+        #[test]
+        fn the_gate_completes_its_html_when_its_button_is_created() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, GATE_RIGHT);
+            app.update();
+            let world = app.world_mut();
+            let html = world
+                .query::<(&Inspectable, &codex_core::HtmlSource)>()
+                .iter(world)
+                .find(|(i, _)| i.id == "GATE_01")
+                .map(|(_, h)| h.0.to_string());
+            assert_eq!(
+                html.as_deref(),
+                Some(r#"<div id="GATE_01"><button id="gate-btn"></button></div>"#)
+            );
+        }
+
+        /// Lleva al jugador junto a la compuerta y abre el Hacker Mode a oscuras. Naranjoso sale
+        /// de la escena: persigue al jugador y el Scanner elegiría lo más cercano.
+        fn inspect_gate(app: &mut App) -> String {
+            app.update();
+            let world = app.world_mut();
+            let naranjoso = world
+                .query_filtered::<Entity, With<codex_world::Naranjoso>>()
+                .single(world)
+                .unwrap();
+            world.entity_mut(naranjoso).despawn();
+            world
+                .query_filtered::<&mut Transform, With<codex_core::Player>>()
+                .single_mut(world)
+                .unwrap()
+                .translation
+                .x = 360.;
+            app.update();
+            peek(app)
+        }
+
+        #[test]
+        fn the_scanner_picks_the_gate_in_the_dark() {
+            let mut app = scene();
+            let shown = inspect_gate(&mut app);
+            assert_eq!(veils(&mut app), 1, "sigue oscuro");
+            for wanted in ["GATE_01", "evento:", "click → abrir", "script:", "???"] {
+                assert!(shown.contains(wanted), "falta {wanted}: {shown}");
+            }
+            assert!(!shown.contains("getElementById"), "{shown}");
+        }
+
+        #[test]
+        fn inspecting_the_gate_unlocks_waiting_mechanisms() {
+            let mut app = scene();
+            inspect_gate(&mut app);
+            app.update();
+            let found = unlocked(&app);
+            assert!(
+                found.contains(&"world.waiting-mechanisms".to_string()),
+                "{found:?}"
+            );
+            assert!(!found.iter().any(|id| id.starts_with("js.")), "{found:?}");
         }
 
         #[test]
