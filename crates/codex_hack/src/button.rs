@@ -71,7 +71,9 @@ impl Plugin for ButtonPlugin {
                     (
                         collect_handled,
                         resolve_press,
-                        press_button.run_if(|mode: Res<HackMode>| *mode == HackMode::Closed),
+                        press_button.run_if(|mode: Res<HackMode>, sim: Res<codex_core::Simulation>| {
+                            *mode == HackMode::Closed && *sim == codex_core::Simulation::Running
+                        }),
                     )
                         .chain(),
                 )
@@ -541,6 +543,15 @@ mod tests {
         // `record` no está ordenado respecto de `press_button`: puede leer en el fotograma siguiente.
         app.update();
         assert_eq!(pressed(&app), ["light-btn"]);
+    }
+
+    #[test]
+    fn e_does_nothing_while_the_world_is_paused() {
+        let mut app = app_with_button("light-btn", near(), true);
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        tap(&mut app, KeyCode::KeyE);
+        app.update();
+        assert!(pressed(&app).is_empty());
     }
 
     #[test]

@@ -1,6 +1,7 @@
 use crate::catalog::Catalog;
 
-pub const ALL_IDS: [&str; 9] = [
+#[cfg(test)]
+const ALL_IDS: [&str; 9] = [
     "html.element",
     "html.attribute",
     "html.id",
