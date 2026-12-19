@@ -16,6 +16,7 @@ mod contact;
 mod enemies;
 mod health;
 mod movement;
+mod objects;
 mod pour;
 mod respawn;
 mod sanctuary;
@@ -55,6 +56,7 @@ impl Plugin for WorldPlugin {
             asphyxia::AsphyxiaPlugin,
             enemies::EnemiesPlugin,
             sanctuary::SanctuaryPlugin,
+            objects::ObjectsPlugin,
         ))
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()

@@ -51,6 +51,19 @@ pub struct Collider {
 #[derive(Component)]
 pub struct Solid;
 
+/// Un objeto con cuerpo físico ([D-156], [D-157]): cae por su peso, se apoya en lo que tenga debajo
+/// (piso, otro objeto o arena) y en el agua flota o se hunde según su `density`. Hace falta un
+/// `Collider`; con `Solid` además el material no lo atraviesa. Quien lo crea (el editor) solo lo
+/// coloca; `codex_world` lo asienta.
+///
+/// [D-156]: ../../../docs/07-audit/decision-log.md
+/// [D-157]: ../../../docs/07-audit/decision-log.md
+#[derive(Component, Debug, Clone, Copy, PartialEq)]
+pub struct PhysicalBody {
+    /// Densidad respecto del agua (1,0): menos flota, más se hunde. Provisoria por material.
+    pub density: f32,
+}
+
 /// Marca al `Inspectable` que muestra el panel del Hacker Mode.
 ///
 /// Hay un solo objeto marcado a la vez. La selección de S3 mueve la marca de uno a otro.

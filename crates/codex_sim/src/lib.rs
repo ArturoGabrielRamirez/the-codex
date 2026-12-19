@@ -342,6 +342,11 @@ impl Grid {
         moved
     }
 
+    /// Si la celda `(x, y)` está marcada como sólida (fuera de la grilla, no).
+    pub fn is_solid(&self, x: usize, y: usize) -> bool {
+        x < self.width && y < self.height && self.solid[y * self.width + x]
+    }
+
     /// Suelta todos los sólidos marcados con [`Grid::add_solid`].
     pub fn clear_solids(&mut self) {
         self.solid.fill(false);
