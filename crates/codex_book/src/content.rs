@@ -14,15 +14,36 @@ const ALL_IDS: [&str; 9] = [
 ];
 
 const SOURCES: [(&str, &str); 9] = [
-    ("html-element.txt", include_str!("../content/html-element.txt")),
-    ("html-attribute.txt", include_str!("../content/html-attribute.txt")),
+    (
+        "html-element.txt",
+        include_str!("../content/html-element.txt"),
+    ),
+    (
+        "html-attribute.txt",
+        include_str!("../content/html-attribute.txt"),
+    ),
     ("html-id.txt", include_str!("../content/html-id.txt")),
-    ("html-button.txt", include_str!("../content/html-button.txt")),
+    (
+        "html-button.txt",
+        include_str!("../content/html-button.txt"),
+    ),
     ("html-div.txt", include_str!("../content/html-div.txt")),
-    ("html-data-attribute.txt", include_str!("../content/html-data-attribute.txt")),
-    ("finding-first-creation.txt", include_str!("../content/finding-first-creation.txt")),
-    ("finding-sign-01.txt", include_str!("../content/finding-sign-01.txt")),
-    ("css-unknown-property.txt", include_str!("../content/css-unknown-property.txt")),
+    (
+        "html-data-attribute.txt",
+        include_str!("../content/html-data-attribute.txt"),
+    ),
+    (
+        "finding-first-creation.txt",
+        include_str!("../content/finding-first-creation.txt"),
+    ),
+    (
+        "finding-sign-01.txt",
+        include_str!("../content/finding-sign-01.txt"),
+    ),
+    (
+        "css-unknown-property.txt",
+        include_str!("../content/css-unknown-property.txt"),
+    ),
 ];
 
 /// Un archivo mal formado es un error de arranque con el nombre del archivo.
@@ -66,7 +87,11 @@ mod tests {
     fn every_concept_has_in_the_game_and_every_finding_has_what_it_is() {
         use crate::catalog::EntryKind;
         for e in &catalog().entries {
-            let need = if e.kind == EntryKind::Concept { "En el juego" } else { "Qué es" };
+            let need = if e.kind == EntryKind::Concept {
+                "En el juego"
+            } else {
+                "Qué es"
+            };
             assert!(e.section(need).is_some(), "{}", e.id);
         }
     }

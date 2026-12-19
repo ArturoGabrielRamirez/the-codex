@@ -1296,7 +1296,9 @@ mod tests {
         let mut app = app();
         crate::seen::watch(&mut app);
         let e = marked(&mut app);
-        app.world_mut().entity_mut(e).insert(HtmlSource("<div></div>".into()));
+        app.world_mut()
+            .entity_mut(e)
+            .insert(HtmlSource("<div></div>".into()));
         tap(&mut app, KeyCode::Tab);
         app.update();
         app.update();
@@ -1308,7 +1310,9 @@ mod tests {
         let mut app = app();
         crate::seen::watch(&mut app);
         let e = marked(&mut app);
-        app.world_mut().entity_mut(e).insert(Listens("light-btn".into()));
+        app.world_mut()
+            .entity_mut(e)
+            .insert(Listens("light-btn".into()));
         tap(&mut app, KeyCode::Tab);
         assert_eq!(crate::seen::ids(&app), ["html.id"]);
     }

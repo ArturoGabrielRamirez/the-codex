@@ -72,7 +72,9 @@ mod tests {
     fn app() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
-            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(500)))
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                500,
+            )))
             .init_resource::<BookMode>()
             .init_resource::<Notice>()
             .insert_resource(HackFont(Handle::default()))
@@ -85,7 +87,11 @@ mod tests {
 
     fn shown(app: &mut App) -> bool {
         let w = app.world_mut();
-        w.query_filtered::<&Node, With<NoticeText>>().single(w).unwrap().display == Display::Flex
+        w.query_filtered::<&Node, With<NoticeText>>()
+            .single(w)
+            .unwrap()
+            .display
+            == Display::Flex
     }
 
     fn unlock(app: &mut App) {

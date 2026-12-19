@@ -491,7 +491,10 @@ mod tests {
 
     fn discovered_ids(app: &mut App) -> Vec<String> {
         let messages = app.world().resource::<Messages<codex_core::Discovered>>();
-        messages.iter_current_update_messages().map(|d| d.id.to_string()).collect()
+        messages
+            .iter_current_update_messages()
+            .map(|d| d.id.to_string())
+            .collect()
     }
 
     #[test]

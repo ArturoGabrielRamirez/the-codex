@@ -1392,6 +1392,7 @@ name = "codex_game"
 version = "0.14.0"
 dependencies = [
  "bevy",
+ "codex_book",
  "codex_core",
  "codex_hack",
  "codex_sim",

@@ -71,9 +71,11 @@ impl Plugin for ButtonPlugin {
                     (
                         collect_handled,
                         resolve_press,
-                        press_button.run_if(|mode: Res<HackMode>, sim: Res<codex_core::Simulation>| {
-                            *mode == HackMode::Closed && *sim == codex_core::Simulation::Running
-                        }),
+                        press_button.run_if(
+                            |mode: Res<HackMode>, sim: Res<codex_core::Simulation>| {
+                                *mode == HackMode::Closed && *sim == codex_core::Simulation::Running
+                            },
+                        ),
                     )
                         .chain(),
                 )

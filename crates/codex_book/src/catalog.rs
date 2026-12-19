@@ -163,7 +163,8 @@ mod tests {
     use super::*;
 
     const CONCEPT: &str = "id: html.x\nkind: concept\nlang: html\ntitle: Equis\n\n## Qué es\nUna cosa.\n\n## En el juego\nSe usa así.\n";
-    const FINDING: &str = "id: finding.y\nkind: finding\nlang: world\ntitle: Ye\n\n## Qué es\nAlgo hallado.\n";
+    const FINDING: &str =
+        "id: finding.y\nkind: finding\nlang: world\ntitle: Ye\n\n## Qué es\nAlgo hallado.\n";
 
     #[test]
     fn parses_a_concept_with_all_its_sections() {
@@ -195,23 +196,48 @@ mod tests {
     #[test]
     fn a_concept_without_in_the_game_is_an_error() {
         let src = "id: a\nkind: concept\nlang: html\ntitle: A\n\n## Qué es\nHola.\n";
-        assert!(parse_entry("a.txt", src).unwrap_err().message.contains("En el juego"));
+        assert!(
+            parse_entry("a.txt", src)
+                .unwrap_err()
+                .message
+                .contains("En el juego")
+        );
     }
 
     #[test]
     fn a_finding_without_what_it_is_is_an_error() {
         let src = "id: a\nkind: finding\nlang: world\ntitle: A\n\n## Otra\nHola.\n";
-        assert!(parse_entry("a.txt", src).unwrap_err().message.contains("Qué es"));
+        assert!(
+            parse_entry("a.txt", src)
+                .unwrap_err()
+                .message
+                .contains("Qué es")
+        );
     }
 
     #[test]
     fn an_unknown_key_a_bad_kind_or_a_missing_id_is_an_error() {
         let bad_key = CONCEPT.replace("title: Equis", "title: Equis\nfoo: 1");
-        assert!(parse_entry("a", &bad_key).unwrap_err().message.contains("foo"));
+        assert!(
+            parse_entry("a", &bad_key)
+                .unwrap_err()
+                .message
+                .contains("foo")
+        );
         let bad_kind = CONCEPT.replace("concept", "idea");
-        assert!(parse_entry("a", &bad_kind).unwrap_err().message.contains("kind"));
+        assert!(
+            parse_entry("a", &bad_kind)
+                .unwrap_err()
+                .message
+                .contains("kind")
+        );
         let bad_lang = CONCEPT.replace("lang: html", "lang: rust");
-        assert!(parse_entry("a", &bad_lang).unwrap_err().message.contains("lang"));
+        assert!(
+            parse_entry("a", &bad_lang)
+                .unwrap_err()
+                .message
+                .contains("lang")
+        );
         let no_id = CONCEPT.replace("id: html.x\n", "");
         assert!(parse_entry("a", &no_id).unwrap_err().message.contains("id"));
     }
@@ -232,7 +258,13 @@ mod tests {
 
     #[test]
     fn parsing_never_panics_on_odd_input() {
-        for src in ["", "id: a", "##", "\n\n", "id: a\r\nkind: finding\r\nlang: world\r\ntitle: T\r\n\r\n## \r\n## Qué es\r\nok\r\n"] {
+        for src in [
+            "",
+            "id: a",
+            "##",
+            "\n\n",
+            "id: a\r\nkind: finding\r\nlang: world\r\ntitle: T\r\n\r\n## \r\n## Qué es\r\nok\r\n",
+        ] {
             let _ = parse_entry("odd.txt", src);
         }
         let ok = "id: a\r\nkind: finding\r\nlang: world\r\ntitle: T\r\n\r\n## Qué es\r\nok\r\n";

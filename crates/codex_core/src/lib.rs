@@ -104,7 +104,9 @@ pub struct Discovered {
 
 impl Discovered {
     pub fn new(id: &'static str) -> Self {
-        Self { id: Cow::Borrowed(id) }
+        Self {
+            id: Cow::Borrowed(id),
+        }
     }
 }
 

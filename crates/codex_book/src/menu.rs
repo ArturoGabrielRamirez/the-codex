@@ -152,8 +152,8 @@ pub(crate) fn navigate(
     if *mode != BookMode::Open {
         return;
     }
-    let delta = keys.just_pressed(KeyCode::ArrowDown) as i32
-        - keys.just_pressed(KeyCode::ArrowUp) as i32;
+    let delta =
+        keys.just_pressed(KeyCode::ArrowDown) as i32 - keys.just_pressed(KeyCode::ArrowUp) as i32;
     if delta == 0 {
         return;
     }
@@ -244,7 +244,9 @@ pub(crate) fn refresh_menu(
         .iter()
         .map(|s| s.to_string())
         .collect();
-    let chosen = ids.get(selection.0.min(ids.len().saturating_sub(1))).cloned();
+    let chosen = ids
+        .get(selection.0.min(ids.len().saturating_sub(1)))
+        .cloned();
     if let Some(id) = &chosen
         && codex.is_unread(id)
     {
@@ -315,7 +317,10 @@ mod tests {
             visible_rows(&cat, &codex),
             vec![
                 Row::Heading(Lang::Html),
-                Row::Entry { id: "html.element".into(), unread: false },
+                Row::Entry {
+                    id: "html.element".into(),
+                    unread: false
+                },
                 Row::Heading(Lang::Css),
                 Row::Locked,
             ]
@@ -326,7 +331,11 @@ mod tests {
     fn a_locked_non_teaser_entry_never_appears() {
         let cat = content::catalog();
         let rows = visible_rows(&cat, &Codex::new(&cat));
-        assert!(!rows.iter().any(|r| matches!(r, Row::Entry { id, .. } if id == "html.button")));
+        assert!(
+            !rows
+                .iter()
+                .any(|r| matches!(r, Row::Entry { id, .. } if id == "html.button"))
+        );
     }
 
     #[test]
@@ -347,9 +356,15 @@ mod tests {
         let cat = content::catalog();
         let mut codex = Codex::new(&cat);
         codex.unlock(&cat, "html.id");
-        assert!(visible_rows(&cat, &codex).contains(&Row::Entry { id: "html.id".into(), unread: true }));
+        assert!(visible_rows(&cat, &codex).contains(&Row::Entry {
+            id: "html.id".into(),
+            unread: true
+        }));
         codex.mark_read("html.id");
-        assert!(visible_rows(&cat, &codex).contains(&Row::Entry { id: "html.id".into(), unread: false }));
+        assert!(visible_rows(&cat, &codex).contains(&Row::Entry {
+            id: "html.id".into(),
+            unread: false
+        }));
     }
 
     #[test]
@@ -405,7 +420,9 @@ mod tests {
     }
 
     fn tap(app: &mut App, key: KeyCode) {
-        app.world_mut().resource_mut::<ButtonInput<KeyCode>>().press(key);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
         app.update();
         let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
         keys.release(key);
@@ -472,7 +489,10 @@ mod tests {
         let mut app = app();
         let display = |app: &mut App| {
             let w = app.world_mut();
-            w.query_filtered::<&Node, With<MenuRoot>>().single(w).unwrap().display
+            w.query_filtered::<&Node, With<MenuRoot>>()
+                .single(w)
+                .unwrap()
+                .display
         };
         assert_eq!(display(&mut app), Display::None);
         tap(&mut app, KeyCode::KeyC);
@@ -501,7 +521,9 @@ mod tests {
         let mut app = app();
         {
             let cat = content::catalog();
-            app.world_mut().resource_mut::<Codex>().unlock(&cat, "html.id");
+            app.world_mut()
+                .resource_mut::<Codex>()
+                .unlock(&cat, "html.id");
         }
         tap(&mut app, KeyCode::KeyC);
         // La elegida es la primera (ya leída); la nueva sigue sin leer hasta elegirla.
@@ -510,7 +532,10 @@ mod tests {
         app.update();
         assert!(!app.world().resource::<Codex>().is_unread("html.id"));
         let w = app.world_mut();
-        let text = w.query_filtered::<&Text, With<DetailText>>().single(w).unwrap();
+        let text = w
+            .query_filtered::<&Text, With<DetailText>>()
+            .single(w)
+            .unwrap();
         assert!(text.0.starts_with("Atributo id"));
     }
 }

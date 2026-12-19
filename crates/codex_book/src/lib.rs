@@ -8,7 +8,9 @@ mod notice;
 mod registry;
 
 pub use catalog::{Catalog, Entry, EntryKind, Lang, ParseError, parse_entry};
-pub use menu::{BookMode, Row, Selection, detail_text, next_book_mode, step_selection, visible_rows};
+pub use menu::{
+    BookMode, Row, Selection, detail_text, next_book_mode, step_selection, visible_rows,
+};
 pub use registry::Codex;
 
 use bevy::prelude::*;

@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- El Codex mínimo ([D-154](docs/07-audit/decision-log.md#d-154)): `C` abre un menú que pausa el mundo, con entradas de dos clases (Concepto y Hallazgo) que se desbloquean al descubrirlas y un aviso «Codex: nueva entrada [C]» de 2 s. Nueve entradas con datos reales de HTML (elemento, atributo, `id`, botón, `div`, `data-*`), dos hallazgos y una de CSS que se ve como `???`. Crate nuevo `codex_book`; mensaje `Discovered` en `codex_core`, que emiten `codex_hack` y `codex_world`. Con el Codex abierto `E` no pulsa botones ni revela objetos.
 - H2, muerte y reaparición ([health-plan](docs/06-production/health-plan.md), [D-149](docs/07-audit/decision-log.md#d-149), [D-151](docs/07-audit/decision-log.md#d-151)): al quedarse sin vida el jugador no se controla, la pantalla se funde a negro y la sala se reinicia: el jugador vuelve al inicio con la vida llena, la grilla vuelve a la demo y la caja de madera se rearma. Mensaje `RoomReset` en `codex_core`; `codex_hack` lo usa para borrar los elementos creados y devolver la Energy a su base. El panel de luz conserva su estado (Q-134).
 
 ## [0.14.0] - 2026-12-18

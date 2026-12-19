@@ -3,6 +3,7 @@ use bevy::{
     prelude::*,
     window::{PrimaryWindow, WindowMode},
 };
+use codex_book::BookPlugin;
 use codex_core::Simulation;
 use codex_hack::HackPlugin;
 use codex_world::{SimViewPlugin, WorldPlugin};
@@ -49,6 +50,7 @@ fn mount_scene(app: &mut App, grid: (usize, usize), redraw_every_frame: bool) {
                 redraw_every_frame,
             },
             HackPlugin,
+            BookPlugin,
         ))
         .insert_resource(ClearColor(Color::BLACK))
         .add_systems(Startup, |mut commands: Commands| {
@@ -643,6 +645,114 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
             assert_eq!(panel_visibility(&mut app), Visibility::Hidden);
+        }
+
+        fn unlocked(app: &App) -> Vec<String> {
+            app.world()
+                .resource::<codex_book::Codex>()
+                .unlocked()
+                .to_vec()
+        }
+
+        #[test]
+        fn the_codex_starts_with_only_the_initial_entry() {
+            let mut app = scene();
+            app.update();
+            assert_eq!(unlocked(&app), ["html.element"]);
+        }
+
+        #[test]
+        fn creating_a_button_unlocks_it_and_shows_the_notice() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, RIGHT_ID);
+            app.update();
+            assert!(unlocked(&app).contains(&"html.button".to_string()));
+            assert!(readout(app.world_mut()).contains("Codex: nueva entrada [C]"));
+        }
+
+        #[test]
+        fn reading_the_revealed_panel_unlocks_attribute_and_id() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            scan_and_close(&mut app);
+            press_e(&mut app);
+            peek(&mut app);
+            let found = unlocked(&app);
+            assert!(found.contains(&"html.attribute".to_string()), "{found:?}");
+            assert!(found.contains(&"html.id".to_string()), "{found:?}");
+        }
+
+        #[test]
+        fn lighting_the_room_unlocks_first_creation() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, RIGHT_ID);
+            press_e(&mut app);
+            app.update();
+            assert!(unlocked(&app).contains(&"finding.first-creation".to_string()));
+        }
+
+        #[test]
+        fn the_whole_route_fills_the_codex_with_what_was_found_and_nothing_else() {
+            let mut app = scene();
+            for _ in 0..3 {
+                app.update();
+            }
+            scan_and_close(&mut app);
+            press_e(&mut app);
+            peek(&mut app);
+            write_and_apply(&mut app, RIGHT_ID);
+            press_e(&mut app);
+            app.update();
+            let mut found = unlocked(&app);
+            found.sort();
+            assert_eq!(
+                found,
+                [
+                    "finding.first-creation",
+                    "html.attribute",
+                    "html.button",
+                    "html.element",
+                    "html.id"
+                ]
+            );
+        }
+
+        #[test]
+        fn c_opens_the_codex_and_pauses_the_world_and_c_resumes_it() {
+            let mut app = scene();
+            app.update();
+            let tap_c = |app: &mut App| {
+                app.world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .press(KeyCode::KeyC);
+                app.update();
+                app.world_mut()
+                    .resource_mut::<ButtonInput<KeyCode>>()
+                    .reset(KeyCode::KeyC);
+            };
+            tap_c(&mut app);
+            assert_eq!(*app.world().resource::<Simulation>(), Simulation::Paused);
+            assert!(readout(app.world_mut()).contains("Elemento y etiqueta"));
+            tap_c(&mut app);
+            assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
+        }
+
+        #[test]
+        fn the_codex_survives_a_room_reset() {
+            let mut app = scene();
+            app.update();
+            write_and_apply(&mut app, RIGHT_ID);
+            app.update();
+            let before = unlocked(&app);
+            app.world_mut().write_message(codex_core::RoomReset);
+            for _ in 0..3 {
+                app.update();
+            }
+            assert_eq!(unlocked(&app), before);
         }
     }
 
