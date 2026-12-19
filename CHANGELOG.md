@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.17.1] - 2026-12-19
+
+Rendimiento con mucho material: el juego deja de desplomarse con media sala de arena o agua.
+
 ### Corregido
 - Los FPS ya no se desploman con mucha arena o agua (K-03, [s1-simulation-plan](docs/06-production/s1-simulation-plan.md#mucho-material)): `codex_sim` se compila optimizada también en `dev` (la simulación era unas 30 veces más lenta sin optimizar), los bloques de la grilla que llevan 20 pasos quietos duermen hasta que algo cambia cerca, y el reloj del juego avanza a lo sumo 0,1 s por cuadro para no recuperar de golpe los pasos atrasados. La montaña de arena a 320×180 pasó de 28 a 194 FPS en `debug`; en `release` un mundo quieto cuesta 0,1 % del presupuesto en vez de 3 a 40 %.
 
@@ -286,7 +290,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...dev
+[0.17.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.14.0...v0.15.0
