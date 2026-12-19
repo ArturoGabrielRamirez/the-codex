@@ -6,6 +6,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Agregado
+- B1 de I-35, objetos con cuerpo físico ([body-material-interaction](docs/03-systems/body-material-interaction.md), [D-156](docs/07-audit/decision-log.md#d-156), [D-157](docs/07-audit/decision-log.md#d-157)): los botones y los `div` creados caen, se apoyan en el piso, en otro objeto o en la cima de la arena, y en el agua flotan o se hunden según su densidad. El botón es sólido (el jugador choca y puede pararse encima); el `div` hueco no bloquea. La arena ya no entra en la caja de un objeto. `PhysicalBody` en `codex_core`; el editor crea el elemento 6 px más arriba y la física lo asienta. 20 objetos sobre arena cuestan 0,5 ms por cuadro en release.
+
+### Documentación
+- Nuevo `known-issues.md` con K-01 (el personaje vibra sobre la arena), K-02 (la asfixia empieza con el agua al cuello) y K-03 (los FPS caen con mucha arena o agua, con las mediciones y las opciones de análisis), K-04 (los objetos no tienen fricción ni inclinación) y K-05 (el agua no frena ni hace flotar como agua real, y el jugador no la siente poco profunda).
+- I-38 e I-39 en `ideas.md`: Hacker Mode más fluido (ítems editables, atajos de teclado, historial) y que la arena que cae sobre el jugador no lo dispare hacia arriba sino que lo entierre de a poco, sin decidir.
+
 ### Documentación
 - I-37, idea sin decidir: enemigos con movimiento y vida propia más pulidos (chocar o no, saltar, trepar materiales, oír ruidos, patrullar, no empezar quietos). Pendiente un plan de preguntas.
 

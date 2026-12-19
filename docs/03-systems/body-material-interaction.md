@@ -125,7 +125,7 @@ Cada paso con su PR, de menor a mayor riesgo, y cada uno medible.
 | Paso | Qué | Cómo saber que anda |
 |---|---|---|
 | **B0** | Decidir Q-136 a Q-139 con Horacio; fijar la tabla de la sección 4 | las cuatro preguntas respondidas y registradas como `D-xxx` |
-| **B1** | Superficie por columna en `codex_core` + `element_position` la usa; los creados pasan a `Collider` y `Solid` (según Q-138) | un botón creado junto a la arena no queda tapado; un `div` con material no llena un objeto |
+| **B1** (hecho) | Superficie por columna en `codex_core` + `element_position` la usa; los creados pasan a `Collider` y `Solid` (según Q-138) | un botón creado junto a la arena no queda tapado; un `div` con material no llena un objeto |
 | **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10 |
 | **B3** | Medio "enterrado" y cavar (opción A, fantasma) | casos 1, 2, 5, 7 y 22 probados; siempre hay salida |
 | **B4** | Naranjoso lee el material: flota, se frena, lo cubre la arena | casos 16 y 17; el estanque lo lleva y vuelve a su lugar |
@@ -150,4 +150,16 @@ Con gravedad y soporte, el editor no necesita saber dónde está la superficie: 
 | **E. Vínculo de apoyo** | cada objeto guarda sobre qué descansa y cae si eso desaparece | resuelve el caso 13 y el de arena que se aparta | hay que mantener el vínculo al mover o destruir lo de abajo |
 
 **Decidido ([D-157](../07-audit/decision-log.md#d-157)):** A, y E solo si hace falta. D (mouse) queda como mejora de interfaz para más adelante. Con A, el paso B1 pasa a ser "los objetos creados reciben cuerpo, gravedad y soporte", y B se reduce a la parte del jugador.
+
+## 10. Cómo quedó B1
+
+`codex_world/src/objects.rs`, `codex_core::PhysicalBody` y el editor. Números provisorios.
+
+- **Cuerpo físico:** los elementos creados reciben `Collider` y `PhysicalBody { density }`. El **botón** además es `Solid` (el jugador choca con él y puede pararse encima: pisable, [D-156](../07-audit/decision-log.md#d-156)); el **`div`** hueco no es `Solid` (no bloquea, [D-139](../07-audit/decision-log.md)), pero cae, flota y el material no entra en su caja. Densidades: botón 1,5 (se hunde), `div` 0,5 (flota).
+- **Se crean un poco más arriba** (6 px) y la física los asienta ([D-157](../07-audit/decision-log.md#d-157)); no hay contrato de superficie.
+- **Soporte, mirado cada cuadro:** un objeto descansa sobre el piso, otro objeto sólido o la cima de la arena; si eso desaparece, cae. No guarda un vínculo (opción E queda sin hacer).
+- **Agua:** fuerza hacia arriba = `gravedad × fracción sumergida ÷ densidad`, con arrastre: con densidad menor que 1 flota con esa fracción sumergida y con mayor se hunde. La fracción se mide **afuera**, junto a sus costados, porque la grilla aparta el agua de la caja del objeto.
+- **Arena:** el objeto se frena en la cima de la pila en vez de hundirse, y la arena no entra en su caja (`pour_cells` ya no llena celdas sólidas).
+- **Costo medido** (`cargo test --release -p codex_world perf_ -- --ignored --nocapture`): 20 objetos cayendo sobre una pila de arena, **0,51 ms por cuadro** con toda la aplicación y la simulación, contra un presupuesto de 15,6 ms. Cumple lo propuesto. Hay que repetirlo en la PC de Horacio.
+- **Todavía no:** no los empuja nada de costado ni ruedan; los objetos del mundo (caja, Mímico) siguen quietos; el jugador no sube sobre un botón con escalón; un `div` no apila sobre otro con soporte (no es sólido); y las densidades por material salen de una tabla fija por tipo, no de `hardness` ni del material.
 

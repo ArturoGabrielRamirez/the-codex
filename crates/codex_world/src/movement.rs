@@ -15,11 +15,11 @@ use codex_core::{Collider, Health, PLAYER_START_HEARTS, Player, Simulation, Soli
 pub const WALK_SPEED: f32 = 240.;
 /// Velocidad vertical inicial del salto. Con `GRAVITY` da unos 136 px de altura.
 pub const JUMP_SPEED: f32 = 700.;
-const GRAVITY: f32 = 1800.;
-const MAX_FALL_SPEED: f32 = 900.;
+pub(crate) const GRAVITY: f32 = 1800.;
+pub(crate) const MAX_FALL_SPEED: f32 = 900.;
 /// Tope del paso de tiempo: si el juego se traba un momento, el jugador no
 /// atraviesa el piso en un solo paso.
-const MAX_STEP: f32 = 1. / 30.;
+pub(crate) const MAX_STEP: f32 = 1. / 30.;
 /// Tolerancia para que apoyarse sobre una caja no cuente como atravesarla.
 const EPSILON: f32 = 0.001;
 

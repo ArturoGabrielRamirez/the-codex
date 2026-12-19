@@ -11,8 +11,8 @@ use crate::{
 };
 use bevy::prelude::*;
 use codex_core::{
-    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Player, PourMaterial, Solid,
-    SpawnMaterial,
+    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, PhysicalBody, Player, PourMaterial,
+    Solid, SpawnMaterial,
 };
 use codex_html::{CodeError, parse};
 
@@ -130,9 +130,24 @@ impl Kind {
         }
     }
 
+    /// Si el jugador choca con él ([D-156](../../../docs/07-audit/decision-log.md)): el botón sí,
+    /// el marco hueco del `div` no.
+    fn solid(self) -> bool {
+        matches!(self, Kind::Button)
+    }
+
     /// Solo un botón se puede pulsar con `E`.
     pub(crate) fn pressable(self) -> bool {
         matches!(self, Kind::Button)
+    }
+
+    /// Densidad respecto del agua ([D-156](../../../docs/07-audit/decision-log.md)): provisoria. El
+    /// botón pesa más que el agua y se hunde; el `div`, un marco hueco, flota.
+    fn density(self) -> f32 {
+        match self {
+            Kind::Button => 1.5,
+            Kind::Div => 0.5,
+        }
     }
 
     /// Lo que muestra el Scanner como material.
@@ -338,6 +353,9 @@ pub(crate) const BUTTON_COLOR: Color = Color::srgb_u8(0xee, 0x9d, 0x53);
 /// Altura de los elementos creados sobre el resto de la sala.
 const CREATED_Z: f32 = 0.5;
 
+/// Cuánto más arriba que su apoyo se crea un elemento, para que la física lo asiente.
+const CREATED_DROP: f32 = 6.;
+
 /// Altura de la base donde se apoya un elemento de media anchura `half_width` centrado en
 /// `x`. Primero, la cara superior más alta entre los sólidos bajo su ancho que no pase de los
 /// pies del jugador (`feet`; sin ninguno, los pies). Después sube sobre los elementos creados
@@ -364,7 +382,7 @@ pub(crate) fn stack_base(
             .iter()
             .filter(|(center, half)| {
                 overlaps(center, half)
-                    && center.y - half.y <= base + 0.001
+                    && center.y - half.y <= base + CREATED_DROP + 0.001
                     && center.y + half.y > base + 0.001
             })
             .map(|(center, half)| center.y + half.y)
@@ -522,7 +540,7 @@ fn track_facing(
     }
 }
 
-type WorldSolids = (With<Solid>, Without<Player>);
+type WorldSolids = (With<Solid>, Without<Player>, Without<Created>);
 
 /// Con `Ctrl+Enter` aplica la línea de entrada a la sala y crea un elemento nuevo. Sin
 /// jugador no hace nada.
@@ -625,8 +643,21 @@ pub(crate) fn apply_code(
         },
         HtmlSource(Cow::Owned(new.html)),
         Sprite::from_color(kind.color(), kind.size()),
-        Transform::from_translation(position.extend(CREATED_Z)),
+        // Se crea un poco más arriba y la física del mundo lo asienta ([D-157]).
+        Transform::from_translation((position + Vec2::new(0., CREATED_DROP)).extend(CREATED_Z)),
+        // Un cuerpo físico y sólido ([D-156]): cae, se apoya, flota y el material no lo atraviesa.
+        Collider {
+            half: kind.size() / 2.,
+        },
+        PhysicalBody {
+            density: kind.density(),
+        },
     ));
+    // El jugador solo choca con el botón. El `div` es un marco hueco: cae, flota y el material no
+    // entra en su caja, pero se lo atraviesa (no bloquea, D-139).
+    if kind.solid() {
+        element.insert(Solid);
+    }
     if kind == Kind::Div {
         element.insert(Hollow).with_children(|parent| {
             for (size, offset) in frame_edges(kind.size()) {
@@ -954,7 +985,8 @@ mod tests {
         let (entity, id, pos) = &found[0];
         assert_eq!(id, "light-btn");
         assert_eq!(pos.x, 48.);
-        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2.);
+        // Un poco más arriba que su apoyo: la física lo asienta.
+        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2. + CREATED_DROP);
         assert_eq!(pos.z, 0.5);
         assert_eq!(energy(&app), 9);
         assert_eq!(last(&app), Some(CodeResult::Applied));
@@ -975,6 +1007,11 @@ mod tests {
                 },
                 Sprite::from_color(BUTTON_COLOR, BUTTON_SIZE),
                 Transform::default(),
+                Collider {
+                    half: BUTTON_SIZE / 2.,
+                },
+                Solid,
+                PhysicalBody { density: 1.5 },
             ))
             .id();
         assert_eq!(
@@ -1106,7 +1143,8 @@ mod tests {
         let world = app.world();
         let types = component_types(world, found[0].0);
         assert!(!types.contains(&TypeId::of::<Solid>()));
-        assert!(!types.contains(&TypeId::of::<Collider>()));
+        // Tiene cuerpo (cae, flota, el material no entra) pero no bloquea al jugador (D-156).
+        assert!(types.contains(&TypeId::of::<Collider>()));
         let inspectable = world.get::<Inspectable>(found[0].0).unwrap();
         assert_eq!(inspectable.material, "Estructura");
         assert_eq!(inspectable.hardness, 0);
@@ -1260,7 +1298,8 @@ mod tests {
         assert_eq!(found.len(), 2);
         let mut ys: Vec<f32> = found.iter().map(|(_, _, p)| p.y).collect();
         ys.sort_by(f32::total_cmp);
-        assert_eq!(ys[1] - ys[0], DIV_SIZE.y);
+        // Cada uno nace `CREATED_DROP` sobre su apoyo; la física los asienta después.
+        assert_eq!(ys[1] - ys[0], DIV_SIZE.y + CREATED_DROP);
     }
 
     #[test]
@@ -1270,20 +1309,45 @@ mod tests {
         apply(&mut app, SPEC_EXAMPLE);
         let div_top = divs(&mut app)[0].2.y + DIV_SIZE.y / 2.;
         let button = buttons(&mut app)[0].2.y;
-        assert_eq!(button, div_top + BUTTON_SIZE.y / 2.);
+        assert_eq!(button, div_top + BUTTON_SIZE.y / 2. + CREATED_DROP);
     }
 
     #[test]
-    fn the_player_does_not_stand_on_created_elements() {
+    fn created_elements_are_physical_bodies_but_only_the_button_is_solid() {
         let mut app = app();
         apply(&mut app, "<div></div>");
         apply(&mut app, SPEC_EXAMPLE);
         let world = app.world_mut();
-        let solid_created = world
-            .query_filtered::<Entity, (With<Created>, Or<(With<Solid>, With<Collider>)>)>()
+        let all = world
+            .query_filtered::<Entity, (With<Created>, With<Collider>, With<PhysicalBody>)>()
             .iter(world)
             .count();
-        assert_eq!(solid_created, 0);
+        assert_eq!(all, 2, "los dos tienen cuerpo físico");
+        let solid = world
+            .query_filtered::<&Created, With<Solid>>()
+            .iter(world)
+            .map(|c| c.kind)
+            .collect::<Vec<_>>();
+        assert_eq!(
+            solid,
+            vec![Kind::Button],
+            "el div hueco no bloquea al jugador"
+        );
+    }
+
+    #[test]
+    fn a_new_element_is_created_a_little_above_its_support_to_let_physics_settle_it() {
+        let mut app = app();
+        apply(&mut app, SPEC_EXAMPLE);
+        let world = app.world_mut();
+        let y = world
+            .query_filtered::<&Transform, With<Created>>()
+            .single(world)
+            .unwrap()
+            .translation
+            .y;
+        let support = -(66. / 2.) + BUTTON_SIZE.y / 2.; // pies del jugador de prueba: y = -33
+        assert!(y > support, "{y} no está sobre {support}");
     }
 
     #[test]
@@ -1445,7 +1509,7 @@ mod tests {
         apply(&mut app, SPEC_EXAMPLE);
         let pos = buttons(&mut app)[0].2;
         assert_eq!(pos.x, 48.);
-        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2.);
+        assert_eq!(pos.y, -33. + BUTTON_SIZE.y / 2. + CREATED_DROP);
     }
 
     #[test]
@@ -1457,7 +1521,10 @@ mod tests {
         move_player(&mut app, Vec2::new(0., 100.));
         app.update();
         apply(&mut app, SPEC_EXAMPLE);
-        assert_eq!(buttons(&mut app)[0].2.y, 7. + BUTTON_SIZE.y / 2.);
+        assert_eq!(
+            buttons(&mut app)[0].2.y,
+            7. + BUTTON_SIZE.y / 2. + CREATED_DROP
+        );
     }
 
     #[test]
