@@ -24,3 +24,9 @@ codex_book = { path = "crates/codex_book" }
 
 [profile.dev]
 debug = 0
+
+# La simulación recorre decenas de miles de celdas por paso: sin optimizar es unas 30 veces más lenta que en
+# `release` y los FPS se desploman con mucho material (K-03). Se optimiza solo ese crate; el resto sigue
+# compilando rápido y con avisos de depuración.
+[profile.dev.package.codex_sim]
+opt-level = 3
