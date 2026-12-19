@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.17.2] - 2026-12-19
+
 ### Corregido
 - El personaje ya no vibra parado sobre la arena (K-01): se apoya en la cima exacta de la arena, en vez de subir y bajar de a celda; un test lo comprueba durante 200 cuadros.
 - La asfixia ya no empieza con el agua al cuello (K-02): el aire se mide en la banda de la nariz (66 a 72 px sobre los pies), no en las filas de arriba de la caja.
@@ -302,7 +304,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...dev
+[0.17.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.15.0...v0.16.0
