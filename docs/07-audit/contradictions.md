@@ -408,11 +408,11 @@ Detectadas al revisar todo `docs/` después de cerrar las contradicciones altas 
 - **Resolución**: el team-plan reemplaza la secuencia de entregas por «Cómo se integra» (ramas desde `dev`, el workspace con sus siete crates y los comandos antes de cada PR); las pruebas de mesa quedan fuera de la slice; la fase 1 pide 320×180 (D-136); los encabezados del team-plan y del roadmap marcan como firmes las fases (D-159) y el flujo de ramas (D-160).
 
 <a id="c-53"></a>
-## C-53 🟡 Abierta (documental) — 🟡 Índice de `docs/` desactualizado
+## C-53 ✅ Resuelta (documental). Texto original: 🟡 Índice de `docs/` desactualizado
 
 - **A** el contenido actual: hay código, `s1-simulation-plan` se titula «Simulación de materiales (S1)», body-material-interaction y health-plan tienen reglas firmes, y existe `docs/superpowers/` con planes y diseños.
 - **B** [docs/README](../README.md): el título «Concepto cerrado · 17 de diciembre de 2026», 07-audit descrito como «Qué falta decidir antes de construir», el índice con «Plan de S1», body-material y health-plan marcados como propuesta, y sin `superpowers/`.
-- **Resolución sugerida**: reescribir la portada y el índice en presente.
+- **Resolución**: [docs/README](../README.md) tiene la portada en presente (qué está en construcción y dónde se ordena), la carpeta `superpowers/` en la tabla y en el índice, las descripciones y estados al día, y la convención de [D-162](decision-log.md#d-162).
 
 <a id="c-54"></a>
 ## C-54 🟡 Abierta (documental) — 🟡 Ideas ya hechas que siguen como guardadas

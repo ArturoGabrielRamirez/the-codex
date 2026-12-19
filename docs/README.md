@@ -2,11 +2,11 @@
 
 Fuente de verdad del diseño del juego. Todo lo que el código implemente debe poder rastrearse a un documento de esta carpeta.
 
-## Concepto cerrado · 17 de diciembre de 2026
+## El juego
 
 [THE CODEX](00-overview/vision.md) es una aventura de exploración 2D. El jugador aprende a leer las reglas de un mundo digital y a intervenirlo con código. La campaña está definida en las [20 decisiones de cierre](07-audit/decision-log.md#d-109) (D-109–D-128). Si una propuesta anterior difiere de una decisión posterior, prevalece esta última.
 
-**Construir ahora:** [dos pantallas](06-production/vertical-slice-spec.md) del final de W0 y el inicio de W1. El [plan de prototipado](06-production/prototype-roadmap.md) termina en una [prueba con jugadores](06-production/validation-metrics.md). Hasta revisarla, no ampliar sistemas ni iniciar el MVP (D-128). Los tiempos y costos de prueba no son resultados medidos.
+**En construcción:** [dos pantallas](06-production/vertical-slice-spec.md) del final de W0 y el inicio de W1. El código está en `crates/` ([cómo se integra](06-production/team-plan.md#cómo-se-integra)). El [team-plan](06-production/team-plan.md#fases) ordena el trabajo en fases ([D-159](07-audit/decision-log.md#d-159)), el [roadmap](06-production/prototype-roadmap.md) da el criterio para pasar de una a otra y el [plan de la slice](06-production/slice-plan.md) lista cada pieza. Termina en una [prueba con jugadores](06-production/validation-metrics.md). Hasta revisarla, no ampliar sistemas ni iniciar el MVP (D-128). Los tiempos y costos de prueba no son resultados medidos.
 
 **Campaña posterior:** [regiones y hub](01-narrative/world-map.md), [riesgo y santuarios](03-systems/runs-and-death.md), [aprendizaje](02-pedagogy/philosophy.md), [jefes](01-narrative/bosses.md) e [historia](01-narrative/story.md). Las cuestiones de arte, balance y viabilidad técnica siguen en la [auditoría](07-audit/README.md).
 
@@ -20,8 +20,9 @@ Fuente de verdad del diseño del juego. Todo lo que el código implemente debe p
 | [03-systems](03-systems/) | Interacción universal, modelo de entidad, simulación, Hacker Mode, Tokens | Reglas del motor (sistemas de juego) |
 | [04-content](04-content/) | Catálogo de quests y quests desarrolladas | Diseño de niveles y misiones |
 | [05-technical](05-technical/) | Arquitectura, World API, runtime, editor | Implementación |
-| [06-production](06-production/) | MVP, vertical slice, roadmap, métricas | Planificación |
-| [07-audit](07-audit/) | Contradicciones, riesgos que rompen el juego, huecos, preguntas abiertas, registro de decisiones | Qué falta decidir antes de construir |
+| [06-production](06-production/) | Vertical slice, fases y reparto, planes por sistema, problemas conocidos, métricas | Planificación |
+| [07-audit](07-audit/) | Contradicciones, riesgos que rompen el juego, huecos, preguntas abiertas, registro de decisiones | Qué falta decidir y por qué se decidió lo que hay |
+| [superpowers](superpowers/) | Planes y diseños de cada tarea de código, con fecha | Cómo se armó cada pieza |
 
 ## Leyenda de estados
 
@@ -51,6 +52,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - Documentos en español; **identificadores técnicos en inglés** (`Renderable`, `setProperty`, `STONE_WALL_042`) tal como irán al código.
 - Nombres propios del juego en inglés tal como aparecen en la fuente (`World 1 — HTML: The Structure`, `Missing Button`).
 - Un tema = un archivo. Si un archivo pasa de ~300 líneas, dividirlo.
+- Los documentos hablan en presente. La historia vive en el [`CHANGELOG`](../CHANGELOG.md), el decision log, la auditoría, [known-issues](06-production/known-issues.md), `superpowers/` y git ([D-162](07-audit/decision-log.md#d-162)).
 - Cuando se responde una pregunta `Q-xx`: registrar `D-xxx` en el decision log, actualizar el documento afectado (cambiar estado) y marcar la pregunta como resuelta.
 
 ## Índice completo
@@ -91,7 +93,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [css-world-effects.md](03-systems/css-world-effects.md) — Qué puede afectar CSS en el mundo
 - [property-permissions.md](03-systems/property-permissions.md) — Qué se puede cambiar por código
 - [player.md](03-systems/player.md) — Vida, verbos, patadita, inventario
-- [body-material-interaction.md](03-systems/body-material-interaction.md) — Cuerpos y materiales: análisis de I-35 (propuesta)
+- [body-material-interaction.md](03-systems/body-material-interaction.md) — Cuerpos y materiales: un solo modelo (D-156, D-157; pasos B0 a B5)
 - [resources.md](03-systems/resources.md) — Tokens, Energy, Electricity, Data y conversiones
 - [recovery.md](03-systems/recovery.md) — Restaurar backup y objetos protegidos
 - [runs-and-death.md](03-systems/runs-and-death.md) — Estructura roguelite, santuarios y generación
@@ -117,16 +119,16 @@ Cada documento (y a veces cada sección) indica su estado:
 - [editor.md](05-technical/editor.md) — Editor y experiencia de autoría
 
 ### 06 — Producción
-- [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md)
+- [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md) — Qué prueba la slice y qué el MVP
 - [vertical-slice-spec.md](06-production/vertical-slice-spec.md) — Especificación de la vertical slice (2 pantallas)
-- [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo (dos frentes en paralelo)
-- [prototype-roadmap.md](06-production/prototype-roadmap.md)
+- [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo: reparto, cómo se integra y fases
+- [prototype-roadmap.md](06-production/prototype-roadmap.md) — Criterio para pasar de fase y pendientes
 - [slice-plan.md](06-production/slice-plan.md) — Plan de la slice pieza por pieza: fase, estado, responsable y los dos niveles (`PROPUESTA`)
-- [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Plan de S1: simulación de materiales (agua, fuego, humo)
-- [health-plan.md](06-production/health-plan.md) — Plan de vida, daño y muerte del jugador (`PROPUESTA`)
+- [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Simulación de materiales (S1): grilla, rendimiento y jugador
+- [health-plan.md](06-production/health-plan.md) — Vida, daño y muerte del jugador (reglas D-148 a D-152 y D-161; números provisorios)
 - [known-issues.md](06-production/known-issues.md) — Problemas conocidos (K-xx): lo que se ve fallar y no se arregló
 - [art-workflow.md](06-production/art-workflow.md) — Flujo de trabajo del arte (herramientas, reparto, mini guía de LibreSprite)
-- [validation-metrics.md](06-production/validation-metrics.md)
+- [validation-metrics.md](06-production/validation-metrics.md) — Métricas V-1 a V-10
 
 ### 07 — Auditoría
 - [README.md](07-audit/README.md) — Cómo funciona la auditoría
@@ -136,3 +138,6 @@ Cada documento (y a veces cada sección) indica su estado:
 - [open-questions.md](07-audit/open-questions.md)
 - [decision-log.md](07-audit/decision-log.md)
 - [ideas.md](07-audit/ideas.md) — Ideas guardadas para re-explorar
+
+### Superpowers
+- [plans/](superpowers/plans/) y [specs/](superpowers/specs/) — Planes y diseños de cada tarea de código, con su estado arriba ([D-162](07-audit/decision-log.md#d-162))
