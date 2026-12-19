@@ -39,6 +39,29 @@ pub const WATER_DRAG: f32 = 6.;
 /// Aceleración hacia arriba al nadar (mantener salto), en px/s²: la misma con poca o mucha agua.
 pub const SWIM_ACCEL: f32 = 1500.;
 
+/// Cuánto frena caminar con la arena entre 2 y 4 celdas sobre los pies («pesado», D-168). Provisorio.
+pub const HEAVY_WALK_FACTOR: f32 = 0.4;
+/// Cuánto frena caminar enterrado (D-167). Provisorio.
+pub const BURIED_WALK_FACTOR: f32 = 0.2;
+/// Fracción de la gravedad que anula la arena que rodea al cuerpo enterrado: queda un resto que lo
+/// hunde de a poco (como el agua, con otros números).
+pub const SAND_BUOYANCY: f32 = 0.95;
+/// Frenado de la arena sobre la velocidad vertical enterrado (por segundo): es el medio espeso.
+pub const SAND_DRAG: f32 = 8.;
+/// Velocidad del salto corto al cavar (tocar salto enterrado), en px/s.
+pub const DIG_HOP_SPEED: f32 = 260.;
+/// Aceleración hacia arriba al cavar (mantener salto enterrado), en px/s²: la brazada.
+pub const DIG_ACCEL: f32 = 900.;
+/// Cuánto se hunde un cuerpo quieto sobre la arena, como máximo, en píxeles (menos de 2 celdas).
+pub const SINK_MAX: f32 = 5.;
+/// Velocidad a la que se hunde parado, en px/s.
+pub const SINK_SPEED: f32 = 6.;
+/// Velocidad a la que sube caminando cuando está pesado (más que lo que sube una cuesta de arena
+/// a paso pesado), en px/s.
+pub const HEAVY_RISE_SPEED: f32 = 120.;
+/// Velocidad a la que se libera caminando: lo que sube de la arena, en px/s.
+pub const FREE_SPEED: f32 = 45.;
+
 /// Segundos que dura un empujón sin poder caminar.
 const KNOCK_SECS: f32 = 0.3;
 /// Frenado horizontal del empujón, por segundo.
@@ -78,6 +101,10 @@ pub struct Footing {
     pub water: f32,
     /// Hay agua justo bajo los pies (está sobre la superficie).
     pub water_below: bool,
+    /// Cuánto lo cubre la arena: superficie, pesado o enterrado.
+    pub zone: contact::Zone,
+    /// Cuánto se hundió en la arena parado, en píxeles (de 0 a [`SINK_MAX`]).
+    pub sunk: f32,
 }
 
 pub struct MovementPlugin;
@@ -162,14 +189,23 @@ fn control(
     let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
     let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
     let jump_keys = [KeyCode::Space, KeyCode::KeyW, KeyCode::ArrowUp];
-    let slow = if footing.on_sand {
-        SAND_WALK_FACTOR
-    } else {
-        1.
-    } * (1. - WATER_WALK_SLOW * footing.water);
+    let ground = match footing.zone {
+        contact::Zone::Buried => BURIED_WALK_FACTOR,
+        contact::Zone::Heavy => HEAVY_WALK_FACTOR,
+        contact::Zone::Surface if footing.on_sand => SAND_WALK_FACTOR,
+        contact::Zone::Surface => 1.,
+    };
+    let slow = ground * (1. - WATER_WALK_SLOW * footing.water);
     velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * slow;
     let in_water = footing.water > 0. || footing.water_below;
-    if (grounded.0 || in_water) && keys.any_just_pressed(jump_keys) {
+    if footing.zone == contact::Zone::Buried && !in_water {
+        // Enterrado se cava: un toque es un salto corto y mantener es la brazada. Siempre avanza.
+        if keys.any_just_pressed(jump_keys) {
+            velocity.0.y = velocity.0.y.max(DIG_HOP_SPEED);
+        } else if keys.any_pressed(jump_keys) {
+            velocity.0.y += DIG_ACCEL * time.delta_secs().min(MAX_STEP);
+        }
+    } else if (grounded.0 || in_water) && keys.any_just_pressed(jump_keys) {
         // También desde el fondo de un charco o sobre la superficie del agua (sin piso abajo): es lo
         // que permite salir por la orilla. Saltar repetido dentro del agua también sirve de brazada.
         velocity.0.y = JUMP_SPEED;
@@ -211,39 +247,99 @@ fn physics(
     };
     let before = body.pos;
     let dt = time.delta_secs().min(MAX_STEP);
-    let water = grid
-        .as_ref()
-        .map_or(0., |g| contact::sample(&g.0, body.pos, body.half).water);
-    grounded.0 = step_in(&mut body, &solids, dt, water);
+    let (water, before_zone, sand_cover) =
+        grid.as_ref().map_or((0., contact::Zone::Surface, 0.), |g| {
+            let c = contact::sample(&g.0, body.pos, body.half);
+            (c.water, c.zone, c.sand)
+        });
+    let sunk = footing.sunk;
+    let was_grounded = grounded.0;
+    let was_on_sand = footing.on_sand;
+    let buried = before_zone == contact::Zone::Buried;
+    // Enterrado, la arena es un medio espeso que se mezcla con el agua según lo que cubre cada uno.
+    let buoyancy = (water * WATER_BUOYANCY
+        + if buried {
+            sand_cover * SAND_BUOYANCY
+        } else {
+            0.
+        })
+    .min(1.);
+    let drag = water * WATER_DRAG + if buried { sand_cover * SAND_DRAG } else { 0. };
+    grounded.0 = step_medium(&mut body, &solids, dt, buoyancy, drag);
     *footing = Footing {
         on_sand: false,
         water,
         water_below: false,
+        zone: before_zone,
+        sunk,
     };
     if let Some(grid) = grid {
+        // Apoyado y quieto sobre arena no cae por la gravedad: la arena lo sostiene. Si la de abajo
+        // desapareció, sí cae.
+        if was_on_sand && was_grounded && body.vel.y <= 0. && !buried {
+            let held = Vec2::new(body.pos.x, before.y);
+            if contact::sample(&grid.0, held, body.half).sand_below {
+                body.pos.y = before.y;
+                body.vel.y = 0.;
+            }
+        }
         let mut touch = contact::sample(&grid.0, body.pos, body.half);
-        // Una pared de arena más alta que un escalón frena el paso, como una caja.
-        if touch.lift_cells > contact::STEP_UP_CELLS && body.pos.x != before.x {
+        // Una pared de arena más alta que un escalón frena el paso, como una caja; enterrado no.
+        if !buried && touch.lift_cells > contact::STEP_UP_CELLS && body.pos.x != before.x {
             body.pos.x = before.x;
             body.vel.x = 0.;
             touch = contact::sample(&grid.0, body.pos, body.half);
         }
-        // Se apoya en la cima exacta de la arena: si la tiene dentro de los pies sube hasta ella, y si
-        // queda a menos de una celda sobre ella, baja. Idempotente: parado no oscila (K-01).
-        if let Some(support) = touch.support {
-            let bottom = body.pos.y - body.half.y;
-            let cell = SCENE.y / grid.0.height() as f32;
-            if support > bottom || (bottom - support <= cell && body.vel.y <= 0.) {
+        let walking = body.vel.x.abs() > 1.;
+        let cell = SCENE.y / grid.0.height() as f32;
+        let bottom = body.pos.y - body.half.y;
+        // Caer sobre la arena no entierra: aterriza sobre la cima aunque haya entrado varias celdas.
+        let landing = !was_grounded && !buried && body.vel.y <= 0. && touch.lift_cells > 0;
+        match (touch.zone, touch.support) {
+            (_, Some(support)) if landing && support > bottom => {
                 body.pos.y = support + body.half.y;
+                footing.sunk = 0.;
             }
+            // Superficie: se apoya en la cima exacta (K-01) y, quieto, se hunde de a poco; al caminar
+            // se libera. Idempotente: parado no oscila.
+            (contact::Zone::Surface, Some(support)) => {
+                let still_on_top = touch.sand_below && body.vel.y <= 0.;
+                footing.sunk = if still_on_top && !walking {
+                    (footing.sunk + SINK_SPEED * dt).min(SINK_MAX)
+                } else if walking {
+                    (footing.sunk - FREE_SPEED * dt).max(0.)
+                } else {
+                    footing.sunk
+                };
+                let target = support - footing.sunk;
+                // Quieto y apoyado, la arena que llega (de arriba o por abajo) no lo sube (I-39):
+                // solo lo baja al hundirse. Si camina o viene cayendo, sube hasta la cima.
+                let may_rise = walking || !was_grounded;
+                if (may_rise && target > bottom)
+                    || (bottom - target <= cell && target < bottom && body.vel.y <= 0.)
+                {
+                    body.pos.y = target + body.half.y;
+                }
+            }
+            // Pesado: no lo sube la arena que le cae encima (I-39); al caminar se va liberando.
+            (contact::Zone::Heavy, Some(support)) => {
+                if walking && support > bottom {
+                    body.pos.y = (bottom + HEAVY_RISE_SPEED * dt).min(support) + body.half.y;
+                }
+            }
+            _ => {}
         }
-        if touch.sand_below && body.vel.y <= 0. {
+        if touch.zone == contact::Zone::Surface && touch.support.is_none() {
+            footing.sunk = 0.;
+        }
+        if touch.zone != contact::Zone::Buried && touch.sand_below && body.vel.y <= 0. {
             body.vel.y = 0.;
             grounded.0 = true;
             footing.on_sand = true;
         }
         footing.water = touch.water;
         footing.water_below = touch.water_below;
+        footing.zone = touch.zone;
     }
     transform.translation.x = body.pos.x;
     transform.translation.y = body.pos.y;
@@ -275,10 +371,23 @@ pub fn step(body: &mut Body, solids: &[(Vec2, Vec2)], dt: f32) -> bool {
 
 /// Como [`step`], con el cuerpo sumergido en agua en la fracción `water` (de 0 a 1): el empuje
 /// anula parte de la gravedad y el agua frena la caída y la subida.
+#[cfg(test)]
 pub fn step_in(body: &mut Body, solids: &[(Vec2, Vec2)], dt: f32, water: f32) -> bool {
-    let gravity = GRAVITY * (1. - WATER_BUOYANCY * water);
+    step_medium(body, solids, dt, WATER_BUOYANCY * water, WATER_DRAG * water)
+}
+
+/// Como [`step`], dentro de un medio: `buoyancy` (de 0 a 1) es la fracción de la gravedad que anula
+/// y `drag` el frenado vertical por segundo. El agua y la arena enterrada son dos medios.
+pub fn step_medium(
+    body: &mut Body,
+    solids: &[(Vec2, Vec2)],
+    dt: f32,
+    buoyancy: f32,
+    drag: f32,
+) -> bool {
+    let gravity = GRAVITY * (1. - buoyancy);
     body.vel.y -= gravity * dt;
-    body.vel.y *= (1. - WATER_DRAG * water * dt).max(0.);
+    body.vel.y *= (1. - drag * dt).max(0.);
     body.vel.y = body.vel.y.max(-MAX_FALL_SPEED);
 
     body.pos.x += body.vel.x * dt;
