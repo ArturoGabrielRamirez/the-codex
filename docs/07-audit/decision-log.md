@@ -1071,7 +1071,7 @@
 - Motivo: el jugador descubre el Scanner por una acción deliberada, comparte gramática con el `/restore` propuesto en [Q-125](open-questions.md#q-125), y ver el panel es la consecuencia de algo que hace en el lugar. **Costo aceptado:** dos acciones más antes de la primera creación (`/scan` y `E`) y una segunda gramática antes del primer HTML; se mide en el playtest con V-8 y, si cansa, se acorta. Contrato nuevo en `codex_core`: `Unscanned` (objeto oculto), reutilizable para `SIGN_01`; `Located`, `Flash` y `Materializing` son privados de `codex_hack`. Decisión de Horacio; el radio de 280 px, la gratuidad, las duraciones y el marco cuadrado del anillo (no un círculo) son provisionales, y la materialización es una propuesta mía a revisar jugando.
 - Documentos: [diseño](../superpowers/specs/2026-12-18-scanner-reveals-panel-design.md), [plan](../superpowers/plans/2026-12-18-scanner-reveals-panel.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [CHANGELOG](../../CHANGELOG.md).
 
-## D-154 — El Codex mínimo: menú `C`, dos clases de entrada y desbloqueo por descubrimiento
+## D-155 — El Codex mínimo: menú `C`, dos clases de entrada y desbloqueo por descubrimiento
 - Fecha: 2026-12-18
 - Responde: la fila «Registrar la primera creación en el Codex» de [Pendientes del panel de luz](../06-production/prototype-roadmap.md) y el [Codex](../02-pedagogy/codex.md) de `PROPUESTA`.
 - Decisión: se implementa la **expresión mínima** del Codex y se deja planeado el resto.
@@ -1084,3 +1084,12 @@
 - Motivo: el Codex es la memoria del aprendizaje; con esta versión ya registra lo que el jugador descubre y le da dónde repasar sintaxis real sin salir del juego.
 - Contrato nuevo en `codex_core` (solo agrega): mensaje `Discovered { id }`. Lo emiten `codex_hack` y `codex_world`; lo escucha `codex_book`, crate nuevo que no depende de `codex_world`. **A acordar con Arturo.** Los textos de las doce entradas son un borrador mío, a revisar por Horacio. Fuera de alcance: las habilidades que se ganan jugando (como `/restore`, [Q-125](open-questions.md#q-125)), Quests, References, Recetas, búsqueda, notas, guardado en disco, G-18 y un Codex diegético.
 - Documentos: [diseño](../superpowers/specs/2026-12-18-codex-minimal-design.md), [plan](../superpowers/plans/2026-12-18-codex-minimal.md), [codex](../02-pedagogy/codex.md), [prototype-roadmap](../06-production/prototype-roadmap.md), [CHANGELOG](../../CHANGELOG.md).
+
+## D-154 — Hay un solo Mímico, y toma varias formas
+- Fecha: 2026-12-18
+- Responde: la charla sobre [I-28](ideas.md) e [I-29](ideas.md) al hacer los ataques del Mímico ([health-plan](../06-production/health-plan.md)).
+- Decisión: el Mímico es **una sola criatura con varias formas**; el cofre es una de ellas, no una especie aparte. En la slice solo se ve el cofre ([D-128](decision-log.md)). Cuando tenga otras formas, la forma que tiene siempre se ve en lo que el Scanner lee (`class` de lo que imita) y su `data-type="mimic"` sigue siendo la pista verdadera: inspeccionar antes de tocar enseña lo mismo con cualquier forma. Muerde cuando lo quieren **abrir** o usar, no al tocarlo.
+- Alternativas descartadas: una especie distinta por cada imitación (obliga a duplicar la criatura y diluye la idea de que lo que ves no es lo que es); que cambie de forma sin pista en el Scanner (castiga sin enseñar).
+- Motivo: es una sola criatura para diseñar, dibujar y balancear su vida y su daño; refuerza el eje "presentación contra comportamiento" que ya tiene Naranjoso; y una sola pista de inspección sirve para todas las formas.
+- Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md)).
+- Documentos: [bestiary](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md).

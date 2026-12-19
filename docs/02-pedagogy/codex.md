@@ -6,7 +6,7 @@ The Codex es un **objeto/documento central del juego** y el **registro de conoci
 
 Se introduce en World 0 como el objeto que registra hallazgos.
 
-> **Implementado (mínimo):** [D-154](../07-audit/decision-log.md#d-154). Un menú `C` con entradas de tres clases (Habilidad, Concepto y Hallazgo): las tres habilidades del personaje (Hacker Mode, Scanner y Escribir código) están desde el inicio y el resto se desbloquea al descubrirlo, contenido real de HTML y un aviso de 2 s. Quedan fuera las habilidades que se ganan jugando, Quests, References, Recetas, búsqueda, notas, guardado en disco y [G-18](../07-audit/gaps.md#g-18). Crate `codex_book`; contenido en `crates/codex_book/content/`.
+> **Implementado (mínimo):** [D-155](../07-audit/decision-log.md#d-155). Un menú `C` con entradas de tres clases (Habilidad, Concepto y Hallazgo): las tres habilidades del personaje (Hacker Mode, Scanner y Escribir código) están desde el inicio y el resto se desbloquea al descubrirlo, contenido real de HTML y un aviso de 2 s. Quedan fuera las habilidades que se ganan jugando, Quests, References, Recetas, búsqueda, notas, guardado en disco y [G-18](../07-audit/gaps.md#g-18). Crate `codex_book`; contenido en `crates/codex_book/content/`.
 
 ## Secciones
 

@@ -26,7 +26,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 | **Sombra** | Algo que te imita | **Arrays / historial** | Repite tus movimientos de hace unos segundos (lee tu historial de inputs) | Usar su retraso: llevarla a una trampa | W3 |
 | **Enjambre** | Insectos, plaga | **Loop que genera bugs** (literalmente "bugs") | Cientos de bichitos que salen de un nodo sin parar | Cortar el loop que los genera, no matarlos uno por uno | W3 |
 | **Minotauro / laberinto** | Perderse sin salida | **Enlaces circulares** / redirecciones infinitas | Pasillos que vuelven al mismo lugar | Leer los `href` y romper el ciclo | W1 |
-| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `type: mimic` verificable | Imita un cofre, pero muerde | Inspeccionar antes de tocar | W0+ |
+| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `type: mimic` verificable | Una sola criatura con varias formas ([D-154](../07-audit/decision-log.md)); en la slice imita un cofre, pero muerde al abrirlo | Inspeccionar antes de tocar | W0+ |
 | **Kraken** | Lo que acecha en lo profundo | **Eventos asíncronos** / timers | Tentáculos que aparecen con retraso desde el agua | Predecir el `setTimeout`: anticipar cuándo sale | W3 |
 
 ## Criaturas disfrazadas
@@ -53,7 +53,7 @@ Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si
 
 | Criatura | Se regenera | Daño especial | Notas |
 |---|---|---|---|
-| **Mímico** | No | Mordida al tocarlo | Enseña: **inspeccioná antes de tocar** |
+| **Mímico** | No | Mordida al querer abrirlo | Enseña: **inspeccioná antes de tocar** |
 | **Esqueleto** | Sí, hasta cierto punto | Solo ataque | Se desarma al golpearlo y se rearma cada cierto tiempo |
 | **Zombie** | Sí, hasta cierto punto | **Infección** | Distinto del esqueleto |
 | **Naranjoso** | No | Mordida | Tierna hasta que te ve. Se llama **Naranjoso** también en inglés ([D-067](../07-audit/decision-log.md)) |
