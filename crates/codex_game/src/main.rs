@@ -237,7 +237,10 @@ mod tests {
             .query_filtered::<Entity, With<codex_core::LightPanelState>>()
             .single(world)
             .unwrap();
-        world.entity_mut(panel).remove::<codex_core::Unscanned>();
+        world
+            .entity_mut(panel)
+            .remove::<codex_core::Unscanned>()
+            .insert(Visibility::Inherited);
         // El Scanner lo marca en el primer fotograma y la interfaz lo muestra en el siguiente.
         app.update();
         app.update();
