@@ -40,6 +40,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Los últimos textos con fechas o con historia pasan a presente: art-workflow, player, team-plan, la spec y el estado de la auditoría.
 - El [plan de la slice](docs/06-production/slice-plan.md) vuelve a salir del timeline: los mapas son de Arturo, Q-145 y Q-147 salen de las preguntas abiertas y las decisiones enlazan a su entrada.
 - SIGN_01 figura como hecha en el [plan de la slice](docs/06-production/slice-plan.md) (Z2-2 queda parcial hasta tener posición y arte definitivos), su plan y su diseño llevan la línea de estado de D-162, y queda una sola D-156. Resuelve C-49.
+- La skill `doc-audit` vive en `.claude/skills/doc-audit/SKILL.md`, así Claude Code la carga; `.agents/skills/doc-audit/prompt.md` remite a ella para OpenHands.
 
 ## [0.16.0] - 2026-12-19
 
