@@ -1093,3 +1093,22 @@
 - Motivo: es una sola criatura para diseñar, dibujar y balancear su vida y su daño; refuerza el eje "presentación contra comportamiento" que ya tiene Naranjoso; y una sola pista de inspección sirve para todas las formas.
 - Queda abierto: qué formas toma y con qué regla de contexto ([I-28](ideas.md)); si imita criaturas (no a Naranjoso, que es único, [D-059](decision-log.md)); la variante que escapa con un punto rojo en el ojo ([I-29](ideas.md)); y si al ser descubierta o al morder se convierte en algo cercano o en el jugador ([I-34](ideas.md)).
 - Documentos: [bestiary](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md).
+
+## D-156 — Los objetos tienen cuerpo físico; cavar empieza atravesando y termina moviendo granos
+- Fecha: 2026-12-18
+- Responde: [Q-136](open-questions.md#q-136), [Q-137](open-questions.md#q-137) y [Q-138](open-questions.md#q-138), del análisis [body-material-interaction](../03-systems/body-material-interaction.md) ([I-35](ideas.md)).
+- Decisión:
+  1. **Cavar (Q-136):** el cavar **mueve los granos** (opción B del análisis), pero se **empieza atravesando** (opción A, el cuerpo pasa sin moverlos) y se **mide** el rendimiento antes de pasar a B.
+  2. **Objetos (Q-137):** los objetos creados tienen **gravedad, soporte, peso y flotabilidad**: caen si se quedan sin soporte, se apoyan en lo que tengan abajo (piso, otro objeto o material) y flotan o se hunden en el agua según su peso. Qué peso y flotabilidad tiene cada material se define aparte.
+  3. **Pisar (Q-138):** el jugador **puede pararse sobre un elemento creado cuando es lógico** (por tamaño y material); no es siempre ni nunca. La regla fina queda por definir al implementarlo.
+- Motivo: un solo modelo físico para todo cuerpo ([I-35](ideas.md)); los objetos que la simulación trata como cosas con masa evitan casos especiales (un botón nunca queda enterrado porque la gravedad lo asienta sobre lo que haya).
+- Queda abierto: [Q-139](open-questions.md#q-139) (cómo se coloca un elemento nuevo: la gravedad cambia el problema); la regla de "lógico" de Q-138; pesos y flotabilidades; y el costo de B, a medir.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
+
+## D-157 — Un elemento nuevo se coloca delante del jugador y la física lo asienta
+- Fecha: 2026-12-18
+- Responde: [Q-139](open-questions.md#q-139), con lo decidido en [D-156](#d-156).
+- Decisión: opción **A** del análisis: `codex_hack` crea el elemento delante del jugador, un poco más arriba, con los componentes de cuerpo de `codex_core`, y `codex_world` lo hace caer y apoyarse. **No hay contrato de superficie.** El **vínculo de apoyo** (opción E: cada objeto guarda sobre qué descansa y cae si eso desaparece) se agrega **solo si hace falta** para el soporte de [D-156](#d-156).
+- Alternativas descartadas por ahora: consulta de superficie por columna y pedido y respuesta (duplican la física); el mouse para elegir el lugar queda como mejora de interfaz para más adelante ([I-36](ideas.md)).
+- Motivo: un solo modelo físico, sin contrato nuevo que mantener sincronizado con la simulación.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).

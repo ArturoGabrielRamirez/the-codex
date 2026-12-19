@@ -91,6 +91,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [css-world-effects.md](03-systems/css-world-effects.md) — Qué puede afectar CSS en el mundo
 - [property-permissions.md](03-systems/property-permissions.md) — Qué se puede cambiar por código
 - [player.md](03-systems/player.md) — Vida, verbos, patadita, inventario
+- [body-material-interaction.md](03-systems/body-material-interaction.md) — Cuerpos y materiales: análisis de I-35 (propuesta)
 - [resources.md](03-systems/resources.md) — Tokens, Energy, Electricity, Data y conversiones
 - [recovery.md](03-systems/recovery.md) — Restaurar backup y objetos protegidos
 - [runs-and-death.md](03-systems/runs-and-death.md) — Estructura roguelite, santuarios y generación
