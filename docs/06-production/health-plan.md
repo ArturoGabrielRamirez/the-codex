@@ -139,7 +139,7 @@ Respuestas de Arturo y lo que se propone con ellas (`PROPUESTA`; lo decidido tie
 
 **Naranjoso ([I-25](../07-audit/ideas.md)).** Dos ataques: la **mordida** (no empuja) y **rodar** (empuja y molesta). Se propone: si te alcanza, muerde; si te esquivás o estás lejos, rueda para alcanzarte y, si te toca, empuja y quita medio cuarto o un cuarto. Rodar necesita un aviso visual antes de arrancar. La patada le hace poco daño pero no lo mata en la slice ([D-132](../07-audit/decision-log.md)). El enemigo necesita su propia vida.
 
-**Mímico.** La pregunta sobre su daño quedó sin responder ([Q-132](../07-audit/open-questions.md#q-132)); la respuesta sobre "un corazón entero" era sobre Naranjoso. Hoy el Mímico es solo un cofre que muerde; Arturo propone que imite también a otros según el contexto ([I-28](../07-audit/ideas.md)), con variantes que dan premio y quizá más fuertes. Se propone más que Naranjoso (porque no se ve venir y castiga no inspeccionar), sin matar de golpe.
+**Mímico.** La pregunta sobre su daño quedó sin responder ([Q-132](../07-audit/open-questions.md#q-132)); la respuesta sobre "un corazón entero" era sobre Naranjoso. Hoy el Mímico es solo un cofre que muerde; Arturo propone que imite también a otros según el contexto ([I-28](../07-audit/ideas.md)); queda decidido que es **un solo Mímico con varias formas** ([D-154](../07-audit/decision-log.md#d-154)), con variantes que dan premio y quizá más fuertes. Se propone más que Naranjoso (porque no se ve venir y castiga no inspeccionar), sin matar de golpe.
 
 **Empuje ([I-24](../07-audit/ideas.md)).** Cada fuente de daño lleva su empuje: mordida y manotazo, ninguno; golpe o escopetazo, poco; explosión, mucho.
 

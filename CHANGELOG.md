@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- D-154: hay un solo Mímico y toma varias formas (el cofre es una); I-34, idea sin decidir: al ser descubierto o al morder se convierte en algo cercano o en el jugador.
+
 ### Agregado
 - Ataques de Naranjoso y del Mímico ([health-plan](docs/06-production/health-plan.md)): Naranjoso avisa antes de morder (se agranda y tiembla 0,35 s, y se puede esquivar) y, a media distancia, avisa y rueda: si te toca quita un cuarto y te empuja. El Mímico ya no muerde al tocarlo, sino cuando lo quieren abrir con `E` (3 cuartos), y despierto sigue mordiendo. Mensaje `Knock` para empujar al jugador, que pierde el control 0,3 s. Números provisorios.
 
