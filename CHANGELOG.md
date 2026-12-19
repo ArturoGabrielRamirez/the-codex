@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- Con poca arena el jugador ya no se entierra de más: la profundidad cuenta solo la arena continua desde los pies hacia arriba, y los granos sueltos que caen sobre el cuerpo sin llegar a rodearlo ya no lo mandan a «enterrado». Un test lo comprueba.
+
 ## [0.18.0] - 2026-12-19
 
 ### Añadido

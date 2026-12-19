@@ -43,7 +43,7 @@ pub struct Contact {
     pub lift_cells: usize,
     /// Hay arena justo bajo los pies: el cuerpo está parado sobre ella.
     pub sand_below: bool,
-    /// Profundidad promedio de la arena sobre la línea de los pies, en celdas, entre las columnas del
+    /// Profundidad promedio de la arena **continua** sobre la línea de los pies, en celdas, entre las columnas del
     /// cuerpo: un grano suelto casi no cuenta ([D-168](../../../docs/07-audit/decision-log.md#d-168)).
     pub depth: f32,
     /// Suelo, pesado o enterrado según [`Contact::depth`].
@@ -135,10 +135,14 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
     let depth = if columns == 0 {
         0.
     } else {
+        // Solo cuenta la arena continua hacia arriba desde los pies: los granos sueltos que caen sin
+        // haber llegado al cuerpo no lo entierran.
         (x0..x1)
             .map(|x| {
-                grid.first_row_with(x, x + 1, from, feet, Cell::Sand)
-                    .map_or(0, |row| feet - row)
+                (from..feet)
+                    .rev()
+                    .take_while(|&y| grid.get(x, y) == Cell::Sand)
+                    .count()
             })
             .sum::<usize>() as f32
             / columns as f32
@@ -354,6 +358,18 @@ mod tests {
     }
 
     /// Caso 10: de pie junto a una pared de arena alta, sin tocarla, no está enterrado.
+    /// Bug de B3: arena suelta cayendo sobre el cuerpo (sin llegar a rodearlo) no lo entierra.
+    #[test]
+    fn loose_grains_falling_over_the_body_do_not_bury_it() {
+        let mut grid = grid();
+        // Un grano en cada columna del cuerpo, a distintas alturas sobre los pies (filas 114 a 119).
+        for (i, x) in (154..166).enumerate() {
+            grid.set(x, 114 + i % 6, Cell::Sand);
+        }
+        let contact = sample(&grid, standing(0.), HALF);
+        assert_eq!(contact.zone, Zone::Surface, "profundidad {}", contact.depth);
+    }
+
     #[test]
     fn standing_next_to_a_tall_wall_is_not_buried() {
         let mut grid = grid();

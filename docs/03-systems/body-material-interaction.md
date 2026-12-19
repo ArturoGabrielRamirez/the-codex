@@ -149,6 +149,7 @@ Números provisorios, todos constantes de `movement.rs`:
 | Pesado (2 a 4) | La arena que cae no lo sube; caminando sube hasta la cima a `HEAVY_RISE_SPEED`; camina a `HEAVY_WALK_FACTOR` (0,4) | `HEAVY_*` |
 | Enterrado (más de 4) | Medio espeso: la arena anula `SAND_BUOYANCY` de la gravedad y frena `SAND_DRAG`; camina a `BURIED_WALK_FACTOR` (0,2); tocar salto es un salto corto (`DIG_HOP_SPEED`), mantener es la brazada (`DIG_ACCEL`); no lo frena una pared de arena | `SAND_*`, `DIG_*`, `BURIED_WALK_FACTOR` |
 
+- **La profundidad cuenta solo la arena continua desde los pies hacia arriba** (promedio de las columnas): granos sueltos que caen sobre el cuerpo sin rodearlo no lo entierran.
 - **Caer sobre la arena no entierra:** viene cayendo, aterriza sobre la cima aunque haya entrado varias celdas. Solo la arena que cae *encima* de un cuerpo apoyado lo entierra ([I-39](../07-audit/ideas.md#i-39)).
 - **Apoyado y quieto no lo sube la arena que llega.** Si desaparece la de abajo, cae.
 - **El aire** ya lo mide la banda de la nariz (B2); con arena o agua encima gasta aire al mismo ritmo.
