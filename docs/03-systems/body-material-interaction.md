@@ -1,6 +1,6 @@
 # Cuerpos y materiales: un solo modelo ([I-35](../07-audit/ideas.md))
 
-> **Estado:** `PROPUESTA` de análisis, nada está decidido ni programado. Responde a la idea [I-35](../07-audit/ideas.md): que todo cuerpo (jugador, enemigos, botones, objetos) fricione con todo material de la grilla. Las decisiones que faltan están en [Q-136 a Q-139](../07-audit/open-questions.md). Se apoya en el código de `main` al 2026-12-18.
+> **Estado:** análisis con [D-156](../07-audit/decision-log.md#d-156) tomada (cavar mueve granos pero se empieza atravesando; los objetos tienen gravedad, soporte, peso y flotabilidad; el jugador pisa un elemento creado cuando es lógico). Lo demás sigue siendo `PROPUESTA` y nada está programado. Responde a la idea [I-35](../07-audit/ideas.md): que todo cuerpo (jugador, enemigos, botones, objetos) fricione con todo material de la grilla. La decisión pendiente es [Q-139](../07-audit/open-questions.md). Se apoya en el código de `main` al 2026-12-18.
 
 ## 1. Qué pasa hoy
 
@@ -135,4 +135,19 @@ Una prueba **en el juego** de cada paso, con el jugador y la arena a la vista, a
 
 ## 8. Qué hace falta de ustedes
 
-Ver las preguntas **Q-136 a Q-139** en [open-questions](../07-audit/open-questions.md). Las dos que más mueven el diseño son Q-136 (cavar sin mover granos o moviéndolos) y Q-138 (si se puede pisar un elemento creado).
+Ver las preguntas **Q-136 a Q-139** en [open-questions](../07-audit/open-questions.md). Q-136, Q-137 y Q-138 se resolvieron en D-156. Queda Q-139, y la gravedad la cambia: ver la sección 9.
+
+## 9. Después de D-156: cómo se coloca un elemento nuevo ([Q-139](../07-audit/open-questions.md#q-139))
+
+Con gravedad y soporte, el editor no necesita saber dónde está la superficie: puede crear el elemento delante del jugador y la física lo asienta sobre lo que haya debajo. Eso reduce el problema de "contrato de superficie" a "contrato de cuerpo". Opciones:
+
+| Opción | Qué es | A favor | En contra |
+|---|---|---|---|
+| **A. La física asienta** | `codex_hack` crea el elemento un poco más arriba y con los componentes de cuerpo (`codex_core`); `codex_world` lo hace caer y apoyarse | sin consulta de superficie, un solo modelo, los casos de arena y agua salen solos | se ve caer un instante; si aparece dentro de arena hay que decidir si sale o la desplaza |
+| **B. Consulta de superficie** | un contrato en `codex_core` con la altura por columna, que mantiene `codex_world` | exacta, sirve para una vista previa del lugar | duplica lo que ya hace la física y hay que mantenerla sincronizada |
+| **C. Pedido y respuesta** | `codex_hack` pregunta con un mensaje y `codex_world` contesta | desacoplado | latencia de un cuadro y más piezas que probar |
+| **D. Mouse** | el jugador elige dónde va el elemento | control preciso, sirve para derramar material | es una decisión de interfaz (hoy se crea delante del jugador, D-010 y la spec) y no reemplaza al apoyo físico |
+| **E. Vínculo de apoyo** | cada objeto guarda sobre qué descansa y cae si eso desaparece | resuelve el caso 13 y el de arena que se aparta | hay que mantener el vínculo al mover o destruir lo de abajo |
+
+**Recomendación:** A más E. D (mouse) queda como mejora de interfaz para más adelante. Con A, el paso B1 pasa a ser "los objetos creados reciben cuerpo, gravedad y soporte", y B se reduce a la parte del jugador.
+
