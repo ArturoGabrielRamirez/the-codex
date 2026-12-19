@@ -1132,6 +1132,110 @@ mod tests {
             assert!(high - low < 0.5, "la altura varió {} px", high - low);
         }
 
+        fn footing(app: &mut App) -> Footing {
+            let world = app.world_mut();
+            *world.query::<&Footing>().single(world).unwrap()
+        }
+
+        /// Parado quieto sobre arena se hunde de a poco, hasta menos de 2 celdas, y ahí se queda.
+        #[test]
+        fn standing_still_on_sand_sinks_a_little_and_stays() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                sim.0.fill_rect(200, 112, 300, 122, codex_sim::Cell::Sand);
+            }
+            teleport(&mut app, Vec2::new(750. - 480., STANDING_Y + 60.));
+            run(&mut app, 180);
+            let sunk = footing(&mut app).sunk;
+            assert!(
+                sunk > 1. && sunk <= codex_world::SINK_MAX,
+                "hundido {sunk} px"
+            );
+            assert_eq!(footing(&mut app).zone, codex_world::Zone::Surface);
+            // La cima de la arena está en y = -66: los pies quedan `sunk` px por debajo.
+            let feet = pos(&mut app).y - PLAYER_HALF.y;
+            assert!(
+                (feet - (-66. - sunk)).abs() < 0.6,
+                "pies en {feet} con {sunk} px hundido"
+            );
+            let (mut low, mut high) = (f32::MAX, f32::MIN);
+            for _ in 0..100 {
+                app.update();
+                let y = pos(&mut app).y;
+                low = low.min(y);
+                high = high.max(y);
+            }
+            assert!(
+                high - low < 0.5,
+                "tiene que quedarse quieto: {}",
+                high - low
+            );
+        }
+
+        /// I-39: la arena que cae sobre el jugador parado no lo lanza hacia arriba: lo entierra.
+        #[test]
+        fn sand_falling_on_the_player_buries_them_instead_of_launching_them() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+            }
+            teleport(&mut app, Vec2::new(250., STANDING_Y));
+            run(&mut app, 5);
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(233, 40, 253, 90, codex_sim::Cell::Sand);
+            }
+            let mut highest = f32::MIN;
+            for _ in 0..200 {
+                app.update();
+                highest = highest.max(pos(&mut app).y);
+            }
+            assert!(
+                highest - STANDING_Y < 6.,
+                "la arena lo subió {} px",
+                highest - STANDING_Y
+            );
+            assert_eq!(footing(&mut app).zone, codex_world::Zone::Buried);
+        }
+
+        /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
+        #[test]
+        fn digging_always_gets_the_player_out_of_a_pile() {
+            for height in [8usize, 20, 40] {
+                let mut app = scene();
+                {
+                    let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                    sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                    sim.0
+                        .fill_rect(220, 122 - height, 270, 122, codex_sim::Cell::Sand);
+                }
+                teleport(&mut app, Vec2::new(250., STANDING_Y));
+                run(&mut app, 2);
+                hold(&mut app, KeyCode::Space);
+                let pile_top = FLOOR_TOP + height as f32 * 3.;
+                let mut out_at = None;
+                for frame in 0..240 {
+                    app.update();
+                    let feet = pos(&mut app).y - PLAYER_HALF.y;
+                    if feet >= pile_top - 4. {
+                        out_at = Some(frame);
+                        break;
+                    }
+                }
+                let frame = out_at.unwrap_or_else(|| panic!("pila de {height} celdas: no salió"));
+                // Los pasos de física se cortan a 1/30 s: son frames / 30 segundos de juego.
+                assert!(
+                    (frame as f32) / 30. < codex_world::AIR_SECS,
+                    "pila de {height}: salió en {} s, el aire dura {}",
+                    frame as f32 / 30.,
+                    codex_world::AIR_SECS
+                );
+            }
+        }
+
         #[test]
         fn walks_up_the_sand_slope_without_pushing_it_away() {
             let mut app = scene();

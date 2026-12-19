@@ -1,6 +1,6 @@
 # Cuerpos y materiales: un solo modelo ([I-35](../07-audit/ideas.md#i-35))
 
-> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0, B1 y B2 están hechos; B3 a B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
+> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0 a B3 están hechos; B4 y B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
 
 ## 1. Cómo es hoy
 
@@ -135,6 +135,22 @@ Cada paso con su PR, de menor a mayor riesgo, y cada uno medible. Una prueba **e
 | **B0** | Decidir Q-136 a Q-139 | las cuatro preguntas respondidas ([D-156](../07-audit/decision-log.md#d-156), [D-157](../07-audit/decision-log.md#d-157)) | Hecho |
 | **B1** | Los objetos creados tienen cuerpo, gravedad y soporte | un botón creado junto a la arena no queda tapado; un `div` con material no llena un objeto | Hecho |
 | **B2** | `contact::sample` separa suelo de enterrado, **sin** cambiar aún el movimiento | tests nuevos de medición para los casos 1, 3, 9 y 10; arregla K-01 y K-02 | Hecho |
-| **B3** | Medio "enterrado" y cavar atravesando | casos 1, 2, 5, 7 y 22 probados; siempre hay salida; va con [K-05](../06-production/known-issues.md#k-05) | Pendiente |
+| **B3** | Medio "enterrado" y cavar atravesando | casos 1, 2, 5, 7 y 22 probados; siempre hay salida; va con [K-05](../06-production/known-issues.md#k-05) | Hecho, con la mezcla de agua y arena (caso 22) sin probar a mano |
 | **B4** | Naranjoso lee el material: flota, se frena, lo cubre la arena | casos 16 y 17; el estanque lo lleva y vuelve a su lugar | Pendiente |
 | **B5** | Cavar moviendo granos, midiendo el rendimiento | caso 23 | Pendiente |
+
+## Medio enterrado: lo implementado en B3
+
+Números provisorios, todos constantes de `movement.rs`:
+
+| Zona | Cómo se mueve | Constantes |
+|---|---|---|
+| Superficie (0 a 2 celdas) | Se apoya en la cima exacta; quieto se hunde hasta `SINK_MAX` (5 px) a `SINK_SPEED`; al caminar se libera a `FREE_SPEED` | `SINK_MAX`, `SINK_SPEED`, `FREE_SPEED`, `SAND_WALK_FACTOR` (0,6 sobre arena, ya existía) |
+| Pesado (2 a 4) | La arena que cae no lo sube; caminando sube hasta la cima a `HEAVY_RISE_SPEED`; camina a `HEAVY_WALK_FACTOR` (0,4) | `HEAVY_*` |
+| Enterrado (más de 4) | Medio espeso: la arena anula `SAND_BUOYANCY` de la gravedad y frena `SAND_DRAG`; camina a `BURIED_WALK_FACTOR` (0,2); tocar salto es un salto corto (`DIG_HOP_SPEED`), mantener es la brazada (`DIG_ACCEL`); no lo frena una pared de arena | `SAND_*`, `DIG_*`, `BURIED_WALK_FACTOR` |
+
+- **Caer sobre la arena no entierra:** viene cayendo, aterriza sobre la cima aunque haya entrado varias celdas. Solo la arena que cae *encima* de un cuerpo apoyado lo entierra ([I-39](../07-audit/ideas.md#i-39)).
+- **Apoyado y quieto no lo sube la arena que llega.** Si desaparece la de abajo, cae.
+- **El aire** ya lo mide la banda de la nariz (B2); con arena o agua encima gasta aire al mismo ritmo.
+- **Diferencia con [D-168](../07-audit/decision-log.md#d-168):** la decisión decía «pesado ~65 % de la velocidad», pero caminar sobre arena en superficie ya andaba al 60 % (de antes), así que pesado quedó en 40 % para que siga siendo más lento que la superficie. A confirmar jugando.
+- **Pruebas** (`codex_game`): hundirse quieto y quedarse, no ser lanzado por la arena que cae, y salir de pilas de 8, 20 y 40 celdas antes de que se acabe el aire.

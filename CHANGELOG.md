@@ -16,6 +16,11 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - [D-174](docs/07-audit/decision-log.md#d-174): el pulso recorre el piso, enciende medio contorno y revela el mecanismo oculto que activa; reemplaza en parte a D-153 (la luz ya no deja el panel oculto si su botón se pulsó) y a D-172.
 - Diseño de la compuerta `gate-btn` ([diseño](docs/superpowers/specs/2026-12-19-gate-btn-design.md)): la compuerta es visible, responde siempre y abierta queda abierta ([D-170](docs/07-audit/decision-log.md#d-170)); el listener se muestra con `escucha:`, `evento:` y `script: ???` hasta W3 ([D-171](docs/07-audit/decision-log.md#d-171)); un pulso viaja del botón a lo que lo escucha, también si está oculto ([D-172](docs/07-audit/decision-log.md#d-172)); y el Codex suma el concepto «Mecanismos que esperan» en el grupo MUNDO ([D-173](docs/07-audit/decision-log.md#d-173)). Cada mecanismo con listener tiene su propio sistema hasta que haya tres ([D-169](docs/07-audit/decision-log.md#d-169)).
 
+## [0.18.0] - 2026-12-19
+
+### Añadido
+- El jugador enterrado ([D-167](docs/07-audit/decision-log.md#d-167), B3 de [I-35](docs/07-audit/ideas.md#i-35)): si la arena le cae encima se entierra de a poco en vez de salir disparado hacia arriba; enterrado se mueve en un medio espeso y sale cavando (tocar salto es un salto corto, mantenerlo es la brazada); hay salida desde pilas de hasta 40 celdas dentro del aire. Parado sobre arena se hunde hasta 5 px y al caminar se libera; con 2 a 4 celdas encima camina pesado. Caer sobre la arena no entierra. Los números son provisorios.
+
 ## [0.17.2] - 2026-12-19
 
 ### Corregido
@@ -314,7 +319,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.18.0...dev
+[0.18.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...v0.18.0
 [0.17.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...v0.17.0
