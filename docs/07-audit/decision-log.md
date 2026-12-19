@@ -1341,3 +1341,17 @@
 - Motivo: el concepto se enseña sin nombrar un lenguaje que todavía no se aprende ([D-169](#d-169)).
 - Confirma: Horacio.
 - Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md).
+
+<a id="d-172"></a>
+## D-172 — El pulso recorre el piso, enciende medio contorno y revela lo oculto que activa
+- Fecha: 2026-12-19
+- Responde: prueba de la compuerta `gate-btn`; reemplaza en parte a [D-170](#d-170) y [D-153](#d-153).
+- Decisión:
+  - **Recorrido.** El pulso sale del borde de abajo del botón y recorre la parte de arriba de lo sólido que se apoya en el piso (piso, pedestal, caja, botones creados), subiendo y bajando por cada escalón, hasta la base del objeto que escucha. Una plataforma que flota no cuenta. Va a velocidad constante. La arena y el agua no cuentan: el Hacker Mode no lee la simulación.
+  - **Llegada.** Al llegar, el objeto se ilumina con el contorno de `/scan`, pero solo hasta la mitad: el borde de abajo y los dos lados suben desde la base hasta la mitad de su alto. Después se apaga como el destello de `/scan`.
+  - **Revelar.** Si el objeto estaba oculto (`Unscanned`), al llegar el pulso **se revela** con la misma materialización que `/scan` + `E`. Vale para cualquier mecanismo oculto, no solo el panel de luz: crear `light-btn` sin escanear y pulsarlo enciende la luz y hace aparecer el panel.
+  - Con un `id` equivocado no cambia nada: el pulso se apaga junto al botón.
+- Alternativas descartadas: que solo la luz revele el panel (una regla especial del panel; otro mecanismo oculto no aparecería); que el pulso siga la arena y el agua (pide ampliar el contrato con la simulación).
+- Motivo: la aparición ahora sí sale de lo que hizo el jugador: escribió el `id` exacto y pulsó el botón. Es la objeción con la que [D-153](#d-153) descartó que la luz revelara el panel. `/scan` + `E` sigue siendo la otra manera de encontrarlo.
+- Confirma: Horacio. Velocidad, duraciones y el «medio» exacto son provisionales.
+- Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md).

@@ -18,7 +18,7 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): cada sistema se construy
 2. Pulsar un botón creado con `id="gate-btn"` la abre: sube y deja de ser sólida. Cualquier otro `id` da `NoEffect` (sistema actual).
 3. Al inspeccionarla, el panel del Hacker Mode muestra **qué espera** (`escucha:`), **qué evento dispara la acción** (`evento:`) y que **hay un script que todavía no se puede leer** (`script: ???`, atenuado).
 4. El **panel de luz** muestra las mismas filas `evento:` y `script:`.
-5. Al pulsar un botón, un **pulso** visible viaja del botón al objeto que lo escucha; si nadie escucha, se apaga en el botón.
+5. Al pulsar un botón, un **pulso** visible recorre el piso desde el botón hasta el objeto que lo escucha, le enciende medio contorno y, si estaba oculto, lo revela ([D-172](../../07-audit/decision-log.md#d-172)); si nadie escucha, se apaga en el botón.
 6. Una entrada de **concepto** en el Codex, «Mecanismos que esperan», que desbloquea el primero de los dos objetos que se inspeccione.
 
 ## No objetivos
@@ -77,9 +77,10 @@ script:   ???                         ← color atenuado
 
 Al pulsar un botón con `E`:
 
-- Si algún objeto responde (`ControlHandled`), un pulso menta corto sale del botón y viaja en línea recta hasta ese objeto (~0,3 s). La reacción del objeto (abrir, encender) ya está en marcha; el pulso es solo visual.
+- Si algún objeto responde (`ControlHandled`), un pulso menta sale del borde de abajo del botón y recorre la parte de arriba de lo sólido que se apoya en el piso (piso, pedestal, caja, botones creados), subiendo y bajando por cada escalón, hasta la base de ese objeto. Va a velocidad constante (~500 px/s). Una plataforma que flota no cuenta, ni la arena ni el agua. La reacción del objeto (abrir, encender) ya está en marcha ([D-172](../../07-audit/decision-log.md#d-172)).
+- Al llegar, el objeto se ilumina con el contorno de `/scan` hasta la mitad: el borde de abajo y los dos lados suben desde la base hasta la mitad de su alto, y después se apaga.
 - Si nadie responde (`NoEffect`), el pulso sale y se apaga cerca del botón, con el color de fallo, junto al aviso que ya existe.
-- El pulso viaja **también hacia un objeto oculto** (`Unscanned`, como el panel de luz antes de `/scan`): es otra manera de encontrar lo oculto, y a su vez es un descubrimiento que nadie explica (Horacio). El pulso **solo muestra dónde está**: no revela el objeto ni lo deja listo para `E`; revelarlo sigue siendo `/scan` y `E` ([D-153](../../07-audit/decision-log.md#d-153)) (propuesta).
+- El pulso viaja **también hacia un objeto oculto** (`Unscanned`, como el panel de luz antes de `/scan`): es otra manera de encontrar lo oculto (Horacio). Al llegar, **lo revela** con la misma materialización que `/scan` + `E`: activar un mecanismo oculto con su botón lo hace aparecer ([D-172](../../07-audit/decision-log.md#d-172)).
 - El pulso lo dibuja el Hacker Mode: busca el objeto con `Listens` de ese `id` y su posición. No depende de `codex_world` ([D-167](../../07-audit/decision-log.md#d-167)).
 
 Sirve a V-3 (lo que apareció al escribir es distinto de lo que pasó al pulsar) y a V-5 (el error se ve, no solo se lee).
