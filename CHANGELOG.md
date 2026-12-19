@@ -11,7 +11,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Documentación
 - Nuevo `known-issues.md` con K-01 (el personaje vibra sobre la arena), K-02 (la asfixia empieza con el agua al cuello) y K-03 (los FPS caen con mucha arena o agua, con las mediciones y las opciones de análisis), K-04 (los objetos no tienen fricción ni inclinación) y K-05 (el agua no frena ni hace flotar como agua real, y el jugador no la siente poco profunda).
-- I-38 en `ideas.md`: Hacker Mode más fluido (ítems editables, atajos de teclado, historial), sin decidir.
+- I-38 e I-39 en `ideas.md`: Hacker Mode más fluido (ítems editables, atajos de teclado, historial) y que el jugador no suba solo por la arena ni salga solo del agua, sin decidir.
 
 ### Documentación
 - I-37, idea sin decidir: enemigos con movimiento y vida propia más pulidos (chocar o no, saltar, trepar materiales, oír ruidos, patrullar, no empezar quietos). Pendiente un plan de preguntas.
