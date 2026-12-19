@@ -18,7 +18,7 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 | Responsable | Piezas | Pendientes |
 |---|---|---|
 | Arturo | 66 | 43 |
-| Horacio | 47 | 33 |
+| Horacio | 47 | 32 |
 | Juntos | 52 | 37 |
 | A decidir | 5 | 3 |
 
@@ -285,7 +285,6 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 | Pregunta | Tema | Quién decide | Estado |
 |---|---|---|---|
 | [Q-142](../07-audit/open-questions.md#q-142) | ¿Se hizo? Si no, sesión corta con la versión actual. | Juntos | Abierta / bloqueada |
-| [Q-143](../07-audit/open-questions.md#q-143) | ¿Un corazón o medio? | Horacio | Abierta / bloqueada |
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
 | [Q-145](../07-audit/open-questions.md#q-145) | ¿Cuesta Energy dentro del andamio? | Horacio | Abierta / bloqueada |
 | [Q-146](../07-audit/open-questions.md#q-146) | D-107 dice Arturo; el team-plan, sin dueño fijo. | Juntos | Abierta / bloqueada |

@@ -276,11 +276,12 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: el health-plan describe el sistema en presente: una tabla de pasos H1 a H5 con su estado, una sección por parte del sistema y una sola lista de lo que falta. Lo superado se sacó; la historia queda en el CHANGELOG y en D-148 a D-152.
 
 <a id="c-36"></a>
-## C-36 🟡 Abierta — 🟠 La mordida de Naranjoso: un corazón o medio
+## C-36 ✅ Resuelta → [D-161](decision-log.md#d-161). Texto original: 🟠 La mordida de Naranjoso: un corazón o medio
 
 - **A** [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso) («te sigue y muerde (1 corazón)») y [the-way-home](../04-content/quests/the-way-home.md) («Si muerde una vez, quedan 2 corazones», partiendo de 3).
 - **B** el código y el [health-plan](../06-production/health-plan.md#naranjoso-y-mímico): medio corazón (2 cuartos) la mordida y un cuarto la rodada. El health-plan dice que los textos de la slice no cambian «hasta que se confirme el medio corazón», pero no hay `D-xxx` que lo confirme.
 - → [Q-143](open-questions.md#q-143)
+- **Resolución**: la mordida quita medio corazón y ningún golpe mata desde la vida llena ([D-161](decision-log.md#d-161)); la spec y *The Way Home* lo dicen así.
 
 <a id="c-37"></a>
 ## C-37 🟡 Abierta — 🟡 Cuándo y cuánto muerde el Mímico

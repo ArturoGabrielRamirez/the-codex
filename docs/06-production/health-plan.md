@@ -19,8 +19,8 @@ La vida del jugador sostiene a Naranjoso, el fuego que quema ([I-19](../07-audit
 | La muerte no exige repetir el tutorial ni borra lo confirmado | [especificación de la slice](vertical-slice-spec.md#muerte-en-la-slice) |
 | La asfixia usa un **medidor de aire** que aparece solo cuando falta | [D-152](../07-audit/decision-log.md#d-152) |
 | El fuego hace daño mientras toca | [matriz de materiales](../03-systems/materials-matrix.md) |
-| `PROPUESTA`: en la slice **nada mata de un golpe desde la vida llena**. El peligro es acumular golpes con poca vida | [Q-143](../07-audit/open-questions.md#q-143) |
-| `PROPUESTA`: la mordida de Naranjoso quita **medio corazón**; la spec y *The Way Home* dicen uno entero | [Q-143](../07-audit/open-questions.md#q-143) |
+| En la slice **nada mata de un golpe desde la vida llena**. El peligro es acumular golpes con poca vida | [D-161](../07-audit/decision-log.md#d-161) |
+| La mordida de Naranjoso quita **medio corazón** | [D-161](../07-audit/decision-log.md#d-161) |
 
 ## Pasos
 
@@ -137,7 +137,6 @@ Módulo `sanctuary.rs`, provisorio (`PROPUESTA`; lo que falta decidir está en [
 | [Q-132](../07-audit/open-questions.md#q-132) | Cuánto daño hace el Mímico y qué lo dispara |
 | [Q-134](../07-audit/open-questions.md#q-134) | Si el panel de luz vuelve a ocultarse al morir o descansar |
 | [Q-135](../07-audit/open-questions.md#q-135) | Cuánto cura el santuario y cuántas veces |
-| [Q-143](../07-audit/open-questions.md#q-143) | Si la mordida de Naranjoso quita un corazón o medio |
 
 ## Revisión contra los riesgos
 

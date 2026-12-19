@@ -133,7 +133,7 @@ La ruta del botón evita riesgos; el fuego produce humo útil, pero exige contro
 
 ### Naranjoso
 
-- Quieta y tierna hasta que **te ve** (cono de visión). Entonces te sigue y muerde (1 corazón).
+- Quieta y tierna hasta que **te ve** (cono de visión). Entonces te sigue y muerde (medio corazón, [D-161](../07-audit/decision-log.md#d-161)).
 - Cómo evitarla: esconderte detrás de objetos, el **humo** de la ruta S2, o atraerla al **estanque**: flota y se la lleva la corriente (vuelve al rato a su patrulla).
 - La patada solo la empuja un poco ([D-015](../07-audit/decision-log.md)).
 - Inspeccionarla: `class="friendly"` pero su script dice `bite` ([bestiary](../01-narrative/bestiary.md)).

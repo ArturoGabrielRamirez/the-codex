@@ -1145,3 +1145,13 @@
 - Motivo: es el flujo que se usa desde la v0.2.0, y cerrar una fase da un corte con sentido para la versión estable.
 - Confirman: Horacio y Arturo.
 - Documentos: [`CLAUDE.md`](../../CLAUDE.md), [team-plan](../06-production/team-plan.md).
+
+<a id="d-161"></a>
+## D-161 — La mordida de Naranjoso quita medio corazón; nada mata de un golpe desde la vida llena
+- Fecha: 2026-12-19
+- Responde: [Q-143](open-questions.md#q-143), de [C-36](contradictions.md#c-36).
+- Decisión: la mordida de Naranjoso quita **medio corazón** (2 cuartos, [D-150](#d-150)). En la slice **ningún golpe mata desde la vida llena** (3 corazones, 12 cuartos): el peligro es acumular golpes con poca vida, no un golpe suelto. Todo daño de la slice respeta esa regla; hoy la rodada de Naranjoso quita un cuarto y la mordida del Mímico tres ([Q-132](open-questions.md#q-132)).
+- Alternativas descartadas: un corazón entero, como decía la spec (acorralado, mata en tres mordidas y deja al Mímico, que no se ve venir, por debajo de Naranjoso); medio corazón sin fijar la regla general (cada daño nuevo volvería a abrir la misma discusión).
+- Motivo: el juego enseña a programar; morir rápido castiga inspeccionar y probar. El colchón de vida, el período sin daño ([D-148](#d-148)), el Hacker Mode que pausa y el santuario protegen sin quitar el riesgo.
+- Confirman: Horacio y Arturo.
+- Documentos: [vertical-slice-spec](../06-production/vertical-slice-spec.md#naranjoso), [the-way-home](../04-content/quests/the-way-home.md), [health-plan](../06-production/health-plan.md#reglas).

@@ -30,7 +30,7 @@ En la prueba, consultar, reutilizar la reacción ya instalada o accionar la rued
 
 | Hipótesis y acción | Resultado previsto, riesgo y recuperación |
 |---|---|
-| «Dice `friendly`, entonces puedo acercarme». | La clase ya era esa. El evento sigue provocando `bite`. Si muerde una vez, quedan 2 corazones. Volver a cubierto y leer la reacción real. |
+| «Dice `friendly`, entonces puedo acercarme». | La clase ya era esa. El evento sigue provocando `bite`. Si muerde una vez, quedan 2 corazones y medio. Volver a cubierto y leer la reacción real. |
 | Reparar la respuesta y asomarse desde el estante. | Al ver al jugador se acerca, espera y señala el arco correcto sin morder. Seguirla y cruzar. No acreditar reparación antes de observar la reacción. |
 | Atraerla al canal y accionar la rueda. | La criatura desaparece en esta variante. La foto permite buscar la señal del arco por cuenta propia. Cruzar sin guía, sin premio doble. |
 | Evitarla entre estantes y leer los destinos. | Si se elige `#lobby` se vuelve a cubierto, sin pérdida. En el segundo intento seguir el enlace al patio. También funciona sin criatura. |
