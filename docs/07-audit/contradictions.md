@@ -254,12 +254,13 @@ Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`,
 - **Resolución**: el roadmap describe el panel de luz por lo que tiene hoy, sin atribuirlo a un spike.
 
 <a id="c-33"></a>
-## C-33 🟡 Abierta — 🟠 S0 sin cerrar formalmente y fases solapadas
+## C-33 ✅ Resuelta (documental). Texto original: 🟠 S0 sin cerrar formalmente y fases solapadas
 
 - **A** [team-plan](../06-production/team-plan.md#d--dos-tareas-en-paralelo): S0 se cierra después de repetir juntos la prueba en ambas máquinas; «solo entonces se cierra S0 y se separan S1 y S3». [prototype-roadmap](../06-production/prototype-roadmap.md): hasta la revisión del playtest no se hacen S2, CSS, generación, hub ni MVP.
 - **B** `CHANGELOG` v0.3.0: S0 «queda armado a la espera de la prueba conjunta», sin registro posterior. Después se hicieron S1, S3 y sistemas de la fase 2 (vida, enemigos, santuario, Codex, cuerpos físicos) antes de cerrar S3 y antes de la Integración.
 - **Problema**: el orden real no es el escrito, y no se sabe si la prueba de pausa y foco en las dos máquinas se hizo. Tampoco se repitió la medición de S1 en el equipo de Horacio ([D-136](decision-log.md#d-136)).
 - → [Q-142](open-questions.md#q-142)
+- **Resolución**: la prueba conjunta en las dos máquinas se hizo y la fase 0 está hecha ([team-plan](../06-production/team-plan.md#fases), [D-159](decision-log.md#d-159)); el orden de las fases lo fija D-159. La medición en el equipo de Horacio queda como pendiente en el [plan de S1](../06-production/s1-simulation-plan.md#rendimiento).
 
 <a id="c-34"></a>
 ## C-34 ✅ Resuelta (documental). Texto original: 🟡 El roadmap lista como pendiente lo que ya está hecho

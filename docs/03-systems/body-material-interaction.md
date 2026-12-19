@@ -43,7 +43,7 @@ Los objetos creados tienen cuerpo físico ([D-156](../07-audit/decision-log.md#d
 - **Soporte, mirado cada cuadro:** un objeto descansa sobre el piso, otro objeto sólido o la cima de la arena; si eso desaparece, cae.
 - **Agua:** fuerza hacia arriba = `gravedad × fracción sumergida ÷ densidad`, con arrastre. Con densidad menor que 1 flota con esa fracción sumergida y con mayor se hunde. La fracción se mide **afuera**, junto a sus costados, porque la grilla aparta el agua de la caja del objeto.
 - **Arena:** el objeto se frena en la cima de la pila en vez de hundirse, y la arena no entra en su caja (`pour_cells` no llena celdas sólidas).
-- **Costo:** 20 objetos cayendo sobre una pila de arena cuestan **0,51 ms por cuadro** con toda la aplicación y la simulación, contra un presupuesto de 15,6 ms (`cargo test --release -p codex_world perf_ -- --ignored --nocapture`). Falta repetirlo en el equipo de Horacio ([Q-142](../07-audit/open-questions.md#q-142)).
+- **Costo:** 20 objetos cayendo sobre una pila de arena cuestan **0,51 ms por cuadro** con toda la aplicación y la simulación, contra un presupuesto de 15,6 ms (`cargo test --release -p codex_world perf_ -- --ignored --nocapture`). Falta repetirlo en el equipo de Horacio.
 
 **Lo que falta:**
 - Que algo los empuje de costado, que rueden, se deslicen o se inclinen ([K-04](../06-production/known-issues.md#k-04--los-objetos-no-tienen-fricción-ni-inclinación)).

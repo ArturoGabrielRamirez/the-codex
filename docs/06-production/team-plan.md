@@ -90,7 +90,7 @@ Las fases ordenan toda la slice ([D-159](../07-audit/decision-log.md#d-159)). El
 
 | Fase | Estado | Duración estimada | Frente A — Mundo | Frente B — Código | Juntos |
 |---|---|---|---|---|---|
-| **0. Aprender (S0)** | Hecha | — | Movimiento y colisiones simples | Inspector, pausa y foco | Integrar C y luego D; probar la pantalla en ambas máquinas |
+| **0. Aprender (S0)** | Hecha: probada en las dos máquinas | — | Movimiento y colisiones simples | Inspector, pausa y foco | Integrar C y luego D; probar la pantalla en ambas máquinas |
 | **1. Spikes (S1 ‖ S3)** | Abierta: falta el `div` con madera, piedra, metal o vidrio | — | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS en 512×288 | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
 | **2. Sistemas de la slice** | En curso | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
 | **3. Armado de la slice** | Pendiente | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |

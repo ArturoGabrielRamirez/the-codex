@@ -40,7 +40,7 @@ Una sala con una grilla de celdas de **arena, agua, fuego y humo** que convive c
 
 ## Rendimiento
 
-Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilación `release`. `PROPUESTA`: esa es la PC objetivo. Falta repetir la medición en el equipo de Horacio ([Q-142](../07-audit/open-questions.md#q-142)). En `debug` la simulación es unas 30 veces más lenta ([K-03](known-issues.md#k-03--los-fps-caen-con-mucha-arena-o-agua)).
+Medido en el equipo de Arturo: GeForce GTX 1660 Ti, Vulkan, Windows, compilación `release`. `PROPUESTA`: esa es la PC objetivo. Falta repetir la medición en el equipo de Horacio. En `debug` la simulación es unas 30 veces más lenta ([K-03](known-issues.md#k-03--los-fps-caen-con-mucha-arena-o-agua)).
 
 **Solo la simulación** (`cargo run --release -p codex_sim --example bench`, un hilo, sin Bevy). El presupuesto de un paso a 64 por segundo es de 15,6 ms. "A píxeles" es lo que cuesta pasar la grilla a la textura, que se paga en cada paso donde algo cambia. Las celdas ocupadas incluyen las del piso sólido; la escena "lluvia" tiene un desagüe para que siempre haya material en movimiento.
 
