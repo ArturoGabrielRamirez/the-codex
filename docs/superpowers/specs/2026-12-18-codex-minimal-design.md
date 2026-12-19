@@ -1,19 +1,19 @@
 # El Codex mínimo: diseño
 
-> Estado: `PROPUESTA` · Frente B, Horacio · Se registra como `D-155` al aprobarse · Parte del [Codex completo](../../02-pedagogy/codex.md) (`PROPUESTA`) y del punto 3 de los pendientes del panel de luz
+> Estado: aprobado como [D-155](../../07-audit/decision-log.md#d-155); ejecutado · Frente B, Horacio · Parte del [Codex completo](../../02-pedagogy/codex.md) (`PROPUESTA`) y del punto 3 de los pendientes del panel de luz
 
 ## Intención
 
-El Codex es la **memoria de aprendizaje** del jugador: un lugar al que vuelve cuando necesita recordar qué es algo o revisar lo que descubrió ([codex.md](../../02-pedagogy/codex.md)). La slice necesita su primera versión por tres motivos: registrar la **primera creación** al encender la luz ([vertical-slice-spec](../../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125)), guardar la marca de `SIGN_01` ([D-126](../../07-audit/decision-log.md)) y darle al jugador **datos reales de HTML** (qué es un elemento, un atributo, un `id`, un `button`) justo cuando los encuentra. Se arma con la forma del Codex completo para que crecer no obligue a rehacerlo.
+El Codex es la **memoria de aprendizaje** del jugador: un lugar al que vuelve cuando necesita recordar qué es algo o revisar lo que descubrió ([codex.md](../../02-pedagogy/codex.md)). La slice necesita su primera versión por tres motivos: registrar la **primera creación** al encender la luz ([vertical-slice-spec](../../06-production/vertical-slice-spec.md#la-primera-creación-d-114-d-125)), guardar la marca de `SIGN_01` ([D-126](../../07-audit/decision-log.md#d-126)) y darle al jugador **datos reales de HTML** (qué es un elemento, un atributo, un `id`, un `button`) justo cuando los encuentra. Se arma con la forma del Codex completo para que crecer no obligue a rehacerlo.
 
 ## Objetivos
 
 - Un **menú** que se abre con `C`, gratis, y pausa el mundo.
 - **Dos clases de entrada** (decidido con Horacio): **Concepto**, que enseña, y **Hallazgo**, que registra lo hecho.
-- Contenido real de HTML, escrito como datos y no como código, con un campo **«En el juego»** que aclara en qué se diferencia el juego de la web ([D-004](../../07-audit/decision-log.md)).
+- Contenido real de HTML, escrito como datos y no como código, con un campo **«En el juego»** que aclara en qué se diferencia el juego de la web ([D-004](../../07-audit/decision-log.md#d-004)).
 - **Se desbloquea al encontrar el concepto.** Visible desde el inicio solo *Elemento y etiqueta* (decidido con Horacio: «muy mínimo, no spoilear»).
 - **Aviso breve** de 2 s al desbloquear una entrada (decidido con Horacio).
-- El registro **se conserva al morir y al reiniciar la sala** ([D-026](../../07-audit/decision-log.md), [D-151](../../07-audit/decision-log.md#d-151)).
+- El registro **se conserva al morir y al reiniciar la sala** ([D-026](../../07-audit/decision-log.md#d-026), [D-151](../../07-audit/decision-log.md#d-151)).
 - La estructura de datos admite `html`, `css`, `js` y `world`, aunque el contenido real de la slice sea solo HTML.
 
 ## No objetivos

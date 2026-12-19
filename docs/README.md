@@ -2,11 +2,11 @@
 
 Fuente de verdad del diseño del juego. Todo lo que el código implemente debe poder rastrearse a un documento de esta carpeta.
 
-## Concepto cerrado · 17 de diciembre de 2026
+## El juego
 
 [THE CODEX](00-overview/vision.md) es una aventura de exploración 2D. El jugador aprende a leer las reglas de un mundo digital y a intervenirlo con código. La campaña está definida en las [20 decisiones de cierre](07-audit/decision-log.md#d-109) (D-109–D-128). Si una propuesta anterior difiere de una decisión posterior, prevalece esta última.
 
-**Construir ahora:** [dos pantallas](06-production/vertical-slice-spec.md) del final de W0 y el inicio de W1. El [plan de prototipado](06-production/prototype-roadmap.md) termina en una [prueba con jugadores](06-production/validation-metrics.md). Hasta revisarla, no ampliar sistemas ni iniciar el MVP (D-128). Los tiempos y costos de prueba no son resultados medidos.
+**En construcción:** [dos pantallas](06-production/vertical-slice-spec.md) del final de W0 y el inicio de W1. El código está en `crates/` ([cómo se integra](06-production/team-plan.md#cómo-se-integra)). El [team-plan](06-production/team-plan.md#fases) ordena el trabajo en fases ([D-159](07-audit/decision-log.md#d-159)), el [roadmap](06-production/prototype-roadmap.md) da el criterio para pasar de una a otra y el [plan de la slice](06-production/slice-plan.md) lista cada pieza. Termina en una [prueba con jugadores](06-production/validation-metrics.md). Hasta revisarla, no ampliar sistemas ni iniciar el MVP ([D-128](07-audit/decision-log.md#d-128)). Los tiempos y costos de prueba no son resultados medidos.
 
 **Campaña posterior:** [regiones y hub](01-narrative/world-map.md), [riesgo y santuarios](03-systems/runs-and-death.md), [aprendizaje](02-pedagogy/philosophy.md), [jefes](01-narrative/bosses.md) e [historia](01-narrative/story.md). Las cuestiones de arte, balance y viabilidad técnica siguen en la [auditoría](07-audit/README.md).
 
@@ -20,8 +20,9 @@ Fuente de verdad del diseño del juego. Todo lo que el código implemente debe p
 | [03-systems](03-systems/) | Interacción universal, modelo de entidad, simulación, Hacker Mode, Tokens | Reglas del motor (sistemas de juego) |
 | [04-content](04-content/) | Catálogo de quests y quests desarrolladas | Diseño de niveles y misiones |
 | [05-technical](05-technical/) | Arquitectura, World API, runtime, editor | Implementación |
-| [06-production](06-production/) | MVP, vertical slice, roadmap, métricas | Planificación |
-| [07-audit](07-audit/) | Contradicciones, riesgos que rompen el juego, huecos, preguntas abiertas, registro de decisiones | Qué falta decidir antes de construir |
+| [06-production](06-production/) | Vertical slice, fases y reparto, planes por sistema, problemas conocidos, métricas | Planificación |
+| [07-audit](07-audit/) | Contradicciones, riesgos que rompen el juego, huecos, preguntas abiertas, registro de decisiones | Qué falta decidir y por qué se decidió lo que hay |
+| [superpowers](superpowers/) | Planes y diseños de cada tarea de código, con fecha | Cómo se armó cada pieza |
 
 ## Leyenda de estados
 
@@ -29,7 +30,7 @@ Cada documento (y a veces cada sección) indica su estado:
 
 - **`FIRME`** — principio definido en la fuente o decisión tomada y registrada en el [decision log](07-audit/decision-log.md). No se cambia sin registrar una nueva decisión.
 - **`PROPUESTA`** — idea de diseño ya explorada, pero que es semilla de contenido, no cerrada.
-- **`PENDIENTE`** — decisión abierta. Debe tener una pregunta asociada en [open-questions](07-audit/open-questions.md).
+- **`PENDIENTE`** — decisión abierta. Debe tener una pregunta asociada en [open-questions](07-audit/open-questions.md) o un hueco en [gaps](07-audit/gaps.md).
 
 ## Referencias cruzadas
 
@@ -46,11 +47,36 @@ Cada documento (y a veces cada sección) indica su estado:
 
 - **Auditoría**: `C-xx` contradicción · `R-xx` riesgo que rompe el juego · `G-xx` hueco (sistema no definido) · `Q-xx` pregunta abierta · `D-xxx` decisión tomada. Ver [07-audit](07-audit/README.md).
 
+### Nomenclatura de ítems
+
+| Prefijo / Serie | Significado | Dónde se define | Ejemplo |
+|---|---|---|---|
+| `C-xx` | Contradicción entre fuentes | [contradictions.md](07-audit/contradictions.md) | C-47 |
+| `R-xx` | Riesgo que rompe el juego (exploit, softlock, etc.) | [game-breaking-risks.md](07-audit/game-breaking-risks.md) | R-12 |
+| `G-xx` | Hueco: sistema o definición que falta | [gaps.md](07-audit/gaps.md) | G-05 |
+| `Q-xx` | Pregunta abierta para el diseñador | [open-questions.md](07-audit/open-questions.md) | Q-16 |
+| `D-xxx` | Decisión tomada (inmutable; una nueva puede reemplazar a otra) | [decision-log.md](07-audit/decision-log.md) | [D-163](07-audit/decision-log.md#d-163) |
+| `I-xx` | Idea guardada sin decidir | [ideas.md](07-audit/ideas.md) | I-35 |
+| `K-xx` | Problema conocido (bug visto, no arreglado) | [known-issues.md](06-production/known-issues.md) | K-01 |
+| `V-xx` | Pregunta de validación de la slice | [validation-metrics.md](06-production/validation-metrics.md) | V-4 |
+| `N-x` | Regla de diseño de niveles | [level-design.md](04-content/level-design.md) | N-3 |
+| `RP-x` | Regla global de reaparición | [runs-and-death.md](03-systems/runs-and-death.md) | RP-9 |
+| `S0–S3` | Spikes técnicos (pruebas de viabilidad) | [prototype-roadmap.md](06-production/prototype-roadmap.md) | S1 (simulación) |
+| `R-S1–R-S4` | Rutas de solución de la pared de la slice ([D-163](07-audit/decision-log.md#d-163)) | [vertical-slice-spec.md](06-production/vertical-slice-spec.md) | R-S2 (fuego) |
+| Fases 0–4 | Fases del plan de trabajo de la slice ([D-159](07-audit/decision-log.md#d-159)) | [team-plan.md](06-production/team-plan.md#fases) | Fase 2 (sistemas) |
+| `H1–H5` | Pasos del plan de vida del jugador | [health-plan.md](06-production/health-plan.md) | H4 (Naranjoso) |
+| `B0–B5` | Pasos del modelo de cuerpos y materiales | [body-material-interaction.md](03-systems/body-material-interaction.md) | B1 (objetos con cuerpo) |
+| `E1–E8`, `X1–X8` | Usos de Energy (solos y combinados) | [resources.md](03-systems/resources.md) | E3 (escaneo de área) |
+| `T1–T9` | Sumideros de Tokens | [tokens-and-assistance.md](03-systems/tokens-and-assistance.md) | T7 (pistas de secretos) |
+| `W0–W4` | Mundos / etapas de aprendizaje | [world-structure.md](01-narrative/world-structure.md) | W1 (HTML) |
+| `[00]–[05]` | PDFs originales (fuente, solo lectura) | [docs/README.md (esta tabla)](#referencias-cruzadas) | [03 §7] |
+
 ## Convenciones
 
 - Documentos en español; **identificadores técnicos en inglés** (`Renderable`, `setProperty`, `STONE_WALL_042`) tal como irán al código.
 - Nombres propios del juego en inglés tal como aparecen en la fuente (`World 1 — HTML: The Structure`, `Missing Button`).
 - Un tema = un archivo. Si un archivo pasa de ~300 líneas, dividirlo.
+- Los documentos hablan en presente. La historia vive en el [`CHANGELOG`](../CHANGELOG.md), el decision log, la auditoría, [known-issues](06-production/known-issues.md), `superpowers/` y git ([D-162](07-audit/decision-log.md#d-162)).
 - Cuando se responde una pregunta `Q-xx`: registrar `D-xxx` en el decision log, actualizar el documento afectado (cambiar estado) y marcar la pregunta como resuelta.
 
 ## Índice completo
@@ -91,6 +117,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [css-world-effects.md](03-systems/css-world-effects.md) — Qué puede afectar CSS en el mundo
 - [property-permissions.md](03-systems/property-permissions.md) — Qué se puede cambiar por código
 - [player.md](03-systems/player.md) — Vida, verbos, patadita, inventario
+- [body-material-interaction.md](03-systems/body-material-interaction.md) — Cuerpos y materiales: un solo modelo ([D-156](07-audit/decision-log.md#d-156), [D-157](07-audit/decision-log.md#d-157); pasos B0 a B5)
 - [resources.md](03-systems/resources.md) — Tokens, Energy, Electricity, Data y conversiones
 - [recovery.md](03-systems/recovery.md) — Restaurar backup y objetos protegidos
 - [runs-and-death.md](03-systems/runs-and-death.md) — Estructura roguelite, santuarios y generación
@@ -116,14 +143,16 @@ Cada documento (y a veces cada sección) indica su estado:
 - [editor.md](05-technical/editor.md) — Editor y experiencia de autoría
 
 ### 06 — Producción
-- [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md)
+- [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md) — Qué prueba la slice y qué el MVP
 - [vertical-slice-spec.md](06-production/vertical-slice-spec.md) — Especificación de la vertical slice (2 pantallas)
-- [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo (dos frentes en paralelo)
-- [prototype-roadmap.md](06-production/prototype-roadmap.md)
-- [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Plan de S1: simulación de materiales (agua, fuego, humo)
-- [health-plan.md](06-production/health-plan.md) — Plan de vida, daño y muerte del jugador (`PROPUESTA`)
+- [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo: reparto, cómo se integra y fases
+- [prototype-roadmap.md](06-production/prototype-roadmap.md) — Criterio para pasar de fase y pendientes
+- [slice-plan.md](06-production/slice-plan.md) — Plan de la slice pieza por pieza: fase, estado, responsable y los dos niveles (`PROPUESTA`)
+- [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Simulación de materiales (S1): grilla, rendimiento y jugador
+- [health-plan.md](06-production/health-plan.md) — Vida, daño y muerte del jugador (reglas [D-148](07-audit/decision-log.md#d-148) a [D-152](07-audit/decision-log.md#d-152) y [D-161](07-audit/decision-log.md#d-161); números provisorios)
+- [known-issues.md](06-production/known-issues.md) — Problemas conocidos (K-xx): lo que se ve fallar y no se arregló
 - [art-workflow.md](06-production/art-workflow.md) — Flujo de trabajo del arte (herramientas, reparto, mini guía de LibreSprite)
-- [validation-metrics.md](06-production/validation-metrics.md)
+- [validation-metrics.md](06-production/validation-metrics.md) — Métricas V-1 a V-10
 
 ### 07 — Auditoría
 - [README.md](07-audit/README.md) — Cómo funciona la auditoría
@@ -133,3 +162,6 @@ Cada documento (y a veces cada sección) indica su estado:
 - [open-questions.md](07-audit/open-questions.md)
 - [decision-log.md](07-audit/decision-log.md)
 - [ideas.md](07-audit/ideas.md) — Ideas guardadas para re-explorar
+
+### Superpowers
+- [plans/](superpowers/plans/) y [specs/](superpowers/specs/) — Planes y diseños de cada tarea de código, con su estado arriba ([D-162](07-audit/decision-log.md#d-162))

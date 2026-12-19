@@ -1,6 +1,6 @@
 # Virus
 
-> Estado: `FIRME` en estructura ([D-037](../07-audit/decision-log.md)) · Tipos concretos `PROPUESTA`
+> Estado: `FIRME` en estructura ([D-037](../07-audit/decision-log.md#d-037)) · Tipos concretos `PROPUESTA`
 
 Los virus son la principal amenaza "viva" del mundo digital, ligada a NULL y a la corrupción. Hay **dos familias**:
 
@@ -11,7 +11,7 @@ Los virus son la principal amenaza "viva" del mundo digital, ligada a NULL y a l
 - Tienen **cuerpo**: caminan, saltan, persiguen al jugador como enemigos típicos de plataformero.
 - Se matan con la **patadita**, con materiales (fuego, ácido, agua electrificada) o con código.
 - Son los más fáciles; aparecen desde los primeros mundos.
-- No reaparecen dentro de una run ([D-024](../07-audit/decision-log.md)).
+- No reaparecen dentro de una run ([D-024](../07-audit/decision-log.md#d-024)).
 
 ## 2. Virus de red (avanzados)
 
@@ -32,6 +32,6 @@ Los virus son la principal amenaza "viva" del mundo digital, ligada a NULL y a l
 
 ## Relación con otros sistemas
 
-- **Energy**: los virus físicos dan Energy al derrotarlos ([D-019](../07-audit/decision-log.md)), excepto los generados por bugs ([R-32](../07-audit/game-breaking-risks.md#r-32)).
+- **Energy**: los virus físicos dan Energy al derrotarlos ([D-019](../07-audit/decision-log.md#d-019)), excepto los generados por bugs ([R-32](../07-audit/game-breaking-risks.md#r-32)).
 - **Corrupción**: los virus de red suben el nivel de corrupción de la zona.
 - **Bugs de compilación**: posible fuente de virus físicos — propuesta en [null](../01-narrative/null.md#bugs-de-compilación).

@@ -1,6 +1,6 @@
 # Runs, muerte y generación de niveles
 
-> Estado: `FIRME` ([D-023](../07-audit/decision-log.md)–[D-028](../07-audit/decision-log.md), [D-030](../07-audit/decision-log.md)–[D-034](../07-audit/decision-log.md))
+> Estado: `FIRME` ([D-023](../07-audit/decision-log.md#d-023)–[D-028](../07-audit/decision-log.md#d-028), [D-030](../07-audit/decision-log.md#d-030)–[D-034](../07-audit/decision-log.md#d-034))
 
 ## Idea
 
@@ -19,18 +19,18 @@ THE CODEX es un **roguelite con progresión pedagógica**: morir cuesta, el mund
 |---|---|
 | Posición | Vuelve al **último santuario** |
 | Salas del tramo | Se **regeneran** (nuevo layout a partir de plantillas) |
-| Monstruos del tramo | Reaparecen ([D-024](../07-audit/decision-log.md)) |
-| Comida del tramo | Reaparece ([D-025](../07-audit/decision-log.md)) |
-| The Codex, herramientas, llaves, Fragmentos de memoria | **Se conservan** ([D-026](../07-audit/decision-log.md)) |
+| Monstruos del tramo | Reaparecen ([D-024](../07-audit/decision-log.md#d-024)) |
+| Comida del tramo | Reaparece ([D-025](../07-audit/decision-log.md#d-025)) |
+| The Codex, herramientas, llaves, Fragmentos de memoria | **Se conservan** ([D-026](../07-audit/decision-log.md#d-026)) |
 | Consumibles, materiales, componentes | **Se pierden** |
-| Energy | Vuelve a un **valor base**, que sube con mejoras de santuario y con cada Mastery ([D-034](../07-audit/decision-log.md)) |
-| Tokens | Se conservan (solo se ganan una vez por quest, [D-028](../07-audit/decision-log.md)) |
+| Energy | Vuelve a un **valor base**, que sube con mejoras de santuario y con cada Mastery ([D-034](../07-audit/decision-log.md#d-034)) |
+| Tokens | Se conservan (solo se ganan una vez por quest, [D-028](../07-audit/decision-log.md#d-028)) |
 
 Narrativa sugerida: el mundo es un sistema digital; morir es un **reinicio** del sector, y los santuarios son **puntos de restauración** (o "commits") que el jugador va fijando. Encaja con la estética y con NAVI ("restauré desde tu último punto estable").
 
 ## Reglas globales de reaparición
 
-> `FIRME` — [D-043](../07-audit/decision-log.md)
+> `FIRME` — [D-043](../07-audit/decision-log.md#d-043)
 
 ### Conceptos
 
@@ -47,13 +47,13 @@ Narrativa sugerida: el mundo es un sistema digital; morir es un **reinicio** del
 | RP-3 | Pasar por un santuario **ya activado** antes (al volver a un mundo) no requiere repararlo de nuevo: solo actualiza el santuario activo. |
 | RP-4 | Al morir se regenera **el tramo que sigue** al santuario de reaparición (salas, monstruos, comida). Los tramos anteriores no cambian hasta la próxima visita. |
 | RP-5 | Viajar desde el hub lleva siempre al **santuario 1** del mundo elegido, y el santuario activo de ese mundo pasa a ser el 1. Los tramos de ese mundo **se regeneran** al entrar (visita nueva = mundo nuevo). |
-| RP-6 | Santuario justo antes de la prueba de cada mundo y de NULL. En W1–W3 jefe y Mastery son el mismo encuentro. Excepción: en W0 se reintenta localmente la reparación del primer santuario (D-123). |
-| RP-7 | La penalidad de muerte es siempre la misma ([D-026](../07-audit/decision-log.md)): se conservan Codex, herramientas, llaves, Fragmentos y Tokens; se pierde el resto; la Energy vuelve a su valor base. |
+| RP-6 | Santuario justo antes de la prueba de cada mundo y de NULL. En W1–W3 jefe y Mastery son el mismo encuentro. Excepción: en W0 se reintenta localmente la reparación del primer santuario ([D-123](../07-audit/decision-log.md#d-123)). |
+| RP-7 | La penalidad de muerte es siempre la misma ([D-026](../07-audit/decision-log.md#d-026)): se conservan Codex, herramientas, llaves, Fragmentos y Tokens; se pierde el resto; la Energy vuelve a su valor base. |
 | RP-8 | Lo perdido al morir **no queda tirado** (el tramo se regenera): se pierde. Lo que esté en la **caja segura** de cualquier santuario queda intacto. |
 | RP-9 | **La deuda con NULL persiste**: si un tramo tenía una zona tomada por NULL sin recuperar, al regenerarse el tramo se genera de nuevo **una zona de NULL** en él, hasta que se recupere. El medidor de corrupción es global y no se reinicia al morir ([R-35](../07-audit/game-breaking-risks.md#r-35)). |
 | RP-10 | **Restaurar backup** de sala no es morir: no mueve al jugador fuera de la sala ni aplica la penalidad ([recovery](recovery.md)). |
-| RP-11 | Al usar un [atajo reparado](../01-narrative/world-map.md), el santuario de destino, si lo hay, se vuelve activo según RP-3. No se reinician los tramos, premios ni deudas. Solo se conectan puntos ya alcanzados con todos los requisitos intermedios cumplidos (D-113). |
-| RP-12 | Los hitos de restauración, atajos y descubrimientos confirmados sobreviven a muerte y regeneración. El mapa recompone los tramos conservando estos nodos y la marca de los secretos vistos (D-095, D-110, D-126). |
+| RP-11 | Al usar un [atajo reparado](../01-narrative/world-map.md), el santuario de destino, si lo hay, se vuelve activo según RP-3. No se reinician los tramos, premios ni deudas. Solo se conectan puntos ya alcanzados con todos los requisitos intermedios cumplidos ([D-113](../07-audit/decision-log.md#d-113)). |
+| RP-12 | Los hitos de restauración, atajos y descubrimientos confirmados sobreviven a muerte y regeneración. El mapa recompone los tramos conservando estos nodos y la marca de los secretos vistos ([D-095](../07-audit/decision-log.md#d-095), [D-110](../07-audit/decision-log.md#d-110), [D-126](../07-audit/decision-log.md#d-126)). |
 
 ### Ejemplo
 
@@ -75,9 +75,9 @@ En Normal, descartar el backup previo, aplicar las pérdidas, recomponer la sala
 
 ## Santuarios
 
-> `FIRME` — [D-030](../07-audit/decision-log.md)
+> `FIRME` — [D-030](../07-audit/decision-log.md#d-030)
 
-Un **santuario** es una sala **fija, diseñada a mano y segura** (sin monstruos ni peligros) que marca el fin de un tramo. Su identidad no cambia al regenerar el tramo, igual que los nodos de retorno importantes (D-095).
+Un **santuario** es una sala **fija, diseñada a mano y segura** (sin monstruos ni peligros) que marca el fin de un tramo. Su identidad no cambia al regenerar el tramo, igual que los nodos de retorno importantes ([D-095](../07-audit/decision-log.md#d-095)).
 
 ### Qué es y qué hace
 
@@ -85,18 +85,18 @@ Un **santuario** es una sala **fija, diseñada a mano y segura** (sin monstruos 
 |---|---|
 | **Punto de reaparición** | Al morir volvés al último santuario activado |
 | **Guardado** | La partida se guarda al activarlo |
-| **Descanso** | Recarga la Energy **hasta el valor base** (nunca más) ([D-104](../07-audit/decision-log.md)) |
+| **Descanso** | Recarga la Energy **hasta el valor base** (nunca más) ([D-104](../07-audit/decision-log.md#d-104)) |
 | **Activación** | No se activa solo: hay que **repararlo** usando lo aprendido en el tramo que lo precede (un mini-desafío). Llegar ya prueba que aprendiste |
 | **Mejoras** | Ampliar inventario, subir el valor base de Energy o Memory (con recursos ganados en el tramo) |
 | **NAVI y The Codex** | Conversación con NAVI (avance de historia), repaso del Codex |
-| **Viaje** | Solo el **primer** santuario de cada mundo conecta con el hub ([D-035](../07-audit/decision-log.md)) |
-| **Caja segura** | Pocos slots (2–3); lo guardado queda **en ese santuario** aunque mueras. No es compartida entre santuarios ([D-033](../07-audit/decision-log.md)) |
+| **Viaje** | Solo el **primer** santuario de cada mundo conecta con el hub ([D-035](../07-audit/decision-log.md#d-035)) |
+| **Caja segura** | Pocos slots (2–3); lo guardado queda **en ese santuario** aunque mueras. No es compartida entre santuarios ([D-033](../07-audit/decision-log.md#d-033)) |
 
 Narrativa: puntos de restauración / "commits" del sistema.
 
-### Ritmo de prueba (D-114, D-124)
+### Ritmo de prueba ([D-114](../07-audit/decision-log.md#d-114), [D-124](../07-audit/decision-log.md#d-124))
 
-`FIRME`: acercar los primeros reintentos y ajustar la cantidad de santuarios a los tiempos observados. `PROPUESTA`: tiempos de primer recorrido en campaña, sin contar desvíos ni pausas voluntarias. Sustituyen los valores de D-030. W0 mide el camino al primer santuario, no el tiempo de explorar todo el prólogo.
+`FIRME`: acercar los primeros reintentos y ajustar la cantidad de santuarios a los tiempos observados. `PROPUESTA`: tiempos de primer recorrido en campaña, sin contar desvíos ni pausas voluntarias. Sustituyen los valores de [D-030](../07-audit/decision-log.md#d-030). W0 mide el camino al primer santuario, no el tiempo de explorar todo el prólogo.
 
 | Zona | Minutos |
 |---|---:|
@@ -107,7 +107,7 @@ Narrativa: puntos de restauración / "commits" del sistema.
 | W4 | 20–30 |
 | Desvío difícil opcional | 30–40 |
 
-La campaña mantiene un objetivo orientativo de 16–23 h (D-031). No se fija una cantidad de santuarios antes de medir. En introducción y práctica se puede recomenzar el ejercicio localmente, sin gastar Tokens ni perder un tramo. Una vez fuera de la práctica se aplican RP-1 a RP-12. Señalizar ese cambio antes de exponer al jugador a daño.
+La campaña mantiene un objetivo orientativo de 16–23 h ([D-031](../07-audit/decision-log.md#d-031)). No se fija una cantidad de santuarios antes de medir. En introducción y práctica se puede recomenzar el ejercicio localmente, sin gastar Tokens ni perder un tramo. Una vez fuera de la práctica se aplican RP-1 a RP-12. Señalizar ese cambio antes de exponer al jugador a daño.
 
 ## Generación de niveles
 
@@ -117,13 +117,13 @@ Funciona como en roguelites conocidos con contenido autorado: **las piezas se di
 |---|---|
 | Orden de mundos y conceptos | Fijo (World 0 → 4) |
 | Salas de quest / puzzle | **Plantilla autorada** + parámetros variables (distancias, alturas, qué material hay, qué propiedades tiene cada objeto) |
-| Elementos dormidos ([D-008](../07-audit/decision-log.md)) | Plantillas autoradas que el generador ubica |
+| Elementos dormidos ([D-008](../07-audit/decision-log.md#d-008)) | Plantillas autoradas que el generador ubica |
 | Salas de conexión, plataformeo, recursos | Generadas a partir de módulos |
 | Santuarios y Mastery de fin de mundo | Fijos |
 
 ### Por qué los puzzles no se generan desde cero
 
-Una quest abierta necesita **≥3 soluciones** que funcionen y ninguna que la trivialice ([D-003](../07-audit/decision-log.md)). Un generador libre no puede garantizar eso: puede crear una sala imposible (softlock) o una que se resuelve sola. Por eso cada plantilla declara qué parámetros puede variar y en qué rangos sigue siendo resoluble, y el generador solo elige dentro de esos rangos.
+Una quest abierta necesita **≥3 soluciones** que funcionen y ninguna que la trivialice ([D-003](../07-audit/decision-log.md#d-003)). Un generador libre no puede garantizar eso: puede crear una sala imposible (softlock) o una que se resuelve sola. Por eso cada plantilla declara qué parámetros puede variar y en qué rangos sigue siendo resoluble, y el generador solo elige dentro de esos rangos.
 
 ### Ventaja pedagógica
 
@@ -131,7 +131,7 @@ La variación de parámetros es **práctica de transferencia gratis**: el *Growi
 
 ## Variedad y anti-repetición
 
-D-127 reemplaza la cuota de D-027: priorizar lo menos visto y permitir revisitar lugares conocidos con nuevas herramientas. Las cinco capas son opciones de diseño, no requisitos para cada sala:
+[D-127](../07-audit/decision-log.md#d-127) reemplaza la cuota de [D-027](../07-audit/decision-log.md#d-027): priorizar lo menos visto y permitir revisitar lugares conocidos con nuevas herramientas. Las cinco capas son opciones de diseño, no requisitos para cada sala:
 
 | Capa | Qué varía | Ejemplo con *Growing Bridge* |
 |---|---|---|
@@ -141,13 +141,13 @@ D-127 reemplaza la cuota de D-027: priorizar lo menos visto y permitir revisitar
 | 4. **Contexto** | Materiales, decorado, monstruos, entradas/salidas | Puente sobre ácido vs. sobre un pozo |
 | 5. **Historial** | El generador recuerda lo visto (por partida guardada) y prioriza lo **menos visto** | No repetir plantilla+parámetros de las últimas N runs |
 
-La cantidad de combinaciones no demuestra variedad percibida. Registrar si un reintento provoca otra decisión o solo cambia cifras. Los quizzes paramétricos son opcionales (D-119). La generación completa queda fuera de la slice (D-128).
+La cantidad de combinaciones no demuestra variedad percibida. Registrar si un reintento provoca otra decisión o solo cambia cifras. Los quizzes paramétricos son opcionales ([D-119](../07-audit/decision-log.md#d-119)). La generación completa queda fuera de la slice ([D-128](../07-audit/decision-log.md#d-128)).
 
 **Validación** ([R-27](../07-audit/game-breaking-risks.md#r-27)): cada sala generada pasa por un chequeo automático de que tiene solución antes de mostrarse.
 
 ## Recompensas al repetir
 
-[D-028](../07-audit/decision-log.md): Tokens solo la primera vez por quest; en repeticiones, recompensa reducida.
+[D-028](../07-audit/decision-log.md#d-028): Tokens solo la primera vez por quest; en repeticiones, recompensa reducida.
 
 ## Restaurar backup de sala dentro de una run
 

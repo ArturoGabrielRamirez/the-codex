@@ -23,6 +23,6 @@ Para modificar el mundo físico, el juego ofrece **APIs explícitas** ([world-ap
 
 ## Aplicación al diseño
 
-El DOM controla estructura y presentación. Las operaciones físicas se exponen por `world.*` y se marcan como propias del juego (D-004, D-009). Los eventos se escuchan con `addEventListener`. Timers y scripts quedan sujetos al presupuesto y la sala (D-075, D-085).
+El DOM controla estructura y presentación. Las operaciones físicas se exponen por `world.*` y se marcan como propias del juego ([D-004](../07-audit/decision-log.md#d-004), [D-009](../07-audit/decision-log.md#d-009)). Los eventos se escuchan con `addEventListener`. Timers y scripts quedan sujetos al presupuesto y la sala ([D-075](../07-audit/decision-log.md#d-075), [D-085](../07-audit/decision-log.md#d-085)).
 
-Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos (D-118).
+Ver [niveles del currículo](philosophy.md) para separar los esenciales de las opciones y los secretos ([D-118](../07-audit/decision-log.md#d-118)).

@@ -53,6 +53,43 @@ fn cells_of(grid: &Grid, center: Vec2, half: Vec2) -> (usize, usize, usize, usiz
     )
 }
 
+/// Lo que rodea a un objeto sólido: la grilla aparta el material de su caja, así que (a diferencia de
+/// [`sample`]) se mide **afuera**, a sus costados y debajo.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Surroundings {
+    /// Fracción de agua en las celdas junto a sus dos costados, de 0 a 1: cuánto está sumergido.
+    pub submerged: f32,
+    /// Distancia en píxeles desde su base hasta la cima de la arena que tiene debajo, si la hay a
+    /// menos de `reach` píxeles.
+    pub sand_below: Option<f32>,
+}
+
+/// Mide el entorno de un objeto sólido de centro `center` y mitad `half`, mirando hasta `reach`
+/// píxeles hacia abajo en busca de arena.
+pub fn surroundings(grid: &Grid, center: Vec2, half: Vec2, reach: f32) -> Surroundings {
+    let (x0, x1, top, feet, cell_h) = cells_of(grid, center, half);
+    let rows = feet.saturating_sub(top);
+    let side = |x: usize| grid.count_in(x, top, x + 1, feet, Cell::Water);
+    let water = if rows == 0 {
+        0
+    } else {
+        side(x0.saturating_sub(1)) + side(x1)
+    };
+    let below = ((reach / cell_h).ceil() as usize).max(1) + 1;
+    let bottom = center.y - half.y;
+    let sand_below = grid
+        .first_row_with(x0, x1, feet, feet + below, Cell::Sand)
+        .map(|row| (bottom - (SCENE.y / 2. - row as f32 * cell_h)).max(0.));
+    Surroundings {
+        submerged: if rows == 0 {
+            0.
+        } else {
+            water as f32 / (2 * rows) as f32
+        },
+        sand_below,
+    }
+}
+
 /// Mide qué toca un cuerpo de centro `center` y mitad `half`.
 pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
     let (x0, x1, top, feet, cell_h) = cells_of(grid, center, half);

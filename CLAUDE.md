@@ -4,7 +4,7 @@ Videojuego educativo 2D (aventura/exploración/plataformas) que enseña HTML, CS
 
 ## Estado del proyecto
 
-Fase de **diseño**. Todavía no hay código. Motor decidido: **Rust** (Bevy candidato, D-013), a validar con spikes S0–S3. La documentación en `docs/` es la fuente de verdad; los PDFs en `THE_CODEX_Paquete_Documentacion/` son la fuente original (solo lectura).
+Prototipo de la vertical slice: hay código en **Rust** con Bevy 0.17.3 ([D-013](docs/07-audit/decision-log.md#d-013)). La fase en curso está en el [team-plan](docs/06-production/team-plan.md#fases). La documentación en `docs/` es la fuente de verdad; los PDFs en `THE_CODEX_Paquete_Documentacion/` son la fuente original (solo lectura).
 
 ## Equipo
 
@@ -24,7 +24,7 @@ Dos personas: **Horacio Gutierrez** (diseño y programación) y **Arturo Gabriel
 ## Flujo de ramas y versiones
 
 - **`dev`** es la rama de integración y la rama por defecto. **Todas las ramas de trabajo salen de `dev`** (`feat/...`, `fix/...`, `docs/...`) y vuelven a `dev` por pull request.
-- **`main`** queda para versiones estables: se actualiza desde `dev` cuando hay algo para publicar.
+- **`main`** queda para versiones estables: se actualiza desde `dev` al cerrar cada fase del [team-plan](docs/06-production/team-plan.md#fases) (la próxima: fin de la fase 2).
 - **Versionado:** SemVer con tags `vX.Y.Z`, en `0.x` hasta el lanzamiento (`v1.0.0`). Se versiona **cuando se acepta un PR a `dev`**, no antes:
   - Algo nuevo (mecánica, escena, sistema): sube el **MENOR** (`v0.1.0` → `v0.2.0`).
   - Corrección o ajuste chico: sube el **PARCHE** (`v0.2.0` → `v0.2.1`).

@@ -19,26 +19,26 @@ Selección y **bloques guiados** → **fragmentos de código** → **escritura l
 - (b) un **subconjunto seguro** de código real, o
 - (c) una **progresión desde bloques/guiado hacia código libre**?
 
-Las fuentes apuntan a (b)+(c): subconjunto real con progresión. Ver [Q-02](../07-audit/open-questions.md).
+Subconjunto real con progresión ([D-009](../07-audit/decision-log.md#d-009)).
 
-## Código real + extensiones del juego (aclaración de Q-02)
+## Código real + extensiones del juego ([D-009](../07-audit/decision-log.md#d-009))
 
 Propuesta: todo lo que el jugador escribe es **sintaxis real** de HTML, CSS y JS, y lo que se aprende funciona igual en un navegador. Lo exclusivo del juego existe, pero vive en un espacio **separado y con nombre propio**, igual que un navegador agrega `document` y `window` encima de JavaScript.
 
 | Tipo | Ejemplo | ¿Funciona en un navegador? | Marca en The Codex |
 |---|---|---|---|
-| Real | `<button id="door-btn">`, `.bridge { width: 200px }`, `if`, `addEventListener` | ✅ Sí | 🌐 Web real |
+| Real | `<button id="door-btn">`, `.bridge { width: 200px }`, `if`, `addEventListener` | Sí | 🌐 Web real |
 | Del juego | `world.getObject("STONE_042")`, `wall.setProperty("hardness", 40)`, `world.spawn("water")` | ❌ No | 🎮 Solo en THE CODEX |
 
 Regla: **nada del juego se disfraza de real**. Nunca inventar una propiedad CSS falsa (`hardness: 0;` en CSS); lo físico siempre va por `world.*`.
 
 ## Persistencia del código
 
-> `FIRME` [D-075](../07-audit/decision-log.md)
+> `FIRME` [D-075](../07-audit/decision-log.md#d-075)
 
 - Lo que el jugador escribe en una sala **queda en esa sala** mientras el tramo exista.
 - Al **regenerarse el tramo** (muerte, nueva visita desde el hub) la sala vuelve a su estado original.
-- **Recetas**: el jugador puede guardar fragmentos de código en The Codex y reutilizarlos, pero tiene que **pegarlos y adaptarlos** a cada sala (los IDs, propiedades y contexto cambian). No hay soluciones automáticas globales. Bloqueadas en los Mastery ([D-080](../07-audit/decision-log.md)).
+- **Recetas**: el jugador puede guardar fragmentos de código en The Codex y reutilizarlos, pero tiene que **pegarlos y adaptarlos** a cada sala (los IDs, propiedades y contexto cambian). No hay soluciones automáticas globales. Bloqueadas en los Mastery ([D-080](../07-audit/decision-log.md#d-080)).
 
 ## Pendiente
 

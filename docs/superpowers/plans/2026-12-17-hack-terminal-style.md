@@ -1,5 +1,7 @@
 # Estilo terminal del Hacker Mode Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado (fase 0). Vigente: [hacker-mode](../../03-systems/hacker-mode.md), [D-133](../../07-audit/decision-log.md#d-133), [D-134](../../07-audit/decision-log.md#d-134).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que el panel y la pista del Hacker Mode parezcan una terminal de fósforo verde (estilo A elegido por Horacio) y se distingan del mundo en pixel art, con JetBrains Mono como fuente.

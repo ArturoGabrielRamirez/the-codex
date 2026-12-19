@@ -1,6 +1,6 @@
 # Evaluación de motor y stack
 
-> Estado: `FIRME` en dirección (**Rust**, [D-013](../07-audit/decision-log.md)) · Librerías concretas `PENDIENTE` de validar con spikes · Plataforma de distribución `PENDIENTE`
+> Estado: `FIRME` en dirección (**Rust**, [D-013](../07-audit/decision-log.md#d-013)) · Librerías en uso: Bevy 0.17.3 y `html5ever`; el motor JS (S2) y las de CSS (`lightningcss`, `taffy`) se validan después de la slice · Plataforma de distribución `PENDIENTE` ([G-14](../07-audit/gaps.md#g-14))
 
 ## Qué tiene que soportar el motor (requisitos derivados de la documentación)
 
@@ -10,7 +10,7 @@
 | E2 | Simulación de celdas tipo Noita en zonas (miles a cientos de miles de celdas por frame) | **Alta en rendimiento** | [03 §1, §11] |
 | E3 | Modelo de entidades con propiedades, capacidades y componentes | Media | [03 §5] |
 | E4 | **Parsear HTML y CSS** escritos por el jugador | Media | [05 §3] |
-| E5 | **Layout CSS real** (block, flex, grid) para entidades `LayoutBound` | **Alta** si se hace a mano | [Q-06](../07-audit/open-questions.md) |
+| E5 | **Layout CSS real** (block, flex, grid) para entidades `LayoutBound` | **Alta** si se hace a mano | [D-011](../07-audit/decision-log.md#d-011) |
 | E6 | **Ejecutar JavaScript del jugador en un sandbox** con límite de instrucciones/memoria y una API propia | **Alta** | [05 §7] |
 | E7 | Editor de código dentro del juego (resaltado, autocompletado, errores) | Media-alta | [05 §8] |
 | E8 | UI rica: Hacker Mode, The Codex con búsqueda, diálogos de NAVI | Media | [00 §4, §11] |
@@ -23,16 +23,16 @@
 
 | Req. | En Rust | Evaluación |
 |---|---|---|
-| E1 | **Bevy** (ECS, el más activo), **Macroquad** (simple), **Fyrox** | ✅ Resuelto |
-| E2 | Rust es ideal: sin GC, control de memoria, fácil paralelizar por chunks. Hay simulaciones "falling sand" conocidas hechas en Rust | ✅ **Punto fuerte** |
-| E3 | El ECS de Bevy encaja casi 1:1 con entidad/capacidad/componente | ✅ **Punto fuerte** |
-| E4 | `html5ever` (parser HTML de Servo), `cssparser` / `lightningcss` | ✅ Crates maduros |
-| E5 | **`taffy`**: implementa layout CSS **block, flexbox y grid** en Rust (lo usa la UI de Bevy) | ✅ **Muy fuerte**: resuelve el problema más difícil del proyecto |
+| E1 | **Bevy** (ECS, el más activo), **Macroquad** (simple), **Fyrox** | Resuelto |
+| E2 | Rust es ideal: sin GC, control de memoria, fácil paralelizar por chunks. Hay simulaciones "falling sand" conocidas hechas en Rust | **Punto fuerte** |
+| E3 | El ECS de Bevy encaja casi 1:1 con entidad/capacidad/componente | **Punto fuerte** |
+| E4 | `html5ever` (parser HTML de Servo), `cssparser` / `lightningcss` | Crates maduros |
+| E5 | **`taffy`**: implementa layout CSS **block, flexbox y grid** en Rust (lo usa la UI de Bevy) | **Muy fuerte**: resuelve el problema más difícil del proyecto |
 | E6 | `boa_engine` (motor JS escrito en Rust) o `rquickjs` (QuickJS embebido, con *interrupt handler* para cortar loops infinitos) | ⚠️ Viable, pero es lo que más hay que validar |
 | E7 | `egui`/`bevy_egui` tienen editor de texto básico; un editor de código bueno hay que construirlo | ⚠️ **Punto débil** |
 | E8 | `bevy_egui` o UI de Bevy; funciona, pero cuesta más que HTML real | ⚠️ Trabajo extra |
-| E9 | `serde` + ECS: muy cómodo | ✅ |
-| E10 | Nativo (Windows/Mac/Linux) + exportación a **WebAssembly** | ✅ |
+| E9 | `serde` + ECS: muy cómodo | Sí |
+| E10 | Nativo (Windows/Mac/Linux) + exportación a **WebAssembly** | Sí |
 
 ### Riesgos de Rust
 
@@ -52,28 +52,30 @@
 
 ## Cómo decidir: spikes técnicos
 
-En lugar de decidir en abstracto, propongo **3 prototipos descartables** que atacan los riesgos reales. Cada uno tiene criterio de éxito medible.
+Cuatro spikes atacan los riesgos reales del motor; cada uno tiene un criterio de éxito medible.
 
-| Spike | Qué construir | Éxito si… | Duración estimada |
-|---|---|---|---|
-| **S0 — Aprendizaje** | Leer *The Rust Book* (cap. 1–10), hacer los ejemplos oficiales de Bevy (2D, input, colisiones) y un mini plataformero de una pantalla | Entender ownership/borrowing lo suficiente para leer y modificar código Bevy sin bloquearse | 2–3 semanas |
-| **S1 — Simulación** | Grilla de celdas con arena, agua, fuego y roca en una sala; personaje que se mueve | ≥ 60 FPS con una sala de 512×288 celdas activas, en la PC objetivo | 1–2 semanas |
-| **S2 — Sandbox JS** | Embeber `rquickjs` o `boa`; exponer `world.getObject(id).setProperty(...)`; ejecutar `while(true){}` | El loop infinito se corta solo, devuelve `RuntimeError` y el juego no se congela; la API modifica una entidad del ECS | 1 semana |
-| **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo | 1–2 semanas |
+| Spike | Qué construir | Éxito si… |
+|---|---|---|
+| **S0 — Aprendizaje** | Leer *The Rust Book* (cap. 1–10), hacer los ejemplos oficiales de Bevy (2D, input, colisiones) y un mini plataformero de una pantalla | Entender ownership/borrowing lo suficiente para leer y modificar código Bevy sin bloquearse |
+| **S1 — Simulación** | Grilla de celdas con agua, fuego y humo en una sala; personaje que se mueve | ≥ 60 FPS con una sala de 512×288 celdas activas, en la PC objetivo. Criterio cumplido ([s1-simulation-plan § rendimiento](../06-production/s1-simulation-plan.md#rendimiento)). La slice usa 320×180 ([D-136](../07-audit/decision-log.md#d-136)); la piedra de la pared es un objeto rígido, no un material de celda. |
+| **S2 — Sandbox JS** | Embeber `rquickjs` o `boa`; exponer `world.getObject(id).setProperty(...)`; ejecutar `while(true){}` | El loop infinito se corta solo, devuelve `RuntimeError` y el juego no se congela; la API modifica una entidad del ECS |
+| **S3 — HTML+CSS → mundo** | Parsear `<div class="bridge">` + `.bridge { width: 200px }` con `html5ever`/`lightningcss`, calcular layout con `taffy`, convertir la caja en colisión de una plataforma | El jugador cambia `width` y puede caminar sobre el puente más largo. S3-HTML (button y div sin material) hecho; falta div con madera/piedra/metal/vidrio. S3-CSS postergado a después de la slice. |
 
-Si los tres pasan en Rust, Rust queda decidido y la parte débil (editor de código) se resuelve con `egui` o con el modelo híbrido. Si **S2** falla o es muy costoso, el híbrido (Rust para el mundo, web para el código) es el plan B natural.
+En la slice, el alcance de cada spike y el criterio para pasar de fase los da el [roadmap](../06-production/prototype-roadmap.md); la duración, su fase en el [team-plan](../06-production/team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
+
+Si S1, S2 y S3 pasan en Rust, Rust queda decidido y la parte débil (editor de código) se resuelve con `egui` o con el modelo híbrido. Si **S2** falla o es muy costoso, el híbrido (Rust para el mundo, web para el código) es el plan B natural.
 
 ## Qué significa "rápido" en este proyecto
 
 | Tipo de velocidad | Rust | Comentario |
 |---|---|---|
-| **Ejecución** (FPS, simulación) | ✅ Excelente | Es donde el juego lo necesita: la grilla de materiales. |
+| **Ejecución** (FPS, simulación) | Excelente | Es donde el juego lo necesita: la grilla de materiales. |
 | **Código del jugador** (JS embebido) | ≈ Neutral | QuickJS/Boa son más lentos que V8, pero los scripts del jugador son chicos: no es cuello de botella. |
 | **Desarrollo** (iterar, compilar, aprender) | ⚠️ Más lento | Curva de aprendizaje sin experiencia previa; compilaciones largas. Mitigación: S0, *dynamic linking* de Bevy en desarrollo, prototipos chicos. |
 
 ## Compatibilidad futura con navegador
 
-Plataforma decidida: **PC primero** ([D-014](../07-audit/decision-log.md)). Bevy compila a WebAssembly (`wasm32-unknown-unknown`, con WebGL2/WebGPU), así que **no hace falta arrancar distinto**. Sí conviene respetar desde el principio unas reglas baratas, para no cerrarse la puerta:
+Plataforma decidida: **PC primero** ([D-014](../07-audit/decision-log.md#d-014)). Bevy compila a WebAssembly (`wasm32-unknown-unknown`, con WebGL2/WebGPU), así que **no hace falta arrancar distinto**. Sí conviene respetar desde el principio unas reglas baratas, para no cerrarse la puerta:
 
 | Regla | Por qué |
 |---|---|
@@ -88,7 +90,3 @@ Costo esperado del port: rendimiento algo menor (sobre todo la simulación sin h
 ## Orden recomendado
 
 S0 (aprender) → S1 (simulación) → S3 (HTML/CSS → mundo) → S2 (sandbox JS). S2 va último porque es el que puede activar el plan B (híbrido).
-
-## Preguntas para el diseñador
-
-- ¿El objetivo es PC nativo (Steam), navegador, o ambos? (Bevy permite ambos, pero condiciona algunas librerías: `rquickjs` compila a WebAssembly con más dificultad que `boa`.)

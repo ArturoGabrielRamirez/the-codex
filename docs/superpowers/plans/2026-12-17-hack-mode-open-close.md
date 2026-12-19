@@ -1,5 +1,7 @@
 # Hack Mode abrir/cerrar (T1) Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado (fase 0). Vigente: [hacker-mode](../../03-systems/hacker-mode.md), [D-133](../../07-audit/decision-log.md#d-133), [D-134](../../07-audit/decision-log.md#d-134).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Que `codex_hack` tenga un estado explícito abierto/cerrado del Hacker Mode (`Tab` alterna, `Esc` cierra) del que se deriva la pausa de `Simulation`.
@@ -8,7 +10,7 @@
 
 **Tech Stack:** Rust 1.93.1, Bevy 0.17.3 (sin features nuevas), tests sin ventana con `MinimalPlugins`.
 
-**Spec:** no hay documento de diseño aparte; las decisiones salieron de la conversación del 2026-12-17 y se apoyan en [controles de la slice](../../06-production/vertical-slice-spec.md#controles) (`Tab` entra, `Esc` sale), [D-007](../../07-audit/decision-log.md) (el Hacker Mode pausa el mundo) y [team-plan, entrega D](../../06-production/team-plan.md).
+**Spec:** no hay documento de diseño aparte; las decisiones salieron de la conversación del 2026-12-17 y se apoyan en [controles de la slice](../../06-production/vertical-slice-spec.md#controles) (`Tab` entra, `Esc` sale), [D-007](../../07-audit/decision-log.md#d-007) (el Hacker Mode pausa el mundo) y [team-plan, entrega D](../../06-production/team-plan.md).
 
 ## Global Constraints
 

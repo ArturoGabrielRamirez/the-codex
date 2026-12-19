@@ -1,6 +1,6 @@
 # MVP y vertical slice
 
-> `FIRME` D-078, D-081, D-082, D-093 y D-128. La [especificación de la vertical slice](vertical-slice-spec.md) define el primer entregable.
+> `FIRME` [D-078](../07-audit/decision-log.md#d-078), [D-081](../07-audit/decision-log.md#d-081), [D-082](../07-audit/decision-log.md#d-082), [D-093](../07-audit/decision-log.md#d-093) y [D-128](../07-audit/decision-log.md#d-128). La [especificación de la vertical slice](vertical-slice-spec.md) define el primer entregable.
 
 La **vertical slice** prueba en dos pantallas si el jugador descubre una regla, hace aparecer algo con código y después busca una solución propia. El **MVP** probaría la progresión durante una porción mayor de la campaña. Está postergado hasta revisar resultados.
 

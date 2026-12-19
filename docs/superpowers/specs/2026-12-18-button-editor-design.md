@@ -1,12 +1,12 @@
 # Editor de HTML y botón del mundo (S3, segunda pieza)
 
-> Estado: implementado; **partes sustituidas** por [D-139](../../07-audit/decision-log.md#d-139) (varios elementos, sin reemplazo gratis) y [D-141](../../07-audit/decision-log.md#d-141) (el panel abre sin objeto), y la línea se vacía al crear ([D-140](../../07-audit/decision-log.md#d-140)) · Antes: `PROPUESTA` · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (la primera creación, errores didácticos, controles), [editor-grammar](../../05-technical/editor-grammar.md), [engine-evaluation](../../05-technical/engine-evaluation.md) (E4), [D-008, D-009, D-084](../../07-audit/decision-log.md) · Continúa [el Scanner](2026-12-18-scanner-selection-design.md).
+> Estado: implementado; **partes sustituidas** por [D-139](../../07-audit/decision-log.md#d-139) (varios elementos, sin reemplazo gratis) y [D-141](../../07-audit/decision-log.md#d-141) (el panel abre sin objeto), la línea se vacía al crear ([D-140](../../07-audit/decision-log.md#d-140)) y ↑ ya no es historial ([D-142](../../07-audit/decision-log.md#d-142)) · Origen: conversación del 2026-12-18 con Horacio · Fuentes: [prototype-roadmap](../../06-production/prototype-roadmap.md) (fila S3), [vertical-slice-spec](../../06-production/vertical-slice-spec.md) (la primera creación, errores didácticos, controles), [editor-grammar](../../05-technical/editor-grammar.md), [engine-evaluation](../../05-technical/engine-evaluation.md) (E4), [D-008, [D-009](../../07-audit/decision-log.md#d-009), [D-084](../../07-audit/decision-log.md#d-084)](../../07-audit/decision-log.md) · Continúa [el Scanner](2026-12-18-scanner-selection-design.md).
 
 ## Intención
 
 El Scanner ya elige y resalta objetos, y el panel de luz de Arturo ya espera un control con `id="light-btn"`, pero **nada puede crear ese control ni pulsarlo**. Esta pieza cierra el criterio de S3: *crear un botón, observar un `id` incorrecto, corregirlo y accionar el panel del mundo de Arturo.* Es el primer momento en que el jugador escribe HTML real y el mundo responde.
 
-El objetivo no es un editor completo. Es el camino mínimo, con sintaxis real (D-009: lo que se escribe funciona igual en un navegador), que enseña una cosa: **el `id` tiene que coincidir con lo que el mundo espera**.
+El objetivo no es un editor completo. Es el camino mínimo, con sintaxis real ([D-009](../../07-audit/decision-log.md#d-009): lo que se escribe funciona igual en un navegador), que enseña una cosa: **el `id` tiene que coincidir con lo que el mundo espera**.
 
 **Alcance:** solo `button`. El `div` (con y sin material) es la pieza siguiente.
 
@@ -31,7 +31,7 @@ El objetivo no es un editor completo. Es el camino mínimo, con sintaxis real (D
 
 ## Entrega 0: contrato en `codex_core` (primero, a revisión de Arturo)
 
-Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [team-plan](../../06-production/team-plan.md#L85):
+Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [team-plan](../../06-production/team-plan.md#cómo-se-integra):
 
 1. **`ControlHandled { id: String }`**, `Message`. Lo emite el mundo cuando un listener **reconoce** el `id` de un `ControlPressed`, haya o no cambiado algo. Sin este mensaje, "ya estaba encendido" y "nadie escucha ese `id`" son indistinguibles. El sistema `press_light_button` de `codex_world` lo emite cuando `id == LIGHT_BUTTON_ID`, y la compuerta de S1 lo reutilizará.
 2. **`Player` pasa a `codex_core`**, con `pub use codex_core::Player` en `codex_world` para que nada de afuera cambie. Quita la dependencia de `codex_hack` hacia `codex_world` que introdujo el Scanner.
@@ -54,22 +54,22 @@ Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [
 
 **Metas:** que el error de `id` se vea y se corrija sin frustración; HTML real con errores claros; que el parser sirva tal cual para el `div` y los demás elementos de W1; que el contrato nuevo lo use la compuerta de S1 sin rehacerlo.
 
-**No metas:** el `div` y los materiales; bloques o editor visual; CSS y JS; NAVI, sonido y Codex (los otros dos niveles de feedback de D-084); hacer que el Scanner revele el panel; la recarga de Energy; el layout (el botón no se coloca por reglas, I-21).
+**No metas:** el `div` y los materiales; bloques o editor visual; CSS y JS; NAVI, sonido y Codex (los otros dos niveles de feedback de [D-084](../../07-audit/decision-log.md#d-084)); hacer que el Scanner revele el panel; la recarga de Energy; el layout (el botón no se coloca por reglas, I-21).
 
 **Anti-metas:** cobrar por corregir un `id`; que `SyntaxError` aparezca para HTML válido; que el parser acepte en silencio lo que el navegador rechazaría; que el panel se rompa o quede en un estado raro con texto basura o muy largo; que `E` o `Ctrl+Enter` actúen cuando no corresponde (`E` con el panel abierto es una letra más).
 
 ## Restricciones
 
-- Sintaxis real (D-009) y `Unsupported` en vez de `SyntaxError` para lo válido pero no habilitado.
-- Con el panel abierto todas las teclas escriben salvo `Esc` y `Ctrl+Enter` (spec, controles; D-134).
+- Sintaxis real ([D-009](../../07-audit/decision-log.md#d-009)) y `Unsupported` en vez de `SyntaxError` para lo válido pero no habilitado.
+- Con el panel abierto todas las teclas escriben salvo `Esc` y `Ctrl+Enter` (spec, controles; [D-134](../../07-audit/decision-log.md#d-134)).
 - El mundo está pausado con el panel abierto: aplicar no avanza la simulación. `E` solo funciona con el modo cerrado.
-- `Tab` solo abre y `Esc` solo cierra (D-134); no se cambia.
+- `Tab` solo abre y `Esc` solo cierra ([D-134](../../07-audit/decision-log.md#d-134)); no se cambia.
 - No se toca otra cosa de `codex_world` que la emisión de `ControlHandled` y el `pub use` de `Player`.
 - Documentos en español, identificadores en inglés. Lo nuevo entra como `PROPUESTA` y se registra con `D-xxx` al aprobarse.
 
 ## Enfoques considerados
 
-**Dónde aparece el botón.** (1) Junto al objeto seleccionado. (2) Delante del jugador. (3) En un lugar fijo de la sala. **Elegido: 2**, decisión de Horacio. La regla "lo que se crea depende de dónde se crea" queda como [I-21](../../07-audit/ideas.md).
+**Dónde aparece el botón.** (1) Junto al objeto seleccionado. (2) Delante del jugador. (3) En un lugar fijo de la sala. **Elegido: 2**, decisión de Horacio. La regla "lo que se crea depende de dónde se crea" queda como [I-21](../../07-audit/ideas.md#i-21).
 
 **Parser.** (1) Crate `codex_html` con `html5ever`. (2) Tokenizador a mano en el mismo crate. (3) Todo dentro de `codex_hack`. **Elegido: 1**, decisión de Horacio: sintaxis real, probado sin Bevy y reutilizable para el `div`.
 
@@ -89,7 +89,7 @@ Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [
 - `Denied` cuando falta Energy, que es el estado que ya define la spec.
 - **Orden al aplicar: validar, cobrar, crear.** `SyntaxError`, `Unsupported`, `Denied` y la línea vacía **no cobran** y dejan intacto el botón anterior. Solo `Applied` cuesta, y únicamente si crea un botón nuevo.
 - **Reemplazar es gratis siempre** (aunque cambie el texto o el `id`), no solo cuando "corrige". Distinguir una corrección de otra creación pediría un criterio y datos que esta pieza provisional no necesita. Se revisa cuando Energy sea la real.
-- **`Ctrl+Enter` actúa sobre la sala, no sobre el objeto seleccionado:** crea o reemplaza *el* botón del jugador, aunque el panel esté abierto sobre otro objeto (sala = documento, D-010). El botón creado es `Inspectable` y el Scanner puede seleccionarlo, y el panel muestra su `id` en solo lectura. Ese es el camino para "observar un `id` incorrecto". La spec dice "abrir editor sobre lo seleccionado con `Enter`"; eso se retoma cuando haya más de un tipo de objeto editable.
+- **`Ctrl+Enter` actúa sobre la sala, no sobre el objeto seleccionado:** crea o reemplaza *el* botón del jugador, aunque el panel esté abierto sobre otro objeto (sala = documento, [D-010](../../07-audit/decision-log.md#d-010)). El botón creado es `Inspectable` y el Scanner puede seleccionarlo, y el panel muestra su `id` en solo lectura. Ese es el camino para "observar un `id` incorrecto". La spec dice "abrir editor sobre lo seleccionado con `Enter`"; eso se retoma cuando haya más de un tipo de objeto editable.
 - **Pulsar con la luz ya encendida es un éxito idempotente:** `ControlHandled` se emite igual, el botón parpadea en el color de éxito y no pasa nada más. Apagar la luz con el mismo botón queda fuera, como ya se decidió.
 
 ## Lo que queda para quien lo construya
@@ -102,4 +102,4 @@ Tres cambios chicos y mecánicos. Se integran antes que el resto, como pide el [
 
 ## Registro posterior
 
-Al aprobarse: registrar `D-xxx` en el [decision log](../../07-audit/decision-log.md), anotar I-21 como derivada y actualizar la tabla de controles de la spec (la selección ya no es por mouse, D-137).
+Al aprobarse: registrar `D-xxx` en el [decision log](../../07-audit/decision-log.md), anotar I-21 como derivada y actualizar la tabla de controles de la spec (la selección ya no es por mouse, [D-137](../../07-audit/decision-log.md#d-137)).

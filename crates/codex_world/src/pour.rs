@@ -16,7 +16,7 @@ fn cell_of(material: PourMaterial) -> Cell {
 
 /// Llena con `cell` las celdas **libres** de la caja de centro `center` y tamaño `size`
 /// (píxeles de mundo, sobre la escena de 960 × 540 que la grilla cubre entera). Las ocupadas
-/// (pared, arena, agua, fuego…) no se tocan. Devuelve cuántas celdas llenó.
+/// (pared, arena, agua, fuego…) y las que están dentro de un sólido no se tocan. Devuelve cuántas celdas llenó.
 pub(crate) fn pour_cells(grid: &mut Grid, center: Vec2, size: Vec2, cell: Cell) -> usize {
     let (w, h) = (grid.width() as f32, grid.height() as f32);
     let col = |x: f32| ((x + SCENE.x / 2.) / SCENE.x * w).round().clamp(0., w) as usize;
@@ -27,7 +27,7 @@ pub(crate) fn pour_cells(grid: &mut Grid, center: Vec2, size: Vec2, cell: Cell) 
     let mut filled = 0;
     for y in y0..y1 {
         for x in x0..x1 {
-            if grid.get(x, y) == Cell::Empty {
+            if grid.get(x, y) == Cell::Empty && !grid.is_solid(x, y) {
                 grid.set(x, y, cell);
                 filled += 1;
             }

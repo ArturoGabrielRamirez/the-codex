@@ -14,7 +14,7 @@
 
 El conflicto NAVI/NULL **también es pedagógico**: usar IA no equivale a comprender lo que hace.
 
-## Terror ([D-073](../07-audit/decision-log.md))
+## Terror ([D-073](../07-audit/decision-log.md#d-073))
 
 - **Sin gore** ni sangre explícita (el esqueleto se desarma en huesos, no se desangra).
 - **Sustos ocasionales**, bien dosificados.

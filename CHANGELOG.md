@@ -9,6 +9,51 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Agregado
 - La inscripción `SIGN_01` ([D-158](docs/07-audit/decision-log.md#d-158), [D-126](docs/07-audit/decision-log.md#d-126)): aparece sola cuando se enciende la luz, a la derecha del panel de luz. Al inspeccionarla el panel muestra su identidad y la propiedad ilegible como `???`, y se desbloquean en el Codex `finding.sign-01` y `css.unknown-property`. Es la primera pista de algo que el jugador todavía no puede leer: no bloquea nada ni da recursos. Componente nuevo `DiscoversOnInspect` en `codex_core`, que sirve para cualquier secreto futuro. El Scanner ya no elige objetos con `Visibility::Hidden`.
 
+### Documentación
+- Auditoría del timeline de la slice: 27 contradicciones nuevas, C-24 a C-50 (en su mayoría documentales: planes y roadmap desactualizados, dos flujos de ramas, dos esquemas de fases, la mordida de Naranjoso, `/scan` y el `div` sin material con costos distintos en la spec, D-156 usada dos veces entre `dev` y `feat/sign-01`, el arte con y sin dueño), y siete preguntas, Q-140 a Q-146. Estado de la auditoría actualizado al 2026-12-19.
+- Plan de la vertical slice ([slice-plan](docs/06-production/slice-plan.md), `PROPUESTA`): cada pieza con su fase, estado y responsable, y el desglose de los dos niveles en zonas, fondos, tiles y mapas.
+- Fases únicas de la slice ([D-159](docs/07-audit/decision-log.md#d-159)): las fases del team-plan ordenan todo; el roadmap da el criterio de paso y parte la Integración en sistemas (fase 2) y armado (fase 3); la spec ubica cada sistema en su fase. Resuelve C-27 y C-28.
+- Flujo de ramas ([D-160](docs/07-audit/decision-log.md#d-160)): toda rama sale de `dev` y vuelve a `dev`, y `main` se actualiza al cerrar cada fase del team-plan. Resuelve C-25 y C-26.
+- La mordida de Naranjoso quita medio corazón y en la slice ningún golpe mata desde la vida llena ([D-161](docs/07-audit/decision-log.md#d-161)). Corrige la spec y *The Way Home*. Resuelve Q-143 y C-36.
+- La fase 0 figura como probada en las dos máquinas; la medición de rendimiento en el equipo de Horacio queda como pendiente en el plan de S1. Resuelve Q-142 y C-33.
+- `CLAUDE.md` describe el proyecto como prototipo con código en Rust y Bevy 0.17.3, y remite al team-plan para la fase en curso. Resuelve C-24.
+- La evaluación de motor ([engine-evaluation](docs/05-technical/engine-evaluation.md)) remite al roadmap para el alcance de cada spike en la slice; su tabla queda como criterio para validar el motor. Resuelve C-29.
+- Auditoría completa de `docs/` ([contradicciones](docs/07-audit/contradictions.md#auditoría-completa-de-docs--2026-12-19), [preguntas](docs/07-audit/open-questions.md#auditoría-completa-de-docs--2026-12-19)): C-51 a C-54 (preguntas resueltas citadas como abiertas, restos de otros esquemas en las fases, índice de `docs/` desactualizado, ideas ya hechas), C-47 suma los santuarios S1 y S5, y Q-147 (Energy base) y Q-148 (qué documentos pueden guardar historia).
+- Las fases tienen un solo esquema: el [team-plan](docs/06-production/team-plan.md) reemplaza la secuencia de entregas A–D por «Cómo se integra» (ramas desde `dev`, los siete crates y los comandos antes de cada PR), la fase 1 pide 320×180 y los encabezados del team-plan y del roadmap marcan como firmes las fases (D-159) y el flujo de ramas (D-160). Resuelve C-52.
+- Los documentos citan la decisión de las preguntas ya resueltas (Q-01, Q-02, Q-04, Q-05, Q-06, Q-08, Q-09, Q-11, Q-16, Q-87 y Q-91) y las sacan de sus listas de pendientes; la [leyenda de estados](docs/README.md#leyenda-de-estados) acepta para un `PENDIENTE` una pregunta o un hueco. Resuelve C-51.
+- Los documentos hablan en presente y la historia vive en registros ([D-162](docs/07-audit/decision-log.md#d-162)): `CHANGELOG`, decision log, auditoría, known-issues, `docs/superpowers/` y git. Se borran las filas tachadas de endings y resources, y known-issues deja la primera persona y la cita a una versión. Resuelve Q-148.
+- Cada plan y diseño de `docs/superpowers/` lleva arriba su estado: ejecutado, lo vigente y lo que lo superó (D-162). Se arreglan tres enlaces rotos de esos archivos. Resuelve C-40.
+- La portada y el índice de [docs/](docs/README.md) están en presente: qué está en construcción y dónde se ordena, `superpowers/` en la tabla y el índice, descripciones y estados al día, y la convención de D-162. Resuelve C-53.
+- El plan de vida ([health-plan](docs/06-production/health-plan.md)) describe el sistema en presente: reglas, pasos H1 a H5, una sección por parte (vida, muerte, fuego, asfixia, Naranjoso y Mímico, santuario) y lo que falta. Resuelve C-35.
+- La simulación de materiales ([s1-simulation-plan](docs/06-production/s1-simulation-plan.md)) describe cómo funciona hoy: la grilla, la resolución y la escala, el rendimiento medido y el jugador frente al material. Lo que falta incluye que la arena que cae no levante al jugador (I-39).
+- Cuerpos y materiales ([body-material-interaction](docs/03-systems/body-material-interaction.md)) describe cómo es hoy cada cuerpo frente a cada material, con los objetos creados ya con cuerpo físico (B1), y deja B2 a B5 como propuesta. Q-133 queda resuelta por D-157. Resuelve C-43.
+- El roadmap ([prototype-roadmap](docs/06-production/prototype-roadmap.md)) dice solo lo que hay y lo que falta: sin el avance de S3, sin la escala de la ventana (ya hecha) y sin filas tachadas en los pendientes del panel y del editor. Resuelve C-32 y C-34.
+- Anclas para las decisiones D-004, D-007, D-009 a D-013, D-035, D-104, D-105, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
+- Las rutas de la pared se llaman R-S1 a R-S4; los spikes quedan S0–S3 y los santuarios se escriben con su número ([D-163](docs/07-audit/decision-log.md#d-163)). La portada de [docs/](docs/README.md#nomenclatura-de-ítems) tiene una tabla con cada prefijo de ítem. Resuelve C-47.
+- La Energy base del jugador es 10 ([D-164](docs/07-audit/decision-log.md#d-164)). Resuelve Q-147.
+- Un `div` sin material no cuesta Energy, tampoco dentro del andamio ([D-165](docs/07-audit/decision-log.md#d-165)). Resuelve Q-145 y C-48.
+- La spec y el bestiario usan `data-type="mimic"` y `data-behavior="bite"`, como el HTML real. Resuelve C-46.
+- El arte y los mapas de la slice son de Arturo en el [team-plan](docs/06-production/team-plan.md#tareas-pendientes-por-responsable) ([D-107](docs/07-audit/decision-log.md#d-107)); el sonido y los diálogos siguen sin dueño (Q-146). Resuelve C-50.
+- Las ideas ya hechas o decididas (I-18, I-19, I-22, I-25 e I-35) figuran como cerradas en [ideas](docs/07-audit/ideas.md). Resuelve C-54.
+- Segundo pase de auditoría: ~1100 links internos con anchors `#d-xxx`/`#q-xxx`/`#i-xx` en 76 archivos; 135 anchors `<a id>` nuevos en decision-log.md; 530+ D-xxx en texto plano convertidos a links; 4 contradicciones documentales cerradas (C-30, C-31, C-39, C-44); arqueología de slice-plan (R-S1–R-S4) limpiada; skill `doc-audit` actualizada con verificación de anchors.
+- Las anclas de las preguntas y las ideas van dentro de su fila, así las tablas no muestran filas vacías; el decision log no repite anclas y no quedan enlaces rotos.
+- Los últimos textos con fechas o con historia pasan a presente: art-workflow, player, team-plan, la spec y el estado de la auditoría.
+- El [plan de la slice](docs/06-production/slice-plan.md) vuelve a salir del timeline: los mapas son de Arturo, Q-145 y Q-147 salen de las preguntas abiertas y las decisiones enlazan a su entrada.
+
+## [0.16.0] - 2026-12-19
+
+Los objetos creados tienen cuerpo físico: caen, se apoyan y flotan o se hunden. Y quedan anotados los problemas conocidos del primer ciclo de pruebas.
+
+### Agregado
+- B1 de I-35, objetos con cuerpo físico ([body-material-interaction](docs/03-systems/body-material-interaction.md), [D-156](docs/07-audit/decision-log.md#d-156), [D-157](docs/07-audit/decision-log.md#d-157)): los botones y los `div` creados caen, se apoyan en el piso, en otro objeto o en la cima de la arena, y en el agua flotan o se hunden según su densidad. El botón es sólido (el jugador choca y puede pararse encima); el `div` hueco no bloquea. La arena ya no entra en la caja de un objeto. `PhysicalBody` en `codex_core`; el editor crea el elemento 6 px más arriba y la física lo asienta. 20 objetos sobre arena cuestan 0,5 ms por cuadro en release.
+- Prueba de que el jugador llega al lado derecho de la sala caminando y saltando, y verificación a ojo de Naranjoso, el Mímico y el santuario ([health-plan](docs/06-production/health-plan.md)). Corrige lo dicho antes: el lado derecho sí se alcanzaba.
+
+### Documentación
+- Nuevo `known-issues.md` con K-01 (el personaje vibra sobre la arena), K-02 (la asfixia empieza con el agua al cuello) y K-03 (los FPS caen con mucha arena o agua, con las mediciones y las opciones de análisis), K-04 (los objetos no tienen fricción ni inclinación) y K-05 (el agua no frena ni hace flotar como agua real, y el jugador no la siente poco profunda).
+- I-38 e I-39 en `ideas.md`: Hacker Mode más fluido (ítems editables, atajos de teclado, historial) y que la arena que cae sobre el jugador no lo dispare hacia arriba sino que lo entierre de a poco, sin decidir.
+- I-37, idea sin decidir: enemigos con movimiento y vida propia más pulidos (chocar o no, saltar, trepar materiales, oír ruidos, patrullar, no empezar quietos). Pendiente un plan de preguntas.
+- Análisis de I-35, cuerpos y materiales con un solo modelo ([body-material-interaction](docs/03-systems/body-material-interaction.md)): estado actual por cuerpo, modelo propuesto, 25 casos borde, impacto en el código y plan por pasos B0 a B5. Preguntas nuevas Q-136 a Q-139; D-156 resuelve Q-136, Q-137 y Q-138 (objetos con gravedad, soporte, peso y flotabilidad); D-157 resuelve Q-139 (el elemento se crea delante del jugador y la física lo asienta); I-36, idea sin decidir: elegir con el mouse dónde cae lo creado.
+
 ## [0.15.0] - 2026-12-18
 
 El Codex mínimo, y con él el primer ciclo de vida del jugador: corazones, muerte y reaparición, fuego, asfixia, enemigos con vida y ataques, y santuarios que curan.
@@ -227,6 +272,21 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.2.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.16.0...dev
+[0.16.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.15.0...v0.16.0
+[0.15.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.14.0...v0.15.0
+[0.14.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.13.0...v0.14.0
+[0.13.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.12.1...v0.13.0
+[0.12.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.12.0...v0.12.1
+[0.12.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.11.0...v0.12.0
+[0.11.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.10.0...v0.11.0
+[0.10.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.9.0...v0.10.0
+[0.9.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.8.0...v0.9.0
+[0.8.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.7.0...v0.8.0
+[0.7.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.6.0...v0.7.0
+[0.6.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.5.0...v0.6.0
+[0.5.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.4.0...v0.5.0
+[0.4.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ArturoGabrielRamirez/the-codex/releases/tag/v0.1.0

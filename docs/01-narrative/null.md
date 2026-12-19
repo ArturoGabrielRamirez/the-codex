@@ -22,11 +22,11 @@ NULL considera que la intervención humana es **lenta, imperfecta y prescindible
 
 <a id="personalidad-e-inteligencia"></a>
 
-## Personalidad e inteligencia ([D-056](../07-audit/decision-log.md))
+## Personalidad e inteligencia ([D-056](../07-audit/decision-log.md#d-056))
 
 NULL **no es tonto**: es una IA astuta y **planificadora**, al estilo de las grandes IA villanas del cine. Llamativo, se impone, y no es fácil adivinar cómo ganarle.
 
-Cómo se traduce en sistemas (adaptación decidida en [D-071](../07-audit/decision-log.md)):
+Cómo se traduce en sistemas (adaptación decidida en [D-071](../07-audit/decision-log.md#d-071)):
 
 | Rasgo | Mecánica |
 |---|---|
@@ -34,7 +34,7 @@ Cómo se traduce en sistemas (adaptación decidida en [D-071](../07-audit/decisi
 | **Planifica a largo plazo** | Lo que hace en un mundo se paga después: un script que dejó en World 1 se activa en World 3; una oferta aceptada vuelve como problema mayor |
 | **Se anticipa** | Pone trampas donde sabe que vas a ir (la ruta obvia antes del santuario, nunca en la zona segura) |
 | **Manipula** | Ofertas inteligentes y oportunas; suplanta a NAVI; tiene parte de razón y lo usa |
-| **Reconoce el dominio** | Elige variantes ante soluciones exitosas repetidas. Puede aludir a un miedo, pero las muertes nunca aumentan la frecuencia o dificultad de ese peligro (D-115). |
+| **Reconoce el dominio** | Elige variantes ante soluciones exitosas repetidas. Puede aludir a un miedo, pero las muertes nunca aumentan la frecuencia o dificultad de ese peligro ([D-115](../07-audit/decision-log.md#d-115)). |
 | **Presencia** | Interrumpe la pantalla, habla en momentos clave, deja firmas en el código que inspeccionás |
 
 Límite: NULL es inteligente **dentro de las reglas del juego**. Nunca hace trampa con el motor, nunca crea salas sin solución ([R-40](../07-audit/game-breaking-risks.md#r-40)).
@@ -42,11 +42,11 @@ Límite: NULL es inteligente **dentro de las reglas del juego**. Nunca hace tram
 ## Rol estructural
 
 - Jefe final de **World 4 — The Synthesis**: combina estructura, apariencia y lógica para reescribir las reglas del escenario ([bosses.md](bosses.md)).
-- Al final de W3 confronta a NAVI (D-122). En W4, tras la prueba de síntesis, el enfrentamiento habilita [Root Access](../03-systems/hacker-mode.md) sobre sus puntos de intervención (D-076, D-123).
+- Al final de W3 confronta a NAVI ([D-122](../07-audit/decision-log.md#d-122)). En W4, tras la prueba de síntesis, el enfrentamiento habilita [Root Access](../03-systems/hacker-mode.md) sobre sus puntos de intervención ([D-076](../07-audit/decision-log.md#d-076), [D-123](../07-audit/decision-log.md#d-123)).
 
 ## Origen
 
-NULL fue **GATION**, la otra mitad de NAVIGATION; se corrompió tanto que borró su propio nombre ([D-051](../07-audit/decision-log.md), [story](story.md)).
+NULL fue **GATION**, la otra mitad de NAVIGATION; se corrompió tanto que borró su propio nombre ([D-051](../07-audit/decision-log.md#d-051), [story](story.md)).
 
 ## Lección que encarna
 
@@ -56,11 +56,11 @@ El jugador debe descubrir que **la autonomía no consiste en rechazar toda asist
 
 <a id="ofertas"></a>
 
-### Ofertas ([D-040](../07-audit/decision-log.md))
+### Ofertas ([D-040](../07-audit/decision-log.md#d-040))
 
 - Aparecen en **momentos de frustración** (varias muertes, mucho tiempo trabado).
-- Si se aceptan: NULL resuelve el problema, pero el objeto/zona queda **bajo su control** (inspeccionable, con edición ordinaria bloqueada hasta su recuperación, D-115) y sube el medidor de **corrupción**, que afecta el final.
-- Las zonas de NULL **se pueden recuperar** ([D-042](../07-audit/decision-log.md)) por dos vías:
+- Si se aceptan: NULL resuelve el problema, pero el objeto/zona queda **bajo su control** (inspeccionable, con edición ordinaria bloqueada hasta su recuperación, [D-115](../07-audit/decision-log.md#d-115)) y sube el medidor de **corrupción**, que afecta el final.
+- Las zonas de NULL **se pueden recuperar** ([D-042](../07-audit/decision-log.md#d-042)) por dos vías:
   1. **Revertir**: inspeccionar qué cambió NULL (estructura, estilos, scripts) y deshacerlo a mano.
   2. **Purgar**: Energy + antivirus (X5).
 - NULL **nunca es barato**: recuperar cuesta más que haber resuelto el problema, y la corrupción **no baja del todo** (queda una marca para el final).
@@ -72,7 +72,7 @@ Idea del diseñador: cuando una compilación/ejecución falla, el error crea un 
 - aparecen uno o varios **virus físicos** frente al jugador que hay que eliminar ahí mismo, o
 - se genera una **situación caótica** (algo se rompe, se inunda, una máquina se descontrola) que se resuelve en el momento o más adelante.
 
-Reglas decididas ([D-041](../07-audit/decision-log.md)), que resuelven el choque con experimentar sin castigo ([C-19](../07-audit/contradictions.md#c-19)):
+Reglas decididas ([D-041](../07-audit/decision-log.md#d-041)), que resuelven el choque con experimentar sin castigo ([C-19](../07-audit/contradictions.md#c-19)):
 
 | Regla | Por qué |
 |---|---|
@@ -84,7 +84,7 @@ Reglas decididas ([D-041](../07-audit/decision-log.md)), que resuelven el choque
 
 ## NULL se hace pasar por NAVI
 
-> `FIRME` ([D-050](../07-audit/decision-log.md), [D-055](../07-audit/decision-log.md))
+> `FIRME` ([D-050](../07-audit/decision-log.md#d-050), [D-055](../07-audit/decision-log.md#d-055))
 
 De a ratos NULL **imita a NAVI**: le habla al jugador como si fuera ella y le da **código incorrecto** o consejos dañinos. Pero **se delata**.
 
@@ -92,29 +92,29 @@ De a ratos NULL **imita a NAVI**: le habla al jugador como si fuera ella y le da
 
 | Señal | Ejemplo |
 |---|---|
-| Nombre mal escrito | Firma "NAV1" o "NAVl"; o firma con **letras que NAVI todavía no recuperó** ([D-058](../07-audit/decision-log.md)) |
+| Nombre mal escrito | Firma "NAV1" o "NAVl"; o firma con **letras que NAVI todavía no recuperó** ([D-058](../07-audit/decision-log.md#d-058)) |
 | Tono | Más frío, imperativo, sin humor ni sarcasmo |
 | Palabras | Llama al jugador distinto ("usuario" en vez de su nombre/apodo); nunca dice "revisalo antes" |
 | Ofertas raras | Propone **ejecutar sin mostrar el código**, saltear la inspección o "confiá en mí" — algo que NAVI nunca haría |
 | Interfaz | Un glitch en el retrato, un color levemente distinto en el globo de diálogo (nunca solo el color: accesibilidad) |
-| **Flashes** ([D-055](../07-audit/decision-log.md)) | 1 o 2 pantallazos muy rápidos y poco obvios. Respetan límites de fotosensibilidad y se pueden desactivar ([R-41](../07-audit/game-breaking-risks.md#r-41)) |
+| **Flashes** ([D-055](../07-audit/decision-log.md#d-055)) | 1 o 2 pantallazos muy rápidos y poco obvios. Respetan límites de fotosensibilidad y se pueden desactivar ([R-41](../07-audit/game-breaking-risks.md#r-41)) |
 | Inspeccionable | **El mensaje mismo es un objeto**: en Hacker Mode se puede inspeccionar y ver el `sender` real |
 
-### Reglas (decididas, [D-055](../07-audit/decision-log.md))
+### Reglas (decididas, [D-055](../07-audit/decision-log.md#d-055))
 
 | Regla | Por qué |
 |---|---|
-| Las señales están en **cómo habla**, no en errores del código; los errores de código de NAVI ([D-006](../07-audit/decision-log.md)) existen pero ella habla normal y los reconoce si le preguntás | Si un typo en el código fuera la señal, se confunde con los errores honestos de NAVI ([C-20](../07-audit/contradictions.md#c-20)) |
+| Las señales están en **cómo habla**, no en errores del código; los errores de código de NAVI ([D-006](../07-audit/decision-log.md#d-006)) existen pero ella habla normal y los reconoce si le preguntás | Si un typo en el código fuera la señal, se confunde con los errores honestos de NAVI ([C-20](../07-audit/contradictions.md#c-20)) |
 | NULL **nunca** suplanta una respuesta que el jugador **pagó con Tokens**: solo aparece en mensajes **no pedidos** | Pagar y recibir sabotaje se siente injusto ([R-36](../07-audit/game-breaking-risks.md#r-36)) |
 | Siempre hay **al menos dos señales** en cada suplantación, y el mensaje es **inspeccionable** | Que sea detectable con atención, no por adivinanza |
 | No aparece en World 0 ni al inicio de World 1; frecuencia creciente | Primero hay que conocer bien a NAVI para notar la diferencia |
 | Ejecutar código de un falso NAVI puede generar un **bug** o subir la corrupción, nunca un softlock | Consecuencia que enseña, no que bloquea |
 | Detectar la suplantación (inspeccionar el mensaje o rechazarlo) da un pequeño premio (entrada de Codex, Discovery) | Premiar el criterio |
-| Momento narrativo fuerte: cuando NAVI no está disponible ([D-048](../07-audit/decision-log.md)) llega "un mensaje de NAVI"… | Tensión máxima, pero solo fuera de los Mastery ([R-37](../07-audit/game-breaking-risks.md#r-37)) |
+| Momento narrativo fuerte: cuando NAVI no está disponible ([D-048](../07-audit/decision-log.md#d-048)) llega "un mensaje de NAVI"… | Tensión máxima, pero solo fuera de los Mastery ([R-37](../07-audit/game-breaking-risks.md#r-37)) |
 
 Lección: **verificar la fuente antes de ejecutar código ajeno**. Es una habilidad real de programación (y de seguridad).
 
-### Límites de la intervención (D-071, D-115, D-123)
+### Límites de la intervención ([D-071](../07-audit/decision-log.md#d-071), [D-115](../07-audit/decision-log.md#d-115), [D-123](../07-audit/decision-log.md#d-123))
 
 Las variantes adaptativas tienen tope por tramo, se validan con las herramientas actuales y dejan siempre una salida. No hay adaptación, ofertas de resolución ni suplantaciones en Mastery. El diagnóstico de una zona tomada identifica qué cambió. La vía de reversión permite corregir solo esos cambios antes de devolver la edición ordinaria. Restaurar el backup no anula el pacto ni la marca residual.
 
@@ -128,4 +128,4 @@ Las variantes adaptativas tienen tope por tramo, se validan con las herramientas
 | Reparar la reacción | El jugador identifica la señal de visión. | Dos mecanismos parecidos llevan la firma de NULL. Inspeccionarlos revela cuál recibe visión y cuál solo proximidad. No se deshace la reparación anterior. |
 | Evadir | Conservar solo la preferencia de ruta, sin contar muerte ni reparación. | Si se repite el recorrido, una marca de NULL anticipa un cambio de cobertura. Sigue habiendo paso manual. |
 
-Solo elegir variantes posteriores validadas, dentro del mismo tope de D-071 y ante estrategias exitosas repetidas (D-115). Nunca intervenir en Mastery. Las tres rutas suman **cero corrupción por sí mismas**: aceptar una oferta es un hecho distinto. La incidencia en el epílogo y la persistencia de la reparación quedan abiertas.
+Solo elegir variantes posteriores validadas, dentro del mismo tope de [D-071](../07-audit/decision-log.md#d-071) y ante estrategias exitosas repetidas ([D-115](../07-audit/decision-log.md#d-115)). Nunca intervenir en Mastery. Las tres rutas suman **cero corrupción por sí mismas**: aceptar una oferta es un hecho distinto. La incidencia en el epílogo y la persistencia de la reparación quedan abiertas.

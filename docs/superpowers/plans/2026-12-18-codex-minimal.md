@@ -1,8 +1,10 @@
 # El Codex mínimo Implementation Plan
 
+> **Estado** ([D-162](../../07-audit/decision-log.md#d-162)): ejecutado. Vigente: [D-155](../../07-audit/decision-log.md#d-155) y [codex](../../02-pedagogy/codex.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Un menú `C` con entradas de dos clases (Concepto y Hallazgo) que se desbloquean al encontrar el concepto, con aviso de 2 s y contenido real de HTML.
+**Goal:** Un menú `C` con entradas de tres clases (Habilidad, Concepto y Hallazgo) que se desbloquean al encontrar el concepto, con aviso de 2 s y contenido real de HTML.
 
 **Architecture:** Crate nuevo `codex_book` (depende de `codex_core` y `codex_hack`). Un catálogo de entradas leído de archivos de texto embebidos, un registro `Codex` que se llena con el mensaje `Discovered` (contrato nuevo en `codex_core`), un menú de Bevy UI y un aviso. `codex_hack` y `codex_world` emiten `Discovered`; el Codex no sabe de dónde viene.
 
@@ -227,7 +229,7 @@ git commit -m "Codex: registro con desbloqueo único y orden"
 ### Task 8: Integración en el juego y documentación
 
 **Files:**
-- Modify: `crates/codex_game/Cargo.toml` (`codex_book`), `crates/codex_game/src/main.rs` (`BookPlugin` en `mount_scene`, después de `HackPlugin`), `docs/07-audit/decision-log.md` (D-155), `docs/06-production/prototype-roadmap.md`, `docs/02-pedagogy/codex.md`, `docs/07-audit/README.md`, `CHANGELOG.md` (`[Sin publicar]`)
+- Modify: `crates/codex_game/Cargo.toml` (`codex_book`), `crates/codex_game/src/main.rs` (`BookPlugin` en `mount_scene`, después de `HackPlugin`), `docs/07-audit/decision-log.md` ([D-155](../../07-audit/decision-log.md#d-155)), `docs/06-production/prototype-roadmap.md`, `docs/02-pedagogy/codex.md`, `docs/07-audit/README.md`, `CHANGELOG.md` (`[Sin publicar]`)
 - Test: en `crates/codex_game/src/main.rs`
 
 **Interfaces:**
@@ -235,7 +237,7 @@ git commit -m "Codex: registro con desbloqueo único y orden"
 
 - [ ] **Step 1: Escribir las pruebas de integración que fallan**, con los plugins reales: `the_codex_starts_with_only_the_initial_entry`; `creating_a_button_unlocks_button_and_shows_the_notice`; `reading_the_panel_with_the_mode_open_unlocks_attribute_and_id`; `lighting_the_room_unlocks_first_creation`; `the_whole_route_fills_the_codex_in_order` (escanear, revelar, leer, crear, pulsar, y abrir el Codex con `C`: aparecen las entradas esperadas y nada más); `the_codex_survives_a_death` (con un `Died` o equivalente: el registro sigue igual).
 - [ ] **Step 2: Correr y ver que fallan** — `cargo test -p codex_game --locked codex` → FAIL.
-- [ ] **Step 3: Cablear** `BookPlugin` y la dependencia; escribir **D-155** (decisión del Codex mínimo: menú, dos clases, desbloqueo, aviso, contrato `Discovered`, y las alternativas descartadas del diseño), marcar el punto del Codex mínimo en el roadmap, anotar en `codex.md` qué entró y qué quedó afuera, subir los contadores del README de `07-audit` y completar el CHANGELOG.
+- [ ] **Step 3: Cablear** `BookPlugin` y la dependencia; escribir **D-155** (decisión del Codex mínimo: menú, tres clases, desbloqueo, aviso, contrato `Discovered`, y las alternativas descartadas del diseño), marcar el punto del Codex mínimo en el roadmap, anotar en `codex.md` qué entró y qué quedó afuera, subir los contadores del README de `07-audit` y completar el CHANGELOG.
 - [ ] **Step 4: Verificar todo**
 
 Run: `cargo test --workspace --locked`, `cargo clippy --workspace --locked --all-targets -- -D warnings`, `cargo fmt --check`
