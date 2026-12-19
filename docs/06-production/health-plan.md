@@ -90,7 +90,7 @@ Módulo `enemies.rs`. Dibujos provisorios (cuadrados de color) y números provis
 | Vista de Naranjoso | cono de 40° de media apertura y 300 px de alcance; no atraviesa sólidos ni 3 o más celdas de humo ([D-011](../07-audit/decision-log.md): la vista lee presentación) |
 | Al verte | se detiene 0,6 s con la cabeza inclinada y después te persigue (130 px/s) |
 | Si te pierde | va hasta donde te vio, espera 3 s y vuelve a su lugar (60 px/s); si un obstáculo le corta el paso, también te pierde |
-| Mordida de Naranjoso | **medio corazón (2 cuartos)** al alcanzarte persiguiendo, una cada 1,5 s; el período sin daño (D-148) la frena. Sin retroceso todavía ([I-24](../07-audit/ideas.md)) |
+| Mordida de Naranjoso | (ver los ataques, más abajo) **medio corazón (2 cuartos)** al alcanzarte persiguiendo, una cada 1,5 s; el período sin daño (D-148) la frena. Sin retroceso todavía ([I-24](../07-audit/ideas.md)) |
 | Mímico | cofre sólido que muerde al tocarlo: **3 cuartos**, más que Naranjoso porque no se ve venir, sin matar de golpe desde vida llena ([Q-132](../07-audit/open-questions.md), sigue abierta: esto es la propuesta aplicada). Queda rojizo al morder |
 | Vida propia | Naranjoso 2 corazones y el Mímico 3 (`Health`); todavía nada les hace daño |
 | Inspección | ambos tienen `Inspectable` y `HtmlSource`: Naranjoso dice `class="friendly"` con `data-behavior="bite"`; el Mímico dice `class="chest"` con `data-type="mimic"` |
@@ -100,6 +100,20 @@ Módulo `enemies.rs`. Dibujos provisorios (cuadrados de color) y números provis
 - **Ubicación de prueba:** Naranjoso a la derecha, sobre el estanque de la demo (x = 300), y el Mímico antes del estanque (x = 160). Hoy el jugador no llega a ese lado de la sala (el pedestal con la caja le tapa el paso), así que ahí no se pueden ver en el juego; la sala de la slice los pondrá donde corresponda.
 - **Todavía no:** que floten en el agua ni los lleve la corriente, trepar o saltar obstáculos, patrullar o investigar ruidos ([I-32](../07-audit/ideas.md)), rodar ([I-25](../07-audit/ideas.md)), la patada y el empuje, y que lo mate o ahuyente algo. Los textos de la slice que dicen "1 corazón" siguen sin cambiar hasta que se confirme el medio corazón.
 - **Verificado:** 12 tests de `enemies.rs` (cono, alcance, sólido, humo, quedarse quieta, alerta, perseguir y morder, no repetir la mordida, rendirse y volver, Mímico, pausa, reinicio); la suite completa pasa. A ojo solo vi el dibujo de Naranjoso y la mordida del Mímico en una prueba anterior, con el Mímico en otro lugar.
+
+## Cómo quedaron los ataques (H4, segunda parte)
+
+`PROPUESTA`, números provisorios en constantes de `enemies.rs` y `movement.rs`. Cambia lo de la primera parte: el Mímico ya no muerde al tocarlo y Naranjoso ya no muerde de golpe.
+
+| Ataque | Cómo es |
+|---|---|
+| **Mordida de Naranjoso** | al alcanzarte persiguiendo se agranda y tiembla 0,35 s (el aviso) y recién ahí muerde medio corazón; si en ese tiempo te corriste, muerde al aire. Una mordida cada 1,5 s. No empuja ([I-25](../07-audit/ideas.md)) |
+| **Rodada de Naranjoso** | si te ve a media distancia (110 a 280 px) se encoge y vibra 0,6 s (el aviso), después rueda hasta 1 s a 340 px/s hacia donde estabas. Si te toca: **un cuarto de corazón y un empujón** hacia adelante y arriba. Si choca con algo o no te toca, termina; no vuelve a rodar hasta pasados 3 s |
+| **Mordida del Mímico** | es un cofre: tocarlo no hace nada. Cuando lo quieren **abrir** (`E` a menos de 24 px) muerde 3 cuartos ([Q-132](../07-audit/open-questions.md), sigue abierta) y queda despierto: desde ahí muerde a quien se quede pegado, cada 1,5 s |
+| **Empujón** | mensaje `Knock { target, impulse }` en `codex_world`: le da al jugador esa velocidad y le quita el control (caminar y saltar) 0,3 s mientras se va frenando; sirve para cualquier golpe que empuje ([I-24](../07-audit/ideas.md): más adelante según la fuerza del golpe) |
+
+- **Todavía no:** la patada y el empuje del jugador a los enemigos, que se esquive rodando por encima o que se estrelle la rodada de Naranjoso contra una pared y quede aturdido, y que rodar dependa de la vida o la especie ([I-30](../07-audit/ideas.md)).
+- **Verificado:** 12 tests nuevos (aviso de la mordida y esquive, aviso de la rodada y empujón, el empujón quita el control y se acaba, Mímico dormido que no muerde al tocarlo, que muerde al abrirlo y no desde lejos, y despierto que sigue mordiendo); la suite completa pasa. Como el jugador todavía no llega al lado derecho de la sala, no pude verlos animados en el juego: los avisos (agrandarse, encogerse y girar al rodar) están probados por la lógica, no a ojo.
 
 ## Decisiones propuestas
 

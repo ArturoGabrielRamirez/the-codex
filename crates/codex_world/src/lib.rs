@@ -26,7 +26,8 @@ pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
 pub use enemies::{Mimic, Mood, Naranjoso};
 pub use movement::{
-    Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, PLAYER_START, Velocity, WALK_SPEED,
+    Footing, Grounded, JUMP_SPEED, Knock, Knockback, MovementPlugin, PLAYER_HALF, PLAYER_START,
+    Velocity, WALK_SPEED,
 };
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 

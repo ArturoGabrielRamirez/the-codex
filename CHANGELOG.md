@@ -7,6 +7,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Agregado
+- Ataques de Naranjoso y del Mímico ([health-plan](docs/06-production/health-plan.md)): Naranjoso avisa antes de morder (se agranda y tiembla 0,35 s, y se puede esquivar) y, a media distancia, avisa y rueda: si te toca quita un cuarto y te empuja. El Mímico ya no muerde al tocarlo, sino cuando lo quieren abrir con `E` (3 cuartos), y despierto sigue mordiendo. Mensaje `Knock` para empujar al jugador, que pierde el control 0,3 s. Números provisorios.
+
+### Agregado
 - Naranjoso y el Mímico con vida propia, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-132](docs/07-audit/open-questions.md)): Naranjoso está quieta hasta que te ve (cono de visión que tapan los sólidos y el humo), inclina la cabeza, te persigue y muerde medio corazón; si te pierde, va al último punto visto y vuelve. El Mímico es un cofre sólido que muerde 3 cuartos al tocarlo. Ambos tienen `Health`, `Inspectable` y `HtmlSource`, se congelan con el Hacker Mode y vuelven a su lugar al morir. Dibujos y números provisorios.
 
 ### Agregado
