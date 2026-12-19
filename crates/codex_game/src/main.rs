@@ -655,10 +655,18 @@ mod tests {
         }
 
         #[test]
-        fn the_codex_starts_with_only_the_initial_entry() {
+        fn the_codex_starts_with_the_skills_and_the_first_element() {
             let mut app = scene();
             app.update();
-            assert_eq!(unlocked(&app), ["html.element"]);
+            assert_eq!(
+                unlocked(&app),
+                [
+                    "skill.hacker-mode",
+                    "skill.scanner",
+                    "skill.write-code",
+                    "html.element"
+                ]
+            );
         }
 
         #[test]
@@ -716,7 +724,10 @@ mod tests {
                     "html.attribute",
                     "html.button",
                     "html.element",
-                    "html.id"
+                    "html.id",
+                    "skill.hacker-mode",
+                    "skill.scanner",
+                    "skill.write-code"
                 ]
             );
         }

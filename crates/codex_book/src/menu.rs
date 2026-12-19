@@ -45,7 +45,7 @@ pub fn next_book_mode(mode: BookMode, hack: HackMode, c: bool, esc: bool) -> Boo
 /// las bloqueadas no aparecen, salvo las `teaser`, que se ven como `???`.
 pub fn visible_rows(catalog: &Catalog, codex: &Codex) -> Vec<Row> {
     let mut rows = Vec::new();
-    for lang in [Lang::Html, Lang::Css, Lang::Js, Lang::World] {
+    for lang in [Lang::Skills, Lang::Html, Lang::Css, Lang::Js, Lang::World] {
         let mut group = Vec::new();
         for e in catalog.entries.iter().filter(|e| e.lang == lang) {
             if codex.is_unlocked(&e.id) {
@@ -93,6 +93,7 @@ fn entry_ids(rows: &[Row]) -> Vec<&str> {
 
 fn lang_name(lang: Lang) -> &'static str {
     match lang {
+        Lang::Skills => "HABILIDADES",
         Lang::Html => "HTML",
         Lang::Css => "CSS",
         Lang::Js => "JS",
@@ -310,12 +311,25 @@ mod tests {
     }
 
     #[test]
-    fn visible_rows_starts_with_only_the_initial_entry_and_the_teaser() {
+    fn visible_rows_starts_with_the_skills_the_first_element_and_the_teaser() {
         let cat = content::catalog();
         let codex = Codex::new(&cat);
         assert_eq!(
             visible_rows(&cat, &codex),
             vec![
+                Row::Heading(Lang::Skills),
+                Row::Entry {
+                    id: "skill.hacker-mode".into(),
+                    unread: false
+                },
+                Row::Entry {
+                    id: "skill.scanner".into(),
+                    unread: false
+                },
+                Row::Entry {
+                    id: "skill.write-code".into(),
+                    unread: false
+                },
                 Row::Heading(Lang::Html),
                 Row::Entry {
                     id: "html.element".into(),
@@ -348,7 +362,7 @@ mod tests {
             .into_iter()
             .map(String::from)
             .collect::<Vec<_>>();
-        assert_eq!(ids, ["html.element", "html.attribute", "html.id"]);
+        assert_eq!(ids[3..], ["html.element", "html.attribute", "html.id"]);
     }
 
     #[test]
@@ -512,8 +526,10 @@ mod tests {
         tap(&mut app, KeyCode::KeyC);
         tap(&mut app, KeyCode::ArrowDown);
         assert_eq!(app.world().resource::<Selection>().0, 1);
-        tap(&mut app, KeyCode::ArrowDown);
-        assert_eq!(app.world().resource::<Selection>().0, 0);
+        tap(&mut app, KeyCode::ArrowUp);
+        tap(&mut app, KeyCode::ArrowUp);
+        // Cuatro entradas iniciales más `html.id`: desde la primera, subir da la vuelta.
+        assert_eq!(app.world().resource::<Selection>().0, 4);
     }
 
     #[test]
@@ -528,7 +544,7 @@ mod tests {
         tap(&mut app, KeyCode::KeyC);
         // La elegida es la primera (ya leída); la nueva sigue sin leer hasta elegirla.
         assert!(app.world().resource::<Codex>().is_unread("html.id"));
-        tap(&mut app, KeyCode::ArrowDown);
+        tap(&mut app, KeyCode::ArrowUp);
         app.update();
         assert!(!app.world().resource::<Codex>().is_unread("html.id"));
         let w = app.world_mut();

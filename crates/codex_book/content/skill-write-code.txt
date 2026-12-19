@@ -1,0 +1,17 @@
+id: skill.write-code
+kind: skill
+lang: skills
+title: Escribir código
+initial: true
+
+## Qué es
+Con el Hacker Mode abierto podés escribir HTML en la línea de abajo y crear elementos en el mundo, delante de tu personaje.
+
+## Cómo se usa
+Escribí el elemento y apretá Ctrl+Enter. Si hay un error, la línea se conserva para que lo corrijas. Si sale bien, la línea se limpia y el elemento aparece.
+
+## En el juego
+Crear cuesta Energy: un botón cuesta 1, un div sin material es gratis y un div con data-material cuesta 3. Hoy se aceptan button y div. Un resultado Applied significa que se creó, NoEffect que no pasó nada y Unsupported que todavía no lo entiende.
+
+## Relacionado
+Hacker Mode, Botón, Contenedor (div).

@@ -6,10 +6,12 @@ use bevy::prelude::*;
 pub enum EntryKind {
     Concept,
     Finding,
+    Skill,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Lang {
+    Skills,
     Html,
     Css,
     Js,
@@ -75,11 +77,13 @@ pub fn parse_entry(file: &str, source: &str) -> Result<Entry, ParseError> {
                 kind = Some(match value {
                     "concept" => EntryKind::Concept,
                     "finding" => EntryKind::Finding,
+                    "skill" => EntryKind::Skill,
                     other => return Err(err(format!("kind desconocido: {other}"))),
                 })
             }
             "lang" => {
                 lang = Some(match value {
+                    "skills" => Lang::Skills,
                     "html" => Lang::Html,
                     "css" => Lang::Css,
                     "js" => Lang::Js,
@@ -125,6 +129,7 @@ pub fn parse_entry(file: &str, source: &str) -> Result<Entry, ParseError> {
     let required = match kind {
         EntryKind::Concept => "En el juego",
         EntryKind::Finding => "Qué es",
+        EntryKind::Skill => "Cómo se usa",
     };
     if entry.section(required).is_none() {
         return Err(err(format!("falta la sección `## {required}`")));
@@ -175,6 +180,19 @@ mod tests {
         assert_eq!(e.title, "Equis");
         assert_eq!(e.section("Qué es"), Some("Una cosa."));
         assert_eq!(e.section("En el juego"), Some("Se usa así."));
+    }
+
+    #[test]
+    fn a_skill_needs_how_it_is_used() {
+        let ok = "id: skill.x\nkind: skill\nlang: skills\ntitle: X\n\n## Qué es\na\n\n## Cómo se usa\nb\n";
+        assert_eq!(parse_entry("s", ok).unwrap().kind, EntryKind::Skill);
+        let bad = ok.replace("## Cómo se usa", "## Otra");
+        assert!(
+            parse_entry("s", &bad)
+                .unwrap_err()
+                .message
+                .contains("Cómo se usa")
+        );
     }
 
     #[test]

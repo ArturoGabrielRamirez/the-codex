@@ -1,7 +1,10 @@
 use crate::catalog::Catalog;
 
 #[cfg(test)]
-const ALL_IDS: [&str; 9] = [
+const ALL_IDS: [&str; 12] = [
+    "skill.hacker-mode",
+    "skill.scanner",
+    "skill.write-code",
     "html.element",
     "html.attribute",
     "html.id",
@@ -13,7 +16,19 @@ const ALL_IDS: [&str; 9] = [
     "css.unknown-property",
 ];
 
-const SOURCES: [(&str, &str); 9] = [
+const SOURCES: [(&str, &str); 12] = [
+    (
+        "skill-hacker-mode.txt",
+        include_str!("../content/skill-hacker-mode.txt"),
+    ),
+    (
+        "skill-scanner.txt",
+        include_str!("../content/skill-scanner.txt"),
+    ),
+    (
+        "skill-write-code.txt",
+        include_str!("../content/skill-write-code.txt"),
+    ),
     (
         "html-element.txt",
         include_str!("../content/html-element.txt"),
@@ -68,11 +83,23 @@ mod tests {
     }
 
     #[test]
-    fn exactly_one_entry_is_initial_and_it_is_html_element() {
+    fn the_initial_entries_are_the_three_skills_and_html_element() {
         let cat = catalog();
-        let initial: Vec<_> = cat.entries.iter().filter(|e| e.initial).collect();
-        assert_eq!(initial.len(), 1);
-        assert_eq!(initial[0].id, "html.element");
+        let initial: Vec<&str> = cat
+            .entries
+            .iter()
+            .filter(|e| e.initial)
+            .map(|e| e.id.as_str())
+            .collect();
+        assert_eq!(
+            initial,
+            [
+                "skill.hacker-mode",
+                "skill.scanner",
+                "skill.write-code",
+                "html.element"
+            ]
+        );
     }
 
     #[test]
@@ -87,10 +114,10 @@ mod tests {
     fn every_concept_has_in_the_game_and_every_finding_has_what_it_is() {
         use crate::catalog::EntryKind;
         for e in &catalog().entries {
-            let need = if e.kind == EntryKind::Concept {
-                "En el juego"
-            } else {
-                "Qué es"
+            let need = match e.kind {
+                EntryKind::Concept => "En el juego",
+                EntryKind::Finding => "Qué es",
+                EntryKind::Skill => "Cómo se usa",
             };
             assert!(e.section(need).is_some(), "{}", e.id);
         }
