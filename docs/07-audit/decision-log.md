@@ -1104,3 +1104,11 @@
 - Motivo: un solo modelo físico para todo cuerpo ([I-35](ideas.md)); los objetos que la simulación trata como cosas con masa evitan casos especiales (un botón nunca queda enterrado porque la gravedad lo asienta sobre lo que haya).
 - Queda abierto: [Q-139](open-questions.md#q-139) (cómo se coloca un elemento nuevo: la gravedad cambia el problema); la regla de "lógico" de Q-138; pesos y flotabilidades; y el costo de B, a medir.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).
+
+## D-157 — Un elemento nuevo se coloca delante del jugador y la física lo asienta
+- Fecha: 2026-12-18
+- Responde: [Q-139](open-questions.md#q-139), con lo decidido en [D-156](#d-156).
+- Decisión: opción **A** del análisis: `codex_hack` crea el elemento delante del jugador, un poco más arriba, con los componentes de cuerpo de `codex_core`, y `codex_world` lo hace caer y apoyarse. **No hay contrato de superficie.** El **vínculo de apoyo** (opción E: cada objeto guarda sobre qué descansa y cae si eso desaparece) se agrega **solo si hace falta** para el soporte de [D-156](#d-156).
+- Alternativas descartadas por ahora: consulta de superficie por columna y pedido y respuesta (duplican la física); el mouse para elegir el lugar queda como mejora de interfaz para más adelante ([I-36](ideas.md)).
+- Motivo: un solo modelo físico, sin contrato nuevo que mantener sincronizado con la simulación.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md).

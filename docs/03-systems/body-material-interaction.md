@@ -1,6 +1,6 @@
 # Cuerpos y materiales: un solo modelo ([I-35](../07-audit/ideas.md))
 
-> **Estado:** análisis con [D-156](../07-audit/decision-log.md#d-156) tomada (cavar mueve granos pero se empieza atravesando; los objetos tienen gravedad, soporte, peso y flotabilidad; el jugador pisa un elemento creado cuando es lógico). Lo demás sigue siendo `PROPUESTA` y nada está programado. Responde a la idea [I-35](../07-audit/ideas.md): que todo cuerpo (jugador, enemigos, botones, objetos) fricione con todo material de la grilla. La decisión pendiente es [Q-139](../07-audit/open-questions.md). Se apoya en el código de `main` al 2026-12-18.
+> **Estado:** análisis con [D-156](../07-audit/decision-log.md#d-156) tomada (cavar mueve granos pero se empieza atravesando; los objetos tienen gravedad, soporte, peso y flotabilidad; el jugador pisa un elemento creado cuando es lógico). Lo demás sigue siendo `PROPUESTA` y nada está programado. Responde a la idea [I-35](../07-audit/ideas.md): que todo cuerpo (jugador, enemigos, botones, objetos) fricione con todo material de la grilla. [Q-139] también está resuelta ([D-157](../07-audit/decision-log.md#d-157))(../07-audit/open-questions.md). Se apoya en el código de `main` al 2026-12-18.
 
 ## 1. Qué pasa hoy
 
@@ -149,5 +149,5 @@ Con gravedad y soporte, el editor no necesita saber dónde está la superficie: 
 | **D. Mouse** | el jugador elige dónde va el elemento | control preciso, sirve para derramar material | es una decisión de interfaz (hoy se crea delante del jugador, D-010 y la spec) y no reemplaza al apoyo físico |
 | **E. Vínculo de apoyo** | cada objeto guarda sobre qué descansa y cae si eso desaparece | resuelve el caso 13 y el de arena que se aparta | hay que mantener el vínculo al mover o destruir lo de abajo |
 
-**Recomendación:** A más E. D (mouse) queda como mejora de interfaz para más adelante. Con A, el paso B1 pasa a ser "los objetos creados reciben cuerpo, gravedad y soporte", y B se reduce a la parte del jugador.
+**Decidido ([D-157](../07-audit/decision-log.md#d-157)):** A, y E solo si hace falta. D (mouse) queda como mejora de interfaz para más adelante. Con A, el paso B1 pasa a ser "los objetos creados reciben cuerpo, gravedad y soporte", y B se reduce a la parte del jugador.
 
