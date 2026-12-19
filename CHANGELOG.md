@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- I-37, idea sin decidir: enemigos con movimiento y vida propia más pulidos (chocar o no, saltar, trepar materiales, oír ruidos, patrullar, no empezar quietos). Pendiente un plan de preguntas.
+
 ### Agregado
 - Prueba de que el jugador llega al lado derecho de la sala caminando y saltando, y verificación a ojo de Naranjoso, el Mímico y el santuario ([health-plan](docs/06-production/health-plan.md)). Corrige lo dicho antes: el lado derecho sí se alcanzaba.
 
