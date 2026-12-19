@@ -143,6 +143,7 @@ fn reset_when_black(
         commands.entity(entity).remove::<Inspected>();
     }
     spawn_crate(&mut commands, &mut images);
+    crate::enemies::spawn_enemies(commands.reborrow());
     reset.write(RoomReset);
     *fade = Fade::In(0.);
 }

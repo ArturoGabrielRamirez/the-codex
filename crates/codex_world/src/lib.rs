@@ -13,6 +13,7 @@ mod asphyxia;
 mod burning;
 mod combustion;
 mod contact;
+mod enemies;
 mod health;
 mod movement;
 mod pour;
@@ -23,6 +24,7 @@ pub use asphyxia::{AIR_SECS, Air};
 pub use burning::{Burning, Heat, Wet};
 pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
+pub use enemies::{Mimic, Mood, Naranjoso};
 pub use movement::{
     Footing, Grounded, JUMP_SPEED, MovementPlugin, PLAYER_HALF, PLAYER_START, Velocity, WALK_SPEED,
 };
@@ -48,6 +50,7 @@ impl Plugin for WorldPlugin {
             respawn::RespawnPlugin,
             burning::BurningPlugin,
             asphyxia::AsphyxiaPlugin,
+            enemies::EnemiesPlugin,
         ))
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()
