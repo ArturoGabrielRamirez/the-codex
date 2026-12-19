@@ -1,10 +1,10 @@
 # Plan de la vertical slice
 
-> Estado: `PROPUESTA` · 2026-12-19 · Para revisar entre Horacio y Arturo · Fuentes: [team-plan](team-plan.md), [prototype-roadmap](prototype-roadmap.md), [vertical-slice-spec](vertical-slice-spec.md), [health-plan](health-plan.md), [known-issues](known-issues.md), [body-material-interaction](../03-systems/body-material-interaction.md), el [CHANGELOG](../../CHANGELOG.md) y los PR integrados en `dev` hasta la v0.16.0.
+> Estado: `PROPUESTA` · Para revisar entre Horacio y Arturo · Fuentes: [team-plan](team-plan.md), [prototype-roadmap](prototype-roadmap.md), [vertical-slice-spec](vertical-slice-spec.md), [health-plan](health-plan.md), [known-issues](known-issues.md), [body-material-interaction](../03-systems/body-material-interaction.md) y el [CHANGELOG](../../CHANGELOG.md).
 
-Este documento junta en un solo lugar lo que hay que hacer para terminar la [vertical slice](vertical-slice-spec.md): cada pieza con su fase, su estado, quién la tiene y de dónde sale. Es la versión en texto del timeline interactivo armado para la auditoría del 2026-12-19, cuyas inconsistencias están registradas como [C-24 a C-50](../07-audit/contradictions.md#auditoría-del-timeline-de-la-slice--2026-12-19).
+Este documento junta en un solo lugar lo que hay que hacer para terminar la [vertical slice](vertical-slice-spec.md): cada pieza con su fase, su estado, quién la tiene y de dónde sale.
 
-**Qué es propuesta y qué no.** Las piezas, sus descripciones y sus estados salen de las fuentes citadas en cada fila. Son **propuesta**: el desglose de los dos niveles en zonas, fondos, tiles y mapas (IDs `LVL`, `Z1-x`, `Z2-x`, `MAP`, `BG`, `TIL`), la asignación de responsables pieza por pieza y la ubicación en fases de las piezas que los documentos no ubican. Mientras no se decida [Q-141](../07-audit/open-questions.md#q-141), las fases son las del [team-plan](team-plan.md#fases).
+**Qué es propuesta y qué no.** Las piezas, sus descripciones y sus estados salen de las fuentes citadas en cada fila. Son **propuesta**: el desglose de los dos niveles en zonas, fondos, tiles y mapas (IDs `LVL`, `Z1-x`, `Z2-x`, `MAP`, `BG`, `TIL`), la asignación de responsables pieza por pieza y la ubicación en fases de las piezas que los documentos no ubican. Las fases son las del [team-plan](team-plan.md#fases) ([D-159](../07-audit/decision-log.md#d-159)).
 
 ## Responsables
 
@@ -15,13 +15,11 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 - **Juntos:** el contrato en `codex_core`, lo que necesita de los dos frentes y lo que el plan pone en trabajo conjunto (pruebas, playtest).
 - **A decidir:** lo que ningún documento asigna. El team-plan lista mapas, arte, sonido y diálogos como «sin dueño fijo», lo que choca con D-107 en el arte ([C-50](../07-audit/contradictions.md#c-50) → [Q-146](../07-audit/open-questions.md#q-146)).
 
-«Hecho por» sale del autor de cada PR integrado. Donde difiere del responsable (por ejemplo, Arturo tocó el editor del frente B para B1 y para el santuario) se dice en la fila o en la fuente.
-
 | Responsable | Piezas | Pendientes |
 |---|---|---|
 | Arturo | 66 | 43 |
 | Horacio | 47 | 33 |
-| Juntos | 51 | 38 |
+| Juntos | 52 | 37 |
 | A decidir | 5 | 3 |
 
 **Sin responsable, a decidir:**
@@ -48,75 +46,75 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 
 Cerrar el concepto y la documentación antes de tocar código. Estado: **Hecho**. Fuente: [team-plan.md](team-plan.md).
 
-Rama docs/cierre-conceptual-the-codex. Solo documentación: Horacio revisa reglas y aprendizaje, Arturo personajes y pistas, ambos la compuerta. Integrada antes de abrir B y C. Se publicó con la v0.1.0 (20 decisiones de cierre, D-108).
+Solo documentación: Horacio revisa reglas y aprendizaje, Arturo personajes y pistas, ambos la compuerta. Incluye las 20 decisiones de cierre (D-108).
 
 
 ## Fase 0 · Aprender (S0)
 
-2–3 semanas. Plataforma mínima en Rust y Bevy, pausa y contrato común. Estado: **Hecho**. Fuente: [team-plan.md](team-plan.md).
+Plataforma mínima en Rust y Bevy, pausa y contrato común. Estado: **Hecho**. Fuente: [team-plan.md](team-plan.md).
 
-Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Juntos: integrar la entrega C y luego la D, y probar la pantalla en ambas máquinas. Se armó entre v0.1.0 y v0.3.0 (17 y 18-12-2026). La prueba conjunta en las dos máquinas, que según el plan cierra S0, no quedó registrada.
+Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Juntos: integrar la entrega C y luego la D, y probar la pantalla en ambas máquinas. La prueba conjunta en las dos máquinas es la Q-142.
 
-| ID | Pieza | Qué es | Responsable | Estado | Hecho por | Fuente |
-|---|---|---|---|---|---|---|
-| **ENT-B** | Entrega B · Pruebas de mesa | Probar en mesa tres misiones del Archivo de rutas. | Juntos | Parcial | Horacio (PR #2) | [team-plan.md](team-plan.md) · [quests](../04-content/quests/) |
-| ↳ **QST-BC** | Broken Connection · Q-HTML-02 | Misión de W1, después de la compuerta. | Juntos | Fuera de la slice / postergado | Horacio (PR #2) | [broken-connection.md](../04-content/quests/broken-connection.md) |
-| ↳ **QST-GB** | Growing Bridge · Q-CSS-01 | Misión de W2, ala del Archivo. | Juntos | Fuera de la slice / postergado | Horacio (PR #2) | [growing-bridge.md](../04-content/quests/growing-bridge.md) |
-| ↳ **QST-WH** | The Way Home · Q-JS-07 | Regreso opcional al Archivo de W1 desde W3. | Juntos | Fuera de la slice / postergado | Horacio (PR #2) | [the-way-home.md](../04-content/quests/the-way-home.md) |
-| ↳ **QST-UF** | Unbreakable Floor | Quest de W3: HTML + CSS + JS + materiales. | Juntos | Fuera de la slice / postergado | — | [unbreakable-floor.md](../04-content/quests/unbreakable-floor.md) |
-| **S0** | S0 · Plataforma mínima y aprendizaje | Plataforma 2D mínima en Rust con Bevy, entrada, pausa y contrato común. | Juntos | Hecho | Los dos | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
-| ↳ **S0-C** | Entrega C · Base común | Workspace Cargo con cuatro crates y un objeto de prueba compartido. | Juntos | Hecho | Horacio (PR #3) | [team-plan.md](team-plan.md) |
-| ↳ **CR-core** | codex_core | Contrato compartido: identidad, inspección y pausa. | Juntos | Hecho | Horacio (PR #3) | [codex_core](../../crates/codex_core/) |
-| ↳ **CR-world** | codex_world | Plugin del mundo (frente A). | Arturo | Hecho | Horacio (PR #3); después Arturo | [codex_world](../../crates/codex_world/) |
-| ↳ **CR-hack** | codex_hack | Plugin del Hacker Mode (frente B). | Horacio | Hecho | Horacio (PR #3) | [codex_hack](../../crates/codex_hack/) |
-| ↳ **CR-game** | codex_game | Ventana, escena y registro de plugins. | Juntos | Hecho | Horacio (PR #3) | [codex_game](../../crates/codex_game/) |
-| ↳ **S0-D1** | Entrega D · Movimiento del jugador | Caminar, saltar, detectar el suelo y colisionar con formas simples. | Arturo | Hecho | Arturo (PR #2) | [team-plan.md](team-plan.md) |
-| ↳ **S0-D2** | Entrega D · Inspector y Hacker Mode | Abrir y cerrar el panel, capturar el teclado, mostrar el objeto compartido y pausar. | Horacio | Hecho | Horacio (PR #4) | [team-plan.md](team-plan.md) · [plans](../superpowers/plans/) |
-| ↳ **T1** | T1 · Hacker Mode abrir/cerrar | Estado HackMode; la pausa de Simulation se deriva de él. | Horacio | Hecho | Horacio (PR #4) | [2026-12-17-hack-mode-open-close.md](../superpowers/plans/2026-12-17-hack-mode-open-close.md) |
-| ↳ **T2** | T2 · Panel con bevy_ui | Reemplaza el Text2d por un panel y una pista. | Horacio | Hecho | Horacio (PR #4) | [2026-12-17-hack-panel-bevy-ui.md](../superpowers/plans/2026-12-17-hack-panel-bevy-ui.md) |
-| ↳ **T3** | Aspecto del panel | Panel a la derecha, jerarquía y paleta del estado hackeado. | Horacio | Hecho | Horacio (PR #4) | [2026-12-17-hack-panel-look.md](../superpowers/plans/2026-12-17-hack-panel-look.md) |
-| ↳ **T4** | T4 · Línea de entrada | Lo que se tipea aparece como > texto_. | Horacio | Hecho | Horacio (PR #4) | [2026-12-17-hack-panel-input-line.md](../superpowers/plans/2026-12-17-hack-panel-input-line.md) |
-| ↳ **T5** | T5 · Estilo terminal | Terminal de fósforo verde con JetBrains Mono embebida. | Horacio | Hecho | Horacio (PR #4) | [2026-12-17-hack-terminal-style.md](../superpowers/plans/2026-12-17-hack-terminal-style.md) |
-| ↳ **S0-LP** | Panel de luz: contrato y entidad | LIGHT_BUTTON_ID, ControlPressed, LightPanelState On/Off y velo oscuro. | Juntos | Hecho | Arturo (PR #7 y #9) | [prototype-roadmap.md](prototype-roadmap.md) · [CHANGELOG.md](../../CHANGELOG.md) |
-| ↳ **B-LP2** | Panel al reiniciar o descansar | ¿El panel revelado vuelve a ocultarse y a Off? | Juntos | Abierta / bloqueada | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-LP3** | Señalar el regreso al riesgo normal | Avisar antes de salir del área segura de la práctica. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) · [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **B-LP5** | Zona segura, posición final y arte del panel | Depende del mapa de las dos pantallas. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-LP6** | Luz real en vez del velo plano | Opcional, depende de la simulación. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-LP7** | Pistas del mundo para light-btn | Hoy el id lo da la fila escucha: del panel. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-LP8** | ControlPressed con la simulación en pausa | Decidir si se procesa en pausa: hoy sí. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **S0-TEST** | Prueba conjunta en ambas máquinas | Saltar, abrir el inspector en el aire, comprobar pausa y foco, en las dos PCs. | Juntos | No iniciado | — | [team-plan.md](team-plan.md) |
-| **ART-GUIA** | Guía de estilo de arte | Canvas 320×180 ×3, paleta fría con un acento cálido, contorno de 1 px, tres tonos por material. | Arturo | Hecho | Arturo (PR #6) | [art-style-guide.md](../00-overview/art-style-guide.md) |
-| **ART-PAL** | Paletas .gpl | Paleta del juego y paleta de personajes para LibreSprite o Aseprite. | Arturo | Parcial | Arturo (PR #13 y #19) | [codex-palette.gpl](../00-overview/codex-palette.gpl) · [codex-character-palette.gpl](../00-overview/codex-character-palette.gpl) |
-| **ART-SPR** | Sprite provisional del jugador | 20×32 px, parado y ciclo de caminar de 4 cuadros a 10 fps. | Arturo | Hecho | Arturo (PR #13) | [art-style-guide.md](../00-overview/art-style-guide.md) · [player.png](../../crates/codex_world/assets/player.png) |
+| ID | Pieza | Qué es | Responsable | Estado | Fuente |
+|---|---|---|---|---|---|
+| **ENT-B** | Entrega B · Pruebas de mesa | Probar en mesa tres misiones del Archivo de rutas. | Juntos | Parcial | [team-plan.md](team-plan.md) · [quests](../04-content/quests/) |
+| ↳ **QST-BC** | Broken Connection · Q-HTML-02 | Misión de W1, después de la compuerta. | Juntos | Fuera de la slice / postergado | [broken-connection.md](../04-content/quests/broken-connection.md) |
+| ↳ **QST-GB** | Growing Bridge · Q-CSS-01 | Misión de W2, ala del Archivo. | Juntos | Fuera de la slice / postergado | [growing-bridge.md](../04-content/quests/growing-bridge.md) |
+| ↳ **QST-WH** | The Way Home · Q-JS-07 | Regreso opcional al Archivo de W1 desde W3. | Juntos | Fuera de la slice / postergado | [the-way-home.md](../04-content/quests/the-way-home.md) |
+| ↳ **QST-UF** | Unbreakable Floor | Quest de W3: HTML + CSS + JS + materiales. | Juntos | Fuera de la slice / postergado | [unbreakable-floor.md](../04-content/quests/unbreakable-floor.md) |
+| **S0** | S0 · Plataforma mínima y aprendizaje | Plataforma 2D mínima en Rust con Bevy, entrada, pausa y contrato común. | Juntos | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
+| ↳ **S0-C** | Entrega C · Base común | Workspace Cargo con cuatro crates y un objeto de prueba compartido. | Juntos | Hecho | [team-plan.md](team-plan.md) |
+| ↳ **CR-core** | codex_core | Contrato compartido: identidad, inspección y pausa. | Juntos | Hecho | [codex_core](../../crates/codex_core/) |
+| ↳ **CR-world** | codex_world | Plugin del mundo (frente A). | Arturo | Hecho | [codex_world](../../crates/codex_world/) |
+| ↳ **CR-hack** | codex_hack | Plugin del Hacker Mode (frente B). | Horacio | Hecho | [codex_hack](../../crates/codex_hack/) |
+| ↳ **CR-game** | codex_game | Ventana, escena y registro de plugins. | Juntos | Hecho | [codex_game](../../crates/codex_game/) |
+| ↳ **S0-D1** | Entrega D · Movimiento del jugador | Caminar, saltar, detectar el suelo y colisionar con formas simples. | Arturo | Hecho | [team-plan.md](team-plan.md) |
+| ↳ **S0-D2** | Entrega D · Inspector y Hacker Mode | Abrir y cerrar el panel, capturar el teclado, mostrar el objeto compartido y pausar. | Horacio | Hecho | [team-plan.md](team-plan.md) · [plans](../superpowers/plans/) |
+| ↳ **T1** | T1 · Hacker Mode abrir/cerrar | Estado HackMode; la pausa de Simulation se deriva de él. | Horacio | Hecho | [2026-12-17-hack-mode-open-close.md](../superpowers/plans/2026-12-17-hack-mode-open-close.md) |
+| ↳ **T2** | T2 · Panel con bevy_ui | Reemplaza el Text2d por un panel y una pista. | Horacio | Hecho | [2026-12-17-hack-panel-bevy-ui.md](../superpowers/plans/2026-12-17-hack-panel-bevy-ui.md) |
+| ↳ **T3** | Aspecto del panel | Panel a la derecha, jerarquía y paleta del estado hackeado. | Horacio | Hecho | [2026-12-17-hack-panel-look.md](../superpowers/plans/2026-12-17-hack-panel-look.md) |
+| ↳ **T4** | T4 · Línea de entrada | Lo que se tipea aparece como > texto_. | Horacio | Hecho | [2026-12-17-hack-panel-input-line.md](../superpowers/plans/2026-12-17-hack-panel-input-line.md) |
+| ↳ **T5** | T5 · Estilo terminal | Terminal de fósforo verde con JetBrains Mono embebida. | Horacio | Hecho | [2026-12-17-hack-terminal-style.md](../superpowers/plans/2026-12-17-hack-terminal-style.md) |
+| ↳ **S0-LP** | Panel de luz: contrato y entidad | LIGHT_BUTTON_ID, ControlPressed, LightPanelState On/Off y velo oscuro. | Juntos | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [CHANGELOG.md](../../CHANGELOG.md) |
+| ↳ **B-LP2** | Panel al reiniciar o descansar | ¿El panel revelado vuelve a ocultarse y a Off? | Juntos | Abierta / bloqueada | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-LP3** | Señalar el regreso al riesgo normal | Avisar antes de salir del área segura de la práctica. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **B-LP5** | Zona segura, posición final y arte del panel | Depende del mapa de las dos pantallas. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-LP6** | Luz real en vez del velo plano | Opcional, depende de la simulación. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-LP7** | Pistas del mundo para light-btn | Hoy el id lo da la fila escucha: del panel. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-LP8** | ControlPressed con la simulación en pausa | Decidir si se procesa en pausa: hoy sí. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **S0-TEST** | Prueba conjunta en ambas máquinas | Saltar, abrir el inspector en el aire, comprobar pausa y foco, en las dos PCs. | Juntos | No iniciado | [team-plan.md](team-plan.md) |
+| **ART-GUIA** | Guía de estilo de arte | Canvas 320×180 ×3, paleta fría con un acento cálido, contorno de 1 px, tres tonos por material. | Arturo | Hecho | [art-style-guide.md](../00-overview/art-style-guide.md) |
+| **ART-PAL** | Paletas .gpl | Paleta del juego y paleta de personajes para LibreSprite o Aseprite. | Arturo | Parcial | [codex-palette.gpl](../00-overview/codex-palette.gpl) · [codex-character-palette.gpl](../00-overview/codex-character-palette.gpl) |
+| **ART-SPR** | Sprite provisional del jugador | 20×32 px, parado y ciclo de caminar de 4 cuadros a 10 fps. | Arturo | Hecho | [art-style-guide.md](../00-overview/art-style-guide.md) · [player.png](../../crates/codex_world/assets/player.png) |
 
 ## Fase 1 · Spikes S1 ‖ S3
 
-2–4 semanas. Simulación (A) y HTML → mundo (B) en paralelo, con demo cruzada. Estado: **Parcial**. Fuente: [team-plan.md](team-plan.md).
+Simulación (A) y HTML → mundo (B) en paralelo, con demo cruzada. Estado: **Parcial**. Fuente: [team-plan.md](team-plan.md).
 
-S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con html5ever y convertirlos en entidades. Demo cruzada: el div de B aparece en el mundo de A. S1 está cerrado (con D-136 provisoria); a S3 le falta el div con material de madera, piedra, metal o vidrio, que espera la definición de Material de Arturo.
+S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con html5ever y convertirlos en entidades. Demo cruzada: el div de B aparece en el mundo de A. S1 está hecho (D-136); a S3 le falta el div con madera, piedra, metal o vidrio, que espera la definición de Material de Arturo.
 
-| ID | Pieza | Qué es | Responsable | Estado | Hecho por | Fuente |
-|---|---|---|---|---|---|---|
-| **S1** | S1 · Simulación de materiales | Grilla tipo Noita con agua, fuego y humo junto a objetos rígidos; medir escala y rendimiento. | Arturo | Hecho | Arturo | [s1-simulation-plan.md](s1-simulation-plan.md) · [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
-| ↳ **S1-1** | Paso 1 · Grilla y render | Crate codex_sim sin Bevy y una textura nearest que dibuja la grilla. | Arturo | Hecho | Arturo (PR #17) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-2** | Paso 2 · Caer y fluir | Arena y agua caen, se apilan y se desparraman. | Arturo | Hecho | Arturo (PR #19) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-3** | Paso 3 · Sólidos y jugador | Piso, pedestal, caja y jugador son sólidos para la grilla. | Arturo | Hecho | Arturo (PR #21) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-4** | Paso 4 · Fuego, madera y humo | Fuego que se propaga; la caja de madera arde a 300° si está seca. | Arturo | Hecho | Arturo (PR #23) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-5** | Paso 5 · Humo y visibilidad | Neblina oscura según la densidad de humo, en bloques de 6×6 celdas. | Arturo | Hecho | Arturo (PR #25) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-6** | Paso 6 · Medir | Tabla de FPS por resolución con las reglas completas. | Arturo | Hecho | Arturo (PR #27) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-ESC** | Escala de ventana entera y F11 | La escena se dibuja con el mayor factor entero de 320×180 y barras negras. | Arturo | Hecho | Arturo (PR #12 y #27) | [prototype-roadmap.md](prototype-roadmap.md) · [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-PM** | El jugador pisa la arena y flota en el agua | La arena es suelo; en el agua se hunde de a poco y nada. | Arturo | Hecho | Arturo (PR #29 y #31) | [s1-simulation-plan.md](s1-simulation-plan.md) |
-| ↳ **S1-MEDH** | Repetir la medición en el equipo de Horacio | Confirmar 320×180 en otra PC y en una más modesta. | Horacio | No iniciado | — | [s1-simulation-plan.md](s1-simulation-plan.md) · [decision-log.md](../07-audit/decision-log.md) |
-| **S3** | S3 · HTML → mundo (parte HTML) | Scanner, HTML mínimo, button y div con y sin material. | Horacio | Parcial | Horacio | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
-| ↳ **S3-1** | Pieza 1 · Scanner | Elige el objeto más cercano en 280 px y lo resalta con contorno menta. | Horacio | Hecho | Horacio (PR #34) | [2026-12-18-scanner-selection.md](../superpowers/plans/2026-12-18-scanner-selection.md) |
-| ↳ **S3-2** | Pieza 2 · Editor de button | Crate codex_html sobre html5ever; Ctrl+Enter valida, cobra y crea. | Horacio | Hecho | Horacio (PR #34) | [2026-12-18-button-editor.md](../superpowers/plans/2026-12-18-button-editor.md) |
-| ↳ **S3-3** | Pieza 3 · Varios elementos y div sin material | Cada Ctrl+Enter crea uno nuevo; el div es estructura sin cuerpo. | Horacio | Hecho | Horacio (PR #34) | [2026-12-18-multi-element.md](../superpowers/plans/2026-12-18-multi-element.md) |
-| ↳ **S3-4** | div con data-material agua o arena | Derrama agua o arena en una caja de 48×48 px y se disuelve. | Horacio | Hecho | Horacio (PR #34) | [prototype-roadmap.md](prototype-roadmap.md) · [decision-log.md](../07-audit/decision-log.md) |
-| ↳ **S3-5** | /scan ubica y E revela | El panel de luz nace oculto; /scan lo ubica y E lo revela. | Horacio | Hecho | Horacio (PR #36) | [2026-12-18-scanner-reveals-panel.md](../superpowers/plans/2026-12-18-scanner-reveals-panel.md) |
-| ↳ **S3-WOOD** | div con madera, piedra, metal o vidrio | El div sólido que hace falta para la ruta de la escalera. | Horacio | Abierta / bloqueada | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **S3-CSS** | S3 · Parte CSS | lightningcss + taffy: cambiar width y caminar sobre el puente más largo. | Horacio | Fuera de la slice / postergado | — | [engine-evaluation.md](../05-technical/engine-evaluation.md) · [prototype-roadmap.md](prototype-roadmap.md) |
-| **X-DEMO** | Demo cruzada de la fase 1 | El div de B aparece en el mundo de A. | Juntos | Hecho | Los dos | [team-plan.md](team-plan.md) |
-| **ART-WF** | Flujo de trabajo del arte | LibreSprite, Piskel y Claude Code; Claude genera la base y Arturo la pule. | Arturo | Hecho | Arturo (PR #15) | [art-workflow.md](art-workflow.md) |
+| ID | Pieza | Qué es | Responsable | Estado | Fuente |
+|---|---|---|---|---|---|
+| **S1** | S1 · Simulación de materiales | Grilla tipo Noita con agua, fuego y humo; medir escala y rendimiento. Los objetos rígidos son de la fase 2 (D-159). | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) · [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
+| ↳ **S1-1** | Paso 1 · Grilla y render | Crate codex_sim sin Bevy y una textura nearest que dibuja la grilla. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-2** | Paso 2 · Caer y fluir | Arena y agua caen, se apilan y se desparraman. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-3** | Paso 3 · Sólidos y jugador | Las celdas respetan el piso, el pedestal, la caja y las paredes. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-4** | Paso 4 · Fuego, madera y humo | Fuego que se propaga; la caja de madera arde a 300° si está seca. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-5** | Paso 5 · Humo y visibilidad | Neblina oscura según la densidad de humo, en bloques de 6×6 celdas. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-6** | Paso 6 · Medir | Tabla de FPS por resolución con las reglas completas. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-ESC** | Escala de ventana entera y F11 | La escena se dibuja con el mayor factor entero de 320×180 y barras negras. | Arturo | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-PM** | El jugador pisa la arena y flota en el agua | La arena es suelo; en el agua se hunde de a poco y nada. | Arturo | Hecho | [s1-simulation-plan.md](s1-simulation-plan.md) |
+| ↳ **S1-MEDH** | Repetir la medición en el equipo de Horacio | Confirmar 320×180 en otra PC y en una más modesta. | Horacio | No iniciado | [s1-simulation-plan.md](s1-simulation-plan.md) · [decision-log.md](../07-audit/decision-log.md) |
+| **S3** | S3 · HTML → mundo (parte HTML) | Scanner, HTML mínimo, button y div con y sin material. | Horacio | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [engine-evaluation.md](../05-technical/engine-evaluation.md) |
+| ↳ **S3-1** | Pieza 1 · Scanner | Elige el objeto más cercano en 280 px y lo resalta con contorno menta. | Horacio | Hecho | [2026-12-18-scanner-selection.md](../superpowers/plans/2026-12-18-scanner-selection.md) |
+| ↳ **S3-2** | Pieza 2 · Editor de button | Crate codex_html sobre html5ever; Ctrl+Enter valida, cobra y crea. | Horacio | Hecho | [2026-12-18-button-editor.md](../superpowers/plans/2026-12-18-button-editor.md) |
+| ↳ **S3-3** | Pieza 3 · Varios elementos y div sin material | Cada Ctrl+Enter crea uno nuevo; el div es estructura sin cuerpo. | Horacio | Hecho | [2026-12-18-multi-element.md](../superpowers/plans/2026-12-18-multi-element.md) |
+| ↳ **S3-4** | div con data-material agua o arena | Derrama agua o arena en una caja de 48×48 px y se disuelve. | Horacio | Hecho | [prototype-roadmap.md](prototype-roadmap.md) · [decision-log.md](../07-audit/decision-log.md) |
+| ↳ **S3-5** | /scan ubica y E revela | El panel de luz nace oculto; /scan lo ubica y E lo revela. | Horacio | Hecho | [2026-12-18-scanner-reveals-panel.md](../superpowers/plans/2026-12-18-scanner-reveals-panel.md) |
+| ↳ **S3-WOOD** | div con madera, piedra, metal o vidrio | El div sólido que hace falta para la ruta de la escalera. | Horacio | Abierta / bloqueada | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **S3-CSS** | S3 · Parte CSS | lightningcss + taffy: cambiar width y caminar sobre el puente más largo. | Horacio | Fuera de la slice / postergado | [engine-evaluation.md](../05-technical/engine-evaluation.md) · [prototype-roadmap.md](prototype-roadmap.md) |
+| **X-DEMO** | Demo cruzada de la fase 1 | El div de B aparece en el mundo de A. | Juntos | Hecho | [team-plan.md](team-plan.md) |
+| **ART-WF** | Flujo de trabajo del arte | LibreSprite, Piskel y Claude Code; Claude genera la base y Arturo la pule. | Arturo | Hecho | [art-workflow.md](art-workflow.md) |
 
 ## Fase 2 · Sistemas de la slice
 
@@ -124,72 +122,73 @@ S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con h
 
 Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario, Codex mínimo; SIGN_01 en curso. Faltan patada, empuje, agarrar, inventario, compuerta, NAVI, bloques, backup y Tokens.
 
-| ID | Pieza | Qué es | Responsable | Estado | Hecho por | Fuente |
-|---|---|---|---|---|---|---|
-| **HP** | Plan de vida, daño y muerte | Tres pasos chicos (H1–H3), luego H4 y H5. PROPUESTA con decisiones D-148 a D-152. | Arturo | Hecho | Arturo (PR #33) | [health-plan.md](health-plan.md) |
-| ↳ **H1** | H1 · Vida y corazones | Health en cuartos de corazón, 3 corazones, dibujados arriba a la izquierda. | Arturo | Hecho | Arturo (PR #37) | [health-plan.md](health-plan.md) |
-| ↳ **H2** | H2 · Muerte y reaparición | A 0 de vida: sin control, fundido a negro y la sala se reinicia. | Arturo | Hecho | Arturo (PR #39) | [health-plan.md](health-plan.md) |
-| ↳ **H3** | H3 · Daño del entorno: fuego | Tocar fuego 0,3 s prende al jugador; arde y empeora; el agua y la arena lo apagan. | Arturo | Hecho | Arturo (PR #40) | [health-plan.md](health-plan.md) |
-| ↳ **H3b** | H3 · Asfixia | Cabeza tapada por agua o arena: 8 s de aire y luego un cuarto por segundo. | Arturo | Hecho | Arturo (PR #41) | [health-plan.md](health-plan.md) |
-| ↳ **H4** | H4 · Naranjoso y Mímico, primera versión | Cono de visión, persecución y vida propia; el Mímico es un cofre que muerde. | Arturo | Hecho | Arturo (PR #42 y #48) | [health-plan.md](health-plan.md) |
-| ↳ **H4b** | H4 · Ataques | Mordida con aviso, rodada con empujón y Mímico que muerde al abrirlo. | Arturo | Hecho | Arturo (PR #44) | [health-plan.md](health-plan.md) |
-| ↳ **H5** | H5 · Curación y santuarios | E cerca del santuario: lo activa, cura un corazón una vez y devuelve la Energy. | Arturo | Hecho | Arturo (PR #45 y #48) | [health-plan.md](health-plan.md) |
-| **CDX** | Codex mínimo | Menú C que pausa, con entradas que se desbloquean al descubrirlas. | Horacio | Hecho | Horacio (PR #43) | [2026-12-18-codex-minimal.md](../superpowers/plans/2026-12-18-codex-minimal.md) · [decision-log.md](../07-audit/decision-log.md) |
-| **SIGN** | Inscripción SIGN_01 | Aparece con la luz; al inspeccionarla muestra ??? y deja la marca en el Codex. | Horacio | En curso (sin publicar) | Horacio (rama feat/sign-01, sin PR) | `2026-12-18-sign-01.md` (rama sin integrar) · [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **A-CTRL** | Control del jugador completo | Moverse, saltar, patear, empujar, agarrar. | Arturo | Parcial | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **A-KICK** | Patada y patada cargada | F patea; mantener carga una patada que cuesta 1 Energy. | Arturo | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **A-PUSH** | Empujar y agarrar | Empujar el brasero y el cristal núcleo; agarrar y soltar objetos. | Arturo | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **A-MAT** | Objetos rígidos con Material | Definir Material: madera, piedra, metal, vidrio, bloque débil. | Arturo | Parcial | — | [vertical-slice-spec.md](vertical-slice-spec.md) · [materials-matrix.md](../03-systems/materials-matrix.md) |
-| **A-INV** | Inventario mínimo | Panel con I: tablones y frasco, slots por categoría. | Arturo | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **A-ENER** | Energy real | Base 10, barra con marca de base, recarga en santuario y bayas. | Juntos | Parcial | — | [vertical-slice-spec.md](vertical-slice-spec.md) · [prototype-roadmap.md](prototype-roadmap.md) |
-| **A-BACK** | Backup de sala | Restaurar el intento sin recalcular la reserva ni anular lo confirmado. | Juntos | Abierta / bloqueada | — | [vertical-slice-spec.md](vertical-slice-spec.md) · [recovery.md](../03-systems/recovery.md) |
-| **A-SANC** | Santuario roto con cristales | Inspeccionar 3 cristales y empujar el de role: core: Mastery de W0. | Arturo | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **A-NAR2** | Naranjoso de la slice | Ir tras una baya, flotar en el estanque y volver a su patrulla. | Arturo | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **B-ED** | Editor completo de la slice | Lo que S3 dejó afuera del editor a propósito. | Horacio | Parcial | — | [prototype-roadmap.md](prototype-roadmap.md) · [editor-grammar.md](../05-technical/editor-grammar.md) |
-| ↳ **B-ED1** | Etiquetas p y span | Parte del recorte de la slice. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-ED2** | Modo bloques / completar | Elegir de una lista; es el editor del joystick. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) · [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **B-ED3** | Recoger, desarmar o borrar lo creado | Hoy lo creado se queda para siempre. | Juntos | Abierta / bloqueada | — | [open-questions.md](../07-audit/open-questions.md) |
-| ↳ **B-ED4** | Historial de líneas escritas | ↑ ya no está libre (cambia de objeto). | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-ED5** | Texto del botón y atributos sin efecto | El texto dentro del botón se ignora; class, type y data-* se admiten sin efecto. | Horacio | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-ED6** | Gravedad y superficie de lo creado | Que caiga y se apoye sobre arena o agua. | Juntos | Parcial | Arturo (PR #50) | [prototype-roadmap.md](prototype-roadmap.md) · [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B-ED7** | Tope de elementos creados | Por ahora sin tope. | Horacio | No iniciado | — | [decision-log.md](../07-audit/decision-log.md) |
-| **B-GATE** | Compuerta con listener gate-btn | Mecanismo con un script inspeccionable que espera un button id="gate-btn". | Horacio | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **B-FB** | Feedback en tres niveles | Ícono y sonido, frase de NAVI, entrada del Codex. | Horacio | Parcial | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **B-NAVI** | NAVI: diálogos y pistas | Globo abajo, Q pide pista; 13 líneas en borrador. | Horacio | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **B-TOK** | Tokens de la slice | Empezar con 3; la pista nivel 2 cuesta 1. | Horacio | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **B-HUD** | Interfaz de la slice | Vida, Energy con marca de base, NAVI, resultado e inventario. | Horacio | Parcial | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **B-CTRL** | Controles reasignables y mando | Teclado + mouse y joystick; configuración inicial reasignable. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **BM** | Cuerpos y materiales: un solo modelo (I-35) | Análisis y plan por pasos B0–B5 para que todo cuerpo interactúe con todo material. | Juntos | Parcial | Arturo (PR #47) | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B0** | B0 · Decidir Q-136 a Q-139 | Las cuatro preguntas respondidas y registradas. | Juntos | Hecho | Arturo y Horacio (PR #47) | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B1** | B1 · Objetos creados con cuerpo físico | Botones y div caen, se apoyan y flotan o se hunden; el botón se pisa. | Arturo | Hecho | Arturo (PR #50) | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [objects.rs](../../crates/codex_world/src/objects.rs) |
-| ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | No iniciado | — | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B3** | B3 · Medio enterrado y cavar | Cavar atravesando (opción A, fantasma); siempre hay salida. | Arturo | No iniciado | — | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | No iniciado | — | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B5** | B5 · Cavar moviendo granos | Solo si el cavar fantasma no convence, midiendo el rendimiento. | Arturo | Planificado | — | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| **KI** | Problemas conocidos (K-xx) | Lo que se ve fallar jugando y no se arregló. Serie nueva de IDs. | Arturo | Parcial | Arturo (PR #50) | [known-issues.md](known-issues.md) |
-| ↳ **K-01** | K-01 · El personaje vibra sobre la arena | Parado sobre arena rebota arriba y abajo. | Arturo | No iniciado | — | [known-issues.md](known-issues.md) |
-| ↳ **K-02** | K-02 · La asfixia empieza con el agua al cuello | Mide la cabeza desde la caja, que queda a la altura del cuello del dibujo. | Arturo | No iniciado | — | [known-issues.md](known-issues.md) |
-| ↳ **K-04** | K-04 · Los objetos no tienen fricción ni inclinación | Un botón sobre la arena queda derecho y no resbala. | Arturo | No iniciado | — | [known-issues.md](known-issues.md) |
-| ↳ **K-05** | K-05 · El agua no actúa como agua con los cuerpos | No frena la caída ni hace flotar bien; el charco no frena al caminar. | Arturo | No iniciado | — | [known-issues.md](known-issues.md) |
-| **K-03** | K-03 · Los FPS caen con mucha arena o agua | 3 a 6 FPS en debug con media pantalla de material. | Juntos | No iniciado | — | [known-issues.md](known-issues.md) |
+| ID | Pieza | Qué es | Responsable | Estado | Fuente |
+|---|---|---|---|---|---|
+| **HP** | Plan de vida, daño y muerte | Vida, daño y muerte en cinco pasos, H1 a H5; reglas firmes D-148 a D-152. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H1** | H1 · Vida y corazones | Health en cuartos de corazón, 3 corazones, dibujados arriba a la izquierda. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H2** | H2 · Muerte y reaparición | A 0 de vida: sin control, fundido a negro y la sala se reinicia. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H3** | H3 · Daño del entorno: fuego | Tocar fuego 0,3 s prende al jugador; arde y empeora; el agua y la arena lo apagan. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H3b** | H3 · Asfixia | Cabeza tapada por agua o arena: 8 s de aire y luego un cuarto por segundo. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H4** | H4 · Naranjoso y Mímico | Cono de visión, persecución y vida propia; el Mímico es un cofre que muerde. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H4b** | H4 · Ataques | Mordida con aviso, rodada con empujón y Mímico que muerde al abrirlo. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| ↳ **H5** | H5 · Curación y santuarios | E cerca del santuario: lo activa, cura un corazón una vez y devuelve la Energy. | Arturo | Hecho | [health-plan.md](health-plan.md) |
+| **CDX** | Codex mínimo | Menú C que pausa, con entradas que se desbloquean al descubrirlas. | Horacio | Hecho | [2026-12-18-codex-minimal.md](../superpowers/plans/2026-12-18-codex-minimal.md) · [decision-log.md](../07-audit/decision-log.md) |
+| **SIGN** | Inscripción SIGN_01 | Aparece con la luz; al inspeccionarla muestra ??? y deja la marca en el Codex. | Horacio | En curso (sin publicar) | `2026-12-18-sign-01.md` (rama sin integrar) · [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **A-CTRL** | Control del jugador completo | Moverse, saltar, patear, empujar, agarrar. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **A-KICK** | Patada y patada cargada | F patea; mantener carga una patada que cuesta 1 Energy. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **A-PUSH** | Empujar y agarrar | Empujar el brasero y el cristal núcleo; agarrar y soltar objetos. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **A-MAT** | Objetos rígidos con Material | Definir Material: madera, piedra, metal, vidrio, bloque débil. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) · [materials-matrix.md](../03-systems/materials-matrix.md) |
+| **A-INV** | Inventario mínimo | Panel con I: tablones y frasco, slots por categoría. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **A-ENER** | Energy real | Base 10, barra con marca de base, recarga en santuario y bayas. | Juntos | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) · [prototype-roadmap.md](prototype-roadmap.md) |
+| **A-BACK** | Backup de sala | Restaurar el intento sin recalcular la reserva ni anular lo confirmado. | Juntos | Abierta / bloqueada | [vertical-slice-spec.md](vertical-slice-spec.md) · [recovery.md](../03-systems/recovery.md) |
+| **A-SANC** | Santuario roto con cristales | Inspeccionar 3 cristales y empujar el de role: core: Mastery de W0. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **A-NAR2** | Naranjoso de la slice | Ir tras una baya, flotar en el estanque y volver a su patrulla. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-ED** | Editor completo de la slice | Lo que S3 dejó afuera del editor a propósito. | Horacio | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [editor-grammar.md](../05-technical/editor-grammar.md) |
+| ↳ **B-ED1** | Etiquetas p y span | Parte del recorte de la slice. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-ED2** | Modo bloques / completar | Elegir de una lista; es el editor del joystick. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **B-ED3** | Recoger, desarmar o borrar lo creado | Hoy lo creado se queda para siempre. | Juntos | Abierta / bloqueada | [open-questions.md](../07-audit/open-questions.md) |
+| ↳ **B-ED4** | Historial de líneas escritas | ↑ ya no está libre (cambia de objeto). | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-ED5** | Texto del botón y atributos sin efecto | El texto dentro del botón se ignora; class, type y data-* se admiten sin efecto. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-ED6** | Gravedad y superficie de lo creado | Que caiga y se apoye sobre arena o agua. | Juntos | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B-ED7** | Tope de elementos creados | Por ahora sin tope. | Horacio | No iniciado | [decision-log.md](../07-audit/decision-log.md) |
+| **B-GATE** | Compuerta con listener gate-btn | Mecanismo con un script inspeccionable que espera un button id="gate-btn". | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-FB** | Feedback en tres niveles | Ícono y sonido, frase de NAVI, entrada del Codex. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-NAVI** | NAVI: diálogos y pistas | Globo abajo, Q pide pista; 13 líneas en borrador. | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-TOK** | Tokens de la slice | Empezar con 3; la pista nivel 2 cuesta 1. | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-HUD** | Interfaz de la slice | Vida, Energy con marca de base, NAVI, resultado e inventario. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-CTRL** | Controles reasignables y mando | Teclado + mouse y joystick; configuración inicial reasignable. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **RM-SIS** | Integración: sistemas (roadmap, fase 2) | Todos los sistemas de la spec existen y se integran en codex_game. | Juntos | En curso (sin publicar) | [prototype-roadmap.md](prototype-roadmap.md) · [team-plan.md](team-plan.md) |
+| **BM** | Cuerpos y materiales: un solo modelo (I-35) | Análisis y plan por pasos B0–B5 para que todo cuerpo interactúe con todo material. | Juntos | Parcial | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B0** | B0 · Decidir Q-136 a Q-139 | Las cuatro preguntas respondidas y registradas. | Juntos | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B1** | B1 · Objetos creados con cuerpo físico | Botones y div caen, se apoyan y flotan o se hunden; el botón se pisa. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [objects.rs](../../crates/codex_world/src/objects.rs) |
+| ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B3** | B3 · Medio enterrado y cavar | Cavar atravesando (opción A, fantasma); siempre hay salida. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | No iniciado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B5** | B5 · Cavar moviendo granos | Solo si el cavar fantasma no convence, midiendo el rendimiento. | Arturo | Planificado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| **KI** | Problemas conocidos (K-xx) | Lo que se ve fallar jugando y no se arregló. | Arturo | Parcial | [known-issues.md](known-issues.md) |
+| ↳ **K-01** | K-01 · El personaje vibra sobre la arena | Parado sobre arena rebota arriba y abajo. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
+| ↳ **K-02** | K-02 · La asfixia empieza con el agua al cuello | Mide la cabeza desde la caja, que queda a la altura del cuello del dibujo. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
+| ↳ **K-04** | K-04 · Los objetos no tienen fricción ni inclinación | Un botón sobre la arena queda derecho y no resbala. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
+| ↳ **K-05** | K-05 · El agua no actúa como agua con los cuerpos | No frena la caída ni hace flotar bien; el charco no frena al caminar. | Arturo | No iniciado | [known-issues.md](known-issues.md) |
+| **K-03** | K-03 · Los FPS caen con mucha arena o agua | 3 a 6 FPS en debug con media pantalla de material. | Juntos | No iniciado | [known-issues.md](known-issues.md) |
 
 ## Fase 3 · Armado de la slice
 
 2–3 semanas. Pantalla 1 y pantalla 2 completas, con las cuatro soluciones de la pared. Estado: **No iniciado**. Fuente: [team-plan.md](team-plan.md).
 
-Frente A: pantalla 1 completa. Frente B: pantalla 2 completa. Juntos: las cuatro soluciones de la pared funcionando. En el roadmap equivale a la Integración: W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. Al empezarla se decide sobre herramientas de IA para sprites.
+Frente A: pantalla 1 completa. Frente B: pantalla 2 completa. Juntos: las cuatro soluciones de la pared funcionando. En el roadmap es la Integración: armado: W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. Al empezarla se decide sobre herramientas de IA para sprites.
 
-| ID | Pieza | Qué es | Responsable | Estado | Hecho por | Fuente |
-|---|---|---|---|---|---|---|
-| **RM-INT** | Integración (roadmap) | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Juntos | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| **ART-IA** | Decidir herramientas de IA para sprites | Al empezar la Integración, cuando se sepa cuántos sprites faltan. | Juntos | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) · [art-workflow.md](art-workflow.md) |
-| **ART-JUG** | Jugador: animaciones que faltan | Hay parado y caminar (20×32 px). Faltan saltar, golpe, muerte, descansar. | Arturo | Parcial | — | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
-| **ART-NAR** | Naranjoso | Base CC0 de 32×32 (Sprite Pack 6, 4 - Orange) con idle, caminar, golpe y rodar. | Arturo | Parcial | — | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
-| **ART-MIM** | Mímico | Sin base: diseñarlo. | Arturo | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| **ART-NAVI** | NAVI y NULL: identidad visual | Sin identidad visual definida. | Arturo | No iniciado | — | [art-direction.md](../00-overview/art-direction.md) |
-| **ART-OBJ** | Objetos de escena | Santuario, panel de luz, estanque, pared con compuerta, andamio, SIGN_01. | Arturo | No iniciado | — | [prototype-roadmap.md](prototype-roadmap.md) |
-| **ART-SND** | Sonido básico | Tarea sin dueño fijo. | A decidir | No iniciado | — | [team-plan.md](team-plan.md) |
-| **ART-NULL** | Interferencia de NULL al salir | Unos segundos de silencio y la interferencia final. | Arturo | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ID | Pieza | Qué es | Responsable | Estado | Fuente |
+|---|---|---|---|---|---|
+| **RM-INT** | Integración: armado (roadmap, fase 3) | W0 con Mímico y santuario; W1 con luz, secreto, Naranjoso y pared. | Juntos | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| **ART-IA** | Decidir herramientas de IA para sprites | Al empezar la fase 3, cuando se sepa cuántos sprites faltan (D-159). | Juntos | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [art-workflow.md](art-workflow.md) |
+| **ART-JUG** | Jugador: animaciones que faltan | Hay parado y caminar (20×32 px). Faltan saltar, golpe, muerte, descansar. | Arturo | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
+| **ART-NAR** | Naranjoso | Base CC0 de 32×32 (Sprite Pack 6, 4 - Orange) con idle, caminar, golpe y rodar. | Arturo | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
+| **ART-MIM** | Mímico | Sin base: diseñarlo. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| **ART-NAVI** | NAVI y NULL: identidad visual | Sin identidad visual definida. | Arturo | No iniciado | [art-direction.md](../00-overview/art-direction.md) |
+| **ART-OBJ** | Objetos de escena | Santuario, panel de luz, estanque, pared con compuerta, andamio, SIGN_01. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| **ART-SND** | Sonido básico | Tarea sin dueño fijo. | A decidir | No iniciado | [team-plan.md](team-plan.md) |
+| **ART-NULL** | Interferencia de NULL al salir | Unos segundos de silencio y la interferencia final. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 
 ## Fase 4 · Playtest
 
@@ -197,21 +196,21 @@ Frente A: pantalla 1 completa. Frente B: pantalla 2 completa. Juntos: las cuatro
 
 Observar al menos cinco partidas sin guiar la ruta, con la consigna «Encontrá cómo llegar al otro lado». Revisar V-1 a V-10 y decidir qué ajustar. No se inicia el MVP automáticamente.
 
-| ID | Pieza | Qué es | Responsable | Estado | Hecho por | Fuente |
-|---|---|---|---|---|---|---|
-| **VAL-PRE** | Chequeo antes de invitar jugadores | Cada ruta sin Tokens, con y sin tablones, y tras morir. | Juntos | No iniciado | — | [validation-metrics.md](validation-metrics.md) |
-| **PT** | Playtest con cinco o más personas | Consigna: «Encontrá cómo llegar al otro lado». Sin sugerir rutas ni señalar ???. | Juntos | No iniciado | — | [validation-metrics.md](validation-metrics.md) · [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **V-1** | V-1 · ¿Moverse, saltar y patear se siente bien? | Explora sin frustrarse en la pantalla 1. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-2** | V-2 · ¿Se entienden las capas ocultas? | Usa el Scanner antes de que NAVI se lo pida dos veces. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-3** | V-3 · ¿Se entiende qué creó? | Distingue lo que apareció al escribir de lo que pasó al pulsar. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-4** | V-4 · ¿Hay varias soluciones? | De 5 jugadores, al menos 3 rutas distintas. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-5** | V-5 · ¿El feedback explica por qué? | Con gatebtn entiende el error sin ayuda. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-6** | V-6 · ¿Distingue estructura de cosa física? | Entiende por qué un div suelto no es plataforma y uno de madera sí. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-7** | V-7 · ¿El tono funciona? | NAVI acompaña sin tapar; Naranjoso sorprende sin ser injusto. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-8** | V-8 · ¿Cuándo ocurre la primera intervención? | Scanner <5 min, lectura HTML <10, primera creación a los 10–15. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-9** | V-9 · ¿El secreto invita a volver? | Quien inspecciona ??? entiende que puede seguir y recuerda la marca. | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| ↳ **V-10** | V-10 · ¿Morir inhibe la exploración? | Tras reintentar, ¿sigue probando variantes? | Juntos | No iniciado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **REV** | Revisión y ajustes | Decidir qué ajustar; no iniciar el MVP automáticamente. | Juntos | No iniciado | — | [validation-metrics.md](validation-metrics.md) |
+| ID | Pieza | Qué es | Responsable | Estado | Fuente |
+|---|---|---|---|---|---|
+| **VAL-PRE** | Chequeo antes de invitar jugadores | Cada ruta sin Tokens, con y sin tablones, y tras morir. | Juntos | No iniciado | [validation-metrics.md](validation-metrics.md) |
+| **PT** | Playtest con cinco o más personas | Consigna: «Encontrá cómo llegar al otro lado». Sin sugerir rutas ni señalar ???. | Juntos | No iniciado | [validation-metrics.md](validation-metrics.md) · [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **V-1** | V-1 · ¿Moverse, saltar y patear se siente bien? | Explora sin frustrarse en la pantalla 1. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-2** | V-2 · ¿Se entienden las capas ocultas? | Usa el Scanner antes de que NAVI se lo pida dos veces. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-3** | V-3 · ¿Se entiende qué creó? | Distingue lo que apareció al escribir de lo que pasó al pulsar. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-4** | V-4 · ¿Hay varias soluciones? | De 5 jugadores, al menos 3 rutas distintas. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-5** | V-5 · ¿El feedback explica por qué? | Con gatebtn entiende el error sin ayuda. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-6** | V-6 · ¿Distingue estructura de cosa física? | Entiende por qué un div suelto no es plataforma y uno de madera sí. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-7** | V-7 · ¿El tono funciona? | NAVI acompaña sin tapar; Naranjoso sorprende sin ser injusto. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-8** | V-8 · ¿Cuándo ocurre la primera intervención? | Scanner <5 min, lectura HTML <10, primera creación a los 10–15. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-9** | V-9 · ¿El secreto invita a volver? | Quien inspecciona ??? entiende que puede seguir y recuerda la marca. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ↳ **V-10** | V-10 · ¿Morir inhibe la exploración? | Tras reintentar, ¿sigue probando variantes? | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **REV** | Revisión y ajustes | Decidir qué ajustar; no iniciar el MVP automáticamente. | Juntos | No iniciado | [validation-metrics.md](validation-metrics.md) |
 
 ## Después de la slice
 
@@ -219,11 +218,11 @@ Lo que la slice deja afuera a propósito: S2, CSS, generación, hub, MVP. Estado
 
 Hasta la revisión del playtest no se hacen S2 (sandbox de JS), el resto de S3 (CSS), generación completa, hub ni MVP. Tampoco NULL salvo la interferencia final, virus, esqueleto, zombie, Memory, Fragmentos, letras posteriores a la N ni inglés.
 
-| ID | Pieza | Qué es | Responsable | Estado | Hecho por | Fuente |
-|---|---|---|---|---|---|---|
-| **S2** | S2 · Sandbox de JavaScript | Embeber rquickjs o boa; cortar un while(true) sin congelar el juego. | A decidir | Fuera de la slice / postergado | — | [engine-evaluation.md](../05-technical/engine-evaluation.md) · [team-plan.md](team-plan.md) |
-| **MVP** | MVP | Probar la progresión durante una porción mayor de la campaña. | Juntos | Fuera de la slice / postergado | — | [mvp-and-vertical-slice.md](mvp-and-vertical-slice.md) |
-| **GEN** | Generación procedural, hub y restauración | Fuera de la slice. | A decidir | Fuera de la slice / postergado | — | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| ID | Pieza | Qué es | Responsable | Estado | Fuente |
+|---|---|---|---|---|---|
+| **S2** | S2 · Sandbox de JavaScript | Embeber rquickjs o boa; cortar un while(true) sin congelar el juego. | A decidir | Fuera de la slice / postergado | [engine-evaluation.md](../05-technical/engine-evaluation.md) · [team-plan.md](team-plan.md) |
+| **MVP** | MVP | Probar la progresión durante una porción mayor de la campaña. | Juntos | Fuera de la slice / postergado | [mvp-and-vertical-slice.md](mvp-and-vertical-slice.md) |
+| **GEN** | Generación procedural, hub y restauración | Fuera de la slice. | A decidir | Fuera de la slice / postergado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 
 ## Los dos niveles de la slice
 
@@ -285,8 +284,6 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 
 | Pregunta | Tema | Quién decide | Estado |
 |---|---|---|---|
-| [Q-140](../07-audit/open-questions.md#q-140) | ¿dev o main? ¿Cuándo se actualiza main? | Juntos | Abierta / bloqueada |
-| [Q-141](../07-audit/open-questions.md#q-141) | Pasos del roadmap o fases 0–4 del team-plan; en qué fase entra cada sistema. | Juntos | Abierta / bloqueada |
 | [Q-142](../07-audit/open-questions.md#q-142) | ¿Se hizo? Si no, sesión corta con la versión actual. | Juntos | Abierta / bloqueada |
 | [Q-143](../07-audit/open-questions.md#q-143) | ¿Un corazón o medio? | Horacio | Abierta / bloqueada |
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
@@ -294,7 +291,6 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 | [Q-146](../07-audit/open-questions.md#q-146) | D-107 dice Arturo; el team-plan, sin dueño fijo. | Juntos | Abierta / bloqueada |
 | [Q-16](../07-audit/open-questions.md) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
 | [Q-126](../07-audit/open-questions.md#q-126) | Hoy 3 de Energy por div de 48×48; a futuro, ¿de un inventario? | Horacio | Abierta / bloqueada |
-| [Q-133](../07-audit/open-questions.md#q-133) | Resuelta en los hechos por Q-139 → D-157, aunque el archivo la sigue marcando abierta (C-43). | Juntos | Hecho |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |
 | [Q-135](../07-audit/open-questions.md#q-135) | Hoy un corazón, una sola vez. | Juntos | Abierta / bloqueada |
 | [Q-134](../07-audit/open-questions.md#q-134) | Opciones: (a) se oculta, (b) se conserva, (c) se oculta pero queda conocido. | Juntos | Abierta / bloqueada |
@@ -307,8 +303,7 @@ El motor evalúa la posición, no la ruta ni el código (D-003). Aceptar tambié
 
 ## Cómo se mantiene
 
-- Al integrar un PR, actualizar el estado y «Hecho por» de sus piezas.
+- Al integrar un PR, actualizar el estado de sus piezas.
 - Al decidir una pregunta, cambiar las piezas que dependen de ella y registrar la `D-xxx`.
-- Si se decide [Q-141](../07-audit/open-questions.md#q-141) por otro esquema de fases, reordenar las secciones.
 - Cuando Arturo y Horacio confirmen los responsables, quitar la marca de propuesta de esa sección.
 
