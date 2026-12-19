@@ -28,7 +28,7 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 
 | Tipo | Total | Sin cerrar |
 |---|---|---|
-| Contradicciones | 50 | 17 de C-24 a C-50 ([auditoría del timeline](contradictions.md#auditoría-del-timeline-de-la-slice--2026-12-19)); C-25 a C-28, C-32 a C-36 y C-43 resueltas |
+| Contradicciones | 50 | 16 de C-24 a C-50 ([auditoría del timeline](contradictions.md#auditoría-del-timeline-de-la-slice--2026-12-19)); C-24 a C-28, C-32 a C-36 y C-43 resueltas |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
 | Preguntas | 146 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135 y Q-144–Q-146 abiertas, Q-16 y Q-28 parciales, Q-65 en ideas |

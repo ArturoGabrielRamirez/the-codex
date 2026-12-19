@@ -13,11 +13,12 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - Flujo de ramas ([D-160](docs/07-audit/decision-log.md#d-160)): toda rama sale de `dev` y vuelve a `dev`, y `main` se actualiza al cerrar cada fase del team-plan. Resuelve C-25 y C-26.
 - La mordida de Naranjoso quita medio corazón y en la slice ningún golpe mata desde la vida llena ([D-161](docs/07-audit/decision-log.md#d-161)). Corrige la spec y *The Way Home*. Resuelve Q-143 y C-36.
 - La fase 0 figura como probada en las dos máquinas; la medición de rendimiento en el equipo de Horacio queda como pendiente en el plan de S1. Resuelve Q-142 y C-33.
+- `CLAUDE.md` describe el proyecto como prototipo con código en Rust y Bevy 0.17.3, y remite al team-plan para la fase en curso. Resuelve C-24.
 - El plan de vida ([health-plan](docs/06-production/health-plan.md)) describe el sistema en presente: reglas, pasos H1 a H5, una sección por parte (vida, muerte, fuego, asfixia, Naranjoso y Mímico, santuario) y lo que falta. Resuelve C-35.
 - La simulación de materiales ([s1-simulation-plan](docs/06-production/s1-simulation-plan.md)) describe cómo funciona hoy: la grilla, la resolución y la escala, el rendimiento medido y el jugador frente al material. Lo que falta incluye que la arena que cae no levante al jugador (I-39).
 - Cuerpos y materiales ([body-material-interaction](docs/03-systems/body-material-interaction.md)) describe cómo es hoy cada cuerpo frente a cada material, con los objetos creados ya con cuerpo físico (B1), y deja B2 a B5 como propuesta. Q-133 queda resuelta por D-157. Resuelve C-43.
 - El roadmap ([prototype-roadmap](docs/06-production/prototype-roadmap.md)) dice solo lo que hay y lo que falta: sin el avance de S3, sin la escala de la ventana (ya hecha) y sin filas tachadas en los pendientes del panel y del editor. Resuelve C-32 y C-34.
-- Anclas para las decisiones D-004, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
+- Anclas para las decisiones D-004, D-013, D-107, D-136 y D-148 a D-157, cuyos enlaces no llevaban a ningún lado.
 
 ## [0.16.0] - 2026-12-19
 

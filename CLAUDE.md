@@ -4,7 +4,7 @@ Videojuego educativo 2D (aventura/exploración/plataformas) que enseña HTML, CS
 
 ## Estado del proyecto
 
-Fase de **diseño**. Todavía no hay código. Motor decidido: **Rust** (Bevy candidato, D-013), a validar con spikes S0–S3. La documentación en `docs/` es la fuente de verdad; los PDFs en `THE_CODEX_Paquete_Documentacion/` son la fuente original (solo lectura).
+Prototipo de la vertical slice: hay código en **Rust** con Bevy 0.17.3 ([D-013](docs/07-audit/decision-log.md#d-013)). La fase en curso está en el [team-plan](docs/06-production/team-plan.md#fases). La documentación en `docs/` es la fuente de verdad; los PDFs en `THE_CODEX_Paquete_Documentacion/` son la fuente original (solo lectura).
 
 ## Equipo
 

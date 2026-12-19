@@ -101,6 +101,7 @@
 - Decisión: cada propiedad declara lectura, escritura, rango, nivel de acceso y costo en Energy. Jugador sellado; condiciones de victoria calculadas (no asignables); jefes solo exponen puntos débiles; alcance = sala; capacidades no se cambian por código; objetos críticos `Protected`.
 - Documentos: [property-permissions](../03-systems/property-permissions.md)
 
+<a id="d-013"></a>
 ## D-013 — Motor: Rust (Bevy como candidato), validado por spikes
 - Fecha: 2026-12-15
 - Responde: Q-01 (parcial: plataforma de distribución pendiente)

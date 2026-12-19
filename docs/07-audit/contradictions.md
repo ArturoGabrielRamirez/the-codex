@@ -185,12 +185,12 @@
 Detectadas al cruzar `docs/`, el `CHANGELOG`, los planes de `docs/superpowers/`, las ramas y el código para armar el timeline de la vertical slice. La mayoría son **documentales**: se corrigen actualizando el texto, sin decidir reglas nuevas. Las que necesitan una decisión apuntan a su `Q-xx`. Los responsables siguen [D-107](decision-log.md#d-107): Horacio reglas y pedagogía, Arturo personajes, lore y arte.
 
 <a id="c-24"></a>
-## C-24 🟡 Abierta (documental) — 🟡 `CLAUDE.md` dice que todavía no hay código
+## C-24 ✅ Resuelta (documental). Texto original: 🟡 `CLAUDE.md` dice que todavía no hay código
 
 - **A** [`CLAUDE.md`](../../CLAUDE.md), «Estado del proyecto»: «Fase de **diseño**. Todavía no hay código. Motor decidido: **Rust** (Bevy candidato…)».
 - **B** [`CHANGELOG`](../../CHANGELOG.md): siete crates, tests y la v0.16.0 publicada; el código usa Bevy 0.17.3.
 - **Problema**: es lo primero que lee cualquier sesión nueva y describe un proyecto que ya no existe.
-- **Resolución sugerida**: pasar a «prototipo de la vertical slice, fase 2 ([team-plan](../06-production/team-plan.md#fases))» y dejar Bevy como motor en uso, validado por S0 y S1.
+- **Resolución**: `CLAUDE.md` dice que es un prototipo con código en Rust y Bevy 0.17.3, y remite al team-plan para la fase en curso. Bevy sigue siendo el candidato de [D-013](decision-log.md#d-013).
 
 <a id="c-25"></a>
 ## C-25 ✅ Resuelta → [D-160](decision-log.md#d-160). Texto original: 🟠 Dos flujos de ramas: `dev` o `main`
