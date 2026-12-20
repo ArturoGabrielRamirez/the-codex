@@ -1201,6 +1201,39 @@ mod tests {
             assert_eq!(footing(&mut app).zone, codex_world::Zone::Buried);
         }
 
+        /// Visto jugando: arriba de una gran pila, un poco de arena que le cae encima lo hundía hasta
+        /// el fondo de la pila. Enterrado en la arena que ya estaba ahí no hay por qué bajar.
+        #[test]
+        fn a_little_sand_on_top_of_a_big_pile_does_not_sink_the_player_into_it() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                sim.0.fill_rect(200, 82, 300, 122, codex_sim::Cell::Sand);
+            }
+            teleport(&mut app, Vec2::new(250., FLOOR_TOP + 120. + 100.));
+            run(&mut app, 120);
+            let top = pos(&mut app).y;
+            assert!(
+                top > FLOOR_TOP + 100.,
+                "tiene que estar arriba de la pila: {top}"
+            );
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(240, 60, 258, 72, codex_sim::Cell::Sand);
+            }
+            let mut lowest = f32::MAX;
+            for _ in 0..300 {
+                app.update();
+                lowest = lowest.min(pos(&mut app).y);
+            }
+            assert!(
+                top - lowest < 30.,
+                "se hundió {} px en la pila",
+                top - lowest
+            );
+        }
+
         /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
         #[test]
         fn digging_always_gets_the_player_out_of_a_pile() {
