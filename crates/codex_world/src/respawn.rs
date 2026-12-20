@@ -16,7 +16,7 @@ use crate::{
     spawn_crate,
 };
 use bevy::prelude::*;
-use codex_core::{Died, Grace, Health, Inspected, Player, RoomReset};
+use codex_core::{Container, Died, Grace, Hand, Health, Inspected, Inventory, Player, RoomReset};
 
 /// Segundos que tarda la pantalla en irse a negro.
 const FADE_OUT_SECS: f32 = 0.7;
@@ -103,6 +103,23 @@ fn advance_fade(time: Res<Time>, mut fade: ResMut<Fade>) {
     };
 }
 
+/// Lo que la muerte le saca al jugador de lo que lleva ([D-187]): el contenido de los recipientes se
+/// pierde (de la mano y del inventario) y lo agarrado del mundo se suelta. Los recipientes se conservan,
+/// vacíos, porque son herramientas.
+///
+/// [D-187]: ../../../docs/07-audit/decision-log.md
+fn lose_contents(hand: &mut Hand, inventory: &mut Inventory) {
+    match hand {
+        Hand::Equipped(container) => container.fill = None,
+        // Lo agarrado es de la sala y se va con ella.
+        Hand::Grabbed(_) => *hand = Hand::Empty,
+        Hand::Empty => {}
+    }
+    for container in &mut inventory.containers {
+        container.fill = None;
+    }
+}
+
 /// En el momento en que la pantalla queda negra, rehace la sala y devuelve al jugador al inicio.
 #[allow(clippy::too_many_arguments)]
 fn reset_when_black(
@@ -114,6 +131,8 @@ fn reset_when_black(
     room: Query<Entity, With<RoomObject>>,
     inspected: Query<Entity, With<Inspected>>,
     mut player: Query<PlayerReset, With<Player>>,
+    mut carried: Query<(&mut Hand, &mut Inventory), With<Player>>,
+    thrown: Query<(Entity, &Container), Without<RoomObject>>,
     mut reset: MessageWriter<RoomReset>,
 ) {
     let Fade::Out(t) = *fade else { return };
@@ -132,6 +151,17 @@ fn reset_when_black(
             .entity(entity)
             .remove::<(Dead, Grace, Burning, crate::Knockback)>()
             .insert((Heat::default(), Wet::default(), Air::default()));
+    }
+    if let Ok((mut hand, mut inventory)) = carried.single_mut() {
+        lose_contents(&mut hand, &mut inventory);
+        // Los recipientes que quedaron tirados en el mundo vuelven, vacíos, al inventario.
+        for (entity, container) in &thrown {
+            inventory.store_container(Container {
+                fill: None,
+                ..*container
+            });
+            commands.entity(entity).despawn();
+        }
     }
     if let Some(mut grid) = grid {
         reset_grid(&mut grid);
@@ -339,5 +369,76 @@ mod tests {
             .press(KeyCode::KeyD);
         run(&mut app, 4);
         assert_eq!(app.world().get::<Transform>(e).unwrap().translation.x, x);
+    }
+
+    fn jar(drops: u16) -> Container {
+        Container {
+            kind: codex_core::ContainerKind::Jar,
+            fill: (drops > 0).then_some(codex_core::Fill {
+                material: codex_core::PourMaterial::Water,
+                drops,
+            }),
+        }
+    }
+
+    fn carry(app: &mut App, hand: Hand, inventory: Inventory) {
+        let p = player(app);
+        app.world_mut().entity_mut(p).insert((hand, inventory));
+    }
+
+    fn die_and_come_back(app: &mut App) {
+        kill(app);
+        run(app, 40);
+    }
+
+    /// D-187: al morir se pierde el contenido del recipiente de la mano y de los del inventario, pero
+    /// los recipientes se conservan.
+    #[test]
+    fn dying_empties_the_containers_the_player_carries() {
+        let mut app = app();
+        let inventory = Inventory {
+            containers: vec![jar(300), jar(0)],
+            ..Default::default()
+        };
+        carry(&mut app, Hand::Equipped(jar(500)), inventory);
+        die_and_come_back(&mut app);
+        let p = player(&mut app);
+        assert_eq!(*app.world().get::<Hand>(p).unwrap(), Hand::Equipped(jar(0)));
+        let inventory = app.world().get::<Inventory>(p).unwrap();
+        assert_eq!(inventory.containers, vec![jar(0), jar(0)]);
+    }
+
+    /// D-187: un frasco tirado en el mundo vuelve vacío al inventario, y no queda en la sala.
+    #[test]
+    fn a_thrown_container_comes_back_empty_to_the_inventory() {
+        let mut app = app();
+        carry(&mut app, Hand::Empty, Inventory::default());
+        let thrown = app.world_mut().spawn(jar(400)).id();
+        die_and_come_back(&mut app);
+        let p = player(&mut app);
+        assert_eq!(
+            app.world().get::<Inventory>(p).unwrap().containers,
+            vec![jar(0)]
+        );
+        assert!(app.world().get_entity(thrown).is_err(), "sigue tirado");
+    }
+
+    /// Lo que lleva el jugador de otra clase no se toca: las unidades del inventario se quedan.
+    #[test]
+    fn dying_keeps_the_units_and_lets_go_of_what_was_grabbed() {
+        let mut app = app();
+        let grabbed = app.world_mut().spawn_empty().id();
+        let inventory = Inventory {
+            units: vec![(codex_core::Material::Wood, 2)],
+            ..Default::default()
+        };
+        carry(&mut app, Hand::Grabbed(grabbed), inventory);
+        die_and_come_back(&mut app);
+        let p = player(&mut app);
+        assert_eq!(*app.world().get::<Hand>(p).unwrap(), Hand::Empty);
+        assert_eq!(
+            app.world().get::<Inventory>(p).unwrap().units,
+            vec![(codex_core::Material::Wood, 2)]
+        );
     }
 }
