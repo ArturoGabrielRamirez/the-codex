@@ -43,9 +43,9 @@ pub const SWIM_ACCEL: f32 = 1500.;
 pub const HEAVY_WALK_FACTOR: f32 = 0.4;
 /// Cuánto frena caminar enterrado (D-167). Provisorio.
 pub const BURIED_WALK_FACTOR: f32 = 0.2;
-/// Fracción de la gravedad que anula la arena que rodea al cuerpo enterrado: queda un resto que lo
-/// hunde de a poco (como el agua, con otros números).
-pub const SAND_BUOYANCY: f32 = 0.95;
+/// Fracción de la gravedad que anula la arena que rodea al cuerpo enterrado: toda. Enterrado no se
+/// hunde más: se queda donde está y sale cavando (con menos de 1 se iba al fondo de la pila).
+pub const SAND_BUOYANCY: f32 = 1.;
 /// Frenado de la arena sobre la velocidad vertical enterrado (por segundo): es el medio espeso.
 pub const SAND_DRAG: f32 = 8.;
 /// Velocidad del salto corto al cavar (tocar salto enterrado), en px/s.
@@ -247,24 +247,19 @@ fn physics(
     };
     let before = body.pos;
     let dt = time.delta_secs().min(MAX_STEP);
-    let (water, before_zone, sand_cover) =
-        grid.as_ref().map_or((0., contact::Zone::Surface, 0.), |g| {
-            let c = contact::sample(&g.0, body.pos, body.half);
-            (c.water, c.zone, c.sand)
-        });
+    let (water, before_zone) = grid.as_ref().map_or((0., contact::Zone::Surface), |g| {
+        let c = contact::sample(&g.0, body.pos, body.half);
+        (c.water, c.zone)
+    });
     let sunk = footing.sunk;
     let was_grounded = grounded.0;
     let was_on_sand = footing.on_sand;
     let buried = before_zone == contact::Zone::Buried;
-    // Enterrado, la arena es un medio espeso que se mezcla con el agua según lo que cubre cada uno.
-    let buoyancy = (water * WATER_BUOYANCY
-        + if buried {
-            sand_cover * SAND_BUOYANCY
-        } else {
-            0.
-        })
-    .min(1.);
-    let drag = water * WATER_DRAG + if buried { sand_cover * SAND_DRAG } else { 0. };
+    // Enterrado, el medio es la arena entera (no la fracción del cuerpo que cubre: así no se hunde
+    // por la parte que asoma); el agua que haya se suma.
+    let sand = if buried { 1. } else { 0. };
+    let buoyancy = (water * WATER_BUOYANCY + sand * SAND_BUOYANCY).min(1.);
+    let drag = water * WATER_DRAG + sand * SAND_DRAG;
     grounded.0 = step_medium(&mut body, &solids, dt, buoyancy, drag);
     *footing = Footing {
         on_sand: false,
