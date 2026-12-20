@@ -1234,6 +1234,67 @@ mod tests {
             );
         }
 
+        /// Visto jugando: al caer sobre la caja de madera creada, el jugador no se quedaba arriba:
+        /// lo empujaba hacia un costado.
+        #[test]
+        fn the_player_can_stand_on_a_created_wooden_box() {
+            let mut app = scene();
+            let plank = app
+                .world_mut()
+                .spawn((
+                    codex_core::PhysicalBody { density: 0.6 },
+                    codex_core::Material::Wood,
+                    codex_core::Solid,
+                    codex_core::Collider {
+                        half: Vec2::splat(24.),
+                    },
+                    Transform::from_xyz(300., FLOOR_TOP + 24. + 6., 2.),
+                ))
+                .id();
+            run(&mut app, 60);
+            let box_top = app.world().get::<Transform>(plank).unwrap().translation.y + 24.;
+            teleport(&mut app, Vec2::new(300., box_top + PLAYER_HALF.y + 80.));
+            let (mut lowest, mut drift) = (f32::MAX, 0f32);
+            for _ in 0..90 {
+                app.update();
+                let at = pos(&mut app);
+                lowest = lowest.min(at.y);
+                drift = drift.max((at.x - 300.).abs());
+            }
+            let at = pos(&mut app);
+            assert!(drift < 1., "lo empujó {drift} px hacia un costado");
+            assert!(
+                (at.y - (box_top + PLAYER_HALF.y)).abs() < 1.,
+                "tiene que quedar encima: y = {}, esperado {}",
+                at.y,
+                box_top + PLAYER_HALF.y
+            );
+        }
+
+        /// Una capa fina de arena sobre el piso: hundirse parado no lo mete en el piso (antes lo
+        /// mandaba al otro extremo del cuarto por el choque de costado con el piso).
+        #[test]
+        fn standing_on_a_thin_layer_of_sand_does_not_sink_into_the_floor() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                sim.0.fill_rect(200, 121, 300, 122, codex_sim::Cell::Sand);
+            }
+            teleport(&mut app, Vec2::new(250., STANDING_Y + 20.));
+            let mut lowest = f32::MAX;
+            for _ in 0..300 {
+                app.update();
+                let at = pos(&mut app);
+                lowest = lowest.min(at.y);
+                assert!((at.x - 250.).abs() < 1., "se movió a x = {}", at.x);
+            }
+            assert!(
+                lowest >= STANDING_Y - 0.01,
+                "se hundió en el piso: y = {lowest}"
+            );
+        }
+
         /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
         #[test]
         fn digging_always_gets_the_player_out_of_a_pile() {

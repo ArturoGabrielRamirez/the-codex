@@ -65,8 +65,8 @@
 | `<div>` suelto en el aire | Solo estructura, no sólido | Nada |
 | Texto: `h1`–`h3`, `p`, `label`, `ul`/`ol`/`li`, `span` | Información | Nada ([D-102](../07-audit/decision-log.md#d-102)) |
 | Interactivos: `button`, `a`, `input` | Un **objeto** que aparece en el mundo y se puede usar | **Poca Energy** ([D-102](../07-audit/decision-log.md#d-102)) |
-| `<div data-material="wood">` | **Objeto de madera** con sus propiedades ([materials-matrix](../03-systems/materials-matrix.md)) | La madera del inventario, según tamaño |
-| `<div data-material="stone">`, `"metal"`, `"glass"`… | Objeto de ese material | Ese material |
+| `<div data-material="wood">` | **Objeto de madera** con sus propiedades ([materials-matrix](../03-systems/materials-matrix.md)): sólido, hueco (flota), arde y se moja ([D-175](../07-audit/decision-log.md#d-175)). **Implementado** | 3 de Energy, el mismo costo provisorio que derramar; el tope de 3 tablones de la reserva (Z2-10) todavía no |
+| `<div data-material="stone">`, `"metal"`, `"glass"`… | Objeto de ese material: el editor todavía lo rechaza (solo `wood`, `water` y `sand` están habilitados) | Ese material |
 | `<div data-material="water">` / `"sand"` | **Se derrama** en la simulación y el `div` desaparece ([D-147](../07-audit/decision-log.md#d-147)) | 3 de Energy, provisional ([Q-126](../07-audit/open-questions.md#q-126)) |
 
 `data-*` es un atributo **real** de HTML, así que la sintaxis sigue siendo válida en un navegador ([D-009](../07-audit/decision-log.md#d-009)). Lo que se construye con material es **coleccionable**: se puede desarmar y recuperar como máximo el material usado, nunca la Energy ([D-098](../07-audit/decision-log.md#d-098), [D-103](../07-audit/decision-log.md#d-103)).

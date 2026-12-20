@@ -306,7 +306,18 @@ fn physics(
                 } else {
                     footing.sunk
                 };
-                let target = support - footing.sunk;
+                // No se hunde más allá de lo que lo sostiene: con una capa fina de arena sobre el
+                // piso, hundirse 5 px lo metía en el piso, y el choque de costado con un piso de
+                // 1200 px lo mandaba al otro extremo del cuarto.
+                let solid_ground = solids
+                    .iter()
+                    .filter(|&&(c, h)| {
+                        (body.pos.x - c.x).abs() < body.half.x + h.x && c.y + h.y < body.pos.y
+                    })
+                    .map(|&(c, h)| c.y + h.y)
+                    .fold(f32::MIN, f32::max);
+                let target = (support - footing.sunk).max(solid_ground);
+                footing.sunk = (support - target).max(0.);
                 // Quieto y apoyado, la arena que llega (de arriba o por abajo) no lo sube (I-39):
                 // solo lo baja al hundirse. Si camina o viene cayendo, sube hasta la cima.
                 let may_rise = walking || !was_grounded;
@@ -385,10 +396,28 @@ pub fn step_medium(
     body.vel.y *= (1. - drag * dt).max(0.);
     body.vel.y = body.vel.y.max(-MAX_FALL_SPEED);
 
-    body.pos.x += body.vel.x * dt;
+    // Si subía antes de resolver los choques: el primero que lo frena pone `vel.y` en cero y los
+    // siguientes ya no sabrían de qué se trataba.
+    let rising = body.vel.y > 0.;
+
+    let step_x = body.vel.x * dt;
+    body.pos.x += step_x;
     for &(center, half) in solids {
         if overlaps(body.pos, body.half, center, half) {
-            body.pos.x = if body.vel.x > 0. {
+            let depth_x = body.half.x + half.x - (body.pos.x - center.x).abs();
+            let depth_y = body.half.y + half.y - (body.pos.y - center.y).abs();
+            // Si se mete más de lo que avanzó en este paso, no fue él quien chocó: algo se le
+            // encimó (una caja que flota y sube un poco, una segunda caja recién creada, un hundimiento
+            // en la arena). Se resuelve por el eje por el que menos se metió: si es el vertical, lo
+            // arregla el paso vertical (lo sube sobre la caja) y no se lo empuja de costado, que con
+            // una caja ancha lo mandaba lejísimos.
+            let overlapped_before = depth_x > step_x.abs() + 0.5;
+            if overlapped_before && depth_y < depth_x {
+                continue;
+            }
+            // Se lo saca por el lado en el que tiene su centro: nunca cruza la caja de punta a
+            // punta, ni sabiendo de qué lado venía (el primer choque deja `vel.x` en cero).
+            body.pos.x = if body.pos.x < center.x {
                 center.x - half.x - body.half.x
             } else {
                 center.x + half.x + body.half.x
@@ -401,13 +430,33 @@ pub fn step_medium(
     body.pos.y += body.vel.y * dt;
     for &(center, half) in solids {
         if overlaps(body.pos, body.half, center, half) {
-            if body.vel.y <= 0. {
+            let depth_x = body.half.x + half.x - (body.pos.x - center.x).abs();
+            let depth_y = body.half.y + half.y - (body.pos.y - center.y).abs();
+            if depth_x < depth_y {
+                // Rozó la caja por un costado (cayendo o subiendo junto a ella): se lo aparta de
+                // costado. Antes lo subía sobre la caja aunque apenas la tocara, y en un salto
+                // corriendo lo traía de vuelta hacia ella.
+                if body.pos.x < center.x {
+                    body.pos.x = center.x - half.x - body.half.x;
+                    body.vel.x = body.vel.x.min(0.);
+                } else {
+                    body.pos.x = center.x + half.x + body.half.x;
+                    body.vel.x = body.vel.x.max(0.);
+                }
+            } else if body.pos.y > center.y {
+                // Con el centro por encima del de la caja, la pisa: aterriza sobre ella. Subiendo
+                // por el borde no se le corta el salto.
                 body.pos.y = center.y + half.y + body.half.y;
-                grounded = true;
+                if !rising {
+                    grounded = true;
+                    body.vel.y = 0.;
+                }
             } else {
+                // Con el centro por debajo, es un techo: lo frena. Antes, un cuerpo que subía y se
+                // encimaba con una caja quedaba debajo de ella, hasta dentro del piso.
                 body.pos.y = center.y - half.y - body.half.y;
+                body.vel.y = 0.;
             }
-            body.vel.y = 0.;
         }
     }
     grounded
@@ -470,6 +519,109 @@ mod tests {
             step(&mut body, &[FLOOR, wall], DT);
         }
         assert_eq!(body.pos.x, 200. - 20. - PLAYER_HALF.x);
+    }
+
+    /// Visto jugando: parado sobre una caja que flota y se mueve una fracción de píxel, el cuerpo
+    /// quedaba empujado hacia un costado.
+    #[test]
+    fn a_box_that_rises_a_little_under_the_feet_does_not_shove_the_body_sideways() {
+        let mut body = body_at(0., 24. + 24. + PLAYER_HALF.y);
+        for frame in 0..120 {
+            let wobble = if frame % 2 == 0 { 0.3 } else { -0.2 };
+            let crate_box = (Vec2::new(0., 24. + wobble), Vec2::splat(24.));
+            step(&mut body, &[FLOOR, crate_box], DT);
+            assert_eq!(body.pos.x, 0., "empujado de costado en el cuadro {frame}");
+        }
+        assert!((body.pos.y - (48. + PLAYER_HALF.y)).abs() < 1.);
+    }
+
+    #[test]
+    fn walking_along_the_top_of_a_wobbling_box_does_not_snag() {
+        let mut body = body_at(-10., 24. + 24. + PLAYER_HALF.y);
+        for frame in 0..30 {
+            let wobble = if frame % 2 == 0 { 0.3 } else { -0.2 };
+            let crate_box = (Vec2::new(0., 24. + wobble), Vec2::splat(24.));
+            body.vel.x = WALK_SPEED / 4.;
+            step(&mut body, &[FLOOR, crate_box], DT);
+        }
+        assert!(body.pos.x > 0., "se trabó en x = {}", body.pos.x);
+    }
+
+    /// Visto jugando: al crear una segunda caja encima de la primera con el jugador pegado, quedaba
+    /// encimado con las dos, y el primer empujón dejaba `vel.x` en cero, el segundo lo sacaba por el
+    /// lado contrario y lo cruzaba de punta a punta.
+    #[test]
+    fn a_body_overlapping_two_boxes_is_pushed_out_the_same_side_by_both() {
+        let low = (Vec2::new(32., 24.), Vec2::splat(24.));
+        let high = (Vec2::new(38., 72.), Vec2::splat(24.));
+        let mut body = body_at(-4., 24. + PLAYER_HALF.y + 20.);
+        body.vel.x = 8. / DT;
+        step(&mut body, &[FLOOR, high, low], DT);
+        assert!(body.pos.x < 0., "lo cruzó al otro lado: x = {}", body.pos.x);
+    }
+
+    /// Una caja que aparece encima del jugador quieto no lo manda al otro lado del cuarto.
+    #[test]
+    fn a_box_that_appears_inside_a_still_body_pushes_it_out_by_its_nearest_side() {
+        let boxes = [
+            (Vec2::new(30., 24.), Vec2::splat(24.)),
+            (Vec2::new(36., 72.), Vec2::splat(24.)),
+        ];
+        let mut body = body_at(0., PLAYER_HALF.y);
+        step(&mut body, &[FLOOR, boxes[0], boxes[1]], DT);
+        assert!(body.pos.x.abs() < 100., "x = {}", body.pos.x);
+        assert!(body.pos.y >= PLAYER_HALF.y - 1., "y = {}", body.pos.y);
+    }
+
+    #[test]
+    fn rising_into_a_box_from_above_its_center_does_not_end_up_under_it() {
+        let crate_box = (Vec2::new(0., 24.), Vec2::splat(24.));
+        let mut body = body_at(0., 48. + PLAYER_HALF.y - 7.);
+        body.vel.y = 300.;
+        step(&mut body, &[FLOOR, crate_box], DT);
+        assert!(
+            body.pos.y > 48.,
+            "quedó debajo de la caja: y = {}",
+            body.pos.y
+        );
+    }
+
+    /// Visto jugando: corriendo y saltando, al rozar el borde de una caja lo traía de vuelta
+    /// sobre ella. Rozarla por un costado lo aparta de costado, no lo sube.
+    #[test]
+    fn clipping_the_corner_of_a_box_while_falling_pushes_aside_instead_of_pulling_on_top() {
+        let crate_box = (Vec2::new(0., 24.), Vec2::splat(24.));
+        // Cae junto a la caja: se mete 2 px de ancho y 15 de alto.
+        let mut body = body_at(-40., 48. + PLAYER_HALF.y - 12.);
+        body.vel.y = -300.;
+        body.vel.x = 240.;
+        step(&mut body, &[FLOOR, crate_box], DT);
+        assert!(body.pos.x <= -42. + 0.01, "x = {}", body.pos.x);
+        assert!(body.pos.y < 48. + PLAYER_HALF.y - 1., "y = {}", body.pos.y);
+    }
+
+    /// Parado en el borde de una caja que sube una fracción de píxel, no se lo manda al otro lado.
+    #[test]
+    fn standing_near_the_edge_of_a_rising_box_is_not_sent_across_it() {
+        let mut body = body_at(12., 48. + PLAYER_HALF.y);
+        body.vel.x = 4. / DT;
+        for frame in 0..60 {
+            let wobble = if frame % 2 == 0 { 1.4 } else { -0.4 };
+            let crate_box = (Vec2::new(0., 24. + wobble), Vec2::splat(24.));
+            step(&mut body, &[FLOOR, crate_box], DT);
+            assert!(body.pos.x >= 12., "retrocedió a x = {}", body.pos.x);
+        }
+    }
+
+    #[test]
+    fn walking_into_the_side_of_a_low_box_is_still_blocked() {
+        let low_box = (Vec2::new(100., 12.), Vec2::new(12., 12.));
+        let mut body = body_at(0., PLAYER_HALF.y);
+        for _ in 0..240 {
+            body.vel.x = WALK_SPEED;
+            step(&mut body, &[FLOOR, low_box], DT);
+        }
+        assert_eq!(body.pos.x, 100. - 12. - PLAYER_HALF.x);
     }
 
     #[test]

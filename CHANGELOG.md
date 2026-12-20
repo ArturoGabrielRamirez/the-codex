@@ -6,8 +6,21 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- Corriendo y saltando junto a una caja, a veces el jugador retrocedía y volvía a saltar desde ella, y el salto salía más corto. Al rozar una caja por un costado, ahora se lo aparta de costado en vez de subirlo sobre ella; y una caja que lo toca por debajo, con una sola pizca de solapamiento, ya no lo empuja de lado.
+- **El jugador ya no sale disparado al otro extremo del cuarto** (desde la v0.18.0): parado sobre una capa fina de arena, el hundimiento lo metía unos píxeles en el piso y el choque de costado con el piso (de 1200 px) lo mandaba a x = ±618, fuera de la pantalla. Ahora no se hunde más allá de lo que lo sostiene. Un test lo comprueba.
+- Un cuerpo que se encima con dos cajas a la vez (por ejemplo, al crear una segunda caja pegado a la primera) ya no cruza de un lado al otro ni queda debajo de ellas: el primer choque ponía la velocidad en cero y el segundo lo sacaba por el lado contrario. Ahora se lo saca por el lado desde el que venía o, si estaba quieto, por el lado de su centro; y un cuerpo cuyo centro está por encima de una caja la pisa, en vez de quedar debajo.
+- El jugador ya no sale empujado hacia un costado al pararse sobre una caja que flota o se mueve un poco (la de madera creada sobre el agua): un roce vertical de menos de 1 px se resuelve subiéndolo, no de costado. Un test lo comprueba.
+
+### Añadido
+- El `div` de madera ([D-175](docs/07-audit/decision-log.md#d-175)): `<div data-material="wood">` crea un objeto rígido de madera: sólido (se pisa y se apila), hueco (flota, densidad 0,6), que se moja y arde como la caja de la sala, de color liso hasta tener tile. Cuesta 3 de Energy. Destraba S3-WOOD (la escalera de Horacio).
+- `Material` en `codex_core`: la tabla de la matriz con los seis materiales (piedra, madera, metal, vidrio, hielo y bloque débil); por ahora solo la madera tiene comportamiento. Lo que es de madera arde solo, sin que nadie le ponga `Burnable`.
+
+### Cambiado
+- Los materiales rígidos que el editor no habilita (piedra, metal, vidrio) siguen rechazados; el mensaje ahora dice «por ahora water, sand o wood».
+
 ### Documentación
-- [D-177](docs/07-audit/decision-log.md#d-177): Naranjoso flota, nada y salta en el agua; en la arena funciona como el jugador con excepciones por especie, el que respira se asfixia de a poco, y rodando sube si hay rampa o lo para la arena. Ideas nuevas: el fuego que se contagia a casi todo ([I-44](docs/07-audit/ideas.md#i-44)) y el gusano que cava y deja huevos ([I-45](docs/07-audit/ideas.md#i-45)).
+- [D-177](docs/07-audit/decision-log.md#d-177): Naranjoso flota, nada y salta en el agua; en la arena funciona como el jugador con excepciones por especie, el que respira se asfixia de a poco, y rodando sube si hay rampa o lo para la arena. Ideas nuevas: el fuego que se contagia a casi todo ([I-44](docs/07-audit/ideas.md#i-44)) y el gusano que cava y deja huevos ([I-45](docs/07-audit/ideas.md#i-45)). Idea guardada: la caja que flota cede un poco cuando el jugador cae encima, según la velocidad ([I-46](docs/07-audit/ideas.md#i-46)).
 - [D-176](docs/07-audit/decision-log.md#d-176): la madera mojada se oscurece y se seca por temperatura; el `div` de madera es hueco por defecto; Naranjoso tendrá idle con vida (el oído y la patrulla, en su propio plan); rodando sube la arena y sigue de largo contra el Mímico en llamas; un ser orgánico se puede incendiar.
 - [D-175](docs/07-audit/decision-log.md#d-175): la madera creable es un objeto rígido que se puede patear o mover, con una tabla única de `Material` (hueca flota, maciza se hunde); el Mímico toma las características de lo que imita; los enemigos usan el mismo contacto con el material con perjuicios e inmunidades por especie; saltar y trepar son capacidades distintas. Ideas nuevas: [I-42](docs/07-audit/ideas.md#i-42) (la madera se patea, se sostiene y se desgrana) e [I-43](docs/07-audit/ideas.md#i-43) (Energy como tokens de NAVI, choca con D-018); [I-41](docs/07-audit/ideas.md#i-41) suma comunidades y debilidades por especie.
 - Dos planes de preguntas: la madera creable y el `Material` ([Q-159 a Q-166](docs/07-audit/open-questions.md#plan-de-preguntas-de-la-madera--2026-12-19), desbloquean S3-WOOD) y los enemigos con B4 ([Q-167 a Q-174](docs/07-audit/open-questions.md#plan-de-preguntas-de-los-enemigos-b4--2026-12-19)). Idea nueva: enemigos hechos de capacidades que cada especie combina u omite ([I-41](docs/07-audit/ideas.md#i-41)).

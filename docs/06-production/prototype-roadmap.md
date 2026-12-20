@@ -58,7 +58,7 @@ Candidatas revisadas, sin probar: Aseprite AI Artist (MIT, requiere Aseprite) y 
 
 | Pendiente | Referencia |
 |---|---|
-| `div` con `data-material` de madera, piedra, metal o vidrio: espera la definición de `Material` de Arturo (agua y arena ya se derraman, [D-147](../07-audit/decision-log.md#d-147)) | [D-139](../07-audit/decision-log.md#d-139) |
+| `div` con `data-material` de piedra, metal o vidrio: esperan su comportamiento en la tabla `Material` de Arturo (la **madera** ya se crea, [D-175](../07-audit/decision-log.md#d-175); agua y arena ya se derraman, [D-147](../07-audit/decision-log.md#d-147)) | [D-139](../07-audit/decision-log.md#d-139) |
 | Etiquetas `p` y `span` | [vertical-slice-spec](vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md) |
 | Modo bloques / completar, además de la escritura libre | [editor-grammar](../05-technical/editor-grammar.md) |
 | Recoger, desarmar o borrar lo creado (se decide con Arturo) | [Q-124](../07-audit/open-questions.md#q-124) |

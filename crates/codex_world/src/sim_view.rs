@@ -67,6 +67,7 @@ impl Plugin for SimViewPlugin {
             .insert_resource(SimGrid(demo_grid(self.width, self.height)))
             .insert_resource(RedrawEveryFrame(self.redraw_every_frame))
             .add_systems(Startup, spawn_view)
+            .add_systems(Update, combustion::wooden_objects_burn)
             .add_systems(
                 FixedUpdate,
                 (sync_solids, combustion::burn, step_grid)
