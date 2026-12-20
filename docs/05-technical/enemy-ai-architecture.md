@@ -1,6 +1,6 @@
 # Arquitectura de la IA de los enemigos (informe de Q-168)
 
-> **Estado:** informe de investigación y **`PROPUESTA`**. Nada de esto es firme hasta que se respondan [Q-176](../07-audit/open-questions.md#q-176) a [Q-178](../07-audit/open-questions.md#q-178). Responde a [Q-168](../07-audit/open-questions.md#q-168) (¿cómo se arman los enemigos para reusar piezas?) y a la idea [I-41](../07-audit/ideas.md#i-41). Fecha: 2026-12-20.
+> **Estado:** informe de investigación. **Firme desde [D-179](../07-audit/decision-log.md#d-179):** capacidades como componentes, el contrato `Intent` y el Esqueleto como segunda especie. **Sigue abierta** [Q-177](../07-audit/open-questions.md#q-177) (cerebro propio o librería); lo demás es `PROPUESTA`. Responde a [Q-168](../07-audit/open-questions.md#q-168) (¿cómo se arman los enemigos para reusar piezas?) y a la idea [I-41](../07-audit/ideas.md#i-41). Fecha: 2026-12-20.
 >
 > **Resumen:** seguir la opción **B** de Q-168 (capacidades como componentes que cada especie combina u omite), con un **contrato único entre el cerebro y el cuerpo** (`Intent`), **sin sumar todavía una librería de IA** y con una **migración por pasos que no cambia el comportamiento** (los tests de hoy son la red de seguridad).
 
@@ -105,7 +105,7 @@ Los tests de `enemies.rs` (29 hoy, incluidas la rendición ante obstáculos, el 
 | **E1** | Introducir **`Intent`** y la **locomoción compartida** (la parte de caminar, saltar y rendirse que hoy está en `naranjoso_ai`) | mismos tests de saltos, rendición y flotar; Naranjoso se ve idéntico |
 | **E2** | **`Attacks`** como datos (patada y rodada) | los tests de aviso, daño y empuje pasan igual |
 | **E3** | **`BodyProfile`**: `water_lift` sale de la constante; entra `breathes` y la **asfixia de los que respiran** (lo que quedó afuera de B4) | test nuevo: un enemigo enterrado o sumergido pierde vida de a poco |
-| **E4** | **Segunda especie como prueba**: el Mímico pasa a usar `Senses`/`Attacks` sin `Locomotion`, o un Esqueleto simple | si cuesta mucho, el contrato está mal y se corrige antes de seguir |
+| **E4** | **Segunda especie como prueba: el Esqueleto** ([D-179](../07-audit/decision-log.md#d-179); sprite «3 - Skeleton» de *Sprite Pack 6*, CC0): camina, solo daña, se desarma y se rearma. El Mímico (sin `Locomotion`) se prueba después | si cuesta mucho, el contrato está mal y se corrige antes de seguir |
 | **E5** | Comunidades, debilidades e inmunidades por especie ([I-41](../07-audit/ideas.md#i-41)) | recién con ≥3 especies |
 
 Cada paso se versiona como cambio chico (parche) porque no agrega mecánica visible, salvo E3.
@@ -120,6 +120,5 @@ Cada paso se versiona como cambio chico (parche) porque no agrega mecánica visi
 
 ## 7. Qué falta decidir
 
-- [Q-176](../07-audit/open-questions.md#q-176): ¿el contrato **cerebro → `Intent` → locomoción** es la base?
-- [Q-177](../07-audit/open-questions.md#q-177): ¿cerebros **propios** (máquinas de estados chicas) o una librería, y cuándo se revisa?
-- [Q-178](../07-audit/open-questions.md#q-178): ¿en qué **orden** se migra (E0 a E5) y cuál es la **segunda especie** que prueba el contrato?
+- [Q-176](../07-audit/open-questions.md#q-176) y [Q-178](../07-audit/open-questions.md#q-178): resueltas en [D-179](../07-audit/decision-log.md#d-179).
+- [Q-177](../07-audit/open-questions.md#q-177): ¿cerebros **propios** (máquinas de estados chicas) o una librería, y cuándo se revisa? **Abierta.**

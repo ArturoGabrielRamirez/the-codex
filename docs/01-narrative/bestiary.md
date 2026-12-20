@@ -13,7 +13,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 | Criatura | Miedo humano | Concepto de programación | Qué hace | Cómo se vence | Mundo |
 |---|---|---|---|---|---|
 | **Zombie** | Los muertos que vuelven; el contagio | **Código muerto** / procesos zombie (término real) | Te persigue; se levanta de nuevo si nadie lo "termina"; **te puede infectar** | Terminar el proceso que lo mantiene vivo | W1+ |
-| **Esqueleto** | Los huesos que se rearman | **Objeto reconstruido desde sus partes** (un array de huesos) | Al golpearlo se desarma y quedan los huesos en el suelo; cada cierto tiempo **se rearma** y te vuelve a seguir. Solo daña | Llevarte un hueso clave (el cráneo) para que no pueda rearmarse | W1+ |
+| **Esqueleto** | Los huesos que se rearman | **Objeto reconstruido desde sus partes** (un array de huesos) | Al golpearlo se desarma y quedan los huesos en el suelo; cada cierto tiempo **se rearma** y te vuelve a seguir. Solo daña, y **lanza un hueso** a distancia ([D-180](../07-audit/decision-log.md#d-180)) | Llevarte un hueso clave (el cráneo) para que no pueda rearmarse | W1+ |
 | **Fantasma** | Lo invisible que está ahí | `visibility: hidden` / `opacity: 0` | Elemento invisible pero **sólido o dañino**; se ve solo en Hacker Mode | Revelarlo con CSS o esquivarlo usando la inspección | W2 |
 | **Poltergeist** | Objetos que se mueven solos | **Listeners huérfanos** / eventos inesperados | Puertas que se cierran, plataformas que se mueven sin causa visible | Encontrar y quitar el listener que nadie registró | W3 |
 | **Vampiro** | Lo que te chupa la vida | **Fuga de memoria** (memory leak) | Te drena **Energy** o **Memory** mientras está cerca | Liberar las referencias / cerrar lo que dejó abierto | W3 |
