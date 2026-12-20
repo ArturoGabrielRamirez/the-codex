@@ -25,9 +25,10 @@ use crate::locomotion::{ENEMY_DIG, Facing, Intent, Locomotion, Motion, Walk};
 use crate::movement::{Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity};
 use crate::perception::{Perceived, Senses, Vision};
 use crate::profile::BodyProfile;
-use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead};
+use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
 use bevy::{prelude::*, sprite::Anchor};
 use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
+use codex_sim::{Cell, Grid};
 
 const HALF: Vec2 = Vec2::new(21., 40.);
 const HEARTS: u8 = 2;
@@ -374,10 +375,32 @@ pub(crate) fn skeleton_ai(
     }
 }
 
+/// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
+/// medio ([D-188](../../../docs/07-audit/decision-log.md#d-188)). El agua no lo frena.
+fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
+    let (w, h) = (grid.width() as f32, grid.height() as f32);
+    let cell = SCENE.x / w;
+    let steps = ((b - a).length() / cell).ceil().max(1.) as usize;
+    (0..=steps).any(|i| {
+        let p = a.lerp(b, i as f32 / steps as f32);
+        let col = ((p.x + SCENE.x / 2.) / SCENE.x * w).floor();
+        let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
+        col >= 0.
+            && row >= 0.
+            && (col as usize) < grid.width()
+            && (row as usize) < grid.height()
+            && matches!(
+                grid.get(col as usize, row as usize),
+                Cell::Sand | Cell::Wall
+            )
+    })
+}
+
 /// Mueve los huesos en arco; pegan al jugador, y se pierden contra el piso, un sólido o al salir.
-#[allow(clippy::type_complexity)]
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn fly_bones(
     time: Res<Time>,
+    grid: Option<Res<SimGrid>>,
     mut commands: Commands,
     mut damage: MessageWriter<Damage>,
     mut knock: MessageWriter<Knock>,
@@ -388,6 +411,7 @@ pub(crate) fn fly_bones(
     let dt = time.delta_secs().min(MAX_STEP);
     for (entity, mut bone, mut transform) in &mut bones {
         bone.vel.y -= BONE_GRAVITY * dt;
+        let from = transform.translation.truncate();
         transform.translation.x += bone.vel.x * dt;
         transform.translation.y += bone.vel.y * dt;
         transform.rotation =
@@ -404,6 +428,13 @@ pub(crate) fn fly_bones(
             )
         {
             hit(&mut damage, &mut knock, player_entity, bone.quarters, None);
+            commands.entity(entity).despawn();
+            continue;
+        }
+        if grid
+            .as_deref()
+            .is_some_and(|g| blocked_by_material(&g.0, from, at))
+        {
             commands.entity(entity).despawn();
             continue;
         }
@@ -865,5 +896,83 @@ mod tests {
             !matches!(skeleton(&mut app).0, Pose::Crumbled(_) | Pose::Rearm(_)),
             "no renació"
         );
+    }
+
+    /// La arena frena el hueso, como a la caja del medio: no pasa del otro lado.
+    #[test]
+    fn a_wall_of_sand_stops_the_bone() {
+        let (mut app, _) = with_skeleton(400.);
+        {
+            let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+            let (w, h) = (grid.0.width(), grid.0.height());
+            let floor = h * 366 / 540;
+            let col = w * 180 / 960; // x = -300
+            grid.0.fill_rect(
+                col,
+                floor.saturating_sub(40),
+                col + 3,
+                floor,
+                codex_sim::Cell::Sand,
+            );
+        }
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(-300., 0.),
+                quarters: 1,
+            },
+            Transform::from_xyz(-250., FLOOR_TOP + 60., 2.),
+        ));
+        let mut leftmost = f32::MAX;
+        for _ in 0..40 {
+            app.update();
+            let world = app.world_mut();
+            for t in world.query_filtered::<&Transform, With<Bone>>().iter(world) {
+                leftmost = leftmost.min(t.translation.x);
+            }
+        }
+        assert!(leftmost > -310., "pasó la arena: llegó a x = {leftmost}");
+        let world = app.world_mut();
+        assert_eq!(
+            world.query::<&Bone>().iter(world).count(),
+            0,
+            "sigue en el aire"
+        );
+    }
+
+    /// El agua no lo frena.
+    #[test]
+    fn water_does_not_stop_the_bone() {
+        let (mut app, _) = with_skeleton(400.);
+        {
+            let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+            let (w, h) = (grid.0.width(), grid.0.height());
+            let floor = h * 366 / 540;
+            let col = w * 180 / 960;
+            grid.0.fill_rect(
+                col,
+                floor.saturating_sub(40),
+                col + 3,
+                floor,
+                codex_sim::Cell::Water,
+            );
+        }
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(-300., 0.),
+                quarters: 1,
+            },
+            Transform::from_xyz(-250., FLOOR_TOP + 60., 2.),
+        ));
+        let mut leftmost = f32::MAX;
+        for _ in 0..40 {
+            app.update();
+            let world = app.world_mut();
+            for t in world.query_filtered::<&Transform, With<Bone>>().iter(world) {
+                leftmost = leftmost.min(t.translation.x);
+            }
+        }
+        assert!(leftmost < -320., "el agua lo frenó: x = {leftmost}");
     }
 }

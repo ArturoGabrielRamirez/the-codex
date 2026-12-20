@@ -7,7 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Corregido
-- **Esqueleto, tras probarlo ([D-188](docs/07-audit/decision-log.md#d-188)):** tocarlo ya no lastima (su ataque es el hueso, que ahora también lanza de cerca); el hueso sale de la mano a mitad de la animación y no al final; hecho pila de huesos no se mueve ni escala si lo cubre la arena hasta renacer; y el pisotón deja de confundirse con un golpe.
+- **Esqueleto, tras probarlo ([D-188](docs/07-audit/decision-log.md#d-188)):** tocarlo ya no lastima (su ataque es el hueso, que ahora también lanza de cerca); el hueso sale de la mano a mitad de la animación y no al final; hecho pila de huesos no se mueve ni escala si lo cubre la arena hasta renacer; el pisotón deja de confundirse con un golpe; y la arena y las paredes frenan el hueso, como la caja del medio (el agua no).
 - **Naranjoso y el Esqueleto cavan a saltitos** al salir de la arena, un impulso cada medio segundo, en vez de subir parejo y rápido como si se trasladaran.
 
 ### Añadido

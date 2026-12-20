@@ -1554,6 +1554,7 @@
   - **El hueso sale de la mano a mitad de la animación** del lanzamiento (el cuadro 3 de 5, con el brazo en pleno movimiento), no al terminar. Sale de adelante del cuerpo, a la altura de la mano.
   - **Desarmado, no se mueve:** hecho pila de huesos (o rearmándose) **no camina, no salta ni cava**; si la arena lo cubre, se queda donde está hasta renacer. Recién entonces puede moverse.
   - **Los enemigos cavan a saltitos**, no con una subida continua: Naranjoso y el Esqueleto armado, enterrados, dan un impulso hacia arriba cada medio segundo (unos 20 px), como el toque de salto del jugador ([D-177](#d-177)). Antes subían parejo y rápido, como si se trasladaran.
+  - **La arena y las paredes frenan el hueso**, como a la caja del medio; el agua no. Un hueso lanzado en arco pasa por encima de un obstáculo bajo y se frena contra uno alto (cobertura).
   - **Pisotón:** cuenta con un margen de 4 px, para que el contacto cercano no se confunda con un golpe.
 - Alternativas descartadas: un manotazo con animación propia (no hay dibujo; queda como idea); que la pila se desentierre sola (contradice que esté desarmada).
 - Motivo: tocarlo lastimando no se leía como un ataque, y Naranjoso no lo hace; un hueso que sale tarde no se esquiva con lo que se ve; subir parejo por la arena parecía un traslado y no un esfuerzo.
