@@ -6,15 +6,14 @@
 
 ## 1. Dónde estamos
 
-Hechos del código en `dev` (v0.21.2):
-
-| Pieza | Hoy |
+| Pieza | Estado |
 |---|---|
-| `codex_core` | Tiene `Player`, `PhysicalBody`, `Material` (con `Weak`, que A-MAT quita), `PourMaterial` (`Water`, `Sand`) y el mensaje `SpawnMaterial`. No hay mano, recipiente ni inventario. |
-| Derramar | `codex_hack` emite `SpawnMaterial` y `codex_world` llena las celdas libres de la zona (`pour.rs`). |
-| Simulación | `codex_sim::Grid` cuenta celdas en un rectángulo (`count_in`) pero no saca celdas de una zona. |
-| Energy | Privada de `codex_hack` (`Energy`, base 10). |
-| Teclas | `E` la leen `codex_hack` (pulsar y revelar); `C`, `codex_book`. Nadie lee `G` ni `I`. No hay soporte de joystick (B-CTRL). |
+| Tipos y mensajes | El módulo `hand` de `codex_core` tiene los de la [sección 3](#3-diseño). `Player` trae siempre `Hand` e `Inventory`. |
+| Simulación | `codex_sim::Grid::take_in` saca celdas de una zona empezando por arriba. `pour.rs` atiende `CollectMaterial` y `drops.rs` atiende `DropInWorld`, en `codex_world`. |
+| Recoger y juntar | `codex_hack` lee `G` para recoger y hace juntar solo al recipiente en la mano. |
+| Inventario | Pestaña del Codex en `codex_book`: `I` la abre, `Enter` equipa o guarda y `G` tira. |
+| Energy | Privada de `codex_hack` (`Energy`, base 10). El nivel del recipiente todavía no se ve junto a ella. |
+| Falta | El nivel en el HUD (B-REC), los slots (A-INV), soltar unidades al romper (A-DROP), agarrar con `E` (A-PUSH) y devolver los recipientes al morir (`respawn`). No hay soporte de joystick (B-CTRL). |
 
 ## 2. Qué tiene que cubrir
 
