@@ -60,7 +60,7 @@ Cada material es su propia unidad, con el mismo nombre que en `data-material`.
 |---|---|---|---|
 | Sólidos (madera, piedra) | Unidades | El inventario | Lo que se rompe suelta unidades al suelo; se recogen con su propia tecla |
 | Líquidos (agua; después aceite y ácido) | Gotas: una celda | El frasco, un material por vez | Con el frasco en la mano: junta lo que llega a su altura |
-| Granulares (arena, ceniza) | Gotas: una celda | La bolsa, un material por vez | Igual que el frasco |
+| Granulares (arena, ceniza) | Gotas: una celda | La bolsa, un material por vez (por ahora solo granulares) | Igual que el frasco |
 | Gases y partículas (fuego, humo, vapor) | — | No se guardan | Salen de una fuente o de transformar algo (X3) |
 
 Un `div` de 48×48 px son 16×16 = 256 gotas; un recipiente lleno lleva 768 gotas, tres `div`. Cuánto suelta cada objeto depende de su tamaño o su importancia y el juego no lo muestra. Lo que no se puede romper con lo que hay queda como marca para volver ([D-181](../07-audit/decision-log.md#d-181)).

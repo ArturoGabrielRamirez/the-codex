@@ -111,9 +111,9 @@ La luz revela una inscripción lateral `SIGN_01` casi ilegible. El Scanner muest
 | **Gotera** | Mantiene mojada la madera: mojada no arde ([materials-matrix](../03-systems/materials-matrix.md)) |
 | **Brasero** | Fuente de calor `Movable` (se empuja) |
 | **Andamio** | Contenedor junto a la pared: lo que se construye adentro es sólido ([D-100](../07-audit/decision-log.md#d-100)) |
-| **Estanque** | Agua profunda (barra de aire) |
+| **Estanque** | Agua profunda (barra de aire). Es una de las tres formas de esquivar a Naranjoso: flota y la corriente se lo lleva. Vaciarlo con el frasco quita esa forma pero no encierra al jugador, y el agua se puede volver a volcar ([D-179](../07-audit/decision-log.md#d-179)) |
 | **Reserva de madera** | Un estante junto al andamio ofrece la madera que falta para la escalera, hasta 3. La cantidad se fija al entrar y no se rellena al gastar ([D-179](../07-audit/decision-log.md#d-179)). |
-| **Bolsa** | Recipiente para arena y ceniza, uno por vez ([D-179](../07-audit/decision-log.md#d-179)) |
+| **Bolsa** | Recipiente para arena y ceniza, uno por vez; por ahora solo granulares ([D-179](../07-audit/decision-log.md#d-179)) |
 | **Bayas de datos** | Comida: +1 Energy cada una, 3 en total ([D-025](../07-audit/decision-log.md#d-025)) |
 | **Naranjoso** | Tras la zona segura intenta alcanzar una baya. Cuando ve al jugador se detiene, inclina la cabeza y lo persigue. Se puede inspeccionar antes de acercarse. |
 
@@ -150,7 +150,7 @@ La ruta del botón evita riesgos; el fuego produce humo útil, pero exige contro
 
 ### Naranjoso
 
-- Quieta y tierna hasta que **te ve** (cono de visión). Entonces te sigue y muerde (medio corazón, [D-161](../07-audit/decision-log.md#d-161)).
+- Quieta y tierna hasta que **te ve** (cono de visión). Entonces te sigue y patea (medio corazón, [D-178](../07-audit/decision-log.md#d-178), [D-161](../07-audit/decision-log.md#d-161)).
 - Cómo evitarla: esconderte detrás de objetos, el **humo** de la ruta R-S2, o atraerla al **estanque**: flota y se la lleva la corriente (vuelve al rato a su patrulla).
 - La patada solo la empuja un poco ([D-015](../07-audit/decision-log.md#d-015)).
 - Inspeccionarla: `class="friendly"` pero `data-behavior="kick"` ([bestiary](../01-narrative/bestiary.md)).
@@ -175,7 +175,7 @@ Tono aprobado ([D-128](../07-audit/decision-log.md#d-128)): curiosa, amistosa, i
 | Santuario reparado | *«N… Me acuerdo de una N. Y de que antes había un equilibrio. Ahora puedo darte acceso a la estructura.»* |
 | Ve la compuerta | *"Alguien escribió lo que esta compuerta necesita. Está ahí, a la vista. ¿Lo leemos?"* |
 | Primer botón creado | *«Eso no estaba ahí hasta que vos lo escribiste.»* Dejar que el jugador lo pulse. |
-| Ve a Naranjoso | *«Creo que le caíste bien.»* Si muerde: *«Retiro lo dicho.»* |
+| Ve a Naranjoso | *«Creo que le caíste bien.»* Si patea: *«Retiro lo dicho.»* |
 | Pista nivel 1 (gratis) | *"No todo tiene que pasar por la puerta."* |
 | Pista nivel 2 (1 Token) | *"La madera arde. Salvo cuando está mojada."* |
 | Inspecciona la inscripción | *«Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.»* La marca es automática. |
@@ -209,7 +209,7 @@ Cada sistema se construye en una fase del [team-plan](team-plan.md#fases) ([D-15
 | Panel de luz, listener de compuerta, marca local del secreto y registro mínimo del Codex | 2 |
 | Energy, vida, inventario mínimo (madera, piedra, frasco, bolsa) | 2 |
 | Recoger, derramar, fabricar y romper con materiales ([D-179](../07-audit/decision-log.md#d-179), [D-180](../07-audit/decision-log.md#d-180)) | 2 |
-| Mímico y Naranjoso (cono de visión, seguir, morder, flotar) | 2 |
+| Mímico y Naranjoso (cono de visión, seguir, morder el Mímico y patear Naranjoso, flotar) | 2 |
 | Santuario, muerte y reaparición, backup de sala | 2 |
 | Diálogo de NAVI + pistas | 2 |
 
