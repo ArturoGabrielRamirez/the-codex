@@ -31,7 +31,7 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Contradicciones | 54 | 5: C-37, C-38, C-41, C-42 y C-45 abiertas; las otras 49, resueltas |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 181 | Q-118–Q-120, Q-124, Q-125, Q-132, Q-134, Q-135, Q-144, [Q-177](open-questions.md#q-177), [Q-180](open-questions.md#q-180) y [Q-181](open-questions.md#q-181) abiertas; Q-16, Q-28 y Q-146 parciales; Q-65 en ideas |
+| Preguntas | 182 | Q-118–Q-120, Q-124, Q-125, Q-132, Q-134, Q-135, Q-144, [Q-177](open-questions.md#q-177), [Q-180](open-questions.md#q-180) a [Q-182](open-questions.md#q-182) abiertas; Q-16, Q-28 y Q-146 parciales; Q-65 en ideas |
 | Decisiones | 184 | la última es [D-184](decision-log.md#d-184) |
 | Ideas registradas | 49 | 42 guardadas, con I-35 parcial (B0 a B3 hechos, B4 y B5 pendientes) e I-16 e I-42 parciales; I-02, I-18, I-19, I-22, I-25, I-33 e I-49 cerradas |
 

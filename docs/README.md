@@ -142,6 +142,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [runtime-security.md](05-technical/runtime-security.md) — Sandbox y límites
 - [editor.md](05-technical/editor.md) — Editor y experiencia de autoría
 - [enemy-ai-architecture.md](05-technical/enemy-ai-architecture.md) — Cómo se arman los enemigos (informe de Q-168, propuesta)
+- [hand-contract.md](05-technical/hand-contract.md) — Contrato de la mano: recoger, equipar y el inventario mínimo (propuesta, Q-182)
 
 ### 06 — Producción
 - [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md) — Qué prueba la slice y qué el MVP
