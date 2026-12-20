@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.22.0] - 2026-12-20
+
 ### Añadido
 - **Naranjoso se asfixia ([D-177](docs/07-audit/decision-log.md#d-177), E3 de [D-179](docs/07-audit/decision-log.md#d-179)):** con la cabeza bajo el agua o cubierta de arena se queda sin aire a los 6 segundos y pierde vida de a poco, como el jugador. Flotando con los ojos sobre el agua respira, así que solo le pasa si se sumerge a buscar al jugador o la arena la entierra. El tiempo de aire (6 s) es provisorio.
 
@@ -394,7 +396,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.2...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.22.0...dev
+[0.22.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.20.0...v0.21.0
