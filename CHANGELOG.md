@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- **Bajar una pendiente de arena caminando ya no es a saltitos**, ni para el jugador ni para Naranjoso (misma física): la cima de la arena baja de a una celda (3 px) y se la seguía de golpe, con cuadros frenados entre escalón y escalón. Ahora se la sigue suavizado (`DESCENT_RATE`), con un retraso de pocos píxeles. Un test mide que no haya cuadros frenados a mitad de la bajada.
+
 ## [0.21.0] - 2026-12-20
 
 ### Añadido
