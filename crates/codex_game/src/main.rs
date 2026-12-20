@@ -1271,6 +1271,30 @@ mod tests {
             );
         }
 
+        /// Una capa fina de arena sobre el piso: hundirse parado no lo mete en el piso (antes lo
+        /// mandaba al otro extremo del cuarto por el choque de costado con el piso).
+        #[test]
+        fn standing_on_a_thin_layer_of_sand_does_not_sink_into_the_floor() {
+            let mut app = scene();
+            {
+                let mut sim = app.world_mut().resource_mut::<SimGrid>();
+                sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
+                sim.0.fill_rect(200, 121, 300, 122, codex_sim::Cell::Sand);
+            }
+            teleport(&mut app, Vec2::new(250., STANDING_Y + 20.));
+            let mut lowest = f32::MAX;
+            for _ in 0..300 {
+                app.update();
+                let at = pos(&mut app);
+                lowest = lowest.min(at.y);
+                assert!((at.x - 250.).abs() < 1., "se movió a x = {}", at.x);
+            }
+            assert!(
+                lowest >= STANDING_Y - 0.01,
+                "se hundió en el piso: y = {lowest}"
+            );
+        }
+
         /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
         #[test]
         fn digging_always_gets_the_player_out_of_a_pile() {
