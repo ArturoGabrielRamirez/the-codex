@@ -32,7 +32,7 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
 | Preguntas | 178 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135, Q-144, Q-146, [Q-177](open-questions.md#q-177) abierta; Q-16 y Q-28 parciales; Q-65 en ideas |
-| Decisiones | 179 | la última es [D-179](decision-log.md#d-179) |
-| Ideas registradas | 47 | 41 guardadas, con I-35 parcial (B0 a B3 hechos, B4 y B5 pendientes); I-02, I-18, I-19, I-22, I-25 e I-33 cerradas |
+| Decisiones | 180 | la última es [D-180](decision-log.md#d-180) |
+| Ideas registradas | 48 | 42 guardadas, con I-35 parcial (B0 a B3 hechos, B4 y B5 pendientes); I-02, I-18, I-19, I-22, I-25 e I-33 cerradas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).

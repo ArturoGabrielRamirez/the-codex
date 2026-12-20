@@ -1466,3 +1466,13 @@
 - Motivo: es lo que pidió Arturo (que se combinen y omitan capacidades), y el Esqueleto, que camina, se desarma y se rearma, prueba el contrato con un caso más rico y con arte ya disponible.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-180"></a>
+## D-180 — El Esqueleto lanza un hueso
+- Fecha: 2026-12-20
+- Responde: la duda sobre qué ataque tiene el Esqueleto ([D-179](#d-179)): el [bestiario](../01-narrative/bestiary.md) decía solo «solo daña» (contacto), sin proyectil.
+- Decisión: el Esqueleto **lanza un hueso** a distancia (el sprite «3 - Skeleton» de *Sprite Pack 6* trae `Bone_Toss` y un hueso que gira de 16 px). Es su ataque a distancia, **además** de lo que ya decía el bestiario (se desarma al golpearlo y se rearma). Si **pega también cuerpo a cuerpo** y si puede **lanzar cosas del entorno** queda como idea en [I-48](ideas.md#i-48), sin decidir.
+- Alternativas descartadas: solo daño por contacto (lo que decía el bestiario).
+- Motivo: lo pidió Arturo; el hueso ya es un buen ataque, tiene arte, y obliga al jugador a usar cobertura (la vista de los enemigos lee presentación, [D-011](decision-log.md#d-011)). Es el primer proyectil enemigo: revisar contra [game-breaking-risks](game-breaking-risks.md) (daño a distancia injusto, sin aviso); el lanzamiento tiene que tener aviso, como la patada de Naranjoso.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [bestiario](../01-narrative/bestiary.md), [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md).

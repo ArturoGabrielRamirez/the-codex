@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Documentación
+- [D-180](docs/07-audit/decision-log.md#d-180): el **Esqueleto lanza un hueso** (ataque a distancia, con aviso). Si también pega de cerca o lanza cosas del entorno queda en [I-48](docs/07-audit/ideas.md#i-48).
 - [D-179](docs/07-audit/decision-log.md#d-179): la IA de los enemigos se arma con **capacidades como componentes** y un contrato `Intent` entre el cerebro y la locomoción; el **Esqueleto** (sprite «3 - Skeleton» de *Sprite Pack 6*, CC0) es la segunda especie que prueba el contrato. Q-177 (cerebro propio o librería) sigue abierta.
 - **Informe de [Q-168](docs/07-audit/open-questions.md#q-168):** [enemy-ai-architecture](docs/05-technical/enemy-ai-architecture.md) compara cuatro formas de armar la IA de los enemigos (un sistema por especie, capacidades como componentes, datos, librerías de comportamiento de Bevy) y propone **capacidades como componentes con un contrato `Intent`** entre el cerebro de cada especie y la locomoción compartida, **sin librería por ahora**, migrando en seis pasos sin cambiar el comportamiento. Preguntas nuevas [Q-176](docs/07-audit/open-questions.md#q-176) a [Q-178](docs/07-audit/open-questions.md#q-178).
 
