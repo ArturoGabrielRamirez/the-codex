@@ -8,18 +8,20 @@
 //! - **Camina cojeando** hacia donde te vio. No salta (omite la capacidad: [`Locomotion`] sin
 //!   `hop_speed`) ni respira (no tiene [`Air`](crate::Air)): no se asfixia.
 //! - **Lanza un hueso** a media distancia, con aviso ([D-180]): cae en arco hacia donde estabas, así
-//!   que se esquiva moviéndose. De cerca, **solo daña** al tocarte (bestiario).
-//! - **Se desarma** al recibir daño: queda como pila de huesos un rato y **se rearma** y vuelve a
+//!   que se esquiva moviéndose, y también de cerca. **Tocarlo no lastima** ([D-188]): su ataque es el
+//!   hueso, como los de Naranjoso son los suyos. El hueso sale de la mano a mitad de la animación.
+//! - **Se desarma** al pisarlo ([D-186]) o al recibir daño: queda como pila de huesos un rato y **se rearma** y vuelve a
 //!   seguirte. Llevarse un hueso clave para que no pueda rearmarse queda para después ([I-48]).
 //! - Todavía no vive en la sala: **F8** lo pone adelante del jugador para probarlo.
 //!
 //! [D-179]: ../../../docs/07-audit/decision-log.md
 //! [D-180]: ../../../docs/07-audit/decision-log.md
+//! [D-188]: ../../../docs/07-audit/decision-log.md
 //! [I-48]: ../../../docs/07-audit/ideas.md
 
-use crate::attacks::{Attacks, Strike, Throw, hit};
+use crate::attacks::{Attacks, Throw, hit};
 use crate::enemies::{Body, Clip, make_clip, touching};
-use crate::locomotion::{Facing, Intent, Locomotion, Motion, Walk};
+use crate::locomotion::{ENEMY_DIG, Facing, Intent, Locomotion, Motion, Walk};
 use crate::movement::{Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity};
 use crate::perception::{Perceived, Senses, Vision};
 use crate::profile::BodyProfile;
@@ -51,18 +53,13 @@ const PILE_HALF_H: f32 = 20.;
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
-/// El hueso: cuarto de corazón, con aviso y arco.
+/// Su único ataque es el hueso: cuarto de corazón, con aviso y arco, de cerca y de lejos. Tocarlo no
+/// lastima ([D-188](../../../docs/07-audit/decision-log.md#d-187)), como con Naranjoso.
 const SKELETON_ATTACKS: Attacks = Attacks {
-    // Solo daña al tocar: sin aviso, medio corazón por segundo y medio.
-    strike: Some(Strike {
-        reach: 4.,
-        windup: 0.,
-        cooldown: 1.2,
-        quarters: 1,
-    }),
+    strike: None,
     charge: None,
     throw: Some(Throw {
-        min_distance: 120.,
+        min_distance: 30.,
         max_distance: 320.,
         windup: 0.6,
         cooldown: 2.5,
@@ -83,6 +80,13 @@ const BONE_GRAVITY: f32 = 900.;
 const BONE_HALF: Vec2 = Vec2::new(8., 8.);
 const BONE_ART: f32 = 48.;
 const BONE_FPS: f32 = 14.;
+/// Cuánto del aviso pasó cuando el hueso sale de la mano: el cuadro 3 de 5 del dibujo del
+/// lanzamiento (el brazo en pleno movimiento), no al final.
+const THROW_RELEASE: f32 = 0.4;
+/// De dónde sale el hueso respecto del centro del cuerpo: adelante y a la altura de la mano.
+const BONE_FROM: Vec2 = Vec2::new(20., 22.);
+/// Margen con el que cuenta como pisotón, en píxeles: un poco antes de tocarlo de verdad.
+const STOMP_MARGIN: f32 = 4.;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Pose {
@@ -109,8 +113,9 @@ pub(crate) struct Skeleton {
     pub pose: Pose,
     home: f32,
     last_seen: f32,
-    strike_cooldown: f32,
     throw_cooldown: f32,
+    /// El hueso de este lanzamiento ya salió de la mano.
+    released: bool,
     /// Su vida en el cuadro anterior: si baja, se desarma.
     last_quarters: u8,
 }
@@ -129,8 +134,8 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
             pose: Pose::Idle,
             home: x,
             last_seen: x,
-            strike_cooldown: 0.,
             throw_cooldown: 0.,
+            released: false,
             last_quarters: HEARTS * 4,
         },
         (
@@ -144,6 +149,7 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
             Locomotion {
                 hop_speed: None,
                 max_hops: 0,
+                dig: Some(ENEMY_DIG),
             },
             BodyProfile { water_lift: 1. },
         ),
@@ -194,9 +200,7 @@ fn bone_velocity(from: Vec2, to: Vec2, speed: f32) -> Vec2 {
 pub(crate) fn skeleton_ai(
     time: Res<Time>,
     mut commands: Commands,
-    mut damage: MessageWriter<Damage>,
-    mut knock: MessageWriter<Knock>,
-    mut player: Query<(Entity, &Transform, &Collider, &mut Velocity, Has<Dead>), With<Player>>,
+    mut player: Query<(&Transform, &Collider, &mut Velocity, Has<Dead>), With<Player>>,
     mut skeletons: Query<
         (
             &mut Skeleton,
@@ -212,8 +216,7 @@ pub(crate) fn skeleton_ai(
         Without<Player>,
     >,
 ) {
-    let Ok((player_entity, player_at, player_box, mut player_vel, dead)) = player.single_mut()
-    else {
+    let Ok((player_at, player_box, mut player_vel, dead)) = player.single_mut() else {
         return;
     };
     let player_at = player_at.translation.truncate();
@@ -223,7 +226,6 @@ pub(crate) fn skeleton_ai(
     {
         let at = transform.translation.truncate();
         let target = perceived.target;
-        s.strike_cooldown = (s.strike_cooldown - dt).max(0.);
         s.throw_cooldown = (s.throw_cooldown - dt).max(0.);
         // Lo golpearon pero sigue en pie: se desarma.
         if health.quarters < s.last_quarters
@@ -239,7 +241,7 @@ pub(crate) fn skeleton_ai(
         let stomped = !dead
             && !down
             && player_vel.0.y < -STOMP_MIN_FALL
-            && touching(at, body.half, player_at, player_box.half, 0.)
+            && touching(at, body.half, player_at, player_box.half, STOMP_MARGIN)
             && player_at.y - player_box.half.y > at.y;
         let on_pile = !dead
             && down
@@ -294,6 +296,7 @@ pub(crate) fn skeleton_ai(
                 });
                 if let Some(t) = ready {
                     facing.0 = (target.x - at.x).signum();
+                    s.released = false;
                     s.pose = Pose::Throw(t.windup);
                 } else if (at.x - s.last_seen).abs() < 4. && !spots {
                     s.pose = Pose::Lost(GIVE_UP_SECS);
@@ -308,24 +311,31 @@ pub(crate) fn skeleton_ai(
             }
             Pose::Throw(left) => {
                 facing.0 = (target.x - at.x).signum();
-                if left - dt > 0. {
-                    s.pose = Pose::Throw(left - dt);
-                } else {
+                let Some(t) = attacks.throw else {
                     s.pose = Pose::Chase;
-                    if let Some(t) = attacks.throw {
-                        s.throw_cooldown = t.cooldown;
-                        let from = at + Vec2::new(facing.0 * 14., 12.);
-                        commands.spawn((
-                            RoomObject,
-                            Bone {
-                                vel: bone_velocity(from, target, t.speed),
-                                quarters: t.quarters,
-                            },
-                            Sprite::from_color(Color::srgb(0.99, 0.96, 0.94), BONE_HALF * 2.),
-                            Transform::from_translation(from.extend(2.)),
-                        ));
-                    }
+                    continue;
+                };
+                // El hueso sale de la mano a mitad de la animación (el brazo en pleno
+                // movimiento), no al final: el resto es lo que sigue el brazo.
+                if !s.released && 1. - left / t.windup >= THROW_RELEASE {
+                    s.released = true;
+                    s.throw_cooldown = t.cooldown;
+                    let from = at + Vec2::new(facing.0 * BONE_FROM.x, BONE_FROM.y);
+                    commands.spawn((
+                        RoomObject,
+                        Bone {
+                            vel: bone_velocity(from, target, t.speed),
+                            quarters: t.quarters,
+                        },
+                        Sprite::from_color(Color::srgb(0.99, 0.96, 0.94), BONE_HALF * 2.),
+                        Transform::from_translation(from.extend(2.)),
+                    ));
                 }
+                s.pose = if left - dt > 0. {
+                    Pose::Throw(left - dt)
+                } else {
+                    Pose::Chase
+                };
             }
             Pose::Lost(left) => {
                 if spots {
@@ -358,17 +368,9 @@ pub(crate) fn skeleton_ai(
         if let Some(x) = goal {
             intent.walk = Some(Walk { x, speed });
         }
-        // De cerca, solo daña al tocar (bestiario); desarmado, no.
-        let armed = !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_));
-        if let Some(k) = attacks.strike
-            && armed
-            && !dead
-            && s.strike_cooldown <= 0.
-            && touching(at, body.half, target, player_box.half, k.reach)
-        {
-            s.strike_cooldown = k.cooldown;
-            hit(&mut damage, &mut knock, player_entity, k.quarters, None);
-        }
+        // Desarmado o rearmándose, no hace nada: la física lo sigue moviendo (lo cubre la arena),
+        // pero no camina, no salta ni cava hasta renacer.
+        intent.frozen = matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_));
     }
 }
 
@@ -691,14 +693,98 @@ mod tests {
         assert_eq!(world.query::<&Bone>().iter(world).count(), 0);
     }
 
-    /// Solo daña: al tocarlo, el jugador pierde un cuarto.
+    /// Tocarlo no lastima (D-188): su único ataque es el hueso, como Naranjoso con los suyos.
     #[test]
-    fn touching_it_hurts_the_player() {
+    fn touching_it_does_not_hurt_the_player() {
         let (mut app, player) = with_skeleton(-200.);
+        // Sin hueso posible: lo único que queda es el contacto.
+        let e = skeleton_entity(&mut app);
+        app.world_mut().entity_mut(e).insert(Attacks::default());
         put_player(&mut app, player, -190.);
         let before = quarters(&mut app, player);
-        run(&mut app, 4);
-        assert!(quarters(&mut app, player) < before, "no hizo daño");
+        run(&mut app, 40);
+        assert_eq!(quarters(&mut app, player), before);
+    }
+
+    /// El hueso sale de la mano a mitad de la animación, mientras el brazo sigue en movimiento.
+    #[test]
+    fn the_bone_leaves_the_hand_in_the_middle_of_the_animation() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, -420.);
+        let mut bone_while_throwing = false;
+        let mut throwing = false;
+        for _ in 0..80 {
+            app.update();
+            let pose = skeleton(&mut app).0;
+            let world = app.world_mut();
+            let bones = world.query::<&Bone>().iter(world).count();
+            throwing |= matches!(pose, Pose::Throw(_));
+            if matches!(pose, Pose::Throw(_)) && bones > 0 {
+                bone_while_throwing = true;
+            }
+        }
+        assert!(throwing);
+        assert!(
+            bone_while_throwing,
+            "el hueso salió recién al terminar la animación"
+        );
+    }
+
+    /// Tapado por la arena hecho pila de huesos, se queda donde está hasta renacer.
+    #[test]
+    fn a_pile_of_bones_buried_by_sand_stays_put() {
+        let (mut app, _) = with_skeleton(-200.);
+        let e = skeleton_entity(&mut app);
+        app.world_mut().write_message(Damage {
+            target: e,
+            quarters: 1,
+        });
+        run(&mut app, 2);
+        let y0 = app.world().get::<Transform>(e).unwrap().translation.y;
+        bury(&mut app, -200.);
+        run(&mut app, 60); // 3 s, todavía desarmado
+        assert!(matches!(skeleton(&mut app).0, Pose::Crumbled(_)));
+        let y = app.world().get::<Transform>(e).unwrap().translation.y;
+        assert!((y - y0).abs() < 4., "se movió: de {y0} a {y}");
+    }
+
+    /// Una pila de arena que lo cubre hasta la cabeza, alrededor de `x`.
+    fn bury(app: &mut App, x: f32) {
+        let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+        let (w, h) = (grid.0.width(), grid.0.height());
+        let floor = h * 366 / 540;
+        let col = w * (480. + x) as usize / 960;
+        grid.0.fill_rect(
+            col.saturating_sub(12),
+            floor.saturating_sub(40),
+            col + 12,
+            floor,
+            codex_sim::Cell::Sand,
+        );
+    }
+
+    /// Armado y enterrado, cava a saltitos hasta salir, sin trasladarse hacia arriba de golpe.
+    #[test]
+    fn an_armed_skeleton_buried_in_sand_digs_out_in_hops() {
+        let (mut app, _) = with_skeleton(-200.);
+        let e = skeleton_entity(&mut app);
+        bury(&mut app, -200.);
+        let mut last = app.world().get::<Transform>(e).unwrap().translation.y;
+        let mut max_rise = 0_f32;
+        let mut highest = last;
+        for _ in 0..200 {
+            app.update();
+            let y = app.world().get::<Transform>(e).unwrap().translation.y;
+            max_rise = max_rise.max(y - last);
+            highest = highest.max(y);
+            last = y;
+        }
+        // Sale de la pila (que mide unas 40 celdas, 120 px) y nunca sube de golpe.
+        assert!(
+            highest > FLOOR_TOP + HALF.y + 60.,
+            "no salió: llegó a y = {highest}"
+        );
+        assert!(max_rise < 20., "subió de golpe: {max_rise} px en un cuadro");
     }
 
     /// Al golpearlo se desarma, queda hecho una pila un rato y se rearma.
