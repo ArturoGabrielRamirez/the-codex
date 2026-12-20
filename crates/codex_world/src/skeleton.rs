@@ -8,24 +8,27 @@
 //! - **Camina cojeando** hacia donde te vio. No salta (omite la capacidad: [`Locomotion`] sin
 //!   `hop_speed`) ni respira (no tiene [`Air`](crate::Air)): no se asfixia.
 //! - **Lanza un hueso** a media distancia, con aviso ([D-180]): cae en arco hacia donde estabas, así
-//!   que se esquiva moviéndose. De cerca, **solo daña** al tocarte (bestiario).
-//! - **Se desarma** al recibir daño: queda como pila de huesos un rato y **se rearma** y vuelve a
+//!   que se esquiva moviéndose, y también de cerca. **Tocarlo no lastima** ([D-188]): su ataque es el
+//!   hueso, como los de Naranjoso son los suyos. El hueso sale de la mano a mitad de la animación.
+//! - **Se desarma** al pisarlo ([D-186]) o al recibir daño: queda como pila de huesos un rato y **se rearma** y vuelve a
 //!   seguirte. Llevarse un hueso clave para que no pueda rearmarse queda para después ([I-48]).
 //! - Todavía no vive en la sala: **F8** lo pone adelante del jugador para probarlo.
 //!
 //! [D-179]: ../../../docs/07-audit/decision-log.md
 //! [D-180]: ../../../docs/07-audit/decision-log.md
+//! [D-188]: ../../../docs/07-audit/decision-log.md
 //! [I-48]: ../../../docs/07-audit/ideas.md
 
-use crate::attacks::{Attacks, Strike, Throw, hit};
+use crate::attacks::{Attacks, Throw, hit};
 use crate::enemies::{Body, Clip, make_clip, touching};
-use crate::locomotion::{Facing, Intent, Locomotion, Motion, Walk};
+use crate::locomotion::{ENEMY_DIG, Facing, Intent, Locomotion, Motion, Walk};
 use crate::movement::{Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity};
 use crate::perception::{Perceived, Senses, Vision};
 use crate::profile::BodyProfile;
-use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead};
+use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
 use bevy::{prelude::*, sprite::Anchor};
 use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
+use codex_sim::{Cell, Grid};
 
 const HALF: Vec2 = Vec2::new(21., 40.);
 const HEARTS: u8 = 2;
@@ -51,18 +54,13 @@ const PILE_HALF_H: f32 = 20.;
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
-/// El hueso: cuarto de corazón, con aviso y arco.
+/// Su único ataque es el hueso: cuarto de corazón, con aviso y arco, de cerca y de lejos. Tocarlo no
+/// lastima ([D-188](../../../docs/07-audit/decision-log.md#d-187)), como con Naranjoso.
 const SKELETON_ATTACKS: Attacks = Attacks {
-    // Solo daña al tocar: sin aviso, medio corazón por segundo y medio.
-    strike: Some(Strike {
-        reach: 4.,
-        windup: 0.,
-        cooldown: 1.2,
-        quarters: 1,
-    }),
+    strike: None,
     charge: None,
     throw: Some(Throw {
-        min_distance: 120.,
+        min_distance: 30.,
         max_distance: 320.,
         windup: 0.6,
         cooldown: 2.5,
@@ -83,6 +81,27 @@ const BONE_GRAVITY: f32 = 900.;
 const BONE_HALF: Vec2 = Vec2::new(8., 8.);
 const BONE_ART: f32 = 48.;
 const BONE_FPS: f32 = 14.;
+/// Frenado horizontal del agua sobre el hueso, por segundo: va lento, pero llega algo lejos (`PROPUESTA`).
+const BONE_WATER_DRAG: f32 = 6.;
+/// Gravedad extra bajo el agua, en px/s²: el hueso decae pesado hacia el piso.
+const BONE_WATER_GRAVITY: f32 = 1500.;
+/// Velocidad máxima de caída bajo el agua, en px/s.
+const BONE_SINK: f32 = 140.;
+
+/// Un paso del hueso dentro del agua: pierde velocidad hacia los lados y cae pesado, con tope.
+fn water_step(vel: Vec2, dt: f32) -> Vec2 {
+    Vec2::new(
+        vel.x * (-BONE_WATER_DRAG * dt).exp(),
+        (vel.y - BONE_WATER_GRAVITY * dt).max(-BONE_SINK),
+    )
+}
+/// Cuánto del aviso pasó cuando el hueso sale de la mano: el cuadro 3 de 5 del dibujo del
+/// lanzamiento (el brazo en pleno movimiento), no al final.
+const THROW_RELEASE: f32 = 0.4;
+/// De dónde sale el hueso respecto del centro del cuerpo: adelante y a la altura de la mano.
+const BONE_FROM: Vec2 = Vec2::new(20., 22.);
+/// Margen con el que cuenta como pisotón, en píxeles: un poco antes de tocarlo de verdad.
+const STOMP_MARGIN: f32 = 4.;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) enum Pose {
@@ -109,8 +128,9 @@ pub(crate) struct Skeleton {
     pub pose: Pose,
     home: f32,
     last_seen: f32,
-    strike_cooldown: f32,
     throw_cooldown: f32,
+    /// El hueso de este lanzamiento ya salió de la mano.
+    released: bool,
     /// Su vida en el cuadro anterior: si baja, se desarma.
     last_quarters: u8,
 }
@@ -129,8 +149,8 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
             pose: Pose::Idle,
             home: x,
             last_seen: x,
-            strike_cooldown: 0.,
             throw_cooldown: 0.,
+            released: false,
             last_quarters: HEARTS * 4,
         },
         (
@@ -144,6 +164,7 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
             Locomotion {
                 hop_speed: None,
                 max_hops: 0,
+                dig: Some(ENEMY_DIG),
             },
             BodyProfile { water_lift: 1. },
         ),
@@ -170,6 +191,7 @@ pub(crate) fn spawn_on_key(
     keys: Res<ButtonInput<KeyCode>>,
     mut commands: Commands,
     player: Query<&Transform, With<Player>>,
+    existing: Query<(), With<Skeleton>>,
 ) {
     if !keys.just_pressed(KeyCode::F8) {
         return;
@@ -177,9 +199,19 @@ pub(crate) fn spawn_on_key(
     let Ok(at) = player.single() else {
         return;
     };
-    let x = at.translation.x;
-    let side = if x > 0. { -1. } else { 1. };
-    spawn_skeleton(&mut commands, (x + side * 260.).clamp(-440., 440.));
+    spawn_skeleton(
+        &mut commands,
+        test_spot(at.translation.x, existing.iter().count()),
+    );
+}
+
+/// Dónde pone F8 el Esqueleto número `existing` (0 es el primero): delante del jugador y un poco más
+/// lejos cada vez, para que varios no queden apilados y tiren los huesos en el mismo instante (los
+/// golpes del mismo cuadro cuentan como uno por el período sin daño).
+fn test_spot(player_x: f32, existing: usize) -> f32 {
+    let side = if player_x > 0. { -1. } else { 1. };
+    let extra = 70. * (existing % 4) as f32;
+    (player_x + side * (260. + extra)).clamp(-440., 440.)
 }
 
 /// Velocidad con la que sale el hueso para caer sobre `to`: un arco, no una línea.
@@ -194,9 +226,7 @@ fn bone_velocity(from: Vec2, to: Vec2, speed: f32) -> Vec2 {
 pub(crate) fn skeleton_ai(
     time: Res<Time>,
     mut commands: Commands,
-    mut damage: MessageWriter<Damage>,
-    mut knock: MessageWriter<Knock>,
-    mut player: Query<(Entity, &Transform, &Collider, &mut Velocity, Has<Dead>), With<Player>>,
+    mut player: Query<(&Transform, &Collider, &mut Velocity, Has<Dead>), With<Player>>,
     mut skeletons: Query<
         (
             &mut Skeleton,
@@ -212,8 +242,7 @@ pub(crate) fn skeleton_ai(
         Without<Player>,
     >,
 ) {
-    let Ok((player_entity, player_at, player_box, mut player_vel, dead)) = player.single_mut()
-    else {
+    let Ok((player_at, player_box, mut player_vel, dead)) = player.single_mut() else {
         return;
     };
     let player_at = player_at.translation.truncate();
@@ -223,7 +252,6 @@ pub(crate) fn skeleton_ai(
     {
         let at = transform.translation.truncate();
         let target = perceived.target;
-        s.strike_cooldown = (s.strike_cooldown - dt).max(0.);
         s.throw_cooldown = (s.throw_cooldown - dt).max(0.);
         // Lo golpearon pero sigue en pie: se desarma.
         if health.quarters < s.last_quarters
@@ -239,7 +267,7 @@ pub(crate) fn skeleton_ai(
         let stomped = !dead
             && !down
             && player_vel.0.y < -STOMP_MIN_FALL
-            && touching(at, body.half, player_at, player_box.half, 0.)
+            && touching(at, body.half, player_at, player_box.half, STOMP_MARGIN)
             && player_at.y - player_box.half.y > at.y;
         let on_pile = !dead
             && down
@@ -294,6 +322,7 @@ pub(crate) fn skeleton_ai(
                 });
                 if let Some(t) = ready {
                     facing.0 = (target.x - at.x).signum();
+                    s.released = false;
                     s.pose = Pose::Throw(t.windup);
                 } else if (at.x - s.last_seen).abs() < 4. && !spots {
                     s.pose = Pose::Lost(GIVE_UP_SECS);
@@ -308,24 +337,31 @@ pub(crate) fn skeleton_ai(
             }
             Pose::Throw(left) => {
                 facing.0 = (target.x - at.x).signum();
-                if left - dt > 0. {
-                    s.pose = Pose::Throw(left - dt);
-                } else {
+                let Some(t) = attacks.throw else {
                     s.pose = Pose::Chase;
-                    if let Some(t) = attacks.throw {
-                        s.throw_cooldown = t.cooldown;
-                        let from = at + Vec2::new(facing.0 * 14., 12.);
-                        commands.spawn((
-                            RoomObject,
-                            Bone {
-                                vel: bone_velocity(from, target, t.speed),
-                                quarters: t.quarters,
-                            },
-                            Sprite::from_color(Color::srgb(0.99, 0.96, 0.94), BONE_HALF * 2.),
-                            Transform::from_translation(from.extend(2.)),
-                        ));
-                    }
+                    continue;
+                };
+                // El hueso sale de la mano a mitad de la animación (el brazo en pleno
+                // movimiento), no al final: el resto es lo que sigue el brazo.
+                if !s.released && 1. - left / t.windup >= THROW_RELEASE {
+                    s.released = true;
+                    s.throw_cooldown = t.cooldown;
+                    let from = at + Vec2::new(facing.0 * BONE_FROM.x, BONE_FROM.y);
+                    commands.spawn((
+                        RoomObject,
+                        Bone {
+                            vel: bone_velocity(from, target, t.speed),
+                            quarters: t.quarters,
+                        },
+                        Sprite::from_color(Color::srgb(0.99, 0.96, 0.94), BONE_HALF * 2.),
+                        Transform::from_translation(from.extend(2.)),
+                    ));
                 }
+                s.pose = if left - dt > 0. {
+                    Pose::Throw(left - dt)
+                } else {
+                    Pose::Chase
+                };
             }
             Pose::Lost(left) => {
                 if spots {
@@ -358,24 +394,40 @@ pub(crate) fn skeleton_ai(
         if let Some(x) = goal {
             intent.walk = Some(Walk { x, speed });
         }
-        // De cerca, solo daña al tocar (bestiario); desarmado, no.
-        let armed = !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_));
-        if let Some(k) = attacks.strike
-            && armed
-            && !dead
-            && s.strike_cooldown <= 0.
-            && touching(at, body.half, target, player_box.half, k.reach)
-        {
-            s.strike_cooldown = k.cooldown;
-            hit(&mut damage, &mut knock, player_entity, k.quarters, None);
-        }
+        // Desarmado o rearmándose, no hace nada: la física lo sigue moviendo (lo cubre la arena),
+        // pero no camina, no salta ni cava hasta renacer.
+        intent.frozen = matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_));
     }
 }
 
+/// La celda de la grilla bajo el punto `p` del mundo, si está dentro.
+fn cell_at(grid: &Grid, p: Vec2) -> Option<Cell> {
+    let (w, h) = (grid.width() as f32, grid.height() as f32);
+    let col = ((p.x + SCENE.x / 2.) / SCENE.x * w).floor();
+    let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
+    (col >= 0. && row >= 0. && (col as usize) < grid.width() && (row as usize) < grid.height())
+        .then(|| grid.get(col as usize, row as usize))
+}
+
+/// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
+/// medio ([D-188](../../../docs/07-audit/decision-log.md#d-188)). El agua no lo corta de golpe: lo
+/// frena fuerte y lo hunde (ver `fly_bones`).
+fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
+    let cell = SCENE.x / grid.width() as f32;
+    let steps = ((b - a).length() / cell).ceil().max(1.) as usize;
+    (0..=steps).any(|i| {
+        matches!(
+            cell_at(grid, a.lerp(b, i as f32 / steps as f32)),
+            Some(Cell::Sand | Cell::Wall)
+        )
+    })
+}
+
 /// Mueve los huesos en arco; pegan al jugador, y se pierden contra el piso, un sólido o al salir.
-#[allow(clippy::type_complexity)]
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn fly_bones(
     time: Res<Time>,
+    grid: Option<Res<SimGrid>>,
     mut commands: Commands,
     mut damage: MessageWriter<Damage>,
     mut knock: MessageWriter<Knock>,
@@ -386,11 +438,20 @@ pub(crate) fn fly_bones(
     let dt = time.delta_secs().min(MAX_STEP);
     for (entity, mut bone, mut transform) in &mut bones {
         bone.vel.y -= BONE_GRAVITY * dt;
+        let from = transform.translation.truncate();
         transform.translation.x += bone.vel.x * dt;
         transform.translation.y += bone.vel.y * dt;
         transform.rotation =
             Quat::from_rotation_z(transform.rotation.to_euler(EulerRot::XYZ).2 - 12. * dt);
         let at = transform.translation.truncate();
+        // En el agua va lento y decae pesado hacia el piso, también al entrar desde afuera: nadar
+        // bajo el agua cubre, pero se paga con el aire.
+        if grid
+            .as_deref()
+            .is_some_and(|g| cell_at(&g.0, at) == Some(Cell::Water))
+        {
+            bone.vel = water_step(bone.vel, dt);
+        }
         if let Ok((player_entity, player_at, player_box, dead)) = player.single()
             && !dead
             && touching(
@@ -402,6 +463,13 @@ pub(crate) fn fly_bones(
             )
         {
             hit(&mut damage, &mut knock, player_entity, bone.quarters, None);
+            commands.entity(entity).despawn();
+            continue;
+        }
+        if grid
+            .as_deref()
+            .is_some_and(|g| blocked_by_material(&g.0, from, at))
+        {
             commands.entity(entity).despawn();
             continue;
         }
@@ -691,14 +759,98 @@ mod tests {
         assert_eq!(world.query::<&Bone>().iter(world).count(), 0);
     }
 
-    /// Solo daña: al tocarlo, el jugador pierde un cuarto.
+    /// Tocarlo no lastima (D-188): su único ataque es el hueso, como Naranjoso con los suyos.
     #[test]
-    fn touching_it_hurts_the_player() {
+    fn touching_it_does_not_hurt_the_player() {
         let (mut app, player) = with_skeleton(-200.);
+        // Sin hueso posible: lo único que queda es el contacto.
+        let e = skeleton_entity(&mut app);
+        app.world_mut().entity_mut(e).insert(Attacks::default());
         put_player(&mut app, player, -190.);
         let before = quarters(&mut app, player);
-        run(&mut app, 4);
-        assert!(quarters(&mut app, player) < before, "no hizo daño");
+        run(&mut app, 40);
+        assert_eq!(quarters(&mut app, player), before);
+    }
+
+    /// El hueso sale de la mano a mitad de la animación, mientras el brazo sigue en movimiento.
+    #[test]
+    fn the_bone_leaves_the_hand_in_the_middle_of_the_animation() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, -420.);
+        let mut bone_while_throwing = false;
+        let mut throwing = false;
+        for _ in 0..80 {
+            app.update();
+            let pose = skeleton(&mut app).0;
+            let world = app.world_mut();
+            let bones = world.query::<&Bone>().iter(world).count();
+            throwing |= matches!(pose, Pose::Throw(_));
+            if matches!(pose, Pose::Throw(_)) && bones > 0 {
+                bone_while_throwing = true;
+            }
+        }
+        assert!(throwing);
+        assert!(
+            bone_while_throwing,
+            "el hueso salió recién al terminar la animación"
+        );
+    }
+
+    /// Tapado por la arena hecho pila de huesos, se queda donde está hasta renacer.
+    #[test]
+    fn a_pile_of_bones_buried_by_sand_stays_put() {
+        let (mut app, _) = with_skeleton(-200.);
+        let e = skeleton_entity(&mut app);
+        app.world_mut().write_message(Damage {
+            target: e,
+            quarters: 1,
+        });
+        run(&mut app, 2);
+        let y0 = app.world().get::<Transform>(e).unwrap().translation.y;
+        bury(&mut app, -200.);
+        run(&mut app, 60); // 3 s, todavía desarmado
+        assert!(matches!(skeleton(&mut app).0, Pose::Crumbled(_)));
+        let y = app.world().get::<Transform>(e).unwrap().translation.y;
+        assert!((y - y0).abs() < 4., "se movió: de {y0} a {y}");
+    }
+
+    /// Una pila de arena que lo cubre hasta la cabeza, alrededor de `x`.
+    fn bury(app: &mut App, x: f32) {
+        let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+        let (w, h) = (grid.0.width(), grid.0.height());
+        let floor = h * 366 / 540;
+        let col = w * (480. + x) as usize / 960;
+        grid.0.fill_rect(
+            col.saturating_sub(12),
+            floor.saturating_sub(40),
+            col + 12,
+            floor,
+            codex_sim::Cell::Sand,
+        );
+    }
+
+    /// Armado y enterrado, cava a saltitos hasta salir, sin trasladarse hacia arriba de golpe.
+    #[test]
+    fn an_armed_skeleton_buried_in_sand_digs_out_in_hops() {
+        let (mut app, _) = with_skeleton(-200.);
+        let e = skeleton_entity(&mut app);
+        bury(&mut app, -200.);
+        let mut last = app.world().get::<Transform>(e).unwrap().translation.y;
+        let mut max_rise = 0_f32;
+        let mut highest = last;
+        for _ in 0..200 {
+            app.update();
+            let y = app.world().get::<Transform>(e).unwrap().translation.y;
+            max_rise = max_rise.max(y - last);
+            highest = highest.max(y);
+            last = y;
+        }
+        // Sale de la pila (que mide unas 40 celdas, 120 px) y nunca sube de golpe.
+        assert!(
+            highest > FLOOR_TOP + HALF.y + 60.,
+            "no salió: llegó a y = {highest}"
+        );
+        assert!(max_rise < 20., "subió de golpe: {max_rise} px en un cuadro");
     }
 
     /// Al golpearlo se desarma, queda hecho una pila un rato y se rearma.
@@ -779,5 +931,130 @@ mod tests {
             !matches!(skeleton(&mut app).0, Pose::Crumbled(_) | Pose::Rearm(_)),
             "no renació"
         );
+    }
+
+    /// La arena frena el hueso, como a la caja del medio: no pasa del otro lado.
+    #[test]
+    fn a_wall_of_sand_stops_the_bone() {
+        let (mut app, _) = with_skeleton(400.);
+        {
+            let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+            let (w, h) = (grid.0.width(), grid.0.height());
+            let floor = h * 366 / 540;
+            let col = w * 180 / 960; // x = -300
+            grid.0.fill_rect(
+                col,
+                floor.saturating_sub(40),
+                col + 3,
+                floor,
+                codex_sim::Cell::Sand,
+            );
+        }
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(-300., 0.),
+                quarters: 1,
+            },
+            Transform::from_xyz(-250., FLOOR_TOP + 60., 2.),
+        ));
+        let mut leftmost = f32::MAX;
+        for _ in 0..40 {
+            app.update();
+            let world = app.world_mut();
+            for t in world.query_filtered::<&Transform, With<Bone>>().iter(world) {
+                leftmost = leftmost.min(t.translation.x);
+            }
+        }
+        assert!(leftmost > -310., "pasó la arena: llegó a x = {leftmost}");
+        let world = app.world_mut();
+        assert_eq!(
+            world.query::<&Bone>().iter(world).count(),
+            0,
+            "sigue en el aire"
+        );
+    }
+
+    /// Bajo el agua el hueso pierde velocidad lateral sin invertirla y cae más rápido que en el aire.
+    #[test]
+    fn under_water_the_bone_is_slow_and_heavy() {
+        let mut vel = Vec2::new(-260., 200.);
+        for _ in 0..30 {
+            vel = water_step(vel, 1. / 60.);
+        }
+        assert!(vel.x < 0. && vel.x.abs() < 260. * 0.2, "x = {}", vel.x);
+        assert!(vel.y < 0., "no cae: y = {}", vel.y);
+        assert!(vel.y >= -BONE_SINK, "cae sin tope: y = {}", vel.y);
+    }
+
+    /// Entrando al agua desde afuera, el hueso se frena y no cruza el estanque.
+    #[test]
+    fn water_slows_the_bone_down_and_sinks_it() {
+        let (mut app, _) = with_skeleton(400.);
+        {
+            let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+            let (w, h) = (grid.0.width(), grid.0.height());
+            let floor = h * 366 / 540;
+            // Un estanque de unos 60 px de ancho entre x = -330 y x = -270.
+            let (x0, x1) = (w * 150 / 960, w * 210 / 960);
+            grid.0.fill_rect(
+                x0,
+                floor.saturating_sub(40),
+                x1,
+                floor,
+                codex_sim::Cell::Water,
+            );
+        }
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(-300., 0.),
+                quarters: 1,
+            },
+            Transform::from_xyz(-250., FLOOR_TOP + 60., 2.),
+        ));
+        let mut leftmost = f32::MAX;
+        for _ in 0..60 {
+            app.update();
+            let world = app.world_mut();
+            for t in world.query_filtered::<&Transform, With<Bone>>().iter(world) {
+                leftmost = leftmost.min(t.translation.x);
+            }
+        }
+        // Sin agua llega a x = -340 o más; con agua se frena dentro del estanque (-330 a -270).
+        assert!(
+            leftmost > -335.,
+            "el agua no lo frenó: llegó a x = {leftmost}"
+        );
+    }
+
+    /// F8 no apila los esqueletos: cada uno aparece más lejos que el anterior.
+    #[test]
+    fn the_test_key_spreads_the_skeletons_out() {
+        let spots: Vec<f32> = (0..4).map(|n| test_spot(-400., n)).collect();
+        for pair in spots.windows(2) {
+            assert!((pair[1] - pair[0]).abs() >= 60., "apilados: {spots:?}");
+        }
+    }
+
+    /// Cada esqueleto lanza su hueso: con dos, hay dos huesos en el aire a la vez. (Que al jugador
+    /// le llegue un solo golpe por vez es el período sin daño, no un descuido del Esqueleto.)
+    #[test]
+    fn every_skeleton_throws_its_own_bone() {
+        let (mut app, player) = with_skeleton(-140.);
+        {
+            let world = app.world_mut();
+            let mut commands = world.commands();
+            spawn_skeleton(&mut commands, -190.);
+            world.flush();
+        }
+        put_player(&mut app, player, -440.);
+        let mut most = 0;
+        for _ in 0..80 {
+            app.update();
+            let world = app.world_mut();
+            most = most.max(world.query::<&Bone>().iter(world).count());
+        }
+        assert!(most >= 2, "solo hubo {most} hueso(s) a la vez");
     }
 }

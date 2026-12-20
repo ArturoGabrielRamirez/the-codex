@@ -1544,3 +1544,19 @@
 - Riesgos revisados contra [game-breaking-risks](game-breaking-risks.md): quedarse sobre la pila para anularlo es inofensivo (no hay premio); la pila no es sólida, así que no corta rutas; el rebote (unos 41 px) es mucho menor que un salto (unos 136), así que no sirve para saltar plataformas.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-188"></a>
+## D-188 — El Esqueleto no lastima al tocarlo, el hueso sale a mitad de la animación y los enemigos cavan a saltitos
+- Fecha: 2026-12-20
+- Responde: la prueba a mano del Esqueleto con `F8`. Ajusta [D-186](#d-186) (el pisotón) y [D-180](#d-180) (el hueso); el bestiario decía «solo daña» por contacto.
+- Decisión (Arturo, tras probarlo):
+  - **Tocarlo no lastima**, ni de costado ni pisándolo: su ataque es el **hueso**, como los de Naranjoso son los suyos. Para que no quede indefenso de cerca, el hueso se puede lanzar desde 30 px (con el aviso de 0,6 s). Un golpe cuerpo a cuerpo con su animación (un manotazo) queda como idea ([I-48](ideas.md#i-48)); el pack no trae dibujo para eso.
+  - **El hueso sale de la mano a mitad de la animación** del lanzamiento (el cuadro 3 de 5, con el brazo en pleno movimiento), no al terminar. Sale de adelante del cuerpo, a la altura de la mano.
+  - **Desarmado, no se mueve:** hecho pila de huesos (o rearmándose) **no camina, no salta ni cava**; si la arena lo cubre, se queda donde está hasta renacer. Recién entonces puede moverse.
+  - **Los enemigos cavan a saltitos**, no con una subida continua: Naranjoso y el Esqueleto armado, enterrados, dan un impulso hacia arriba cada medio segundo (unos 20 px), como el toque de salto del jugador ([D-177](#d-177)). Antes subían parejo y rápido, como si se trasladaran.
+  - **La arena y las paredes frenan el hueso**, como a la caja del medio. Un hueso lanzado en arco pasa por encima de un obstáculo bajo y se frena contra uno alto (cobertura). **El agua lo hace ir lento y decaer pesado hacia el piso** (pierde velocidad lateral sin desviarse y cae más rápido que en el aire, también al entrar desde afuera; así, un Esqueleto con la mano en el agua no lo tira «de golpe» a sus pies): bajo el agua el jugador queda cubierto, pero se le acaba el aire ([D-152](#d-152)).
+  - **Pisotón:** cuenta con un margen de 4 px, para que el contacto cercano no se confunda con un golpe.
+- Alternativas descartadas: un manotazo con animación propia (no hay dibujo; queda como idea); que la pila se desentierre sola (contradice que esté desarmada).
+- Motivo: tocarlo lastimando no se leía como un ataque, y Naranjoso no lo hace; un hueso que sale tarde no se esquiva con lo que se ve; subir parejo por la arena parecía un traslado y no un esfuerzo.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).

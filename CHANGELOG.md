@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- **Esqueleto, tras probarlo ([D-188](docs/07-audit/decision-log.md#d-188)):** tocarlo ya no lastima (su ataque es el hueso, que ahora también lanza de cerca); el hueso sale de la mano a mitad de la animación y no al final; hecho pila de huesos no se mueve ni escala si lo cubre la arena hasta renacer; el pisotón deja de confundirse con un golpe; y la arena y las paredes frenan el hueso, como la caja del medio, y bajo el agua va lento y decae pesado hacia el piso. **F8** pone cada Esqueleto más lejos que el anterior, para que varios no queden apilados y tiren los huesos en el mismo instante.
+- **Naranjoso y el Esqueleto cavan a saltitos** al salir de la arena, un impulso cada medio segundo, en vez de subir parejo y rápido como si se trasladaran.
+
 ### Añadido
 - **Pisar al Esqueleto lo desarma ([D-186](docs/07-audit/decision-log.md#d-186)):** caerle encima lo deshace en una pila de huesos y hace rebotar un poco al jugador, sin lastimarlo. Pisar la pila (o quedarse sobre ella) la mantiene desarmada; si pasan 4 segundos sin pisarla, renace. Chocarlo de costado sigue lastimando. Plan de preguntas del Esqueleto en [Q-183](docs/07-audit/open-questions.md#q-183) a [Q-186](docs/07-audit/open-questions.md#q-186) y la idea [I-50](docs/07-audit/ideas.md#i-50).
 - **El Esqueleto, segunda especie ([D-179](docs/07-audit/decision-log.md#d-179), [D-180](docs/07-audit/decision-log.md#d-180)):** camina cojeando hacia donde te vio, avisa y **lanza un hueso en arco** (con aviso, se esquiva moviéndose), daña al tocarte, y al recibir daño **se desarma** en una pila de huesos y se rearma al rato. No salta ni se asfixia: usa la percepción, la locomoción y la física compartidas y omite lo que no tiene. Dibujos de «3 - Skeleton» de *Sprite Pack 6* (GrafxKid, CC0). Todavía no está en la sala: **F8** lo pone delante del jugador para probarlo. Números provisorios.

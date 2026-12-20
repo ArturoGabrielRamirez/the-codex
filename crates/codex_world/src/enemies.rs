@@ -365,6 +365,7 @@ fn spawn_naranjoso(commands: &mut Commands) {
             Locomotion {
                 hop_speed: Some(JUMP_SPEED * HOP_FACTOR),
                 max_hops: MAX_HOPS,
+                dig: Some(crate::locomotion::ENEMY_DIG),
             },
         ),
         Velocity::default(),

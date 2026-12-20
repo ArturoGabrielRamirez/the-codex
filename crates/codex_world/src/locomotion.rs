@@ -9,7 +9,7 @@
 //!
 //! [D-179]: ../../../docs/07-audit/decision-log.md
 
-use crate::movement::{DIG_ACCEL, Footing, Grounded, MAX_STEP, SWIM_ACCEL, Velocity, walk_factor};
+use crate::movement::{Footing, Grounded, MAX_STEP, SWIM_ACCEL, Velocity, walk_factor};
 use bevy::prelude::*;
 
 /// Cuánto más abajo tiene que estar el objetivo para que se sumerja a buscarlo.
@@ -38,7 +38,27 @@ pub(crate) struct Intent {
     pub drive: Option<f32>,
     /// Bajar al fondo si el objetivo está en esta altura y está en el agua.
     pub dive_to: Option<f32>,
+    /// No se mueve por sí mismo: ni camina, ni salta, ni cava (desarmado, rearmándose). La física
+    /// sigue actuando sobre él.
+    pub frozen: bool,
 }
+
+/// Cavar para salir de la arena a saltitos: cada tanto un impulso hacia arriba, no una subida
+/// continua, para que se vea el esfuerzo y no un traslado.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Dig {
+    /// Velocidad vertical de cada impulso, en px/s.
+    pub hop: f32,
+    /// Segundos entre un impulso y el siguiente.
+    pub period: f32,
+}
+
+/// Cómo cavan los enemigos para salir de la arena: a saltitos de unos 180 px/s cada medio segundo,
+/// una subida de unos 20 px por impulso. `PROPUESTA`.
+pub(crate) const ENEMY_DIG: Dig = Dig {
+    hop: crate::movement::DIG_HOP_SPEED * 0.7,
+    period: 0.5,
+};
 
 /// Qué puede hacer una especie. Una capacidad que falta es `None`: el Mímico no tiene nada de esto.
 #[derive(Component, Debug, Clone, Copy)]
@@ -50,6 +70,8 @@ pub(crate) struct Locomotion {
     pub hop_speed: Option<f32>,
     /// Cuántos saltos seguidos contra el mismo obstáculo, sin avanzar, antes de decidir que no llega.
     pub max_hops: u8,
+    /// Cómo sale de la arena que lo cubre. `None`: no sale por sí mismo.
+    pub dig: Option<Dig>,
 }
 
 /// Lo que le pasó al cuerpo al moverse: lo mide la locomoción y lo lee el cerebro.
@@ -67,6 +89,8 @@ pub(crate) struct Motion {
     hop_from: f32,
     /// Saltó `max_hops` veces sin avanzar: decidió que no llega. El cerebro lo lee y lo apaga.
     pub gave_up: bool,
+    /// Cuánto falta para el próximo impulso al cavar.
+    dig_left: f32,
 }
 
 /// Antes del cerebro: mide si el paso anterior chocó y vacía la intención.
@@ -110,6 +134,11 @@ pub(crate) fn locomote(
         &mut bodies
     {
         let at = transform.translation.truncate();
+        if intent.frozen {
+            // Desarmado: la física lo sigue moviendo (cae, lo cubre la arena), pero él no hace nada.
+            motion.hops = 0;
+            continue;
+        }
         if let Some(v) = intent.drive {
             velocity.0.x = v;
             motion.pushing = true;
@@ -148,9 +177,15 @@ pub(crate) fn locomote(
                 }
             }
             _ if footing.zone == crate::contact::Zone::Buried && !in_water => {
-                // Enterrada, se sacude y sale: avanza hacia arriba como la brazada del jugador
-                // (D-177).
-                velocity.0.y += DIG_ACCEL * sdt;
+                // Enterrado, se sacude y sale a saltitos, como el toque de salto del jugador
+                // (D-177): un impulso cada tanto, no una subida continua.
+                if let Some(dig) = loco.dig {
+                    motion.dig_left -= dt;
+                    if motion.dig_left <= 0. {
+                        velocity.0.y = velocity.0.y.max(dig.hop);
+                        motion.dig_left = dig.period;
+                    }
+                }
             }
             _ => {}
         }
