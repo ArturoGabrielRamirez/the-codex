@@ -1416,9 +1416,24 @@
   - **Madera mojada:** se **oscurece** y **mojada no arde**. Se **seca con reglas realistas**: si le cae algo muy caliente (lava) se seca de golpe al pasar cierta temperatura y empieza a quemarse más rápido; con mucho fuego cerca se seca antes. Que el **ácido la desintegre** y la **lava la queme y la desintegre a medias** se anota como idea ([I-42](ideas.md#i-42)): el ácido es de W3 ([D-093](#d-093)) y la lava no está en el MVP.
   - **Forma por defecto:** el `div` de madera es **hueco** (flota); el tronco macizo (se hunde) entra cuando haga falta ([Q-175](open-questions.md#q-175)).
   - **Idle con vida en B4:** Naranjoso no empieza quieto mirando a un lado: mira alrededor, descansa y cambia de lado. **Oír ruidos y patrullar** quedan para **su propio plan**, para pulirlos bien.
-  - **Naranjoso rodando:** contra la **arena sube** en vez de quedar trabado; contra el **Mímico en llamas sigue rodando** (no chocan entre sí, [D-175](#d-175)). **Un ser orgánico se puede incendiar**: Naranjoso podría prenderse fuego (idea abierta, [I-41](ideas.md#i-41)). Hasta qué altura de arena sube rodando no se definió: provisorio, el mismo escalón de 4 celdas del jugador.
+  - **Naranjoso rodando:** contra la **arena sube** en vez de quedar trabado; contra el **Mímico en llamas sigue rodando** (no chocan entre sí, [D-175](#d-175)). **Un ser orgánico se puede incendiar**: Naranjoso podría prenderse fuego (idea abierta, [I-41](ideas.md#i-41)). Hasta qué altura de arena sube rodando se refina en [D-177](#d-177): sube si hay una rampa coherente; si no, la arena lo frena.
 - Alternativas descartadas: madera mojada que no cambia de aspecto; secado fijo por tiempo; Naranjoso aturdido contra la arena; que el Mímico en llamas lo frene.
 - Motivo: el secado por temperatura hace legible y consistente al fuego, y deja para el plan de IA lo que necesita sonido.
 - Quedan abiertas [Q-170](open-questions.md#q-170) (Naranjoso en el agua y en la arena quieto) y [Q-168](open-questions.md#q-168), en investigación.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-177"></a>
+## D-177 — Naranjoso en el agua y en la arena
+- Fecha: 2026-12-20
+- Responde: [Q-170](open-questions.md#q-170), con lo de rodar de [Q-171](open-questions.md#q-171) y [D-176](#d-176).
+- Decisión:
+  - **Agua:** Naranjoso **flota**; si quiere bajar **nada** y si quiere salir **salta**.
+  - **Arena:** si lo cubre, **funciona como el jugador** (mismo contacto, [D-175](#d-175)), con **excepciones por especie**: un gusano cava más rápido, el fantasma la atraviesa, etc.
+  - **Aire:** un ser que respira **se asfixia de a poco** enterrado o sumergido y **pierde vida**; no tiene barra de aguante, pero puede tener **oxígeno** si resulta viable (se decide al implementarlo). Naranjoso es orgánico y respira.
+  - **Salir:** **salta para salir** o **se sacude y sale solo** para seguir caminando o rodando por encima.
+  - **Rodando contra la arena:** si viene **muy rápido y no hay una rampa coherente**, la arena lo **para**, se **entierra un poco** y **sale** para seguir. Si **hay una rampa**, **sube rodando**. Qué cuenta como rampa coherente (ángulo y altura) queda provisorio: la misma pendiente que sube el jugador caminando.
+- Alternativas descartadas: que Naranjoso atraviese todo el material (como hoy); asfixia instantánea; que nunca se entierre.
+- Motivo: un solo contacto para todos, con perfiles por especie ([D-175](#d-175)), y una rodada que se frena donde el jugador entiende por qué.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [bestiario](../01-narrative/bestiary.md).
