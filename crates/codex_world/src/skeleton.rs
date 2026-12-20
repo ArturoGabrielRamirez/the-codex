@@ -81,10 +81,20 @@ const BONE_GRAVITY: f32 = 900.;
 const BONE_HALF: Vec2 = Vec2::new(8., 8.);
 const BONE_ART: f32 = 48.;
 const BONE_FPS: f32 = 14.;
-/// Frenado del agua sobre el hueso, por segundo: en 0,2 s pierde casi toda la velocidad (`PROPUESTA`).
-const BONE_WATER_DRAG: f32 = 10.;
-/// Velocidad con la que se hunde en el agua, en px/s.
-const BONE_SINK: f32 = 60.;
+/// Frenado horizontal del agua sobre el hueso, por segundo: va lento, pero llega algo lejos (`PROPUESTA`).
+const BONE_WATER_DRAG: f32 = 6.;
+/// Gravedad extra bajo el agua, en px/s²: el hueso decae pesado hacia el piso.
+const BONE_WATER_GRAVITY: f32 = 1500.;
+/// Velocidad máxima de caída bajo el agua, en px/s.
+const BONE_SINK: f32 = 140.;
+
+/// Un paso del hueso dentro del agua: pierde velocidad hacia los lados y cae pesado, con tope.
+fn water_step(vel: Vec2, dt: f32) -> Vec2 {
+    Vec2::new(
+        vel.x * (-BONE_WATER_DRAG * dt).exp(),
+        (vel.y - BONE_WATER_GRAVITY * dt).max(-BONE_SINK),
+    )
+}
 /// Cuánto del aviso pasó cuando el hueso sale de la mano: el cuadro 3 de 5 del dibujo del
 /// lanzamiento (el brazo en pleno movimiento), no al final.
 const THROW_RELEASE: f32 = 0.4;
@@ -434,14 +444,13 @@ pub(crate) fn fly_bones(
         transform.rotation =
             Quat::from_rotation_z(transform.rotation.to_euler(EulerRot::XYZ).2 - 12. * dt);
         let at = transform.translation.truncate();
-        // En el agua se frena fuerte y se hunde, en vez de seguir de largo: nadar bajo el agua cubre,
-        // pero se paga con el aire.
+        // En el agua va lento y decae pesado hacia el piso, también al entrar desde afuera: nadar
+        // bajo el agua cubre, pero se paga con el aire.
         if grid
             .as_deref()
             .is_some_and(|g| cell_at(&g.0, at) == Some(Cell::Water))
         {
-            let k = 1. - (-BONE_WATER_DRAG * dt).exp();
-            bone.vel = bone.vel.lerp(Vec2::new(0., -BONE_SINK), k);
+            bone.vel = water_step(bone.vel, dt);
         }
         if let Ok((player_entity, player_at, player_box, dead)) = player.single()
             && !dead
@@ -966,7 +975,19 @@ mod tests {
         );
     }
 
-    /// El agua lo frena fuerte y lo hunde: no sigue de largo como en el aire.
+    /// Bajo el agua el hueso pierde velocidad lateral sin invertirla y cae más rápido que en el aire.
+    #[test]
+    fn under_water_the_bone_is_slow_and_heavy() {
+        let mut vel = Vec2::new(-260., 200.);
+        for _ in 0..30 {
+            vel = water_step(vel, 1. / 60.);
+        }
+        assert!(vel.x < 0. && vel.x.abs() < 260. * 0.2, "x = {}", vel.x);
+        assert!(vel.y < 0., "no cae: y = {}", vel.y);
+        assert!(vel.y >= -BONE_SINK, "cae sin tope: y = {}", vel.y);
+    }
+
+    /// Entrando al agua desde afuera, el hueso se frena y no cruza el estanque.
     #[test]
     fn water_slows_the_bone_down_and_sinks_it() {
         let (mut app, _) = with_skeleton(400.);
@@ -1000,9 +1021,9 @@ mod tests {
                 leftmost = leftmost.min(t.translation.x);
             }
         }
-        // Sin agua llega a x = -340 o más; con agua se frena a pocos píxeles de entrar (x = -270).
+        // Sin agua llega a x = -340 o más; con agua se frena dentro del estanque (-330 a -270).
         assert!(
-            leftmost > -310.,
+            leftmost > -335.,
             "el agua no lo frenó: llegó a x = {leftmost}"
         );
     }
