@@ -14,6 +14,7 @@ use crate::{
 };
 use bevy::prelude::*;
 use codex_core::{Collider, Health, PLAYER_START_HEARTS, Player, Simulation, Solid};
+use codex_sim::Grid;
 
 /// Velocidad al caminar, en píxeles por segundo.
 pub const WALK_SPEED: f32 = 240.;
@@ -151,6 +152,18 @@ fn spawn_player(mut commands: Commands) {
     ));
 }
 
+/// Cuánto camina de lo normal según lo que pisa: más lento sobre arena, pesado o enterrado, y con el
+/// agua encima. Es el mismo para el jugador y los enemigos ([D-175](../../../docs/07-audit/decision-log.md#d-175)).
+pub(crate) fn walk_factor(footing: &Footing) -> f32 {
+    let ground = match footing.zone {
+        contact::Zone::Buried => BURIED_WALK_FACTOR,
+        contact::Zone::Heavy => HEAVY_WALK_FACTOR,
+        contact::Zone::Surface if footing.on_sand => SAND_WALK_FACTOR,
+        contact::Zone::Surface => 1.,
+    };
+    ground * (1. - WATER_WALK_SLOW * footing.water)
+}
+
 /// Traduce el teclado en velocidad: izquierda/derecha caminan (más lento sobre arena o con agua
 /// encima), salta solo si hay piso y, dentro del agua, mantener salto nada hacia arriba.
 #[allow(clippy::type_complexity)]
@@ -189,14 +202,7 @@ fn control(
     let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
     let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
     let jump_keys = [KeyCode::Space, KeyCode::KeyW, KeyCode::ArrowUp];
-    let ground = match footing.zone {
-        contact::Zone::Buried => BURIED_WALK_FACTOR,
-        contact::Zone::Heavy => HEAVY_WALK_FACTOR,
-        contact::Zone::Surface if footing.on_sand => SAND_WALK_FACTOR,
-        contact::Zone::Surface => 1.,
-    };
-    let slow = ground * (1. - WATER_WALK_SLOW * footing.water);
-    velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * slow;
+    velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * walk_factor(footing);
     let in_water = footing.water > 0. || footing.water_below;
     if footing.zone == contact::Zone::Buried && !in_water {
         // Enterrado se cava: un toque es un salto corto y mantener es la brazada. Siempre avanza.
@@ -245,22 +251,50 @@ fn physics(
         vel: velocity.0,
         half: collider.half,
     };
-    let before = body.pos;
     let dt = time.delta_secs().min(MAX_STEP);
-    let (water, before_zone) = grid.as_ref().map_or((0., contact::Zone::Surface), |g| {
-        let c = contact::sample(&g.0, body.pos, body.half);
+    step_in_world(
+        &mut body,
+        &mut footing,
+        &mut grounded.0,
+        &solids,
+        grid.as_deref().map(|g| &g.0),
+        dt,
+        1.,
+    );
+    transform.translation.x = body.pos.x;
+    transform.translation.y = body.pos.y;
+    velocity.0 = body.vel;
+}
+
+/// El paso de física de un cuerpo con el mundo: lo frena contra las cajas sólidas, lo hace flotar en
+/// el agua, pisar la arena, hundirse y salir cavando. Lo usan el jugador y los enemigos, con el mismo
+/// contacto ([D-175](../../../docs/07-audit/decision-log.md#d-175)); quien lo llama pone antes la
+/// velocidad que quiere (caminar, saltar, nadar) y después lee `footing`. `water_lift` multiplica el
+/// empuje del agua: 1 es el del jugador, que se hunde despacio; más de 1.1 flota.
+pub(crate) fn step_in_world(
+    body: &mut Body,
+    footing: &mut Footing,
+    grounded: &mut bool,
+    solids: &[(Vec2, Vec2)],
+    grid: Option<&Grid>,
+    dt: f32,
+    water_lift: f32,
+) {
+    let before = body.pos;
+    let (water, before_zone) = grid.map_or((0., contact::Zone::Surface), |g| {
+        let c = contact::sample(g, body.pos, body.half);
         (c.water, c.zone)
     });
     let sunk = footing.sunk;
-    let was_grounded = grounded.0;
+    let was_grounded = *grounded;
     let was_on_sand = footing.on_sand;
     let buried = before_zone == contact::Zone::Buried;
     // Enterrado, el medio es la arena entera (no la fracción del cuerpo que cubre: así no se hunde
     // por la parte que asoma); el agua que haya se suma.
     let sand = if buried { 1. } else { 0. };
-    let buoyancy = (water * WATER_BUOYANCY + sand * SAND_BUOYANCY).min(1.);
+    let buoyancy = (water * WATER_BUOYANCY * water_lift + sand * SAND_BUOYANCY).min(1.2);
     let drag = water * WATER_DRAG + sand * SAND_DRAG;
-    grounded.0 = step_medium(&mut body, &solids, dt, buoyancy, drag);
+    *grounded = step_medium(body, solids, dt, buoyancy, drag);
     *footing = Footing {
         on_sand: false,
         water,
@@ -273,20 +307,20 @@ fn physics(
         // desapareció, sí cae.
         if was_on_sand && was_grounded && body.vel.y <= 0. && !buried {
             let held = Vec2::new(body.pos.x, before.y);
-            if contact::sample(&grid.0, held, body.half).sand_below {
+            if contact::sample(grid, held, body.half).sand_below {
                 body.pos.y = before.y;
                 body.vel.y = 0.;
             }
         }
-        let mut touch = contact::sample(&grid.0, body.pos, body.half);
+        let mut touch = contact::sample(grid, body.pos, body.half);
         // Una pared de arena más alta que un escalón frena el paso, como una caja; enterrado no.
         if !buried && touch.lift_cells > contact::STEP_UP_CELLS && body.pos.x != before.x {
             body.pos.x = before.x;
             body.vel.x = 0.;
-            touch = contact::sample(&grid.0, body.pos, body.half);
+            touch = contact::sample(grid, body.pos, body.half);
         }
         let walking = body.vel.x.abs() > 1.;
-        let cell = SCENE.y / grid.0.height() as f32;
+        let cell = SCENE.y / grid.height() as f32;
         let bottom = body.pos.y - body.half.y;
         // Caer sobre la arena no entierra: aterriza sobre la cima aunque haya entrado varias celdas.
         let landing = !was_grounded && !buried && body.vel.y <= 0. && touch.lift_cells > 0;
@@ -340,16 +374,13 @@ fn physics(
         }
         if touch.zone != contact::Zone::Buried && touch.sand_below && body.vel.y <= 0. {
             body.vel.y = 0.;
-            grounded.0 = true;
+            *grounded = true;
             footing.on_sand = true;
         }
         footing.water = touch.water;
         footing.water_below = touch.water_below;
         footing.zone = touch.zone;
     }
-    transform.translation.x = body.pos.x;
-    transform.translation.y = body.pos.y;
-    velocity.0 = body.vel;
 }
 
 /// Un cuerpo para simular: posición del centro, velocidad y mitad de su caja.

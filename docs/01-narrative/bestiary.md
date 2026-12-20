@@ -35,7 +35,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 
 | Criatura | A la vista | Qué hace | Concepto | Cómo se vence | Mundo |
 |---|---|---|---|---|---|
-| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te muerde** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md#d-011)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero `data-behavior="bite"` | W1+ |
+| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te muerde** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md#d-011)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero `data-behavior="kick"` | W1+ |
 
 > ⭐ **Naranjoso es uno de los personajes originales del juego.** Es obligatorio y su nombre no se cambia ([D-059](../07-audit/decision-log.md#d-059)).
 

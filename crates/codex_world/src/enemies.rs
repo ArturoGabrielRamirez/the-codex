@@ -20,8 +20,17 @@
 //! [D-132]: ../../../docs/07-audit/decision-log.md
 //! [I-24]: ../../../docs/07-audit/ideas.md
 
+use crate::movement::{
+    self, DIG_ACCEL, Footing, Grounded, JUMP_SPEED, MAX_STEP, SWIM_ACCEL, Velocity, step_in_world,
+    walk_factor,
+};
 use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
-use bevy::prelude::*;
+use bevy::{
+    asset::RenderAssetUsages,
+    image::{CompressedImageFormats, ImageSampler, ImageType},
+    prelude::*,
+    sprite::Anchor,
+};
 use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
 use codex_sim::{Cell, Grid};
 
@@ -61,6 +70,32 @@ const ROLL_DAMAGE: u8 = 1;
 const ROLL_KNOCK: Vec2 = Vec2::new(420., 260.);
 /// Margen de la mordida más allá de los cuerpos, en píxeles.
 const BITE_REACH: f32 = 10.;
+/// Cuánto más empuja el agua a Naranjoso que al jugador: es liviana y flota ([D-177]). Con 2 se
+/// queda con poco más de la mitad del cuerpo sumergido: los ojos sobre el agua, como si nadara.
+///
+/// [D-177]: ../../../docs/07-audit/decision-log.md#d-177
+const NARANJOSO_WATER_LIFT: f32 = 2.;
+/// Quieta, cambia de lado o mira alrededor cada tanto: entre estos dos tiempos, al azar.
+const IDLE_LOOK_SECS: (f32, f32) = (1.5, 4.5);
+/// El primer cambio de lado, para que no empiece quieta mirando a un lado ([D-176]).
+///
+/// [D-176]: ../../../docs/07-audit/decision-log.md#d-176
+const IDLE_FIRST_SECS: f32 = 1.;
+/// Salto corto con el que sale de un charco o salva un escalón cuando algo la frena.
+const HOP_FACTOR: f32 = 0.75;
+/// Cuánto frenada contra algo antes de rendirse y perder el interés, en segundos.
+const STUCK_GIVE_UP: f32 = 1.2;
+/// Cuántos saltos seguidos contra el mismo obstáculo, sin avanzar, antes de decidir que no llega.
+const MAX_HOPS: u8 = 3;
+/// Cuánto más abajo tiene que estar el jugador para que Naranjoso se sumerja a buscarlo.
+const DIVE_BELOW: f32 = 30.;
+/// Cuánto tiene que avanzar para que cuente como que pasó el obstáculo, en píxeles.
+const HOP_PROGRESS: f32 = 12.;
+/// A esta distancia nota a quien tiene al lado aunque esté detrás o fuera del cono de visión
+/// (por ejemplo, si el jugador le salta por encima y queda a su espalda). `PROPUESTA`.
+const NOTICE_RANGE: f32 = 100.;
+/// En el rato en que busca, cada cuántos segundos mira para el otro lado.
+const LOOK_AROUND_SECS: f32 = 0.7;
 
 const MIMIC_HALF: Vec2 = Vec2::new(36., 24.);
 const MIMIC_HEARTS: u8 = 3;
@@ -101,6 +136,18 @@ pub struct Naranjoso {
     last_seen: f32,
     bite_cooldown: f32,
     roll_cooldown: f32,
+    /// Mandó caminar o rodar en el paso anterior: si la física lo dejó sin velocidad, chocó.
+    pushing: bool,
+    /// Cuánto lleva frenada contra algo, en segundos.
+    stuck: f32,
+    /// Cuánto falta para que cambie de lado o mire alrededor, quieta.
+    idle_left: f32,
+    /// Saltos seguidos contra un obstáculo sin avanzar (para decidir que no llega).
+    hops: u8,
+    /// Dónde estaba al empezar esos saltos.
+    hop_from: f32,
+    /// Semilla del azar de su idle: cada una tiene la suya y es la misma en cada partida.
+    seed: u32,
 }
 
 /// Caja de Naranjoso. No es un `Collider` a propósito: ese marca un cuerpo que la simulación toma
@@ -117,23 +164,112 @@ pub struct Mimic {
     bite_cooldown: f32,
 }
 
-/// El ojo de Naranjoso, que muestra hacia dónde mira.
-#[derive(Component)]
-struct Eye;
+/// Una tira de cuadros de Naranjoso.
+#[derive(Clone)]
+struct Clip {
+    image: Handle<Image>,
+    layout: Handle<TextureAtlasLayout>,
+    frames: u32,
+}
+
+/// Las tiras de cuadros de Naranjoso: "Sprite Pack 6" de GrafxKid, CC0 (`assets/naranjoso/`). Cada
+/// cuadro mide 32 × 32 px, ampliado ×3 como el resto de la escena.
+#[derive(Resource)]
+struct NaranjosoSheets {
+    idle: Clip,
+    walking: Clip,
+    rolling: Clip,
+    roll_start: Clip,
+    kick: Clip,
+    standing: Clip,
+    jumping: Clip,
+    falling: Clip,
+}
+
+/// Tamaño de un cuadro del dibujo en píxeles del mundo (32 × 32 nativos, ×3).
+const NARANJOSO_ART: f32 = 96.;
+const NARANJOSO_WALK_FPS: f32 = 10.;
+const NARANJOSO_IDLE_FPS: f32 = 5.;
+const NARANJOSO_ROLL_FPS: f32 = 16.;
+
+fn load_naranjoso_sheets(
+    mut commands: Commands,
+    mut images: ResMut<Assets<Image>>,
+    mut layouts: ResMut<Assets<TextureAtlasLayout>>,
+) {
+    let mut clip = |bytes: &[u8], frames: u32| Clip {
+        image: images.add(
+            Image::from_buffer(
+                bytes,
+                ImageType::Extension("png"),
+                CompressedImageFormats::NONE,
+                true,
+                ImageSampler::nearest(),
+                RenderAssetUsages::default(),
+            )
+            .expect("PNG de Naranjoso inválido"),
+        ),
+        layout: layouts.add(TextureAtlasLayout::from_grid(
+            UVec2::splat(32),
+            frames,
+            1,
+            None,
+            None,
+        )),
+        frames,
+    };
+    commands.insert_resource(NaranjosoSheets {
+        idle: clip(include_bytes!("../assets/naranjoso/idle.png"), 4),
+        walking: clip(include_bytes!("../assets/naranjoso/walking.png"), 6),
+        rolling: clip(include_bytes!("../assets/naranjoso/rolling.png"), 6),
+        roll_start: clip(include_bytes!("../assets/naranjoso/roll_start.png"), 3),
+        kick: clip(include_bytes!("../assets/naranjoso/kick_attack.png"), 4),
+        standing: clip(include_bytes!("../assets/naranjoso/standing.png"), 1),
+        jumping: clip(include_bytes!("../assets/naranjoso/jumping.png"), 1),
+        falling: clip(include_bytes!("../assets/naranjoso/falling.png"), 2),
+    });
+}
+
+/// Le pone el dibujo a Naranjoso con los pies a la altura de su caja de colisión: la caja no
+/// cambia (48 × 48), el dibujo puede sobresalir un poco por arriba, como el del jugador.
+fn dress_naranjoso(
+    mut commands: Commands,
+    sheets: Res<NaranjosoSheets>,
+    mut enemies: Query<(Entity, &mut Sprite), Added<Naranjoso>>,
+) {
+    for (entity, mut sprite) in &mut enemies {
+        *sprite = Sprite {
+            image: sheets.idle.image.clone(),
+            texture_atlas: Some(TextureAtlas {
+                layout: sheets.idle.layout.clone(),
+                index: 0,
+            }),
+            custom_size: Some(Vec2::splat(NARANJOSO_ART)),
+            ..default()
+        };
+        commands.entity(entity).insert(Anchor(Vec2::new(
+            0.,
+            -0.5 + NARANJOSO_HALF.y / NARANJOSO_ART,
+        )));
+    }
+}
 
 pub struct EnemiesPlugin;
 
 impl Plugin for EnemiesPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_enemies).add_systems(
-            Update,
-            (
-                naranjoso_ai.run_if(resource_equals(Simulation::Running)),
-                mimic_bite.run_if(resource_equals(Simulation::Running)),
-                show_enemies,
-            )
-                .chain(),
-        );
+        app.add_systems(Startup, (load_naranjoso_sheets, spawn_enemies))
+            .add_systems(
+                Update,
+                (
+                    dress_naranjoso,
+                    naranjoso_ai.run_if(resource_equals(Simulation::Running)),
+                    naranjoso_physics.run_if(resource_equals(Simulation::Running)),
+                    mimic_bite.run_if(resource_equals(Simulation::Running)),
+                    show_enemies,
+                )
+                    .chain(),
+            );
     }
 }
 
@@ -144,40 +280,40 @@ pub(crate) fn spawn_enemies(mut commands: Commands) {
 }
 
 fn spawn_naranjoso(commands: &mut Commands) {
-    commands
-        .spawn((
-            RoomObject,
-            Naranjoso {
-                mood: Mood::Idle,
-                facing: -1.,
-                home: NARANJOSO_HOME,
-                last_seen: NARANJOSO_HOME,
-                bite_cooldown: 0.,
-                roll_cooldown: 0.,
-            },
-            Health::hearts(NARANJOSO_HEARTS),
-            Inspectable {
-                id: "NARANJOSO_01".into(),
-                material: "Orgánico",
-                hardness: 5,
-            },
-            // Amable por fuera, comportamiento morder por dentro (bestiary, D-132).
-            HtmlSource(
-                r#"<div id="NARANJOSO_01" class="friendly" data-behavior="bite"></div>"#.into(),
-            ),
-            Sprite::from_color(NARANJOSO_COLOR, NARANJOSO_HALF * 2.),
-            Transform::from_xyz(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y, 1.),
-            Body {
-                half: NARANJOSO_HALF,
-            },
-        ))
-        .with_children(|body| {
-            body.spawn((
-                Eye,
-                Sprite::from_color(Color::srgb(0.1, 0.08, 0.1), Vec2::new(6., 10.)),
-                Transform::from_xyz(-10., 6., 0.1),
-            ));
-        });
+    commands.spawn((
+        RoomObject,
+        Naranjoso {
+            mood: Mood::Idle,
+            facing: -1.,
+            home: NARANJOSO_HOME,
+            last_seen: NARANJOSO_HOME,
+            bite_cooldown: 0.,
+            roll_cooldown: 0.,
+            pushing: false,
+            stuck: 0.,
+            hops: 0,
+            hop_from: 0.,
+            idle_left: IDLE_FIRST_SECS,
+            seed: 0x9E37_79B9,
+        },
+        Velocity::default(),
+        Grounded::default(),
+        Footing::default(),
+        Health::hearts(NARANJOSO_HEARTS),
+        Inspectable {
+            id: "NARANJOSO_01".into(),
+            material: "Orgánico",
+            hardness: 5,
+        },
+        // Amable por fuera, comportamiento morder por dentro (bestiary, D-132).
+        HtmlSource(r#"<div id="NARANJOSO_01" class="friendly" data-behavior="kick"></div>"#.into()),
+        // El dibujo se pone en `dress_naranjoso`; hasta entonces, un cuadro liso.
+        Sprite::from_color(NARANJOSO_COLOR, NARANJOSO_HALF * 2.),
+        Transform::from_xyz(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y, 1.),
+        Body {
+            half: NARANJOSO_HALF,
+        },
+    ));
 }
 
 fn spawn_mimic(commands: &mut Commands) {
@@ -284,7 +420,17 @@ fn naranjoso_ai(
     mut knock: MessageWriter<Knock>,
     player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
     solids: Query<(&Transform, &Collider), (With<Solid>, Without<Naranjoso>, Without<Player>)>,
-    mut enemies: Query<(&mut Naranjoso, &mut Transform, &Body), Without<Player>>,
+    mut enemies: Query<
+        (
+            &mut Naranjoso,
+            &Transform,
+            &mut Velocity,
+            &Footing,
+            &Grounded,
+            &Body,
+        ),
+        Without<Player>,
+    >,
 ) {
     let Ok((player_entity, player_at, player_box, dead)) = player.single() else {
         return;
@@ -295,17 +441,18 @@ fn naranjoso_ai(
         .iter()
         .map(|(t, c)| (t.translation.truncate(), c.half))
         .collect();
-    let is_blocked = |next: Vec2, half: Vec2| {
-        solid_boxes.iter().any(|&(c, h)| {
-            (next.x - c.x).abs() < half.x + h.x && (next.y - c.y).abs() < half.y + h.y
-        })
-    };
-    for (mut n, mut transform, body) in &mut enemies {
+    for (mut n, transform, mut velocity, footing, grounded, body) in &mut enemies {
         let at = transform.translation.truncate();
+        // La física la dejó sin velocidad después de mandarla caminar: chocó con algo (una caja,
+        // una pared de arena más alta que un escalón).
+        let stalled = n.pushing && velocity.0.x == 0.;
+        n.pushing = false;
+        n.stuck = if stalled { n.stuck + dt } else { 0. };
+        velocity.0.x = 0.;
         let eye = at + Vec2::new(0., 6.);
         n.bite_cooldown = (n.bite_cooldown - dt).max(0.);
         n.roll_cooldown = (n.roll_cooldown - dt).max(0.);
-        let spots = !dead
+        let sees_it = !dead
             && sees(
                 eye,
                 n.facing,
@@ -313,6 +460,11 @@ fn naranjoso_ai(
                 &solid_boxes,
                 grid.as_deref().map(|g| &g.0),
             );
+        // Quien tiene pegado lo nota aunque le haya saltado por encima y quede a su espalda.
+        let notices = !dead
+            && matches!(n.mood, Mood::Chase | Mood::Lost(_))
+            && (target - at).abs().max_element() < NOTICE_RANGE;
+        let spots = sees_it || notices;
         if spots {
             n.last_seen = target.x;
         }
@@ -330,6 +482,18 @@ fn naranjoso_ai(
                     } else {
                         goal = Some(n.home);
                         speed = RETURN_SPEED;
+                    }
+                } else {
+                    // Quieta con vida: cada tanto mira para el otro lado.
+                    n.idle_left -= dt;
+                    if n.idle_left <= 0. {
+                        n.seed = n.seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+                        let roll = (n.seed >> 8) as f32 / (1u32 << 24) as f32;
+                        if roll > 0.25 {
+                            n.facing = -n.facing;
+                        }
+                        n.idle_left =
+                            IDLE_LOOK_SECS.0 + roll * (IDLE_LOOK_SECS.1 - IDLE_LOOK_SECS.0);
                     }
                 }
             }
@@ -382,12 +546,13 @@ fn naranjoso_ai(
             }
             Mood::Roll(left) => {
                 let next = Vec2::new(at.x + n.facing * ROLL_SPEED * dt, at.y);
-                if is_blocked(next, body.half) {
-                    // Chocó con algo: termina la rodada.
+                if stalled {
+                    // Chocó con algo (una caja, una pared de arena): termina la rodada.
                     n.roll_cooldown = ROLL_COOLDOWN;
                     n.mood = Mood::Chase;
                 } else {
-                    transform.translation.x = next.x;
+                    velocity.0.x = n.facing * ROLL_SPEED;
+                    n.pushing = true;
                     if !dead && touching(next, body.half, target, player_box.half, 0.) {
                         n.roll_cooldown = ROLL_COOLDOWN;
                         n.mood = Mood::Chase;
@@ -413,23 +578,119 @@ fn naranjoso_ai(
                 } else if left - dt <= 0. {
                     n.mood = Mood::Return;
                 } else {
+                    // Busca: mira para un lado y para el otro antes de volver a su puesto.
+                    if (left / LOOK_AROUND_SECS) as i32 != ((left - dt) / LOOK_AROUND_SECS) as i32 {
+                        n.facing = -n.facing;
+                    }
                     n.mood = Mood::Lost(left - dt);
                 }
             }
         }
         if let Some(x) = goal {
-            let step = (x - at.x).clamp(-speed * dt, speed * dt);
+            // El mismo paso que da la física (que no pasa de `MAX_STEP`): llega justo adonde va.
+            let sdt = dt.min(MAX_STEP);
+            let step = (x - at.x).clamp(-speed * sdt, speed * sdt);
             if step != 0. {
                 n.facing = step.signum();
+                velocity.0.x = step / sdt * walk_factor(footing);
+                n.pushing = true;
             }
-            let next = Vec2::new(at.x + step, at.y);
-            if !is_blocked(next, body.half) {
-                transform.translation.x = next.x;
-            } else if n.mood == Mood::Chase {
+            if stalled && n.stuck > STUCK_GIVE_UP && n.mood == Mood::Chase {
                 // Un obstáculo que no puede pasar: pierde el interés.
                 n.mood = Mood::Lost(GIVE_UP_SECS);
             }
         }
+        let in_water = footing.water > 0. || footing.water_below;
+        // Nada hacia abajo si el jugador está más abajo, bajo el agua (D-177: si quiere bajar, nada).
+        if in_water
+            && !dead
+            && matches!(n.mood, Mood::Chase | Mood::Lost(_))
+            && target.y < at.y - DIVE_BELOW
+        {
+            velocity.0.y -= SWIM_ACCEL * dt.min(MAX_STEP);
+        }
+        if n.hops > 0 && (at.x - n.hop_from).abs() >= HOP_PROGRESS {
+            // Pasó el obstáculo: empieza de nuevo.
+            n.hops = 0;
+        }
+        if stalled && (grounded.0 || in_water) {
+            // Frenada contra un escalón o la orilla: salta (no trepa, no tiene manos, D-175).
+            if n.hops == 0 {
+                n.hop_from = at.x;
+            }
+            n.hops += 1;
+            if n.hops > MAX_HOPS {
+                // Después de varios saltos sin avanzar decide que no llega: deja de perseguir o,
+                // si volvía a casa, se queda donde está y ese pasa a ser su puesto.
+                n.hops = 0;
+                match n.mood {
+                    Mood::Chase => n.mood = Mood::Lost(GIVE_UP_SECS),
+                    Mood::Return => {
+                        n.home = at.x;
+                        n.mood = Mood::Idle;
+                    }
+                    _ => {}
+                }
+            } else {
+                velocity.0.y = JUMP_SPEED * HOP_FACTOR;
+            }
+        } else if footing.zone == crate::contact::Zone::Buried && !in_water {
+            // Enterrada, se sacude y sale: avanza hacia arriba como la brazada del jugador (D-177).
+            velocity.0.y += DIG_ACCEL * dt.min(MAX_STEP);
+        }
+    }
+}
+
+/// Mueve a Naranjoso con el mismo contacto que el jugador: cae, flota en el agua, pisa la arena y se
+/// frena contra las cajas ([D-175](../../../docs/07-audit/decision-log.md#d-175)). No choca con el
+/// Mímico ni con otros enemigos.
+#[allow(clippy::type_complexity)]
+fn naranjoso_physics(
+    time: Res<Time>,
+    grid: Option<Res<SimGrid>>,
+    solids: Query<
+        (&Transform, &Collider),
+        (
+            With<Solid>,
+            Without<Player>,
+            Without<Naranjoso>,
+            Without<Mimic>,
+        ),
+    >,
+    mut enemies: Query<
+        (
+            &mut Transform,
+            &mut Velocity,
+            &mut Footing,
+            &mut Grounded,
+            &Body,
+        ),
+        With<Naranjoso>,
+    >,
+) {
+    let solids: Vec<(Vec2, Vec2)> = solids
+        .iter()
+        .map(|(t, c)| (t.translation.truncate(), c.half))
+        .collect();
+    let dt = time.delta_secs().min(MAX_STEP);
+    for (mut transform, mut velocity, mut footing, mut grounded, body) in &mut enemies {
+        let mut moving = movement::Body {
+            pos: transform.translation.truncate(),
+            vel: velocity.0,
+            half: body.half,
+        };
+        step_in_world(
+            &mut moving,
+            &mut footing,
+            &mut grounded.0,
+            &solids,
+            grid.as_deref().map(|g| &g.0),
+            dt,
+            NARANJOSO_WATER_LIFT,
+        );
+        transform.translation.x = moving.pos.x;
+        transform.translation.y = moving.pos.y;
+        velocity.0 = moving.vel;
     }
 }
 
@@ -472,43 +733,92 @@ fn mimic_bite(
     }
 }
 
-/// Dibujo provisorio: Naranjoso mira hacia donde va y inclina la cabeza al verte; el Mímico se
-/// pone rojizo al morder.
+/// Elige el cuadro de Naranjoso según lo que hace, la hace mirar hacia donde va y pone el Mímico
+/// rojizo al morder.
+#[allow(clippy::type_complexity)]
 fn show_enemies(
     time: Res<Time>,
-    mut naranjosos: Query<(&Naranjoso, &mut Transform, &mut Sprite, &Children), Without<Eye>>,
-    mut eyes: Query<&mut Transform, With<Eye>>,
+    sheets: Res<NaranjosoSheets>,
+    mut naranjosos: Query<
+        (
+            &Naranjoso,
+            &Velocity,
+            &Grounded,
+            &Footing,
+            &mut Transform,
+            &mut Sprite,
+        ),
+        Without<Mimic>,
+    >,
     mut mimics: Query<(&Mimic, &mut Sprite), Without<Naranjoso>>,
 ) {
     let t = time.elapsed_secs();
-    for (n, mut transform, mut sprite, children) in &mut naranjosos {
+    for (n, velocity, grounded, footing, mut transform, mut sprite) in &mut naranjosos {
         let shake = (t * 60.).sin();
-        let (rotation, scale, color) = match n.mood {
-            Mood::Alert(_) => (-0.35 * n.facing, Vec3::ONE, NARANJOSO_COLOR),
-            // Se agranda y tiembla: va a morder.
-            Mood::Bite(_) => (
-                0.08 * shake,
-                Vec3::new(1.25, 0.8, 1.),
-                Color::srgb(1., 0.7, 0.35),
+        // El cuadro de una animación que dura lo que dura el aviso: de 0 al último.
+        let progress = |left: f32, total: f32, clip: &Clip| {
+            (((1. - left / total).clamp(0., 1.) * clip.frames as f32) as u32).min(clip.frames - 1)
+        };
+        let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
+        let in_water = footing.water > 0.2;
+        let (clip, index, rotation, color) = match n.mood {
+            Mood::Alert(_) => (&sheets.standing, 0, -0.2 * n.facing, Color::WHITE),
+            // Se agacha y tiembla: va a morder.
+            Mood::Bite(left) => (
+                &sheets.kick,
+                progress(left, BITE_WINDUP, &sheets.kick),
+                0.04 * shake,
+                Color::srgb(1., 0.85, 0.8),
             ),
-            // Se encoge y vibra, más oscuro: va a rodar.
-            Mood::Telegraph(_) => (
-                0.12 * shake,
-                Vec3::new(1.15, 0.75, 1.),
-                Color::srgb(0.85, 0.35, 0.08),
+            // Se encoge y vibra: va a rodar.
+            Mood::Telegraph(left) => (
+                &sheets.roll_start,
+                progress(left, ROLL_TELEGRAPH, &sheets.roll_start),
+                0.06 * shake,
+                Color::srgb(1., 0.8, 0.7),
             ),
-            Mood::Roll(_) => (-t * 20. * n.facing, Vec3::ONE, NARANJOSO_COLOR),
-            _ => (0., Vec3::ONE, NARANJOSO_COLOR),
+            Mood::Roll(_) => (
+                &sheets.rolling,
+                looping(&sheets.rolling, NARANJOSO_ROLL_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            _ if !grounded.0 && !in_water && velocity.0.y > 1. => {
+                (&sheets.jumping, 0, 0., Color::WHITE)
+            }
+            _ if !grounded.0 && !in_water => (
+                &sheets.falling,
+                looping(&sheets.falling, NARANJOSO_IDLE_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            _ if velocity.0.x.abs() > 1. => (
+                &sheets.walking,
+                looping(&sheets.walking, NARANJOSO_WALK_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            _ => (
+                &sheets.idle,
+                looping(&sheets.idle, NARANJOSO_IDLE_FPS),
+                0.,
+                Color::WHITE,
+            ),
         };
         transform.rotation = Quat::from_rotation_z(rotation);
-        transform.scale = scale;
+        if sprite.image != clip.image {
+            sprite.image = clip.image.clone();
+        }
+        if let Some(atlas) = sprite.texture_atlas.as_mut() {
+            if atlas.layout != clip.layout {
+                atlas.layout = clip.layout.clone();
+            }
+            atlas.index = index as usize;
+        }
+        // El dibujo mira hacia la derecha.
+        sprite.flip_x = n.facing < 0.;
         if sprite.color != color {
             sprite.color = color;
-        }
-        for child in children.iter() {
-            if let Ok(mut eye) = eyes.get_mut(child) {
-                eye.translation.x = 10. * n.facing;
-            }
         }
     }
     for (mimic, mut sprite) in &mut mimics {
@@ -670,7 +980,8 @@ mod tests {
         let (mut app, _) = app();
         run(&mut app, 40);
         assert_eq!(mood(&mut app), Mood::Idle);
-        assert_eq!(naranjoso_x(&mut app), NARANJOSO_HOME);
+        // Vuelve a su lugar, a un paso de distancia como mucho.
+        assert!((naranjoso_x(&mut app) - NARANJOSO_HOME).abs() < 2.);
     }
 
     #[test]
@@ -717,7 +1028,7 @@ mod tests {
         put_player(&mut app, e, -300.);
         run(&mut app, 250); // 12 s
         assert_eq!(mood(&mut app), Mood::Idle);
-        assert_eq!(naranjoso_x(&mut app), NARANJOSO_HOME);
+        assert!((naranjoso_x(&mut app) - NARANJOSO_HOME).abs() < 2.);
     }
 
     fn press_e(app: &mut App) {
@@ -893,9 +1204,296 @@ mod tests {
         run(&mut app, 40); // fundido y reaparición
         assert_eq!(quarters(&app, e), 12, "reapareció");
         assert_eq!(mood(&mut app), Mood::Idle);
-        assert_eq!(naranjoso_x(&mut app), NARANJOSO_HOME);
+        assert!((naranjoso_x(&mut app) - NARANJOSO_HOME).abs() < 2.);
         let world = app.world_mut();
         assert_eq!(world.query::<&Naranjoso>().iter(world).count(), 1);
         assert_eq!(world.query::<&Mimic>().iter(world).count(), 1);
+    }
+
+    fn naranjoso_y(app: &mut App) -> f32 {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Transform, With<Naranjoso>>()
+            .single(world)
+            .unwrap()
+            .translation
+            .y
+    }
+
+    fn put_naranjoso(app: &mut App, at: Vec2) {
+        let world = app.world_mut();
+        let mut q = world.query_filtered::<&mut Transform, With<Naranjoso>>();
+        let mut t = q.single_mut(world).unwrap();
+        t.translation.x = at.x;
+        t.translation.y = at.y;
+    }
+
+    /// B4: ya no está pegada a una altura fija, cae hasta el piso.
+    #[test]
+    fn naranjoso_falls_to_the_floor_when_it_is_in_the_air() {
+        let (mut app, _) = app();
+        put_naranjoso(&mut app, Vec2::new(NARANJOSO_HOME, FLOOR_TOP + 200.));
+        run(&mut app, 60);
+        let rest = FLOOR_TOP + NARANJOSO_HALF.y;
+        assert!(
+            (naranjoso_y(&mut app) - rest).abs() < 1.,
+            "y = {}",
+            naranjoso_y(&mut app)
+        );
+    }
+
+    /// Un estanque hondo alrededor de Naranjoso, con piso abajo.
+    fn pond_around_naranjoso(app: &mut App) {
+        let mut grid = app.world_mut().resource_mut::<SimGrid>();
+        let (w, h) = (grid.0.width(), grid.0.height());
+        let floor = h * 366 / 540;
+        let x0 = w * (480 + NARANJOSO_HOME as usize - 150) / 960;
+        grid.0
+            .fill_rect(x0, floor.saturating_sub(40), x0 + 100, floor, Cell::Water);
+    }
+
+    /// B4: en el agua flota y nada con los ojos sobre la superficie ([D-177]).
+    #[test]
+    fn naranjoso_floats_in_water_with_its_eyes_above_the_surface() {
+        let (mut app, _) = app();
+        pond_around_naranjoso(&mut app);
+        put_naranjoso(&mut app, Vec2::new(NARANJOSO_HOME, FLOOR_TOP + 30.));
+        run(&mut app, 120);
+        let rest = FLOOR_TOP + NARANJOSO_HALF.y;
+        let y = naranjoso_y(&mut app);
+        assert!(y > rest + 4., "no flota: y = {y}");
+        // La superficie de verdad (el agua se acomoda sola): la celda de agua más alta de su columna.
+        let x = naranjoso_x(&mut app);
+        let grid = &app.world().resource::<SimGrid>().0;
+        let col = ((x + 480.) / 960. * grid.width() as f32) as usize;
+        let cell = 540. / grid.height() as f32;
+        let top_row = (0..grid.height())
+            .find(|&r| grid.get(col, r) == Cell::Water)
+            .expect("no hay agua");
+        let surface = 270. - top_row as f32 * cell;
+        // Los ojos, a unos 8 px sobre el centro.
+        assert!(
+            y + 8. > surface,
+            "los ojos quedan bajo el agua: y = {y}, superficie = {surface}"
+        );
+    }
+
+    /// D-177: si el jugador está más abajo, bajo el agua, Naranjoso se sumerge a buscarlo.
+    #[test]
+    fn naranjoso_dives_after_a_player_who_is_underwater() {
+        let (mut app, e) = app();
+        pond_around_naranjoso(&mut app);
+        put_naranjoso(&mut app, Vec2::new(NARANJOSO_HOME, FLOOR_TOP + 30.));
+        run(&mut app, 100);
+        let floating = naranjoso_y(&mut app);
+        {
+            let world = app.world_mut();
+            world.get_mut::<Transform>(e).unwrap().translation =
+                Vec3::new(NARANJOSO_HOME, FLOOR_TOP + crate::PLAYER_HALF.y, 1.);
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.mood = Mood::Chase;
+            n.last_seen = NARANJOSO_HOME;
+        }
+        run(&mut app, 20);
+        assert!(
+            naranjoso_y(&mut app) < floating - 10.,
+            "no se sumergió: {} contra {floating}",
+            naranjoso_y(&mut app)
+        );
+    }
+
+    /// D-175: los enemigos no chocan entre sí. Naranjoso rodando atraviesa al Mímico, que ya no la
+    /// deja trabada contra él.
+    #[test]
+    fn rolling_naranjoso_is_not_stopped_by_the_mimic() {
+        let (mut app, e) = app();
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<(&Mimic, &mut Transform)>();
+            q.single_mut(world).unwrap().1.translation.x = NARANJOSO_HOME - 80.;
+        }
+        let _ = e;
+        put_naranjoso(
+            &mut app,
+            Vec2::new(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y),
+        );
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.facing = -1.;
+            n.mood = Mood::Roll(1.);
+        }
+        run(&mut app, 12);
+        assert!(
+            naranjoso_x(&mut app) < NARANJOSO_HOME - 120.,
+            "x = {}",
+            naranjoso_x(&mut app)
+        );
+    }
+
+    /// D-176: no empieza quieta mirando a un lado: cada tanto cambia de lado.
+    #[test]
+    fn an_idle_naranjoso_looks_around() {
+        let (mut app, _) = app();
+        let mut faces = std::collections::HashSet::new();
+        for _ in 0..400 {
+            app.update();
+            let world = app.world_mut();
+            faces.insert(world.query::<&Naranjoso>().single(world).unwrap().facing as i32);
+        }
+        assert_eq!(faces.len(), 2, "nunca cambió de lado");
+    }
+
+    /// D-177: rodando contra una pared de arena más alta que un escalón, la arena la frena y la
+    /// rodada termina.
+    #[test]
+    fn a_roll_against_a_tall_wall_of_sand_stops_there() {
+        let (mut app, _) = app();
+        {
+            let mut grid = app.world_mut().resource_mut::<SimGrid>();
+            let (w, h) = (grid.0.width(), grid.0.height());
+            let floor = h * 366 / 540;
+            let x = w * (480 + NARANJOSO_HOME as usize - 120) / 960;
+            grid.0.fill_rect(x - 6, floor - 20, x, floor, Cell::Sand);
+        }
+        put_naranjoso(
+            &mut app,
+            Vec2::new(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y),
+        );
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.facing = -1.;
+            n.mood = Mood::Roll(3.);
+        }
+        run(&mut app, 30);
+        assert!(
+            naranjoso_x(&mut app) > NARANJOSO_HOME - 140.,
+            "la atravesó: x = {}",
+            naranjoso_x(&mut app)
+        );
+        assert_ne!(mood(&mut app), Mood::Roll(0.));
+    }
+
+    /// Naranjoso se dibuja con su sprite (no un cuadro liso) y mira hacia donde va.
+    #[test]
+    fn naranjoso_is_drawn_with_its_sprite_and_faces_where_it_goes() {
+        let (mut app, _) = app();
+        run(&mut app, 3);
+        let (textured, flipped) = {
+            let world = app.world_mut();
+            let (n, sprite) = world
+                .query::<(&Naranjoso, &Sprite)>()
+                .single(world)
+                .unwrap();
+            (
+                sprite.texture_atlas.is_some(),
+                sprite.flip_x == (n.facing < 0.),
+            )
+        };
+        assert!(textured, "sigue siendo un cuadro liso");
+        assert!(flipped);
+        let images = app.world().resource::<Assets<Image>>();
+        let sheets = app.world().resource::<NaranjosoSheets>();
+        let idle = images.get(&sheets.idle.image).unwrap();
+        // La esquina del cuadro es transparente (el blanco del archivo original pasó a alfa 0).
+        assert_eq!(idle.get_color_at(0, 0).unwrap().alpha(), 0.);
+    }
+
+    /// Visto jugando: frente a un obstáculo que no puede saltar, no sigue saltando para siempre:
+    /// decide que no llega y deja de perseguir.
+    #[test]
+    fn naranjoso_gives_up_after_a_few_hops_at_a_wall_it_cannot_clear() {
+        let (mut app, e) = app();
+        app.world_mut().spawn((
+            Solid,
+            Collider {
+                half: Vec2::new(12., 150.),
+            },
+            Transform::from_xyz(240., FLOOR_TOP + 150., 1.),
+        ));
+        put_player(&mut app, e, -300.);
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.mood = Mood::Chase;
+            n.last_seen = 150.;
+            n.facing = -1.;
+        }
+        run(&mut app, 40); // 2 s
+        assert_ne!(mood(&mut app), Mood::Chase, "sigue queriendo pasar");
+    }
+
+    /// Volviendo a su puesto tras un muro que no puede saltar, decide que no llega y se queda donde
+    /// está: ese pasa a ser su puesto.
+    #[test]
+    fn naranjoso_going_home_past_a_wall_it_cannot_clear_settles_where_it_is() {
+        let (mut app, e) = app();
+        app.world_mut().spawn((
+            Solid,
+            Collider {
+                half: Vec2::new(12., 150.),
+            },
+            Transform::from_xyz(240., FLOOR_TOP + 150., 1.),
+        ));
+        put_player(&mut app, e, -300.);
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.mood = Mood::Return;
+            n.home = 150.;
+            n.facing = -1.;
+        }
+        run(&mut app, 160); // 8 s
+        let world = app.world_mut();
+        let n = world.query::<&Naranjoso>().single(world).unwrap();
+        assert_eq!(n.mood, Mood::Idle, "sigue intentando pasar");
+        assert!(n.home > 240., "su puesto quedó del otro lado: {}", n.home);
+    }
+
+    /// Visto jugando: si el jugador le salta por encima y queda a su espalda, se da vuelta y lo sigue.
+    #[test]
+    fn naranjoso_turns_around_when_the_player_lands_behind_it() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, NARANJOSO_HOME + 60.);
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.mood = Mood::Chase;
+            n.facing = -1.;
+            n.last_seen = NARANJOSO_HOME - 80.;
+        }
+        run(&mut app, 3);
+        let world = app.world_mut();
+        let n = world.query::<&Naranjoso>().single(world).unwrap();
+        assert_eq!(n.facing, 1., "no se dio vuelta");
+        assert_eq!(n.last_seen, NARANJOSO_HOME + 60.);
+    }
+
+    /// Al perder al jugador, mira para un lado y para el otro antes de volver a su puesto.
+    #[test]
+    fn naranjoso_looks_both_ways_after_losing_the_player() {
+        let (mut app, e) = app();
+        put_player(&mut app, e, -400.);
+        {
+            let world = app.world_mut();
+            let mut q = world.query::<&mut Naranjoso>();
+            let mut n = q.single_mut(world).unwrap();
+            n.mood = Mood::Lost(GIVE_UP_SECS);
+            n.facing = 1.;
+        }
+        let mut faces = std::collections::HashSet::new();
+        for _ in 0..40 {
+            app.update();
+            let world = app.world_mut();
+            faces.insert(world.query::<&Naranjoso>().single(world).unwrap().facing as i32);
+        }
+        assert_eq!(faces.len(), 2);
     }
 }

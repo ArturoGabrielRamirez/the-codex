@@ -1437,3 +1437,17 @@
 - Motivo: un solo contacto para todos, con perfiles por especie ([D-175](#d-175)), y una rodada que se frena donde el jugador entiende por qué.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-178"></a>
+## D-178 — Naranjoso patea, no muerde; y cuatro detalles de su conducta
+- Fecha: 2026-12-20
+- Responde: prueba de juego de Arturo del sprite de Naranjoso ([D-132](#d-132): lo que ataca Naranjoso; [D-177](#d-177): su conducta con el material).
+- Decisión:
+  - **Patada, no mordida:** el dibujo elegido («4 - Orange» de *Sprite Pack 6*, CC0) ataca con una patada, así que el ataque de cerca de Naranjoso **es una patada**. Lo que ve el Scanner pasa a `data-behavior="kick"` (antes `"bite"`). El daño no cambia (medio corazón, con el mismo aviso previo). El Mímico sigue mordiendo. El resto del texto de los documentos que dice «muerde» para Naranjoso se corrige al tocarlo; los nombres internos del código (`Mood::Bite`) se renombran en una pasada aparte.
+  - **Se rinde ante lo que no puede saltar:** si salta **tres veces seguidas contra el mismo obstáculo** sin avanzar 12 px, decide que no llega: deja de perseguir y, si volvía a casa, se queda donde está y **ese pasa a ser su puesto**.
+  - **Nota a quien tiene al lado** (`PROPUESTA`): persiguiendo o buscando, **nota a menos de 100 px** a quien le haya saltado por encima y quedado a su espalda (aunque no lo vea por el cono) y se da vuelta. Es un sentido de cercanía, no ve a través de la sala.
+  - **Busca antes de rendirse:** al perder al jugador, **mira para un lado y para el otro** (cada 0,7 s) durante los 3 s que busca, antes de volver a su puesto.
+- Alternativas descartadas: que siga saltando hasta lograrlo; que no se entere de lo que pasa a su espalda; que vuelva a casa sin mirar alrededor.
+- Motivo: lo pidió Arturo al probarlo; el dibujo y el dato tienen que decir lo mismo (inspeccionar → `kick`), y una criatura que se obstina o que no se da vuelta se ve torpe, no tierna.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [bestiario](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
