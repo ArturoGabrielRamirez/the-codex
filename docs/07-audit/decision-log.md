@@ -1407,3 +1407,18 @@
 - Quedan abiertas [Q-163](open-questions.md#q-163), [Q-170](open-questions.md#q-170), [Q-171](open-questions.md#q-171), [Q-174](open-questions.md#q-174) y [Q-175](open-questions.md#q-175); [Q-168](open-questions.md#q-168) queda en investigación.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [body-material-interaction](../03-systems/body-material-interaction.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-176"></a>
+## D-176 — La madera mojada se seca con reglas realistas; el idle con vida de Naranjoso; rodar contra arena y fuego
+- Fecha: 2026-12-20
+- Responde: [Q-163](open-questions.md#q-163), [Q-171](open-questions.md#q-171), [Q-174](open-questions.md#q-174) y [Q-175](open-questions.md#q-175).
+- Decisión:
+  - **Madera mojada:** se **oscurece** y **mojada no arde**. Se **seca con reglas realistas**: si le cae algo muy caliente (lava) se seca de golpe al pasar cierta temperatura y empieza a quemarse más rápido; con mucho fuego cerca se seca antes. Que el **ácido la desintegre** y la **lava la queme y la desintegre a medias** se anota como idea ([I-42](ideas.md#i-42)): el ácido es de W3 ([D-093](#d-093)) y la lava no está en el MVP.
+  - **Forma por defecto:** el `div` de madera es **hueco** (flota); el tronco macizo (se hunde) entra cuando haga falta ([Q-175](open-questions.md#q-175)).
+  - **Idle con vida en B4:** Naranjoso no empieza quieto mirando a un lado: mira alrededor, descansa y cambia de lado. **Oír ruidos y patrullar** quedan para **su propio plan**, para pulirlos bien.
+  - **Naranjoso rodando:** contra la **arena sube** en vez de quedar trabado; contra el **Mímico en llamas sigue rodando** (no chocan entre sí, [D-175](#d-175)). **Un ser orgánico se puede incendiar**: Naranjoso podría prenderse fuego (idea abierta, [I-41](ideas.md#i-41)). Hasta qué altura de arena sube rodando no se definió: provisorio, el mismo escalón de 4 celdas del jugador.
+- Alternativas descartadas: madera mojada que no cambia de aspecto; secado fijo por tiempo; Naranjoso aturdido contra la arena; que el Mímico en llamas lo frene.
+- Motivo: el secado por temperatura hace legible y consistente al fuego, y deja para el plan de IA lo que necesita sonido.
+- Quedan abiertas [Q-170](open-questions.md#q-170) (Naranjoso en el agua y en la arena quieto) y [Q-168](open-questions.md#q-168), en investigación.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [body-material-interaction](../03-systems/body-material-interaction.md), [bestiario](../01-narrative/bestiary.md).
