@@ -169,6 +169,17 @@ mod tests {
         app
     }
 
+    /// Saca a Naranjoso de la escena: si el jugador pasa cerca la persigue y le baja la vida, y estas
+    /// pruebas miden la arena o el movimiento, no a Naranjoso.
+    fn without_naranjoso(app: &mut App) {
+        let world = app.world_mut();
+        let naranjoso = world
+            .query_filtered::<Entity, With<codex_world::Naranjoso>>()
+            .single(world)
+            .unwrap();
+        world.entity_mut(naranjoso).despawn();
+    }
+
     fn press_tab(app: &mut App) {
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
@@ -1152,6 +1163,7 @@ mod tests {
         #[test]
         fn standing_still_on_sand_sinks_a_little_and_stays() {
             let mut app = scene();
+            without_naranjoso(&mut app);
             {
                 let mut sim = app.world_mut().resource_mut::<SimGrid>();
                 sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
@@ -1217,6 +1229,7 @@ mod tests {
         #[test]
         fn a_little_sand_on_top_of_a_big_pile_does_not_sink_the_player_into_it() {
             let mut app = scene();
+            without_naranjoso(&mut app);
             {
                 let mut sim = app.world_mut().resource_mut::<SimGrid>();
                 sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);
@@ -1287,6 +1300,7 @@ mod tests {
         #[test]
         fn standing_on_a_thin_layer_of_sand_does_not_sink_into_the_floor() {
             let mut app = scene();
+            without_naranjoso(&mut app);
             {
                 let mut sim = app.world_mut().resource_mut::<SimGrid>();
                 sim.0.fill_rect(0, 0, 320, 122, codex_sim::Cell::Empty);

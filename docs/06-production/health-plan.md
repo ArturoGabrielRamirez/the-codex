@@ -95,7 +95,7 @@ Constantes en `enemies.rs` y `movement.rs`, provisorias (`PROPUESTA`). Dibujos p
 | **Mordida del Mímico** | es un cofre sólido: tocarlo no hace nada. Cuando lo quieren **abrir** (`E` a menos de 24 px) muerde **3 cuartos**, más que Naranjoso porque no se ve venir, y queda despierto y rojizo: desde ahí muerde a quien se quede pegado, cada 1,5 s. Hay un solo Mímico con varias formas ([D-154](../07-audit/decision-log.md#d-154)); su daño es la [Q-132](../07-audit/open-questions.md#q-132) |
 | **Empujón** | mensaje `Knock { target, impulse }` en `codex_world`: le da al jugador esa velocidad y le quita el control (caminar y saltar) 0,3 s mientras se va frenando. Sirve para cualquier golpe que empuje, como la patada ([D-015](../07-audit/decision-log.md#d-015)) |
 | Vida propia | Naranjoso 2 corazones y el Mímico 3 (`Health`); nada les hace daño todavía. La patada le hará poco daño a Naranjoso, sin matarlo en la slice ([D-132](../07-audit/decision-log.md#d-132)) |
-| Inspección | los dos tienen `Inspectable` y `HtmlSource`: Naranjoso aparece como `NARANJOSO_01` y dice `class="friendly"` con `data-behavior="bite"`; el Mímico dice `class="chest"` con `data-type="mimic"` |
+| Inspección | los dos tienen `Inspectable` y `HtmlSource`: Naranjoso aparece como `NARANJOSO_01` y dice `class="friendly"` con `data-behavior="kick"`; el Mímico dice `class="chest"` con `data-type="mimic"` |
 
 - **Pausa y reinicio:** con el Hacker Mode abierto se congelan; al morir el jugador vuelven a su lugar.
 - **Naranjoso no es un `Collider`:** la simulación toma todo `Collider` por pared y desplazaría el agua y la arena. Tiene su propia caja (`Body`) y camina por el material sin apartarlo.
