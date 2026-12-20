@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.19.0] - 2026-12-19
+
 ### Agregado
 - La compuerta `GATE_01` ([D-170](docs/07-audit/decision-log.md#d-170)): está en la sala de pruebas, a la derecha, visible desde el inicio y tapando un nicho. Un botón con `id="gate-btn"` la abre aunque la sala esté a oscuras: sube y deja pasar al jugador, al agua y a la arena. Abierta, queda abierta también al morir. Con `gatebtn` el botón aparece pero da `NoEffect`. Arte provisional. Módulo nuevo `gate.rs` en `codex_world`; `GATE_BUTTON_ID` y `GateState` en `codex_core`.
 - Las filas `evento:` y `script:` del Hacker Mode ([D-171](docs/07-audit/decision-log.md#d-171)): la compuerta y el panel de luz dicen qué evento dispara su acción (`click → abrir`, `click → encender`) y que tienen un script que todavía no se lee (`???`, atenuado). Componentes `ListenEvent` y `ListenerScript` en `codex_core`.
@@ -319,7 +321,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.18.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.0...dev
+[0.19.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...v0.18.0
 [0.17.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...v0.17.2
 [0.17.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.0...v0.17.1
