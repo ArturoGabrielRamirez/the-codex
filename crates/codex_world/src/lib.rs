@@ -11,6 +11,7 @@ use codex_core::{
 };
 
 mod asphyxia;
+mod attacks;
 mod burning;
 mod combustion;
 mod contact;
@@ -18,13 +19,16 @@ mod drops;
 mod enemies;
 mod gate;
 mod health;
+mod locomotion;
 mod movement;
 mod objects;
 mod perception;
 mod pour;
+mod profile;
 mod respawn;
 mod sanctuary;
 mod sim_view;
+mod skeleton;
 
 pub use asphyxia::{AIR_SECS, Air};
 pub use burning::{Burning, Heat, Wet};
@@ -60,6 +64,7 @@ impl Plugin for WorldPlugin {
             burning::BurningPlugin,
             asphyxia::AsphyxiaPlugin,
             enemies::EnemiesPlugin,
+            skeleton::SkeletonPlugin,
             sanctuary::SanctuaryPlugin,
             objects::ObjectsPlugin,
         ))

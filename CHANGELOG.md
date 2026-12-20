@@ -8,15 +8,36 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Añadido
 - **Pestaña *Inventario* del Codex** ([D-184](docs/07-audit/decision-log.md#d-184), [D-185](docs/07-audit/decision-log.md#d-185)): `I` abre el Codex en el inventario y `←`/`→`, `C` o `I` cambian de pestaña. La lista muestra el recipiente en la mano, las unidades y los recipientes guardados; `Enter` equipa o guarda y `G` tira. `codex_core` suma `Hand`, `Container`, `Inventory` y `DropInWorld`, y el jugador siempre trae mano e inventario.
-- **Recoger con `G` y juntar desde la mano** ([D-184](docs/07-audit/decision-log.md#d-184), [D-185](docs/07-audit/decision-log.md#d-185)): `G` recoge la unidad suelta más cercana al alcance. El frasco o la bolsa equipados juntan solos unas 150 gotas por segundo de lo que llega a su caja, al costado del jugador y cerca de los pies, y se ven ahí como un rectángulo de color. El agua y la arena juntadas salen de la grilla: no se crean ni se pierden. Como herramientas de prueba, `F7` tira una madera delante del jugador y `F8` guarda un frasco vacío en el inventario.
+- **Recoger con `G` y juntar desde la mano** ([D-184](docs/07-audit/decision-log.md#d-184), [D-185](docs/07-audit/decision-log.md#d-185)): `G` recoge la unidad suelta más cercana al alcance. El frasco o la bolsa equipados juntan solos unas 150 gotas por segundo de lo que llega a su caja, al costado del jugador y cerca de los pies, y se ven ahí como un rectángulo de color. El agua y la arena juntadas salen de la grilla: no se crean ni se pierden. Como herramientas de prueba, `F7` tira una madera delante del jugador y `F9` guarda un frasco vacío en el inventario.
 - **La parte del mundo del contrato de la mano** ([D-185](docs/07-audit/decision-log.md#d-185)): `Grid::take_in` saca celdas de una zona empezando por arriba; el mundo atiende `CollectMaterial` (saca agua para el frasco o arena para la bolsa y responde con `MaterialCollected`) y `DropInWorld` (pone una unidad suelta o un recipiente con cuerpo físico, que cae y flota). Lo tirado desde el inventario ya aparece en el mundo, como un rectángulo de color. `codex_core` suma `LooseUnit`, `CollectMaterial`, `MaterialCollected` y `COLLECT_DROPS_PER_SEC`.
+- **Pisar al Esqueleto lo desarma ([D-186](docs/07-audit/decision-log.md#d-186)):** caerle encima lo deshace en una pila de huesos y hace rebotar un poco al jugador, sin lastimarlo. Pisar la pila (o quedarse sobre ella) la mantiene desarmada; si pasan 4 segundos sin pisarla, renace. Chocarlo de costado sigue lastimando. Plan de preguntas del Esqueleto en [Q-183](docs/07-audit/open-questions.md#q-183) a [Q-186](docs/07-audit/open-questions.md#q-186) y la idea [I-50](docs/07-audit/ideas.md#i-50).
+- **El Esqueleto, segunda especie ([D-179](docs/07-audit/decision-log.md#d-179), [D-180](docs/07-audit/decision-log.md#d-180)):** camina cojeando hacia donde te vio, avisa y **lanza un hueso en arco** (con aviso, se esquiva moviéndose), daña al tocarte, y al recibir daño **se desarma** en una pila de huesos y se rearma al rato. No salta ni se asfixia: usa la percepción, la locomoción y la física compartidas y omite lo que no tiene. Dibujos de «3 - Skeleton» de *Sprite Pack 6* (GrafxKid, CC0). Todavía no está en la sala: **F8** lo pone delante del jugador para probarlo. Números provisorios.
+
+### Cambiado
+- La física de los enemigos deja de ser exclusiva de Naranjoso: la usa cualquier enemigo con cuerpo y perfil (`BodyProfile`).
+
+### Documentación
+- **Contrato de la mano** ([D-185](docs/07-audit/decision-log.md#d-185), [hand-contract](docs/05-technical/hand-contract.md)): tipos `Hand`, `Container`, `LooseUnit` e `Inventory` y mensajes `CollectMaterial`, `MaterialCollected` y `DropInWorld` en `codex_core`; el mundo saca las gotas de la grilla y el frente de código las suma al recipiente. **Tirar** (inventario) deja algo en el mundo y **soltar** (`E`) suelta lo agarrado. Las firmas de `Inventory` son estables. La parte del mundo la escribe Horacio y la revisa Arturo. Resuelve Q-182.
+- **Recoger y equipar** ([D-184](docs/07-audit/decision-log.md#d-184)): `G` recoge las unidades sueltas (en joystick, `X`/▢ cuando lo más cercano es una unidad suelta). El inventario es una pestaña del Codex: `I` abre ahí, `←`/`→` cambian de pestaña, `Enter` equipa y `G` tira. El frasco o la bolsa en la mano juntan solos unas 150 gotas por segundo, y su nivel se ve junto a la Energy. Resuelve Q-179.
+
+## [0.22.0] - 2026-12-20
+
+### Añadido
+- **Naranjoso se asfixia ([D-177](docs/07-audit/decision-log.md#d-177), E3 de [D-179](docs/07-audit/decision-log.md#d-179)):** con la cabeza bajo el agua o cubierta de arena se queda sin aire a los 6 segundos y pierde vida de a poco, como el jugador. Flotando con los ojos sobre el agua respira, así que solo le pasa si se sumerge a buscar al jugador o la arena la entierra. El tiempo de aire (6 s) es provisorio.
+
+### Cambiado
+- **`BodyProfile` y aire propio por especie (E3):** cuánto flota una especie (`water_lift`) sale de una constante de Naranjoso a un componente, y respira quien tiene su propio `Air`: el que no lo tiene (un esqueleto) no se asfixia. Sin otros cambios visibles.
+
+### Cambiado
+- **Ataques de los enemigos como datos (E2 de [D-179](docs/07-audit/decision-log.md#d-179)):** el alcance, el aviso, el enfriamiento, el daño y el empuje de la patada y la rodada de Naranjoso y de la mordida del Mímico salen del código del cerebro a un componente `Attacks` (`attacks.rs`). Una especie sin un ataque lo omite, y uno nuevo (el hueso del Esqueleto, [D-180](docs/07-audit/decision-log.md#d-180)) se agrega sin tocar a las demás. Sin cambios visibles.
+
+### Cambiado
+- **Locomoción de los enemigos compartida (E1 de [D-179](docs/07-audit/decision-log.md#d-179)):** el cerebro de Naranjoso ya no toca la velocidad: escribe un `Intent` (caminar hacia un punto, rodar, bajar al fondo) y un sistema compartido lo ejecuta con lo que la especie puede (`Locomotion`): caminar con el factor de la arena y el agua, saltar cuando algo la frena, rendirse tras tres saltos, bucear y salir de la arena. La dirección en que mira pasa a un componente `Facing`. Sin cambios visibles; la rendición tras los saltos la lee el cerebro un cuadro después.
 
 ### Cambiado
 - **Percepción de los enemigos compartida (E0 de [D-179](docs/07-audit/decision-log.md#d-179)):** la vista (cono, alcance, sólidos y humo) y la cercanía salen de `naranjoso_ai` a `perception.rs`. Un sistema lee `Senses` y escribe `Perceived`, y el cerebro de la especie solo lo lee. Sin cambios visibles: Naranjoso se comporta igual y los tests de visión pasan sin tocarlos.
 
 ### Documentación
-- **Contrato de la mano** ([D-185](docs/07-audit/decision-log.md#d-185), [hand-contract](docs/05-technical/hand-contract.md)): tipos `Hand`, `Container`, `LooseUnit` e `Inventory` y mensajes `CollectMaterial`, `MaterialCollected` y `DropInWorld` en `codex_core`; el mundo saca las gotas de la grilla y el frente de código las suma al recipiente. **Tirar** (inventario) deja algo en el mundo y **soltar** (`E`) suelta lo agarrado. Las firmas de `Inventory` son estables. La parte del mundo la escribe Horacio y la revisa Arturo. Resuelve Q-182.
-- **Recoger y equipar** ([D-184](docs/07-audit/decision-log.md#d-184)): `G` recoge las unidades sueltas (en joystick, `X`/▢ cuando lo más cercano es una unidad suelta). El inventario es una pestaña del Codex: `I` abre ahí, `←`/`→` cambian de pestaña, `Enter` equipa y `G` tira. El frasco o la bolsa en la mano juntan solos unas 150 gotas por segundo, y su nivel se ve junto a la Energy. Resuelve Q-179.
 - **Los materiales como unidad** ([D-181](docs/07-audit/decision-log.md#d-181)): no hay tablón; cada material es su propia unidad, con el mismo nombre que en `data-material`. Los sólidos se cuentan en unidades y los líquidos y granulares en gotas (256 por `div`; un frasco o una bolsa lleno, tres `div`). Lo derramado se vuelve a juntar con el frasco o la bolsa, y lo fabricado se recupera rompiéndolo. Un `div` de madera o de piedra cuesta 3 de Energy y 1 unidad. Recoger y equipar es de Horacio; romper, las unidades sueltas y el inventario, de Arturo. Reemplaza en parte a D-098 y D-175 y resuelve Q-126.
 - **La madera que arde deja humo y ceniza** ([D-182](docs/07-audit/decision-log.md#d-182)): la ceniza es granular, se junta con la bolsa y se derrama con `data-material="ash"`.
 - **El bloque débil es un objeto, no un material** ([D-183](docs/07-audit/decision-log.md#d-183)): suelta su material; lo irrompible queda como marca para volver; la piedra se usa en la slice.
@@ -389,7 +410,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.2...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.22.0...dev
+[0.22.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.20.0...v0.21.0

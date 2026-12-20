@@ -11,7 +11,7 @@
 //! - Sin aire, 1 cuarto de corazón por segundo, y el golpe espera a que termine el período sin daño
 //!   ([D-148](../../../docs/07-audit/decision-log.md)), como el fuego.
 
-use crate::{contact, sim_view::SimGrid};
+use crate::{contact, enemies::Body, sim_view::SimGrid};
 use bevy::prelude::*;
 use codex_core::{Collider, Damage, Grace, Player, Simulation};
 
@@ -39,30 +39,60 @@ const TRACK: Color = Color::srgb(0.122, 0.133, 0.2);
 const AIR_COLOR: Color = Color::srgb(0.37, 0.7, 0.9);
 const LOW_COLOR: Color = Color::srgb(0.85, 0.31, 0.36);
 
-/// El aire que le queda al jugador.
+/// El aire que le queda a quien respira: el jugador y los enemigos orgánicos. Quien no lo tiene no
+/// se asfixia.
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct Air {
     pub left: f32,
+    /// Segundos de aire con la cabeza tapada.
+    max: f32,
     since_hit: f32,
 }
 
 impl Default for Air {
     fn default() -> Self {
-        Self {
-            left: AIR_SECS,
-            since_hit: 0.,
-        }
+        Self::with_secs(AIR_SECS)
     }
 }
 
 impl Air {
+    /// Aire para `secs` segundos con la cabeza tapada.
+    pub fn with_secs(secs: f32) -> Self {
+        Self {
+            left: secs,
+            max: secs,
+            since_hit: 0.,
+        }
+    }
+
     /// Fracción de aire que queda, de 0 a 1.
     pub fn fraction(&self) -> f32 {
-        (self.left / AIR_SECS).clamp(0., 1.)
+        (self.left / self.max).clamp(0., 1.)
     }
 
     fn is_full(&self) -> bool {
-        self.left >= AIR_SECS
+        self.left >= self.max
+    }
+
+    /// Avanza `dt` con la cabeza tapada o no. Devuelve `true` si toca el golpe por falta de aire:
+    /// espera a que termine el período sin daño en vez de perderse.
+    fn breathe(&mut self, covered: bool, dt: f32, in_grace: bool) -> bool {
+        if covered {
+            self.left = (self.left - dt).max(0.);
+        } else {
+            self.left = (self.left + dt * REFILL_FACTOR).min(self.max);
+            self.since_hit = 0.;
+        }
+        if self.left > 0. {
+            self.since_hit = 0.;
+            return false;
+        }
+        self.since_hit += dt;
+        if self.since_hit >= SUFFOCATE_TICK && !in_grace {
+            self.since_hit = 0.;
+            return true;
+        }
+        false
     }
 }
 
@@ -73,7 +103,7 @@ impl Plugin for AsphyxiaPlugin {
         app.add_systems(Startup, spawn_hud).add_systems(
             Update,
             (
-                breathe.run_if(resource_equals(Simulation::Running)),
+                (breathe, breathe_enemies).run_if(resource_equals(Simulation::Running)),
                 show_hud,
             )
                 .chain(),
@@ -94,26 +124,38 @@ fn breathe(
     else {
         return;
     };
-    let dt = time.delta_secs();
     let touch = contact::sample(&grid.0, transform.translation.truncate(), collider.half);
-    if touch.head_covered >= COVERED_AT {
-        air.left = (air.left - dt).max(0.);
-    } else {
-        air.left = (air.left + dt * REFILL_FACTOR).min(AIR_SECS);
-        air.since_hit = 0.;
-    }
-    if air.left > 0. {
-        air.since_hit = 0.;
-        return;
-    }
-    air.since_hit += dt;
-    // El golpe espera a que termine el período sin daño en vez de perderse.
-    if air.since_hit >= SUFFOCATE_TICK && !in_grace {
-        air.since_hit = 0.;
+    let covered = touch.head_covered >= COVERED_AT;
+    if air.breathe(covered, time.delta_secs(), in_grace) {
         damage.write(Damage {
             target: entity,
             quarters: SUFFOCATE_QUARTERS,
         });
+    }
+}
+
+/// Lo mismo para los enemigos que respiran (D-177): con la cabeza bajo el agua o enterrados se
+/// quedan sin aire de a poco y pierden vida. Naranjoso flota con los ojos sobre el agua, así que
+/// solo le pasa si se sumerge a buscar al jugador o la arena la cubre.
+#[allow(clippy::type_complexity)]
+fn breathe_enemies(
+    time: Res<Time>,
+    grid: Option<Res<SimGrid>>,
+    mut damage: MessageWriter<Damage>,
+    mut breathers: Query<(Entity, &Transform, &Body, &mut Air, Has<Grace>), Without<Player>>,
+) {
+    let Some(grid) = grid else {
+        return;
+    };
+    for (entity, transform, body, mut air, in_grace) in &mut breathers {
+        let touch = contact::sample(&grid.0, transform.translation.truncate(), body.half);
+        let covered = touch.head_covered >= COVERED_AT;
+        if air.breathe(covered, time.delta_secs(), in_grace) {
+            damage.write(Damage {
+                target: entity,
+                quarters: SUFFOCATE_QUARTERS,
+            });
+        }
     }
 }
 

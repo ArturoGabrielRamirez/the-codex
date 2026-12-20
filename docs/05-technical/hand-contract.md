@@ -122,7 +122,7 @@ Con placeholders, sin sprites ([team-plan](../06-production/team-plan.md#arte-co
 
 - **Tests:** `G` con una unidad al alcance suma 1 al inventario y la unidad desaparece; el frasco tocando agua junta unas 150 gotas en 1 s y se detiene lleno; la bolsa no junta agua; equipar y tirar mueven el recipiente sin perder gotas; en pausa no se junta.
 - **A mano, en la sala de pruebas:** la unidad suelta es un cuadradito del color de su material; el recipiente en la mano, un rectángulo al costado del jugador; el nivel, un ícono con barra junto a la Energy.
-- **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F8` guarda un frasco vacío en el inventario, para probar equipar y juntar sin esperar al cofre.
+- **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin esperar al cofre.
 
 ## 6. Deuda
 

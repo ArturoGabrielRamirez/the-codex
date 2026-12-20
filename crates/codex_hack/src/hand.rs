@@ -216,10 +216,10 @@ fn drop_test_wood(
     });
 }
 
-/// Tecla de prueba: `F8` guarda un frasco vacío en el inventario, para probar equipar y juntar sin
+/// Tecla de prueba: `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin
 /// esperar al cofre de W0.
 fn give_test_jar(keys: Res<ButtonInput<KeyCode>>, mut player: Query<&mut Inventory, With<Player>>) {
-    if !keys.just_pressed(KeyCode::F8) {
+    if !keys.just_pressed(KeyCode::F9) {
         return;
     }
     if let Ok(mut inventory) = player.single_mut() {
@@ -442,10 +442,10 @@ mod tests {
     }
 
     #[test]
-    fn f8_puts_an_empty_test_jar_in_the_inventory() {
+    fn f9_puts_an_empty_test_jar_in_the_inventory() {
         let mut app = app();
         let p = player(&mut app, Hand::Empty);
-        tap(&mut app, KeyCode::F8);
+        tap(&mut app, KeyCode::F9);
         assert_eq!(
             app.world().get::<Inventory>(p).unwrap().containers,
             vec![jar()]
