@@ -11,6 +11,7 @@ use codex_core::{
 };
 
 mod asphyxia;
+mod attacks;
 mod burning;
 mod combustion;
 mod contact;
