@@ -17,6 +17,7 @@ mod contact;
 mod enemies;
 mod gate;
 mod health;
+mod locomotion;
 mod movement;
 mod objects;
 mod perception;
