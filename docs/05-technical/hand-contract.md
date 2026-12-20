@@ -13,7 +13,7 @@
 | Recoger y juntar | `codex_hack` lee `G` para recoger y hace juntar solo al recipiente en la mano. |
 | Inventario | Pestaña del Codex en `codex_book`: `I` la abre, `Enter` equipa o guarda y `G` tira. |
 | Energy | Privada de `codex_hack` (`Energy`, base 10). El nivel del recipiente todavía no se ve junto a ella. |
-| Falta | El nivel en el HUD (B-REC), los slots (A-INV), soltar unidades al romper (A-DROP), agarrar con `E` (A-PUSH) y devolver los recipientes al morir (`respawn`). No hay soporte de joystick (B-CTRL). |
+| Falta | El nivel en el HUD (B-REC), los slots (A-INV), soltar unidades al romper (A-DROP), agarrar con `E` (A-PUSH). Al morir, `respawn` ya vacía los recipientes y devuelve al inventario los tirados. No hay soporte de joystick (B-CTRL). |
 
 ## 2. Qué tiene que cubrir
 
@@ -113,7 +113,7 @@ pub struct Inventory {
 | Slots por categoría | Arturo (A-INV) | Sobre `Inventory` |
 | Romper y dejar unidades sueltas | Arturo (A-DROP) | Emite `DropInWorld` |
 | Agarrar y soltar objetos con `E` | Arturo (A-PUSH) | Escribe `Hand::Grabbed` y `Hand::Empty` |
-| Al morir, vaciar los recipientes y devolver al inventario los tirados | Arturo, fuera del cambio común | `respawn` |
+| Al morir, vaciar los recipientes y devolver al inventario los tirados | Arturo, fuera del cambio común | `respawn` (hecho) |
 
 ## 5. Cómo se prueba
 

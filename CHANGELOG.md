@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **Al morir se pierde el contenido de los recipientes** ([D-187](docs/07-audit/decision-log.md#d-187)): el frasco o la bolsa en la mano y los del inventario quedan vacíos, y los que dejaste tirados en el mundo vuelven vacíos al inventario. Los recipientes se conservan; lo agarrado se suelta. Las unidades del inventario no se tocan.
+
 ## [0.23.0] - 2026-12-20
 
 ### Corregido
