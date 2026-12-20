@@ -1590,5 +1590,5 @@
   - Devolver los recipientes lo hace Arturo en `respawn`, igual que vaciar el de la mano y los del inventario.
 - Alternativas descartadas: `RoomObject` para todo lo tirado (el jugador perdería el frasco para siempre, contra D-181); dejar el recipiente tirado donde estaba (hay que volver a buscarlo).
 - Motivo: la muerte se lleva lo que el jugador juntó, no sus herramientas.
-- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo: pidió `RoomObject` para todo, y esto lo deja solo para las unidades.
+- Confirman: Horacio y Arturo (2026-12-20).
 - Documentos: [hand-contract](../05-technical/hand-contract.md).
