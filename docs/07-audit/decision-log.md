@@ -1546,7 +1546,7 @@
 - Tensiones: con el frasco equipado junto al estanque se puede vaciar sin buscarlo; caminar sobre arena no llena la bolsa, pero una pila que llegue a la altura de la mano sí.
 - Alternativas descartadas: recoger al pasar por encima (se lleva lo que el jugador dejó de escalón); `E` también recoge en teclado (confunde con agarrar si hay las dos cosas cerca); una tecla de ciclo o atajos para equipar; juntar manteniendo una tecla; juntar al instante.
 - Motivo: cada acción tiene una tecla clara en teclado; el inventario y el Codex comparten la pausa y la navegación; juntar sin tecla mantiene el recipiente simple de usar.
-- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo, porque cambia la forma de A-INV.
+- Confirman: Horacio y Arturo (2026-12-20).
 - Documentos: [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md), [hand-contract](../05-technical/hand-contract.md).
 
 <a id="d-185"></a>
@@ -1563,5 +1563,5 @@
   - **Deuda:** un recipiente puede estar en `Hand::Equipped(Container)` o en `Hand::Grabbed(Entity)` con un `Container`, y los dos juntan igual. Sirve para la slice; después se unifica para no duplicar la lógica de juntar.
 - Alternativas descartadas: un mismo nombre para las dos acciones de soltar (se confunden en pantalla).
 - Motivo: cada frente sabe qué escribe y qué lee; los nombres en pantalla no se pisan.
-- Confirman: Horacio y Arturo (por mensaje, 2026-12-20), con los ajustes de esta decisión.
+- Confirman: Horacio y Arturo (2026-12-20), con los ajustes de esta decisión.
 - Documentos: [hand-contract](../05-technical/hand-contract.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).
