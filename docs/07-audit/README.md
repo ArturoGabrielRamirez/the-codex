@@ -31,8 +31,8 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Contradicciones | 54 | 5: C-37, C-38, C-41, C-42 y C-45 abiertas; las otras 49, resueltas |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 158 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135, Q-144, Q-146; Q-16 y Q-28 parciales; Q-65 en ideas |
-| Decisiones | 168 | la última es [D-168](decision-log.md#d-168) |
-| Ideas registradas | 40 | 34 guardadas, con I-35 parcial (B0 a B3 hechos, B4 y B5 pendientes); I-02, I-18, I-19, I-22, I-25 e I-33 cerradas |
+| Preguntas | 174 | Q-118–Q-120, Q-124–Q-126, Q-132, Q-134, Q-135, Q-144, Q-146, [Q-159–Q-166](open-questions.md#plan-de-preguntas-de-la-madera--2026-12-19) y [Q-167–Q-174](open-questions.md#plan-de-preguntas-de-los-enemigos-b4--2026-12-19) abiertas; Q-16 y Q-28 parciales; Q-65 en ideas |
+| Decisiones | 174 | la última es [D-174](decision-log.md#d-174) |
+| Ideas registradas | 41 | 35 guardadas, con I-35 parcial (B0 a B3 hechos, B4 y B5 pendientes); I-02, I-18, I-19, I-22, I-25 e I-33 cerradas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).

@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- Dos planes de preguntas: la madera creable y el `Material` ([Q-159 a Q-166](docs/07-audit/open-questions.md#plan-de-preguntas-de-la-madera--2026-12-19), desbloquean S3-WOOD) y los enemigos con B4 ([Q-167 a Q-174](docs/07-audit/open-questions.md#plan-de-preguntas-de-los-enemigos-b4--2026-12-19)). Idea nueva: enemigos hechos de capacidades que cada especie combina u omite ([I-41](docs/07-audit/ideas.md#i-41)).
+
 ## [0.19.1] - 2026-12-19
 
 ### Corregido
