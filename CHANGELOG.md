@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- El jugador ya no sale empujado hacia un costado al pararse sobre una caja que flota o se mueve un poco (la de madera creada sobre el agua): un roce vertical de menos de 1 px se resuelve subiéndolo, no de costado. Un test lo comprueba.
+
 ### Añadido
 - El `div` de madera ([D-175](docs/07-audit/decision-log.md#d-175)): `<div data-material="wood">` crea un objeto rígido de madera: sólido (se pisa y se apila), hueco (flota, densidad 0,6), que se moja y arde como la caja de la sala, de color liso hasta tener tile. Cuesta 3 de Energy. Destraba S3-WOOD (la escalera de Horacio).
 - `Material` en `codex_core`: la tabla de la matriz con los seis materiales (piedra, madera, metal, vidrio, hielo y bloque débil); por ahora solo la madera tiene comportamiento. Lo que es de madera arde solo, sin que nadie le ponga `Burnable`.

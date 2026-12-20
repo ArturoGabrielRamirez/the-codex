@@ -24,6 +24,10 @@ pub(crate) const MAX_FALL_SPEED: f32 = 900.;
 /// Tope del paso de tiempo: si el juego se traba un momento, el jugador no
 /// atraviesa el piso en un solo paso.
 pub(crate) const MAX_STEP: f32 = 1. / 30.;
+/// Cuánto puede entrar un cuerpo en otro por arriba, en píxeles, para que cuente como un roce
+/// (una caja que flota se mueve una fracción de píxel) y no como un choque de costado. Es chico a
+/// propósito: más sería subir escalones.
+const MAX_GRAZE: f32 = 1.;
 /// Tolerancia para que apoyarse sobre una caja no cuente como atravesarla.
 const EPSILON: f32 = 0.001;
 
@@ -388,6 +392,15 @@ pub fn step_medium(
     body.pos.x += body.vel.x * dt;
     for &(center, half) in solids {
         if overlaps(body.pos, body.half, center, half) {
+            // Un roce vertical (parado sobre algo que se mueve un poco, como una caja que flota) no es
+            // un choque de costado: lo resuelve el paso vertical, que lo sube. Si no, el empujón de
+            // costado lo mandaba siempre a un lado.
+            let depth_x = body.half.x + half.x - (body.pos.x - center.x).abs();
+            let depth_y = body.half.y + half.y - (body.pos.y - center.y).abs();
+            let resting_on_top = body.pos.y > center.y && body.vel.y <= 0.;
+            if resting_on_top && depth_y <= depth_x && depth_y <= MAX_GRAZE {
+                continue;
+            }
             body.pos.x = if body.vel.x > 0. {
                 center.x - half.x - body.half.x
             } else {
@@ -470,6 +483,43 @@ mod tests {
             step(&mut body, &[FLOOR, wall], DT);
         }
         assert_eq!(body.pos.x, 200. - 20. - PLAYER_HALF.x);
+    }
+
+    /// Visto jugando: parado sobre una caja que flota y se mueve una fracción de píxel, el cuerpo
+    /// quedaba empujado hacia un costado.
+    #[test]
+    fn a_box_that_rises_a_little_under_the_feet_does_not_shove_the_body_sideways() {
+        let mut body = body_at(0., 24. + 24. + PLAYER_HALF.y);
+        for frame in 0..120 {
+            let wobble = if frame % 2 == 0 { 0.3 } else { -0.2 };
+            let crate_box = (Vec2::new(0., 24. + wobble), Vec2::splat(24.));
+            step(&mut body, &[FLOOR, crate_box], DT);
+            assert_eq!(body.pos.x, 0., "empujado de costado en el cuadro {frame}");
+        }
+        assert!((body.pos.y - (48. + PLAYER_HALF.y)).abs() < 1.);
+    }
+
+    #[test]
+    fn walking_along_the_top_of_a_wobbling_box_does_not_snag() {
+        let mut body = body_at(-10., 24. + 24. + PLAYER_HALF.y);
+        for frame in 0..30 {
+            let wobble = if frame % 2 == 0 { 0.3 } else { -0.2 };
+            let crate_box = (Vec2::new(0., 24. + wobble), Vec2::splat(24.));
+            body.vel.x = WALK_SPEED / 4.;
+            step(&mut body, &[FLOOR, crate_box], DT);
+        }
+        assert!(body.pos.x > 0., "se trabó en x = {}", body.pos.x);
+    }
+
+    #[test]
+    fn walking_into_the_side_of_a_low_box_is_still_blocked() {
+        let low_box = (Vec2::new(100., 12.), Vec2::new(12., 12.));
+        let mut body = body_at(0., PLAYER_HALF.y);
+        for _ in 0..240 {
+            body.vel.x = WALK_SPEED;
+            step(&mut body, &[FLOOR, low_box], DT);
+        }
+        assert_eq!(body.pos.x, 100. - 12. - PLAYER_HALF.x);
     }
 
     #[test]
