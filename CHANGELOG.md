@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Corregido
+- Corriendo y saltando junto a una caja, a veces el jugador retrocedía y volvía a saltar desde ella, y el salto salía más corto. Al rozar una caja por un costado, ahora se lo aparta de costado en vez de subirlo sobre ella; y una caja que lo toca por debajo, con una sola pizca de solapamiento, ya no lo empuja de lado.
 - **El jugador ya no sale disparado al otro extremo del cuarto** (desde la v0.18.0): parado sobre una capa fina de arena, el hundimiento lo metía unos píxeles en el piso y el choque de costado con el piso (de 1200 px) lo mandaba a x = ±618, fuera de la pantalla. Ahora no se hunde más allá de lo que lo sostiene. Un test lo comprueba.
 - Un cuerpo que se encima con dos cajas a la vez (por ejemplo, al crear una segunda caja pegado a la primera) ya no cruza de un lado al otro ni queda debajo de ellas: el primer choque ponía la velocidad en cero y el segundo lo sacaba por el lado contrario. Ahora se lo saca por el lado desde el que venía o, si estaba quieto, por el lado de su centro; y un cuerpo cuyo centro está por encima de una caja la pisa, en vez de quedar debajo.
 - El jugador ya no sale empujado hacia un costado al pararse sobre una caja que flota o se mueve un poco (la de madera creada sobre el agua): un roce vertical de menos de 1 px se resuelve subiéndolo, no de costado. Un test lo comprueba.

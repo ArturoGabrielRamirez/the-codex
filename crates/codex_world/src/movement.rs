@@ -24,10 +24,6 @@ pub(crate) const MAX_FALL_SPEED: f32 = 900.;
 /// Tope del paso de tiempo: si el juego se traba un momento, el jugador no
 /// atraviesa el piso en un solo paso.
 pub(crate) const MAX_STEP: f32 = 1. / 30.;
-/// Cuánto puede entrar un cuerpo en otro por arriba, en píxeles, para que cuente como un roce
-/// (una caja que flota se mueve una fracción de píxel) y no como un choque de costado. Es chico a
-/// propósito: más sería subir escalones.
-const MAX_GRAZE: f32 = 1.;
 /// Tolerancia para que apoyarse sobre una caja no cuente como atravesarla.
 const EPSILON: f32 = 0.001;
 
@@ -400,35 +396,28 @@ pub fn step_medium(
     body.vel.y *= (1. - drag * dt).max(0.);
     body.vel.y = body.vel.y.max(-MAX_FALL_SPEED);
 
-    // Hacia dónde iba antes de resolver los choques: el primero que lo frena pone `vel` en cero y los
-    // siguientes ya no sabrían de qué lado venía (lo cruzaba de un lado al otro, o lo mandaba
-    // volando a través de varias cajas).
-    let moving_right = body.vel.x > 0.;
-    let moving_left = body.vel.x < 0.;
+    // Si subía antes de resolver los choques: el primero que lo frena pone `vel.y` en cero y los
+    // siguientes ya no sabrían de qué se trataba.
     let rising = body.vel.y > 0.;
 
-    body.pos.x += body.vel.x * dt;
+    let step_x = body.vel.x * dt;
+    body.pos.x += step_x;
     for &(center, half) in solids {
         if overlaps(body.pos, body.half, center, half) {
-            // Un roce vertical (parado sobre algo que se mueve un poco, como una caja que flota) no es
-            // un choque de costado: lo resuelve el paso vertical, que lo sube. Si no, el empujón de
-            // costado lo mandaba siempre a un lado.
             let depth_x = body.half.x + half.x - (body.pos.x - center.x).abs();
             let depth_y = body.half.y + half.y - (body.pos.y - center.y).abs();
-            let resting_on_top = body.pos.y > center.y && !rising;
-            if resting_on_top && depth_y <= depth_x && depth_y <= MAX_GRAZE {
+            // Si se mete más de lo que avanzó en este paso, no fue él quien chocó: algo se le
+            // encimó (una caja que flota y sube un poco, una segunda caja recién creada, un hundimiento
+            // en la arena). Se resuelve por el eje por el que menos se metió: si es el vertical, lo
+            // arregla el paso vertical (lo sube sobre la caja) y no se lo empuja de costado, que con
+            // una caja ancha lo mandaba lejísimos.
+            let overlapped_before = depth_x > step_x.abs() + 0.5;
+            if overlapped_before && depth_y < depth_x {
                 continue;
             }
-            // Se lo saca por el lado desde el que vino; quieto (algo se le encimó), por el lado
-            // en el que tiene su centro.
-            let from_left = if moving_right {
-                true
-            } else if moving_left {
-                false
-            } else {
-                body.pos.x < center.x
-            };
-            body.pos.x = if from_left {
+            // Se lo saca por el lado en el que tiene su centro: nunca cruza la caja de punta a
+            // punta, ni sabiendo de qué lado venía (el primer choque deja `vel.x` en cero).
+            body.pos.x = if body.pos.x < center.x {
                 center.x - half.x - body.half.x
             } else {
                 center.x + half.x + body.half.x
@@ -441,7 +430,20 @@ pub fn step_medium(
     body.pos.y += body.vel.y * dt;
     for &(center, half) in solids {
         if overlaps(body.pos, body.half, center, half) {
-            if body.pos.y > center.y {
+            let depth_x = body.half.x + half.x - (body.pos.x - center.x).abs();
+            let depth_y = body.half.y + half.y - (body.pos.y - center.y).abs();
+            if depth_x < depth_y {
+                // Rozó la caja por un costado (cayendo o subiendo junto a ella): se lo aparta de
+                // costado. Antes lo subía sobre la caja aunque apenas la tocara, y en un salto
+                // corriendo lo traía de vuelta hacia ella.
+                if body.pos.x < center.x {
+                    body.pos.x = center.x - half.x - body.half.x;
+                    body.vel.x = body.vel.x.min(0.);
+                } else {
+                    body.pos.x = center.x + half.x + body.half.x;
+                    body.vel.x = body.vel.x.max(0.);
+                }
+            } else if body.pos.y > center.y {
                 // Con el centro por encima del de la caja, la pisa: aterriza sobre ella. Subiendo
                 // por el borde no se le corta el salto.
                 body.pos.y = center.y + half.y + body.half.y;
@@ -582,6 +584,33 @@ mod tests {
             "quedó debajo de la caja: y = {}",
             body.pos.y
         );
+    }
+
+    /// Visto jugando: corriendo y saltando, al rozar el borde de una caja lo traía de vuelta
+    /// sobre ella. Rozarla por un costado lo aparta de costado, no lo sube.
+    #[test]
+    fn clipping_the_corner_of_a_box_while_falling_pushes_aside_instead_of_pulling_on_top() {
+        let crate_box = (Vec2::new(0., 24.), Vec2::splat(24.));
+        // Cae junto a la caja: se mete 2 px de ancho y 15 de alto.
+        let mut body = body_at(-40., 48. + PLAYER_HALF.y - 12.);
+        body.vel.y = -300.;
+        body.vel.x = 240.;
+        step(&mut body, &[FLOOR, crate_box], DT);
+        assert!(body.pos.x <= -42. + 0.01, "x = {}", body.pos.x);
+        assert!(body.pos.y < 48. + PLAYER_HALF.y - 1., "y = {}", body.pos.y);
+    }
+
+    /// Parado en el borde de una caja que sube una fracción de píxel, no se lo manda al otro lado.
+    #[test]
+    fn standing_near_the_edge_of_a_rising_box_is_not_sent_across_it() {
+        let mut body = body_at(12., 48. + PLAYER_HALF.y);
+        body.vel.x = 4. / DT;
+        for frame in 0..60 {
+            let wobble = if frame % 2 == 0 { 1.4 } else { -0.4 };
+            let crate_box = (Vec2::new(0., 24. + wobble), Vec2::splat(24.));
+            step(&mut body, &[FLOOR, crate_box], DT);
+            assert!(body.pos.x >= 12., "retrocedió a x = {}", body.pos.x);
+        }
     }
 
     #[test]
