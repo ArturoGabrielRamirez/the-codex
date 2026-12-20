@@ -7,6 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Añadido
+- **Pisar al Esqueleto lo desarma ([D-186](docs/07-audit/decision-log.md#d-186)):** caerle encima lo deshace en una pila de huesos y hace rebotar un poco al jugador, sin lastimarlo. Pisar la pila (o quedarse sobre ella) la mantiene desarmada; si pasan 4 segundos sin pisarla, renace. Chocarlo de costado sigue lastimando. Plan de preguntas del Esqueleto en [Q-183](docs/07-audit/open-questions.md#q-183) a [Q-186](docs/07-audit/open-questions.md#q-186) y la idea [I-50](docs/07-audit/ideas.md#i-50).
 - **El Esqueleto, segunda especie ([D-179](docs/07-audit/decision-log.md#d-179), [D-180](docs/07-audit/decision-log.md#d-180)):** camina cojeando hacia donde te vio, avisa y **lanza un hueso en arco** (con aviso, se esquiva moviéndose), daña al tocarte, y al recibir daño **se desarma** en una pila de huesos y se rearma al rato. No salta ni se asfixia: usa la percepción, la locomoción y la física compartidas y omite lo que no tiene. Dibujos de «3 - Skeleton» de *Sprite Pack 6* (GrafxKid, CC0). Todavía no está en la sala: **F8** lo pone delante del jugador para probarlo. Números provisorios.
 
 ### Cambiado
