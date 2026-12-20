@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.19.1] - 2026-12-19
+
 ### Corregido
 - Con poca arena el jugador ya no se entierra de más: la profundidad cuenta solo la arena continua desde los pies hacia arriba, y los granos sueltos que caen sobre el cuerpo sin llegar a rodearlo ya no lo mandan a «enterrado». Un test lo comprueba.
 - Parado arriba de una gran pila, un poco de arena que le cae encima ya no lo hunde hasta el fondo: enterrado, la arena lo sostiene (flotación neutra) y se queda donde está hasta que cava. Antes bajaba sin parar, 118 px en la prueba.
@@ -325,7 +327,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.1...dev
+[0.19.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.18.0...v0.19.0
 [0.18.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.2...v0.18.0
 [0.17.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.17.1...v0.17.2
