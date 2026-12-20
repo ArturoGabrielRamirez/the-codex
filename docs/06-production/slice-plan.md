@@ -18,7 +18,7 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 | Responsable | Piezas | Pendientes |
 |---|---|---|
 | Arturo | 68 | 45 |
-| Horacio | 48 | 31 |
+| Horacio | 48 | 30 |
 | Juntos | 54 | 35 |
 | A decidir | 3 | 1 |
 
@@ -138,7 +138,7 @@ Frente A: objetos rígidos con materiales, Mímico y Naranjoso, santuario, muert
 | ↳ **B-ED5** | Texto del botón y atributos sin efecto | El texto dentro del botón se ignora; class, type y data-* se admiten sin efecto. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **B-ED6** | Gravedad y superficie de lo creado | Que caiga y se apoye sobre arena o agua. | Juntos | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B-ED7** | Tope de elementos creados | Por ahora sin tope. | Horacio | No iniciado | [decision-log.md](../07-audit/decision-log.md) |
-| **B-GATE** | Compuerta con listener gate-btn | `GATE_01` en la sala de pruebas: visible, se abre con un button id="gate-btn" y queda abierta; el panel muestra `escucha:`, `evento:` y `script: ???`, y un pulso recorre el piso desde el botón hasta lo que lo escucha y lo revela si estaba oculto ([D-170](../07-audit/decision-log.md#d-170) a [D-174](../07-audit/decision-log.md#d-174)). | Horacio | En curso (sin publicar) | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **B-GATE** | Compuerta con listener gate-btn | `GATE_01` en la sala de pruebas: visible, se abre con un button id="gate-btn" y queda abierta; el panel muestra `escucha:`, `evento:` y `script: ???`, y un pulso recorre el piso desde el botón hasta lo que lo escucha y lo revela si estaba oculto ([D-170](../07-audit/decision-log.md#d-170) a [D-174](../07-audit/decision-log.md#d-174)). | Horacio | Hecho | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **B-FB** | Feedback en tres niveles | Ícono y sonido, frase de NAVI, entrada del Codex. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **B-NAVI** | NAVI: diálogos y pistas | Globo abajo, Q pide pista; 13 líneas en borrador. | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **B-TOK** | Tokens de la slice | Empezar con 3; la pista nivel 2 cuesta 1. | Horacio | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
@@ -253,7 +253,7 @@ Responsable: **Horacio**. Fuente: [vertical-slice-spec.md](vertical-slice-spec.m
 | **Z2-3** | Naranjoso en su patrulla | Va tras una baya; al ver al jugador inclina la cabeza y lo persigue. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-4** | Estanque | Agua profunda con barra de aire. | Arturo | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-5** | Pared | Piedra (hardness 60), madera mojada y bloque débil escondido (hardness 5). | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
-| **Z2-6** | Compuerta | Listener ya escrito que espera gate-btn. La mecánica está hecha (B-GATE); faltan su posición en el mapa y el arte. | Horacio | En curso (sin publicar) | [vertical-slice-spec.md](vertical-slice-spec.md) |
+| **Z2-6** | Compuerta | Listener ya escrito que espera gate-btn. La mecánica está hecha (B-GATE); faltan su posición en el mapa y el arte. | Horacio | Parcial | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-7** | Gotera | Mantiene mojada la madera: mojada no arde. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-8** | Brasero | Fuente de calor Movable que se empuja. | Arturo | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
 | **Z2-9** | Andamio | Contenedor: lo que se construye adentro es sólido. | Juntos | No iniciado | [vertical-slice-spec.md](vertical-slice-spec.md) |
