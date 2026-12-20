@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.21.0] - 2026-12-20
+
 ### Añadido
 - **B4, Naranjoso lee el material** ([D-175](docs/07-audit/decision-log.md#d-175), [D-176](docs/07-audit/decision-log.md#d-176), [D-177](docs/07-audit/decision-log.md#d-177)): Naranjoso deja de estar pegada a una altura fija y usa el **mismo paso de física que el jugador** (`step_in_world`, sacado de `physics`): cae, **flota en el agua**, pisa la arena y camina más lento sobre ella, se **frena contra cajas y paredes de arena** más altas que un escalón (la rodada termina), **salta** para salir de la orilla o salvar un escalón y, enterrada, sale cavando. **No choca con el Mímico** (los enemigos no chocan entre sí).
 - **El sprite de Naranjoso:** deja de ser un cuadrado naranja con un ojo y usa el dibujo «4 - Orange» de *Sprite Pack 6* de GrafxKid (licencia CC0, con su `LICENSE.txt` en `crates/codex_world/assets/naranjoso/`). Los PNG se pasaron a RGBA (el blanco del original es transparente). Cuadros según lo que hace: idle, caminar, parada al verte, patada al morder (los cuadros avanzan con el aviso), agacharse y rodar, saltar y caer; mira hacia donde va (espejo). La caja de colisión no cambia (48 × 48): el dibujo se apoya en ella y puede sobresalir por arriba.
@@ -355,7 +357,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.20.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.0...dev
+[0.21.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.1...v0.20.0
 [0.19.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.0...v0.19.1
 [0.19.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.18.0...v0.19.0
