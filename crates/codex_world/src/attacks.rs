@@ -41,11 +41,27 @@ pub(crate) struct Charge {
     pub knock: Vec2,
 }
 
+/// Un proyectil que se lanza a media distancia, con aviso: el hueso del Esqueleto
+/// ([D-180](../../../docs/07-audit/decision-log.md#d-180)).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(crate) struct Throw {
+    /// Distancia mínima y máxima al objetivo para lanzar, en píxeles.
+    pub min_distance: f32,
+    pub max_distance: f32,
+    /// Segundos de aviso antes de soltarlo.
+    pub windup: f32,
+    pub cooldown: f32,
+    pub quarters: u8,
+    /// Velocidad horizontal del proyectil, en px/s.
+    pub speed: f32,
+}
+
 /// Los ataques de una especie. Los que no tiene son `None`.
 #[derive(Component, Debug, Clone, Copy, Default)]
 pub(crate) struct Attacks {
     pub strike: Option<Strike>,
     pub charge: Option<Charge>,
+    pub throw: Option<Throw>,
 }
 
 /// Quita vida a `target` y, si el golpe empuja, lo empuja en la dirección `facing`.

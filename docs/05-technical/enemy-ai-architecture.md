@@ -105,10 +105,16 @@ Los tests de `enemies.rs` (29 hoy, incluidas la rendición ante obstáculos, el 
 | **E1** ✅ | Introducir **`Intent`** y la **locomoción compartida** (la parte de caminar, saltar y rendirse que estaba en `naranjoso_ai`). Hecho en `locomotion.rs`: `Facing`, `Intent`, `Locomotion`, `Motion`, y los sistemas `feel_motion` (antes del cerebro) y `locomote` (después) | mismos tests de saltos, rendición y flotar; pasan sin tocar su lógica. Diferencia: la rendición tras los saltos la lee el cerebro un cuadro después |
 | **E2** ✅ | **`Attacks`** como datos (patada y rodada). Hecho en `attacks.rs`: `Strike` (golpe de cerca: alcance, aviso, enfriamiento, daño), `Charge` (embestida: distancias, aviso, duración, velocidad, daño, empuje) y `hit`; Naranjoso y el Mímico declaran los suyos | los tests de aviso, daño y empuje pasan igual (pasan); sin la rodada declarada, fallan los dos tests de rodar |
 | **E3** ✅ | **`BodyProfile`**: `water_lift` sale de la constante (`profile.rs`). Respira quien tiene un `Air` propio (sin él, no se asfixia): `Air::with_secs` y el sistema `breathe_enemies` en `asphyxia.rs`; Naranjoso, 6 s de aire (`PROPUESTA`). Arder y las debilidades e inmunidades entran después en el perfil | tests nuevos: sumergido pierde vida de a poco, y flotando con los ojos sobre el agua no se asfixia |
-| **E4** | **Segunda especie como prueba: el Esqueleto** ([D-179](../07-audit/decision-log.md#d-179); sprite «3 - Skeleton» de *Sprite Pack 6*, CC0): camina, solo daña, se desarma y se rearma. El Mímico (sin `Locomotion`) se prueba después | si cuesta mucho, el contrato está mal y se corrige antes de seguir |
+| **E4** ✅ | **Segunda especie como prueba: el Esqueleto** ([D-179](../07-audit/decision-log.md#d-179), [D-180](../07-audit/decision-log.md#d-180); sprite «3 - Skeleton» de *Sprite Pack 6*, CC0, en `assets/skeleton/`). Hecho en `skeleton.rs`: reusa la percepción, la locomoción, la física y el aviso de ataque; trae solo su cerebro (`Pose`), su dibujo y el hueso (`Throw` en `attacks.rs`). Omite lo que no tiene: no salta (`Locomotion` sin `hop_speed`) y no respira (sin `Air`). Camina cojeando, avisa y lanza un hueso en arco, daña al tocar y se desarma al recibir daño y se rearma. **F8** lo pone delante del jugador (todavía no vive en la sala). El Mímico (sin `Locomotion`) se prueba después | 7 tests propios; cambiar la física a genérica no rompió ninguno de los 169 anteriores |
 | **E5** | Comunidades, debilidades e inmunidades por especie ([I-41](../07-audit/ideas.md#i-41)) | recién con ≥3 especies |
 
 Cada paso se versiona como cambio chico (parche) porque no agrega mecánica visible, salvo E3.
+
+### Qué enseñó E4 sobre el contrato
+
+- **Funciona:** el Esqueleto necesitó muy poco código propio (cerebro, dibujo, hueso). La percepción, el caminar, la física del agua y la arena, el golpe al tocar y el aviso salieron de lo compartido.
+- **Costó un ajuste:** la física de los enemigos filtraba por `Naranjoso`; pasó a ser genérica (cualquiera con `Body` y `BodyProfile`).
+- **Queda para la próxima:** el cerebro repite el patrón «ver, avisar, perseguir, perder, volver» de Naranjoso. Con una tercera especie conviene sacarlo a una pieza compartida; con dos, todavía no.
 
 ## 6. Riesgos y cómo se cuidan
 

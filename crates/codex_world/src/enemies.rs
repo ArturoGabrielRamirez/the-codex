@@ -62,6 +62,7 @@ const NARANJOSO_ATTACKS: Attacks = Attacks {
         quarters: ROLL_DAMAGE,
         knock: ROLL_KNOCK,
     }),
+    throw: None,
 };
 /// La mordida del Mímico: sin aviso (no se ve venir), más fuerte que la de Naranjoso.
 const MIMIC_ATTACKS: Attacks = Attacks {
@@ -72,6 +73,7 @@ const MIMIC_ATTACKS: Attacks = Attacks {
         quarters: MIMIC_BITE,
     }),
     charge: None,
+    throw: None,
 };
 const NARANJOSO_HALF: Vec2 = Vec2::new(24., 24.);
 const NARANJOSO_HEARTS: u8 = 2;
@@ -187,10 +189,41 @@ pub struct Mimic {
 
 /// Una tira de cuadros de Naranjoso.
 #[derive(Clone)]
-struct Clip {
-    image: Handle<Image>,
-    layout: Handle<TextureAtlasLayout>,
+pub(crate) struct Clip {
+    pub image: Handle<Image>,
+    pub layout: Handle<TextureAtlasLayout>,
+    pub frames: u32,
+}
+
+/// Arma una tira de `frames` cuadros de `frame` × `frame` px a partir de un PNG.
+pub(crate) fn make_clip(
+    images: &mut Assets<Image>,
+    layouts: &mut Assets<TextureAtlasLayout>,
+    bytes: &[u8],
+    frame: u32,
     frames: u32,
+) -> Clip {
+    Clip {
+        image: images.add(
+            Image::from_buffer(
+                bytes,
+                ImageType::Extension("png"),
+                CompressedImageFormats::NONE,
+                true,
+                ImageSampler::nearest(),
+                RenderAssetUsages::default(),
+            )
+            .expect("PNG inválido"),
+        ),
+        layout: layouts.add(TextureAtlasLayout::from_grid(
+            UVec2::splat(frame),
+            frames,
+            1,
+            None,
+            None,
+        )),
+        frames,
+    }
 }
 
 /// Las tiras de cuadros de Naranjoso: "Sprite Pack 6" de GrafxKid, CC0 (`assets/naranjoso/`). Cada
@@ -285,10 +318,10 @@ impl Plugin for EnemiesPlugin {
                 (
                     dress_naranjoso,
                     (feel_motion, perceive).run_if(resource_equals(Simulation::Running)),
-                    (naranjoso_ai, locomote)
+                    (naranjoso_ai, crate::skeleton::skeleton_ai, locomote)
                         .chain()
                         .run_if(resource_equals(Simulation::Running)),
-                    naranjoso_physics.run_if(resource_equals(Simulation::Running)),
+                    enemy_physics.run_if(resource_equals(Simulation::Running)),
                     mimic_bite.run_if(resource_equals(Simulation::Running)),
                     show_enemies,
                 )
@@ -375,7 +408,7 @@ fn spawn_mimic(commands: &mut Commands) {
 }
 
 /// Si dos cajas se tocan, con un margen.
-fn touching(a: Vec2, ah: Vec2, b: Vec2, bh: Vec2, margin: f32) -> bool {
+pub(crate) fn touching(a: Vec2, ah: Vec2, b: Vec2, bh: Vec2, margin: f32) -> bool {
     (a.x - b.x).abs() < ah.x + bh.x + margin && (a.y - b.y).abs() < ah.y + bh.y + margin
 }
 
@@ -565,11 +598,11 @@ fn naranjoso_ai(
     }
 }
 
-/// Mueve a Naranjoso con el mismo contacto que el jugador: cae, flota en el agua, pisa la arena y se
+/// Mueve a los enemigos con cuerpo (Naranjoso, el Esqueleto) con el mismo contacto que el jugador: cae, flota en el agua, pisa la arena y se
 /// frena contra las cajas ([D-175](../../../docs/07-audit/decision-log.md#d-175)). No choca con el
 /// Mímico ni con otros enemigos.
 #[allow(clippy::type_complexity)]
-fn naranjoso_physics(
+pub(crate) fn enemy_physics(
     time: Res<Time>,
     grid: Option<Res<SimGrid>>,
     solids: Query<
@@ -590,7 +623,7 @@ fn naranjoso_physics(
             &Body,
             &BodyProfile,
         ),
-        With<Naranjoso>,
+        (Without<Player>, Without<Solid>),
     >,
 ) {
     let solids: Vec<(Vec2, Vec2)> = solids
@@ -772,7 +805,7 @@ fn show_enemies(
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::{Knockback, SimViewPlugin, Velocity, WorldPlugin};
     use bevy::time::TimeUpdateStrategy;
@@ -780,7 +813,7 @@ mod tests {
     use codex_sim::Cell;
     use std::time::Duration;
 
-    fn app() -> (App, Entity) {
+    pub(crate) fn app() -> (App, Entity) {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
@@ -818,13 +851,13 @@ mod tests {
         (app, player)
     }
 
-    fn run(app: &mut App, frames: usize) {
+    pub(crate) fn run(app: &mut App, frames: usize) {
         for _ in 0..frames {
             app.update();
         }
     }
 
-    fn put_player(app: &mut App, e: Entity, x: f32) {
+    pub(crate) fn put_player(app: &mut App, e: Entity, x: f32) {
         app.world_mut()
             .get_mut::<Transform>(e)
             .unwrap()
