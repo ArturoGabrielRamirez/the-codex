@@ -52,6 +52,28 @@ pub struct Container {
 }
 
 impl Container {
+    /// Cuántas gotas más le entran.
+    pub fn room(&self) -> u16 {
+        CONTAINER_DROPS.saturating_sub(self.fill.map_or(0, |f| f.drops))
+    }
+
+    /// Suma `drops` gotas de `material` sin pasar de lleno. No entra si no lo acepta o si ya lleva
+    /// otro material. Devuelve cuántas entraron.
+    pub fn add(&mut self, material: PourMaterial, drops: u16) -> u16 {
+        if !self.kind.accepts(material) || self.fill.is_some_and(|f| f.material != material) {
+            return 0;
+        }
+        let added = drops.min(self.room());
+        if added > 0 {
+            let current = self.fill.map_or(0, |f| f.drops);
+            self.fill = Some(Fill {
+                material,
+                drops: current + added,
+            });
+        }
+        added
+    }
+
     /// Nivel de 0 a 100, que es como lo ve el jugador.
     pub fn percent(&self) -> u8 {
         let drops = self.fill.map_or(0, |f| f.drops.min(CONTAINER_DROPS));
@@ -204,6 +226,23 @@ mod tests {
             drops: CONTAINER_DROPS / 2,
         });
         assert_eq!(container.percent(), 50);
+    }
+
+    #[test]
+    fn filling_keeps_one_material_and_stops_at_full() {
+        let mut container = jar();
+        assert_eq!(container.add(PourMaterial::Water, 500), 500);
+        assert_eq!(
+            container.add(PourMaterial::Water, 500),
+            CONTAINER_DROPS - 500
+        );
+        assert_eq!(container.percent(), 100);
+        assert_eq!(container.room(), 0);
+        // Otro material, o uno que no acepta, no entra.
+        let mut other = jar();
+        other.add(PourMaterial::Water, 1);
+        assert_eq!(other.add(PourMaterial::Sand, 10), 0);
+        assert_eq!(jar().add(PourMaterial::Sand, 10), 0);
     }
 
     #[test]

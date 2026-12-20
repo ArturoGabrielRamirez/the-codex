@@ -1,0 +1,429 @@
+//! Recoger y juntar (B-REC, [D-184]): `G` recoge la unidad suelta más cercana al alcance, y el
+//! frasco o la bolsa en la mano juntan solos lo que llega a su caja. La grilla es del mundo: este
+//! frente pide con `CollectMaterial` y suma lo que vuelve en `MaterialCollected` ([D-185]).
+//!
+//! [D-184]: ../../../docs/07-audit/decision-log.md
+//! [D-185]: ../../../docs/07-audit/decision-log.md
+
+use crate::button::PRESS_RADIUS;
+use crate::editor::Facing;
+use bevy::prelude::*;
+use codex_core::{
+    COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, ContainerKind, DropInWorld, Dropped, Hand,
+    Inventory, LooseUnit, Material, MaterialCollected, Player, Simulation,
+};
+
+/// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
+/// mundo. Provisorio.
+const HAND_SIZE: Vec2 = Vec2::new(12., 18.);
+/// Cuánto sube la base del recipiente desde los pies: cuelga bajo, como un balde, para alcanzar
+/// los charcos. Provisorio.
+const HAND_LIFT: f32 = 3.;
+/// A qué distancia del costado del jugador aparece la madera de prueba de `F7`.
+const TEST_DROP_GAP: f32 = 20.;
+
+pub(crate) struct HandPlugin;
+
+impl Plugin for HandPlugin {
+    fn build(&self, app: &mut App) {
+        // `add_message` no duplica nada si el mundo ya los registró.
+        app.add_message::<CollectMaterial>()
+            .add_message::<MaterialCollected>()
+            .add_message::<DropInWorld>()
+            .add_systems(
+                Update,
+                (
+                    (pick_up, ask_for_drops, drop_test_wood)
+                        .run_if(resource_equals(Simulation::Running)),
+                    fill_from_world,
+                    show_held,
+                ),
+            )
+            .add_systems(Startup, spawn_held_view);
+    }
+}
+
+/// La entidad más cercana a `origin` a `radius` o menos. A igual distancia gana la de menor índice,
+/// así el resultado no depende del orden de la consulta.
+pub(crate) fn nearest_within(
+    origin: Vec2,
+    candidates: &[(Entity, Vec2)],
+    radius: f32,
+) -> Option<Entity> {
+    candidates
+        .iter()
+        .map(|(entity, position)| (origin.distance(*position), *entity))
+        .filter(|(distance, _)| *distance <= radius)
+        .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.index().cmp(&b.1.index())))
+        .map(|(_, entity)| entity)
+}
+
+/// Centro y tamaño de la caja del recipiente en la mano: al costado hacia donde mira el jugador,
+/// colgando cerca de los pies. `half` es la media caja del jugador.
+pub(crate) fn hand_box(player: Vec2, half: Vec2, facing: f32) -> (Vec2, Vec2) {
+    let x = player.x + facing * (half.x + HAND_SIZE.x / 2.);
+    let y = player.y - half.y + HAND_LIFT + HAND_SIZE.y / 2.;
+    (Vec2::new(x, y), HAND_SIZE)
+}
+
+/// `G` recoge la unidad suelta más cercana al alcance y la suma al inventario.
+fn pick_up(
+    mut commands: Commands,
+    keys: Res<ButtonInput<KeyCode>>,
+    mut player: Query<(&Transform, &mut Inventory), With<Player>>,
+    units: Query<(Entity, &Transform, &LooseUnit)>,
+) {
+    if !keys.just_pressed(KeyCode::KeyG) {
+        return;
+    }
+    let Ok((transform, mut inventory)) = player.single_mut() else {
+        return;
+    };
+    let candidates: Vec<(Entity, Vec2)> = units
+        .iter()
+        .map(|(entity, t, _)| (entity, t.translation.truncate()))
+        .collect();
+    let Some(target) = nearest_within(transform.translation.truncate(), &candidates, PRESS_RADIUS)
+    else {
+        return;
+    };
+    if let Ok((_, _, unit)) = units.get(target) {
+        inventory.add_unit(unit.0);
+        commands.entity(target).despawn();
+    }
+}
+
+/// Con un recipiente equipado y lugar libre, pide al mundo las gotas de este cuadro: a
+/// `COLLECT_DROPS_PER_SEC`, guardando la fracción que sobra para el cuadro siguiente.
+fn ask_for_drops(
+    time: Res<Time>,
+    facing: Res<Facing>,
+    player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
+    mut owed: Local<f32>,
+    mut requests: MessageWriter<CollectMaterial>,
+) {
+    let Ok((transform, Hand::Equipped(container), collider)) = player.single() else {
+        *owed = 0.;
+        return;
+    };
+    let room = container.room();
+    if room == 0 {
+        *owed = 0.;
+        return;
+    }
+    *owed = (*owed + COLLECT_DROPS_PER_SEC * time.delta_secs()).min(COLLECT_DROPS_PER_SEC);
+    let max_drops = (owed.floor() as u16).min(room);
+    if max_drops == 0 {
+        return;
+    }
+    *owed -= f32::from(max_drops);
+    let half = collider.map_or(Vec2::ZERO, |c| c.half);
+    let (center, size) = hand_box(transform.translation.truncate(), half, facing.0);
+    requests.write(CollectMaterial {
+        center,
+        size,
+        kind: container.kind,
+        material: container.fill.map(|f| f.material),
+        max_drops,
+    });
+}
+
+/// Suma al recipiente de la mano lo que el mundo sacó para él.
+fn fill_from_world(
+    mut collected: MessageReader<MaterialCollected>,
+    mut player: Query<&mut Hand, With<Player>>,
+) {
+    let Ok(mut hand) = player.single_mut() else {
+        collected.clear();
+        return;
+    };
+    for got in collected.read() {
+        if let Hand::Equipped(container) = hand.as_mut() {
+            container.add(got.material, got.drops);
+        }
+    }
+}
+
+/// El recipiente en la mano, a la vista: un rectángulo de color mientras no haya arte.
+#[derive(Component)]
+pub(crate) struct HeldView;
+
+fn held_color(kind: ContainerKind) -> Color {
+    match kind {
+        ContainerKind::Jar => Color::srgb_u8(150, 210, 230),
+        ContainerKind::Bag => Color::srgb_u8(200, 170, 110),
+    }
+}
+
+fn spawn_held_view(mut commands: Commands) {
+    commands.spawn((
+        HeldView,
+        Sprite::from_color(Color::WHITE, HAND_SIZE),
+        Transform::from_xyz(0., 0., 2.),
+        Visibility::Hidden,
+    ));
+}
+
+/// Lo que hace falta del jugador para ubicar la mano.
+type PlayerHand = (&'static Transform, &'static Hand, Option<&'static Collider>);
+
+/// Pone el rectángulo en la caja de la mano, con el color del recipiente, o lo oculta.
+fn show_held(
+    facing: Res<Facing>,
+    player: Query<PlayerHand, (With<Player>, Without<HeldView>)>,
+    mut view: Query<(&mut Transform, &mut Sprite, &mut Visibility), With<HeldView>>,
+) {
+    let Ok((mut transform, mut sprite, mut visibility)) = view.single_mut() else {
+        return;
+    };
+    let held = player
+        .single()
+        .ok()
+        .and_then(|(t, hand, collider)| match hand {
+            Hand::Equipped(container) => Some((t, container.kind, collider)),
+            _ => None,
+        });
+    let Some((player_transform, kind, collider)) = held else {
+        visibility.set_if_neq(Visibility::Hidden);
+        return;
+    };
+    let half = collider.map_or(Vec2::ZERO, |c| c.half);
+    let (center, _) = hand_box(player_transform.translation.truncate(), half, facing.0);
+    transform.translation = center.extend(transform.translation.z);
+    sprite.color = held_color(kind);
+    visibility.set_if_neq(Visibility::Inherited);
+}
+
+/// Tecla de prueba: `F7` tira una madera delante del jugador, para probar `G` sin esperar a que
+/// romper suelte unidades (A-DROP). Mismo criterio que `F5` y `F6` en la vida.
+fn drop_test_wood(
+    keys: Res<ButtonInput<KeyCode>>,
+    facing: Res<Facing>,
+    player: Query<(&Transform, Option<&Collider>), With<Player>>,
+    mut drops: MessageWriter<DropInWorld>,
+) {
+    if !keys.just_pressed(KeyCode::F7) {
+        return;
+    }
+    let Ok((transform, collider)) = player.single() else {
+        return;
+    };
+    let half = collider.map_or(Vec2::ZERO, |c| c.half);
+    let at = transform.translation.truncate() + Vec2::X * facing.0 * (half.x + TEST_DROP_GAP);
+    drops.write(DropInWorld {
+        item: Dropped::Unit(Material::Wood),
+        at,
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bevy::time::TimeUpdateStrategy;
+    use codex_core::{
+        CollectMaterial, Collider, Container, ContainerKind, DropInWorld, Dropped, Fill, Hand,
+        Inventory, LooseUnit, Material, MaterialCollected, Player, PourMaterial, Simulation,
+    };
+    use std::time::Duration;
+
+    /// Media caja del jugador, como en el juego.
+    const HALF: Vec2 = Vec2::new(18., 43.5);
+
+    fn app() -> App {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                100,
+            )))
+            .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<Simulation>()
+            .init_resource::<crate::editor::Facing>()
+            .add_plugins(HandPlugin);
+        app.update();
+        app
+    }
+
+    fn player(app: &mut App, hand: Hand) -> Entity {
+        app.world_mut()
+            .spawn((
+                Player,
+                hand,
+                Collider { half: HALF },
+                Transform::from_xyz(0., 0., 0.),
+            ))
+            .id()
+    }
+
+    fn unit(app: &mut App, x: f32) -> Entity {
+        app.world_mut()
+            .spawn((LooseUnit(Material::Wood), Transform::from_xyz(x, 0., 0.)))
+            .id()
+    }
+
+    fn tap(app: &mut App, key: KeyCode) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(key);
+        keys.clear();
+    }
+
+    fn jar() -> Container {
+        Container {
+            kind: ContainerKind::Jar,
+            fill: None,
+        }
+    }
+
+    fn requests(app: &mut App) -> Vec<CollectMaterial> {
+        app.world_mut()
+            .resource_mut::<Messages<CollectMaterial>>()
+            .drain()
+            .collect()
+    }
+
+    #[test]
+    fn nearest_within_picks_the_closest_inside_the_radius() {
+        let mut world = World::new();
+        let (a, b) = (world.spawn_empty().id(), world.spawn_empty().id());
+        let candidates = [(a, Vec2::new(50., 0.)), (b, Vec2::new(-30., 0.))];
+        assert_eq!(nearest_within(Vec2::ZERO, &candidates, 80.), Some(b));
+        assert_eq!(nearest_within(Vec2::ZERO, &candidates, 20.), None);
+    }
+
+    #[test]
+    fn g_picks_up_the_nearest_loose_unit_in_reach() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Empty);
+        let near = unit(&mut app, 40.);
+        let far = unit(&mut app, 300.);
+        tap(&mut app, KeyCode::KeyG);
+        assert!(app.world().get_entity(near).is_err());
+        assert!(app.world().get_entity(far).is_ok());
+        assert_eq!(
+            app.world().get::<Inventory>(p).unwrap().units,
+            vec![(Material::Wood, 1)]
+        );
+    }
+
+    #[test]
+    fn g_does_nothing_while_the_world_is_paused() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Empty);
+        let near = unit(&mut app, 40.);
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        tap(&mut app, KeyCode::KeyG);
+        assert!(app.world().get_entity(near).is_ok());
+        assert!(app.world().get::<Inventory>(p).unwrap().units.is_empty());
+    }
+
+    #[test]
+    fn an_equipped_container_asks_for_drops_at_the_hand_at_the_set_rate() {
+        let mut app = app();
+        player(&mut app, Hand::Equipped(jar()));
+        requests(&mut app);
+        // Los mensajes viven dos cuadros: se juntan después de cada uno.
+        let mut sent = Vec::new();
+        for _ in 0..10 {
+            app.update();
+            sent.extend(requests(&mut app));
+        }
+        let total: u32 = sent.iter().map(|r| u32::from(r.max_drops)).sum();
+        // 10 cuadros de 100 ms a 150 gotas por segundo.
+        assert!((140..=150).contains(&total), "{total}");
+        let first = sent[0];
+        assert_eq!(first.kind, ContainerKind::Jar);
+        assert_eq!(first.material, None);
+        assert_eq!(first.center, hand_box(Vec2::ZERO, HALF, 1.).0);
+        assert!(
+            first.center.x > 0.,
+            "mira a la derecha: la mano va a la derecha"
+        );
+    }
+
+    #[test]
+    fn nothing_is_asked_with_an_empty_hand_a_full_container_or_the_world_paused() {
+        let full = Container {
+            kind: ContainerKind::Jar,
+            fill: Some(Fill {
+                material: PourMaterial::Water,
+                drops: codex_core::CONTAINER_DROPS,
+            }),
+        };
+        for (hand, paused) in [
+            (Hand::Empty, false),
+            (Hand::Equipped(full), false),
+            (Hand::Equipped(jar()), true),
+        ] {
+            let mut app = app();
+            player(&mut app, hand);
+            if paused {
+                *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+            }
+            app.update();
+            app.update();
+            assert!(requests(&mut app).is_empty(), "{hand:?} {paused}");
+        }
+    }
+
+    #[test]
+    fn what_the_world_collected_goes_into_the_equipped_container() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Equipped(jar()));
+        app.world_mut().write_message(MaterialCollected {
+            material: PourMaterial::Water,
+            drops: 40,
+        });
+        app.update();
+        let Some(Hand::Equipped(held)) = app.world().get::<Hand>(p).copied() else {
+            panic!("la mano tiene que seguir con el frasco");
+        };
+        assert_eq!(
+            held.fill,
+            Some(Fill {
+                material: PourMaterial::Water,
+                drops: 40
+            })
+        );
+    }
+
+    #[test]
+    fn f7_drops_a_test_wood_unit_in_front_of_the_player() {
+        let mut app = app();
+        player(&mut app, Hand::Empty);
+        tap(&mut app, KeyCode::F7);
+        let dropped: Vec<DropInWorld> = app
+            .world_mut()
+            .resource_mut::<Messages<DropInWorld>>()
+            .drain()
+            .collect();
+        assert_eq!(dropped.len(), 1);
+        assert_eq!(dropped[0].item, Dropped::Unit(Material::Wood));
+        assert!(dropped[0].at.x > 0., "adelante, mirando a la derecha");
+    }
+
+    fn held_view(app: &mut App) -> (Visibility, Vec2) {
+        let w = app.world_mut();
+        let (visibility, transform) = w
+            .query_filtered::<(&Visibility, &Transform), With<HeldView>>()
+            .single(w)
+            .unwrap();
+        (*visibility, transform.translation.truncate())
+    }
+
+    #[test]
+    fn the_held_container_shows_at_the_hand_and_hides_when_put_away() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Equipped(jar()));
+        app.update();
+        assert_eq!(
+            held_view(&mut app),
+            (Visibility::Inherited, hand_box(Vec2::ZERO, HALF, 1.).0)
+        );
+        *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Empty;
+        app.update();
+        assert_eq!(held_view(&mut app).0, Visibility::Hidden);
+    }
+}
