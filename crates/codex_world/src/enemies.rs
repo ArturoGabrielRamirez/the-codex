@@ -20,6 +20,7 @@
 //! [D-132]: ../../../docs/07-audit/decision-log.md
 //! [I-24]: ../../../docs/07-audit/ideas.md
 
+use crate::attacks::{Attacks, Charge, Strike, hit};
 use crate::locomotion::{Facing, Intent, Locomotion, Motion, Walk, feel_motion, locomote};
 use crate::movement::{self, Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity, step_in_world};
 use crate::perception::{Perceived, Senses, Vision, perceive};
@@ -41,6 +42,35 @@ const NARANJOSO_SENSES: Senses = Senses {
         half_angle_deg: 40.,
     }),
     notice_range: Some(NOTICE_RANGE),
+};
+/// Sus ataques: una patada de cerca, con aviso, y una rodada a media distancia que empuja.
+const NARANJOSO_ATTACKS: Attacks = Attacks {
+    strike: Some(Strike {
+        reach: BITE_REACH,
+        windup: BITE_WINDUP,
+        cooldown: BITE_COOLDOWN,
+        quarters: NARANJOSO_BITE,
+    }),
+    charge: Some(Charge {
+        min_distance: ROLL_MIN_DISTANCE,
+        max_distance: ROLL_MAX_DISTANCE,
+        windup: ROLL_TELEGRAPH,
+        secs: ROLL_SECS,
+        speed: ROLL_SPEED,
+        cooldown: ROLL_COOLDOWN,
+        quarters: ROLL_DAMAGE,
+        knock: ROLL_KNOCK,
+    }),
+};
+/// La mordida del Mímico: sin aviso (no se ve venir), más fuerte que la de Naranjoso.
+const MIMIC_ATTACKS: Attacks = Attacks {
+    strike: Some(Strike {
+        reach: MIMIC_TOUCH,
+        windup: 0.,
+        cooldown: BITE_COOLDOWN,
+        quarters: MIMIC_BITE,
+    }),
+    charge: None,
 };
 const NARANJOSO_HALF: Vec2 = Vec2::new(24., 24.);
 const NARANJOSO_HEARTS: u8 = 2;
@@ -286,6 +316,7 @@ fn spawn_naranjoso(commands: &mut Commands) {
         (
             Facing(-1.),
             NARANJOSO_SENSES,
+            NARANJOSO_ATTACKS,
             Perceived::default(),
             Intent::default(),
             Motion::default(),
@@ -319,6 +350,7 @@ fn spawn_mimic(commands: &mut Commands) {
     commands.spawn((
         RoomObject,
         Mimic::default(),
+        MIMIC_ATTACKS,
         Health::hearts(MIMIC_HEARTS),
         Inspectable {
             id: "CHEST_02".into(),
@@ -353,6 +385,7 @@ fn naranjoso_ai(
             &mut Facing,
             &mut Intent,
             &mut Motion,
+            &Attacks,
             &Body,
         ),
         Without<Player>,
@@ -363,7 +396,9 @@ fn naranjoso_ai(
     };
     let dt = time.delta_secs();
     let target = player_at.translation.truncate();
-    for (mut n, perceived, transform, mut facing, mut intent, mut motion, body) in &mut enemies {
+    for (mut n, perceived, transform, mut facing, mut intent, mut motion, attacks, body) in
+        &mut enemies
+    {
         let at = transform.translation.truncate();
         // Chocó con algo (una caja, una pared de arena más alta que un escalón): lo midió la
         // locomoción antes de decidir.
@@ -389,7 +424,9 @@ fn naranjoso_ai(
         if spots {
             n.last_seen = target.x;
         }
-        let reach = !dead && touching(at, body.half, target, player_box.half, BITE_REACH);
+        let (strike, charge) = (attacks.strike, attacks.charge);
+        let reach = !dead
+            && strike.is_some_and(|k| touching(at, body.half, target, player_box.half, k.reach));
         let mut goal = None;
         let mut speed = 0.;
         match n.mood {
@@ -428,14 +465,17 @@ fn naranjoso_ai(
             }
             Mood::Chase => {
                 let gap = (target.x - at.x).abs();
-                if reach && n.bite_cooldown <= 0. {
-                    n.mood = Mood::Bite(BITE_WINDUP);
-                } else if spots
-                    && n.roll_cooldown <= 0.
-                    && (ROLL_MIN_DISTANCE..=ROLL_MAX_DISTANCE).contains(&gap)
-                {
+                let ready_strike = strike.filter(|_| reach && n.bite_cooldown <= 0.);
+                let ready_charge = charge.filter(|c| {
+                    spots
+                        && n.roll_cooldown <= 0.
+                        && (c.min_distance..=c.max_distance).contains(&gap)
+                });
+                if let Some(k) = ready_strike {
+                    n.mood = Mood::Bite(k.windup);
+                } else if let Some(c) = ready_charge {
                     facing.0 = (target.x - at.x).signum();
-                    n.mood = Mood::Telegraph(ROLL_TELEGRAPH);
+                    n.mood = Mood::Telegraph(c.windup);
                 } else if (at.x - n.last_seen).abs() < 4. && !spots {
                     n.mood = Mood::Lost(GIVE_UP_SECS);
                 } else {
@@ -447,49 +487,46 @@ fn naranjoso_ai(
                 if left - dt > 0. {
                     n.mood = Mood::Bite(left - dt);
                 } else {
-                    // Si el jugador se corrió en el aviso, muerde al aire.
-                    n.bite_cooldown = BITE_COOLDOWN;
+                    // Si el jugador se corrió en el aviso, pega al aire.
                     n.mood = Mood::Chase;
-                    if reach {
-                        damage.write(Damage {
-                            target: player_entity,
-                            quarters: NARANJOSO_BITE,
-                        });
+                    if let Some(k) = strike {
+                        n.bite_cooldown = k.cooldown;
+                        if reach {
+                            hit(&mut damage, &mut knock, player_entity, k.quarters, None);
+                        }
                     }
                 }
             }
             Mood::Telegraph(left) => {
-                n.mood = if left - dt > 0. {
-                    Mood::Telegraph(left - dt)
-                } else {
-                    Mood::Roll(ROLL_SECS)
+                n.mood = match charge {
+                    _ if left - dt > 0. => Mood::Telegraph(left - dt),
+                    Some(c) => Mood::Roll(c.secs),
+                    None => Mood::Chase,
                 };
             }
             Mood::Roll(left) => {
-                let next = Vec2::new(at.x + facing.0 * ROLL_SPEED * dt, at.y);
-                if stalled {
-                    // Chocó con algo (una caja, una pared de arena): termina la rodada.
-                    n.roll_cooldown = ROLL_COOLDOWN;
-                    n.mood = Mood::Chase;
-                } else {
-                    intent.drive = Some(facing.0 * ROLL_SPEED);
-                    if !dead && touching(next, body.half, target, player_box.half, 0.) {
-                        n.roll_cooldown = ROLL_COOLDOWN;
-                        n.mood = Mood::Chase;
-                        damage.write(Damage {
-                            target: player_entity,
-                            quarters: ROLL_DAMAGE,
-                        });
-                        knock.write(Knock {
-                            target: player_entity,
-                            impulse: Vec2::new(facing.0 * ROLL_KNOCK.x, ROLL_KNOCK.y),
-                        });
-                    } else if left - dt <= 0. {
-                        n.roll_cooldown = ROLL_COOLDOWN;
+                if let Some(c) = charge {
+                    let next = Vec2::new(at.x + facing.0 * c.speed * dt, at.y);
+                    if stalled {
+                        // Chocó con algo (una caja, una pared de arena): termina la rodada.
+                        n.roll_cooldown = c.cooldown;
                         n.mood = Mood::Chase;
                     } else {
-                        n.mood = Mood::Roll(left - dt);
+                        intent.drive = Some(facing.0 * c.speed);
+                        if !dead && touching(next, body.half, target, player_box.half, 0.) {
+                            n.roll_cooldown = c.cooldown;
+                            n.mood = Mood::Chase;
+                            let push = Some((c.knock, facing.0));
+                            hit(&mut damage, &mut knock, player_entity, c.quarters, push);
+                        } else if left - dt <= 0. {
+                            n.roll_cooldown = c.cooldown;
+                            n.mood = Mood::Chase;
+                        } else {
+                            n.mood = Mood::Roll(left - dt);
+                        }
                     }
+                } else {
+                    n.mood = Mood::Chase;
                 }
             }
             Mood::Lost(left) => {
@@ -579,17 +616,21 @@ fn mimic_bite(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
     mut damage: MessageWriter<Damage>,
+    mut knock: MessageWriter<Knock>,
     player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
-    mut mimics: Query<(&mut Mimic, &Transform, &Collider), Without<Player>>,
+    mut mimics: Query<(&mut Mimic, &Transform, &Collider, &Attacks), Without<Player>>,
 ) {
     let Ok((entity, player_at, player_box, dead)) = player.single() else {
         return;
     };
     let opening = keys.just_pressed(KeyCode::KeyE);
-    for (mut mimic, transform, body) in &mut mimics {
+    for (mut mimic, transform, body, attacks) in &mut mimics {
+        let Some(bite) = attacks.strike else {
+            continue;
+        };
         mimic.bite_cooldown = (mimic.bite_cooldown - time.delta_secs()).max(0.);
         let margin = if mimic.revealed {
-            MIMIC_TOUCH
+            bite.reach
         } else {
             MIMIC_OPEN_REACH
         };
@@ -603,11 +644,8 @@ fn mimic_bite(
         let wants = if mimic.revealed { true } else { opening };
         if !dead && near && wants && mimic.bite_cooldown <= 0. {
             mimic.revealed = true;
-            mimic.bite_cooldown = BITE_COOLDOWN;
-            damage.write(Damage {
-                target: entity,
-                quarters: MIMIC_BITE,
-            });
+            mimic.bite_cooldown = bite.cooldown;
+            hit(&mut damage, &mut knock, entity, bite.quarters, None);
         }
     }
 }
@@ -622,6 +660,7 @@ fn show_enemies(
         (
             &Naranjoso,
             &Facing,
+            &Attacks,
             &Velocity,
             &Grounded,
             &Footing,
@@ -633,7 +672,9 @@ fn show_enemies(
     mut mimics: Query<(&Mimic, &mut Sprite), Without<Naranjoso>>,
 ) {
     let t = time.elapsed_secs();
-    for (n, facing, velocity, grounded, footing, mut transform, mut sprite) in &mut naranjosos {
+    for (n, facing, attacks, velocity, grounded, footing, mut transform, mut sprite) in
+        &mut naranjosos
+    {
         let shake = (t * 60.).sin();
         // El cuadro de una animación que dura lo que dura el aviso: de 0 al último.
         let progress = |left: f32, total: f32, clip: &Clip| {
@@ -646,14 +687,22 @@ fn show_enemies(
             // Se agacha y tiembla: va a morder.
             Mood::Bite(left) => (
                 &sheets.kick,
-                progress(left, BITE_WINDUP, &sheets.kick),
+                progress(
+                    left,
+                    attacks.strike.map_or(BITE_WINDUP, |k| k.windup),
+                    &sheets.kick,
+                ),
                 0.04 * shake,
                 Color::srgb(1., 0.85, 0.8),
             ),
             // Se encoge y vibra: va a rodar.
             Mood::Telegraph(left) => (
                 &sheets.roll_start,
-                progress(left, ROLL_TELEGRAPH, &sheets.roll_start),
+                progress(
+                    left,
+                    attacks.charge.map_or(ROLL_TELEGRAPH, |c| c.windup),
+                    &sheets.roll_start,
+                ),
                 0.06 * shake,
                 Color::srgb(1., 0.8, 0.7),
             ),
