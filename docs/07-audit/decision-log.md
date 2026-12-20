@@ -1451,3 +1451,18 @@
 - Motivo: lo pidió Arturo al probarlo; el dibujo y el dato tienen que decir lo mismo (inspeccionar → `kick`), y una criatura que se obstina o que no se da vuelta se ve torpe, no tierna.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [bestiario](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+
+<a id="d-179"></a>
+## D-179 — La IA de los enemigos: capacidades como componentes y un contrato `Intent`; el Esqueleto prueba el contrato
+- Fecha: 2026-12-20
+- Responde: [Q-168](open-questions.md#q-168), [Q-176](open-questions.md#q-176) y [Q-178](open-questions.md#q-178), con el informe [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md). [Q-177](open-questions.md#q-177) (cerebro propio o librería) **queda abierta**.
+- Decisión:
+  - **Opción B de Q-168:** cada especie **combina u omite** capacidades como componentes (`Senses`, `Locomotion`, `Attacks`, `BodyProfile`) y trae su propio cerebro. Mejorar una capacidad la mejora en todas las que la tengan.
+  - **Contrato cerebro → `Intent` → locomoción** (Q-176): el cerebro solo escribe lo que quiere hacer y un sistema compartido lo ejecuta con lo que esa especie puede.
+  - **Orden de migración E0 a E5** del informe, un PR por paso sin cambiar el comportamiento (se toma el orden propuesto; se corrige si Arturo dice otro).
+  - **Segunda especie, el Esqueleto** (Q-178), en vez del Mímico: usa el sprite «3 - Skeleton» de *Sprite Pack 6* de GrafxKid (CC0, el mismo pack que Naranjoso), que ya trae cuadros para **desarmarse** (`Crumbling_Into_Bone_Pile`), quedar como **pila de huesos** (`Bone_Pile`) y **rearmarse** (`Bone_Pile_Wakeup`), cojear (`Limping_Movement`), saltar y lanzar un hueso (`Bone_Toss`). Que lance huesos **no está decidido**: el [bestiario](../01-narrative/bestiary.md) lo define como «solo daña» y camina; el lanzamiento sería una idea nueva. El Mímico (sin `Locomotion`) se prueba después.
+- Alternativas descartadas: un sistema por especie (A de Q-168); datos en un archivo hasta tener tres o cuatro especies parecidas (C); el Mímico como segunda especie.
+- Motivo: es lo que pidió Arturo (que se combinen y omitan capacidades), y el Esqueleto, que camina, se desarma y se rearma, prueba el contrato con un caso más rico y con arte ya disponible.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
