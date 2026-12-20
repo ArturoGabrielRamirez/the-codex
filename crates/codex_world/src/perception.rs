@@ -9,6 +9,7 @@
 //! [D-011]: ../../../docs/07-audit/decision-log.md
 
 use crate::enemies::Naranjoso;
+use crate::locomotion::Facing;
 use crate::{respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
 use bevy::prelude::*;
 use codex_core::{Collider, Player, Solid};
@@ -128,8 +129,7 @@ pub(crate) fn perceive(
     grid: Option<Res<SimGrid>>,
     player: Query<(&Transform, Has<Dead>), With<Player>>,
     solids: Query<(&Transform, &Collider), (With<Solid>, Without<Naranjoso>, Without<Player>)>,
-    // La dirección en que mira sale de `Naranjoso` hasta que E1 la saque a un componente propio.
-    mut seers: Query<(&Transform, &Senses, &Naranjoso, &mut Perceived), Without<Player>>,
+    mut seers: Query<(&Transform, &Senses, &Facing, &mut Perceived), Without<Player>>,
 ) {
     let Ok((player_at, dead)) = player.single() else {
         return;
@@ -146,7 +146,7 @@ pub(crate) fn perceive(
                 sees(
                     vision,
                     at + senses.eye,
-                    who.facing,
+                    who.0,
                     target,
                     &solid_boxes,
                     grid.as_deref().map(|g| &g.0),

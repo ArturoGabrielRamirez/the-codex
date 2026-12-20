@@ -20,10 +20,8 @@
 //! [D-132]: ../../../docs/07-audit/decision-log.md
 //! [I-24]: ../../../docs/07-audit/ideas.md
 
-use crate::movement::{
-    self, DIG_ACCEL, Footing, Grounded, JUMP_SPEED, MAX_STEP, SWIM_ACCEL, Velocity, step_in_world,
-    walk_factor,
-};
+use crate::locomotion::{Facing, Intent, Locomotion, Motion, Walk, feel_motion, locomote};
+use crate::movement::{self, Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity, step_in_world};
 use crate::perception::{Perceived, Senses, Vision, perceive};
 use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SimGrid};
 use bevy::{
@@ -91,10 +89,6 @@ const HOP_FACTOR: f32 = 0.75;
 const STUCK_GIVE_UP: f32 = 1.2;
 /// Cuántos saltos seguidos contra el mismo obstáculo, sin avanzar, antes de decidir que no llega.
 const MAX_HOPS: u8 = 3;
-/// Cuánto más abajo tiene que estar el jugador para que Naranjoso se sumerja a buscarlo.
-const DIVE_BELOW: f32 = 30.;
-/// Cuánto tiene que avanzar para que cuente como que pasó el obstáculo, en píxeles.
-const HOP_PROGRESS: f32 = 12.;
 /// A esta distancia nota a quien tiene al lado aunque esté detrás o fuera del cono de visión
 /// (por ejemplo, si el jugador le salta por encima y queda a su espalda). `PROPUESTA`.
 const NOTICE_RANGE: f32 = 100.;
@@ -134,22 +128,12 @@ pub enum Mood {
 #[derive(Component, Debug)]
 pub struct Naranjoso {
     pub mood: Mood,
-    /// Hacia dónde mira: 1 derecha, -1 izquierda.
-    pub facing: f32,
     home: f32,
     last_seen: f32,
     bite_cooldown: f32,
     roll_cooldown: f32,
-    /// Mandó caminar o rodar en el paso anterior: si la física lo dejó sin velocidad, chocó.
-    pushing: bool,
-    /// Cuánto lleva frenada contra algo, en segundos.
-    stuck: f32,
     /// Cuánto falta para que cambie de lado o mire alrededor, quieta.
     idle_left: f32,
-    /// Saltos seguidos contra un obstáculo sin avanzar (para decidir que no llega).
-    hops: u8,
-    /// Dónde estaba al empezar esos saltos.
-    hop_from: f32,
     /// Semilla del azar de su idle: cada una tiene la suya y es la misma en cada partida.
     seed: u32,
 }
@@ -267,8 +251,10 @@ impl Plugin for EnemiesPlugin {
                 Update,
                 (
                     dress_naranjoso,
-                    perceive.run_if(resource_equals(Simulation::Running)),
-                    naranjoso_ai.run_if(resource_equals(Simulation::Running)),
+                    (feel_motion, perceive).run_if(resource_equals(Simulation::Running)),
+                    (naranjoso_ai, locomote)
+                        .chain()
+                        .run_if(resource_equals(Simulation::Running)),
                     naranjoso_physics.run_if(resource_equals(Simulation::Running)),
                     mimic_bite.run_if(resource_equals(Simulation::Running)),
                     show_enemies,
@@ -289,20 +275,26 @@ fn spawn_naranjoso(commands: &mut Commands) {
         RoomObject,
         Naranjoso {
             mood: Mood::Idle,
-            facing: -1.,
             home: NARANJOSO_HOME,
             last_seen: NARANJOSO_HOME,
             bite_cooldown: 0.,
             roll_cooldown: 0.,
-            pushing: false,
-            stuck: 0.,
-            hops: 0,
-            hop_from: 0.,
             idle_left: IDLE_FIRST_SECS,
             seed: 0x9E37_79B9,
         },
-        NARANJOSO_SENSES,
-        Perceived::default(),
+        // Cómo percibe, qué quiere hacer y qué puede hacer (D-179).
+        (
+            Facing(-1.),
+            NARANJOSO_SENSES,
+            Perceived::default(),
+            Intent::default(),
+            Motion::default(),
+            // Salta, no trepa: no tiene manos ([D-175](../../../docs/07-audit/decision-log.md#d-175)).
+            Locomotion {
+                hop_speed: Some(JUMP_SPEED * HOP_FACTOR),
+                max_hops: MAX_HOPS,
+            },
+        ),
         Velocity::default(),
         Grounded::default(),
         Footing::default(),
@@ -358,9 +350,9 @@ fn naranjoso_ai(
             &mut Naranjoso,
             &Perceived,
             &Transform,
-            &mut Velocity,
-            &Footing,
-            &Grounded,
+            &mut Facing,
+            &mut Intent,
+            &mut Motion,
             &Body,
         ),
         Without<Player>,
@@ -371,14 +363,24 @@ fn naranjoso_ai(
     };
     let dt = time.delta_secs();
     let target = player_at.translation.truncate();
-    for (mut n, perceived, transform, mut velocity, footing, grounded, body) in &mut enemies {
+    for (mut n, perceived, transform, mut facing, mut intent, mut motion, body) in &mut enemies {
         let at = transform.translation.truncate();
-        // La física la dejó sin velocidad después de mandarla caminar: chocó con algo (una caja,
-        // una pared de arena más alta que un escalón).
-        let stalled = n.pushing && velocity.0.x == 0.;
-        n.pushing = false;
-        n.stuck = if stalled { n.stuck + dt } else { 0. };
-        velocity.0.x = 0.;
+        // Chocó con algo (una caja, una pared de arena más alta que un escalón): lo midió la
+        // locomoción antes de decidir.
+        let stalled = motion.stalled;
+        if motion.gave_up {
+            // Saltó varias veces sin avanzar y decidió que no llega: deja de perseguir o, si volvía
+            // a casa, se queda donde está y ese pasa a ser su puesto.
+            motion.gave_up = false;
+            match n.mood {
+                Mood::Chase => n.mood = Mood::Lost(GIVE_UP_SECS),
+                Mood::Return => {
+                    n.home = at.x;
+                    n.mood = Mood::Idle;
+                }
+                _ => {}
+            }
+        }
         n.bite_cooldown = (n.bite_cooldown - dt).max(0.);
         n.roll_cooldown = (n.roll_cooldown - dt).max(0.);
         // Quien tiene pegado lo nota aunque le haya saltado por encima y quede a su espalda.
@@ -393,7 +395,7 @@ fn naranjoso_ai(
         match n.mood {
             Mood::Idle | Mood::Return => {
                 if spots {
-                    n.facing = (target.x - at.x).signum();
+                    facing.0 = (target.x - at.x).signum();
                     n.mood = Mood::Alert(ALERT_SECS);
                 } else if n.mood == Mood::Return {
                     if (at.x - n.home).abs() < 2. {
@@ -409,7 +411,7 @@ fn naranjoso_ai(
                         n.seed = n.seed.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
                         let roll = (n.seed >> 8) as f32 / (1u32 << 24) as f32;
                         if roll > 0.25 {
-                            n.facing = -n.facing;
+                            facing.0 = -facing.0;
                         }
                         n.idle_left =
                             IDLE_LOOK_SECS.0 + roll * (IDLE_LOOK_SECS.1 - IDLE_LOOK_SECS.0);
@@ -417,7 +419,7 @@ fn naranjoso_ai(
                 }
             }
             Mood::Alert(left) => {
-                n.facing = (target.x - at.x).signum();
+                facing.0 = (target.x - at.x).signum();
                 n.mood = if left - dt <= 0. {
                     Mood::Chase
                 } else {
@@ -432,7 +434,7 @@ fn naranjoso_ai(
                     && n.roll_cooldown <= 0.
                     && (ROLL_MIN_DISTANCE..=ROLL_MAX_DISTANCE).contains(&gap)
                 {
-                    n.facing = (target.x - at.x).signum();
+                    facing.0 = (target.x - at.x).signum();
                     n.mood = Mood::Telegraph(ROLL_TELEGRAPH);
                 } else if (at.x - n.last_seen).abs() < 4. && !spots {
                     n.mood = Mood::Lost(GIVE_UP_SECS);
@@ -464,14 +466,13 @@ fn naranjoso_ai(
                 };
             }
             Mood::Roll(left) => {
-                let next = Vec2::new(at.x + n.facing * ROLL_SPEED * dt, at.y);
+                let next = Vec2::new(at.x + facing.0 * ROLL_SPEED * dt, at.y);
                 if stalled {
                     // Chocó con algo (una caja, una pared de arena): termina la rodada.
                     n.roll_cooldown = ROLL_COOLDOWN;
                     n.mood = Mood::Chase;
                 } else {
-                    velocity.0.x = n.facing * ROLL_SPEED;
-                    n.pushing = true;
+                    intent.drive = Some(facing.0 * ROLL_SPEED);
                     if !dead && touching(next, body.half, target, player_box.half, 0.) {
                         n.roll_cooldown = ROLL_COOLDOWN;
                         n.mood = Mood::Chase;
@@ -481,7 +482,7 @@ fn naranjoso_ai(
                         });
                         knock.write(Knock {
                             target: player_entity,
-                            impulse: Vec2::new(n.facing * ROLL_KNOCK.x, ROLL_KNOCK.y),
+                            impulse: Vec2::new(facing.0 * ROLL_KNOCK.x, ROLL_KNOCK.y),
                         });
                     } else if left - dt <= 0. {
                         n.roll_cooldown = ROLL_COOLDOWN;
@@ -499,63 +500,22 @@ fn naranjoso_ai(
                 } else {
                     // Busca: mira para un lado y para el otro antes de volver a su puesto.
                     if (left / LOOK_AROUND_SECS) as i32 != ((left - dt) / LOOK_AROUND_SECS) as i32 {
-                        n.facing = -n.facing;
+                        facing.0 = -facing.0;
                     }
                     n.mood = Mood::Lost(left - dt);
                 }
             }
         }
         if let Some(x) = goal {
-            // El mismo paso que da la física (que no pasa de `MAX_STEP`): llega justo adonde va.
-            let sdt = dt.min(MAX_STEP);
-            let step = (x - at.x).clamp(-speed * sdt, speed * sdt);
-            if step != 0. {
-                n.facing = step.signum();
-                velocity.0.x = step / sdt * walk_factor(footing);
-                n.pushing = true;
-            }
-            if stalled && n.stuck > STUCK_GIVE_UP && n.mood == Mood::Chase {
+            intent.walk = Some(Walk { x, speed });
+            if stalled && motion.stuck > STUCK_GIVE_UP && n.mood == Mood::Chase {
                 // Un obstáculo que no puede pasar: pierde el interés.
                 n.mood = Mood::Lost(GIVE_UP_SECS);
             }
         }
-        let in_water = footing.water > 0. || footing.water_below;
-        // Nada hacia abajo si el jugador está más abajo, bajo el agua (D-177: si quiere bajar, nada).
-        if in_water
-            && !dead
-            && matches!(n.mood, Mood::Chase | Mood::Lost(_))
-            && target.y < at.y - DIVE_BELOW
-        {
-            velocity.0.y -= SWIM_ACCEL * dt.min(MAX_STEP);
-        }
-        if n.hops > 0 && (at.x - n.hop_from).abs() >= HOP_PROGRESS {
-            // Pasó el obstáculo: empieza de nuevo.
-            n.hops = 0;
-        }
-        if stalled && (grounded.0 || in_water) {
-            // Frenada contra un escalón o la orilla: salta (no trepa, no tiene manos, D-175).
-            if n.hops == 0 {
-                n.hop_from = at.x;
-            }
-            n.hops += 1;
-            if n.hops > MAX_HOPS {
-                // Después de varios saltos sin avanzar decide que no llega: deja de perseguir o,
-                // si volvía a casa, se queda donde está y ese pasa a ser su puesto.
-                n.hops = 0;
-                match n.mood {
-                    Mood::Chase => n.mood = Mood::Lost(GIVE_UP_SECS),
-                    Mood::Return => {
-                        n.home = at.x;
-                        n.mood = Mood::Idle;
-                    }
-                    _ => {}
-                }
-            } else {
-                velocity.0.y = JUMP_SPEED * HOP_FACTOR;
-            }
-        } else if footing.zone == crate::contact::Zone::Buried && !in_water {
-            // Enterrada, se sacude y sale: avanza hacia arriba como la brazada del jugador (D-177).
-            velocity.0.y += DIG_ACCEL * dt.min(MAX_STEP);
+        // Si el jugador está más abajo, bajo el agua, nada hacia abajo (D-177).
+        if !dead && matches!(n.mood, Mood::Chase | Mood::Lost(_)) {
+            intent.dive_to = Some(target.y);
         }
     }
 }
@@ -661,6 +621,7 @@ fn show_enemies(
     mut naranjosos: Query<
         (
             &Naranjoso,
+            &Facing,
             &Velocity,
             &Grounded,
             &Footing,
@@ -672,7 +633,7 @@ fn show_enemies(
     mut mimics: Query<(&Mimic, &mut Sprite), Without<Naranjoso>>,
 ) {
     let t = time.elapsed_secs();
-    for (n, velocity, grounded, footing, mut transform, mut sprite) in &mut naranjosos {
+    for (n, facing, velocity, grounded, footing, mut transform, mut sprite) in &mut naranjosos {
         let shake = (t * 60.).sin();
         // El cuadro de una animación que dura lo que dura el aviso: de 0 al último.
         let progress = |left: f32, total: f32, clip: &Clip| {
@@ -681,7 +642,7 @@ fn show_enemies(
         let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
         let in_water = footing.water > 0.2;
         let (clip, index, rotation, color) = match n.mood {
-            Mood::Alert(_) => (&sheets.standing, 0, -0.2 * n.facing, Color::WHITE),
+            Mood::Alert(_) => (&sheets.standing, 0, -0.2 * facing.0, Color::WHITE),
             // Se agacha y tiembla: va a morder.
             Mood::Bite(left) => (
                 &sheets.kick,
@@ -735,7 +696,7 @@ fn show_enemies(
             atlas.index = index as usize;
         }
         // El dibujo mira hacia la derecha.
-        sprite.flip_x = n.facing < 0.;
+        sprite.flip_x = facing.0 < 0.;
         if sprite.color != color {
             sprite.color = color;
         }
@@ -1177,9 +1138,9 @@ mod tests {
         );
         {
             let world = app.world_mut();
-            let mut q = world.query::<&mut Naranjoso>();
-            let mut n = q.single_mut(world).unwrap();
-            n.facing = -1.;
+            let mut q = world.query::<(&mut Naranjoso, &mut Facing)>();
+            let (mut n, mut facing) = q.single_mut(world).unwrap();
+            facing.0 = -1.;
             n.mood = Mood::Roll(1.);
         }
         run(&mut app, 12);
@@ -1198,7 +1159,7 @@ mod tests {
         for _ in 0..400 {
             app.update();
             let world = app.world_mut();
-            faces.insert(world.query::<&Naranjoso>().single(world).unwrap().facing as i32);
+            faces.insert(world.query::<&Facing>().single(world).unwrap().0 as i32);
         }
         assert_eq!(faces.len(), 2, "nunca cambió de lado");
     }
@@ -1221,9 +1182,9 @@ mod tests {
         );
         {
             let world = app.world_mut();
-            let mut q = world.query::<&mut Naranjoso>();
-            let mut n = q.single_mut(world).unwrap();
-            n.facing = -1.;
+            let mut q = world.query::<(&mut Naranjoso, &mut Facing)>();
+            let (mut n, mut facing) = q.single_mut(world).unwrap();
+            facing.0 = -1.;
             n.mood = Mood::Roll(3.);
         }
         run(&mut app, 30);
@@ -1242,13 +1203,10 @@ mod tests {
         run(&mut app, 3);
         let (textured, flipped) = {
             let world = app.world_mut();
-            let (n, sprite) = world
-                .query::<(&Naranjoso, &Sprite)>()
-                .single(world)
-                .unwrap();
+            let (facing, sprite) = world.query::<(&Facing, &Sprite)>().single(world).unwrap();
             (
                 sprite.texture_atlas.is_some(),
-                sprite.flip_x == (n.facing < 0.),
+                sprite.flip_x == (facing.0 < 0.),
             )
         };
         assert!(textured, "sigue siendo un cuadro liso");
@@ -1275,11 +1233,11 @@ mod tests {
         put_player(&mut app, e, -300.);
         {
             let world = app.world_mut();
-            let mut q = world.query::<&mut Naranjoso>();
-            let mut n = q.single_mut(world).unwrap();
+            let mut q = world.query::<(&mut Naranjoso, &mut Facing)>();
+            let (mut n, mut facing) = q.single_mut(world).unwrap();
             n.mood = Mood::Chase;
             n.last_seen = 150.;
-            n.facing = -1.;
+            facing.0 = -1.;
         }
         run(&mut app, 40); // 2 s
         assert_ne!(mood(&mut app), Mood::Chase, "sigue queriendo pasar");
@@ -1300,11 +1258,11 @@ mod tests {
         put_player(&mut app, e, -300.);
         {
             let world = app.world_mut();
-            let mut q = world.query::<&mut Naranjoso>();
-            let mut n = q.single_mut(world).unwrap();
+            let mut q = world.query::<(&mut Naranjoso, &mut Facing)>();
+            let (mut n, mut facing) = q.single_mut(world).unwrap();
             n.mood = Mood::Return;
             n.home = 150.;
-            n.facing = -1.;
+            facing.0 = -1.;
         }
         run(&mut app, 160); // 8 s
         let world = app.world_mut();
@@ -1320,16 +1278,17 @@ mod tests {
         put_player(&mut app, e, NARANJOSO_HOME + 60.);
         {
             let world = app.world_mut();
-            let mut q = world.query::<&mut Naranjoso>();
-            let mut n = q.single_mut(world).unwrap();
+            let mut q = world.query::<(&mut Naranjoso, &mut Facing)>();
+            let (mut n, mut facing) = q.single_mut(world).unwrap();
             n.mood = Mood::Chase;
-            n.facing = -1.;
+            facing.0 = -1.;
             n.last_seen = NARANJOSO_HOME - 80.;
         }
         run(&mut app, 3);
         let world = app.world_mut();
+        let facing = world.query::<&Facing>().single(world).unwrap().0;
         let n = world.query::<&Naranjoso>().single(world).unwrap();
-        assert_eq!(n.facing, 1., "no se dio vuelta");
+        assert_eq!(facing, 1., "no se dio vuelta");
         assert_eq!(n.last_seen, NARANJOSO_HOME + 60.);
     }
 
@@ -1340,16 +1299,16 @@ mod tests {
         put_player(&mut app, e, -400.);
         {
             let world = app.world_mut();
-            let mut q = world.query::<&mut Naranjoso>();
-            let mut n = q.single_mut(world).unwrap();
+            let mut q = world.query::<(&mut Naranjoso, &mut Facing)>();
+            let (mut n, mut facing) = q.single_mut(world).unwrap();
             n.mood = Mood::Lost(GIVE_UP_SECS);
-            n.facing = 1.;
+            facing.0 = 1.;
         }
         let mut faces = std::collections::HashSet::new();
         for _ in 0..40 {
             app.update();
             let world = app.world_mut();
-            faces.insert(world.query::<&Naranjoso>().single(world).unwrap().facing as i32);
+            faces.insert(world.query::<&Facing>().single(world).unwrap().0 as i32);
         }
         assert_eq!(faces.len(), 2);
     }

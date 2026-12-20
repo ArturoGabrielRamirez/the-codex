@@ -7,6 +7,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Cambiado
+- **Locomoción de los enemigos compartida (E1 de [D-179](docs/07-audit/decision-log.md#d-179)):** el cerebro de Naranjoso ya no toca la velocidad: escribe un `Intent` (caminar hacia un punto, rodar, bajar al fondo) y un sistema compartido lo ejecuta con lo que la especie puede (`Locomotion`): caminar con el factor de la arena y el agua, saltar cuando algo la frena, rendirse tras tres saltos, bucear y salir de la arena. La dirección en que mira pasa a un componente `Facing`. Sin cambios visibles; la rendición tras los saltos la lee el cerebro un cuadro después.
+
+### Cambiado
 - **Percepción de los enemigos compartida (E0 de [D-179](docs/07-audit/decision-log.md#d-179)):** la vista (cono, alcance, sólidos y humo) y la cercanía salen de `naranjoso_ai` a `perception.rs`. Un sistema lee `Senses` y escribe `Perceived`, y el cerebro de la especie solo lo lee. Sin cambios visibles: Naranjoso se comporta igual y los tests de visión pasan sin tocarlos.
 
 ### Documentación
