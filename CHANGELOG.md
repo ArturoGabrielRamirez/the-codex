@@ -6,6 +6,12 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **Naranjoso se asfixia ([D-177](docs/07-audit/decision-log.md#d-177), E3 de [D-179](docs/07-audit/decision-log.md#d-179)):** con la cabeza bajo el agua o cubierta de arena se queda sin aire a los 6 segundos y pierde vida de a poco, como el jugador. Flotando con los ojos sobre el agua respira, así que solo le pasa si se sumerge a buscar al jugador o la arena la entierra. El tiempo de aire (6 s) es provisorio.
+
+### Cambiado
+- **`BodyProfile` y aire propio por especie (E3):** cuánto flota una especie (`water_lift`) sale de una constante de Naranjoso a un componente, y respira quien tiene su propio `Air`: el que no lo tiene (un esqueleto) no se asfixia. Sin otros cambios visibles.
+
 ### Cambiado
 - **Ataques de los enemigos como datos (E2 de [D-179](docs/07-audit/decision-log.md#d-179)):** el alcance, el aviso, el enfriamiento, el daño y el empuje de la patada y la rodada de Naranjoso y de la mordida del Mímico salen del código del cerebro a un componente `Attacks` (`attacks.rs`). Una especie sin un ataque lo omite, y uno nuevo (el hueso del Esqueleto, [D-180](docs/07-audit/decision-log.md#d-180)) se agrega sin tocar a las demás. Sin cambios visibles.
 

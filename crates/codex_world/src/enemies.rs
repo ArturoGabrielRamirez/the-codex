@@ -24,7 +24,8 @@ use crate::attacks::{Attacks, Charge, Strike, hit};
 use crate::locomotion::{Facing, Intent, Locomotion, Motion, Walk, feel_motion, locomote};
 use crate::movement::{self, Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity, step_in_world};
 use crate::perception::{Perceived, Senses, Vision, perceive};
-use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SimGrid};
+use crate::profile::BodyProfile;
+use crate::{Air, FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SimGrid};
 use bevy::{
     asset::RenderAssetUsages,
     image::{CompressedImageFormats, ImageSampler, ImageType},
@@ -107,6 +108,8 @@ const BITE_REACH: f32 = 10.;
 ///
 /// [D-177]: ../../../docs/07-audit/decision-log.md#d-177
 const NARANJOSO_WATER_LIFT: f32 = 2.;
+/// Segundos de aire de Naranjoso con la cabeza tapada: un poco menos que el jugador (8). `PROPUESTA`.
+const NARANJOSO_AIR_SECS: f32 = 6.;
 /// Quieta, cambia de lado o mira alrededor cada tanto: entre estos dos tiempos, al azar.
 const IDLE_LOOK_SECS: (f32, f32) = (1.5, 4.5);
 /// El primer cambio de lado, para que no empiece quieta mirando a un lado ([D-176]).
@@ -317,6 +320,11 @@ fn spawn_naranjoso(commands: &mut Commands) {
             Facing(-1.),
             NARANJOSO_SENSES,
             NARANJOSO_ATTACKS,
+            // Flota con los ojos sobre el agua y respira: sin aire, se asfixia como el jugador.
+            BodyProfile {
+                water_lift: NARANJOSO_WATER_LIFT,
+            },
+            Air::with_secs(NARANJOSO_AIR_SECS),
             Perceived::default(),
             Intent::default(),
             Motion::default(),
@@ -580,6 +588,7 @@ fn naranjoso_physics(
             &mut Footing,
             &mut Grounded,
             &Body,
+            &BodyProfile,
         ),
         With<Naranjoso>,
     >,
@@ -589,7 +598,7 @@ fn naranjoso_physics(
         .map(|(t, c)| (t.translation.truncate(), c.half))
         .collect();
     let dt = time.delta_secs().min(MAX_STEP);
-    for (mut transform, mut velocity, mut footing, mut grounded, body) in &mut enemies {
+    for (mut transform, mut velocity, mut footing, mut grounded, body, profile) in &mut enemies {
         let mut moving = movement::Body {
             pos: transform.translation.truncate(),
             vel: velocity.0,
@@ -602,7 +611,7 @@ fn naranjoso_physics(
             &solids,
             grid.as_deref().map(|g| &g.0),
             dt,
-            NARANJOSO_WATER_LIFT,
+            profile.water_lift,
         );
         transform.translation.x = moving.pos.x;
         transform.translation.y = moving.pos.y;
@@ -1143,6 +1152,46 @@ mod tests {
             y + 8. > surface,
             "los ojos quedan bajo el agua: y = {y}, superficie = {surface}"
         );
+    }
+
+    /// Mantiene a Naranjoso hundida en el estanque, con la cabeza bajo el agua, durante `secs`.
+    fn hold_naranjoso_underwater(app: &mut App, secs: f32) {
+        for _ in 0..(secs / 0.05) as usize {
+            put_naranjoso(app, Vec2::new(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y));
+            app.update();
+        }
+    }
+
+    fn naranjoso_quarters(app: &mut App) -> u8 {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Health, With<Naranjoso>>()
+            .single(world)
+            .unwrap()
+            .quarters
+    }
+
+    /// D-177: el que respira se asfixia de a poco con la cabeza bajo el agua.
+    #[test]
+    fn naranjoso_loses_life_slowly_when_its_head_stays_underwater() {
+        let (mut app, _) = app();
+        pond_around_naranjoso(&mut app);
+        let full = naranjoso_quarters(&mut app);
+        hold_naranjoso_underwater(&mut app, NARANJOSO_AIR_SECS - 2.);
+        assert_eq!(naranjoso_quarters(&mut app), full, "todavía le queda aire");
+        hold_naranjoso_underwater(&mut app, 5.);
+        assert!(naranjoso_quarters(&mut app) < full, "no se asfixió");
+    }
+
+    /// Flotando con los ojos sobre el agua respira: no pierde vida por nadar.
+    #[test]
+    fn a_floating_naranjoso_does_not_suffocate() {
+        let (mut app, _) = app();
+        pond_around_naranjoso(&mut app);
+        let full = naranjoso_quarters(&mut app);
+        put_naranjoso(&mut app, Vec2::new(NARANJOSO_HOME, FLOOR_TOP + 30.));
+        run(&mut app, 300); // 15 s
+        assert_eq!(naranjoso_quarters(&mut app), full);
     }
 
     /// D-177: si el jugador está más abajo, bajo el agua, Naranjoso se sumerge a buscarlo.
