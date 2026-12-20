@@ -27,6 +27,7 @@ mod profile;
 mod respawn;
 mod sanctuary;
 mod sim_view;
+mod skeleton;
 
 pub use asphyxia::{AIR_SECS, Air};
 pub use burning::{Burning, Heat, Wet};
@@ -62,6 +63,7 @@ impl Plugin for WorldPlugin {
             burning::BurningPlugin,
             asphyxia::AsphyxiaPlugin,
             enemies::EnemiesPlugin,
+            skeleton::SkeletonPlugin,
             sanctuary::SanctuaryPlugin,
             objects::ObjectsPlugin,
         ))

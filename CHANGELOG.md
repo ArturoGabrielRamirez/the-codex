@@ -6,6 +6,12 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **El Esqueleto, segunda especie ([D-179](docs/07-audit/decision-log.md#d-179), [D-180](docs/07-audit/decision-log.md#d-180)):** camina cojeando hacia donde te vio, avisa y **lanza un hueso en arco** (con aviso, se esquiva moviéndose), daña al tocarte, y al recibir daño **se desarma** en una pila de huesos y se rearma al rato. No salta ni se asfixia: usa la percepción, la locomoción y la física compartidas y omite lo que no tiene. Dibujos de «3 - Skeleton» de *Sprite Pack 6* (GrafxKid, CC0). Todavía no está en la sala: **F8** lo pone delante del jugador para probarlo. Números provisorios.
+
+### Cambiado
+- La física de los enemigos deja de ser exclusiva de Naranjoso: la usa cualquier enemigo con cuerpo y perfil (`BodyProfile`).
+
 ## [0.22.0] - 2026-12-20
 
 ### Añadido
