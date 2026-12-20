@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **B4, Naranjoso lee el material** ([D-175](docs/07-audit/decision-log.md#d-175), [D-176](docs/07-audit/decision-log.md#d-176), [D-177](docs/07-audit/decision-log.md#d-177)): Naranjoso deja de estar pegada a una altura fija y usa el **mismo paso de física que el jugador** (`step_in_world`, sacado de `physics`): cae, **flota en el agua**, pisa la arena y camina más lento sobre ella, se **frena contra cajas y paredes de arena** más altas que un escalón (la rodada termina), **salta** para salir de la orilla o salvar un escalón y, enterrada, sale cavando. **No choca con el Mímico** (los enemigos no chocan entre sí).
+- **Idle con vida:** quieta, Naranjoso cambia de lado cada tanto, con tiempos al azar de una semilla fija, en vez de quedarse mirando a un lado.
+
 ## [0.20.0] - 2026-12-20
 
 ### Corregido

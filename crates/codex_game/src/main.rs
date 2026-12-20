@@ -1059,12 +1059,20 @@ mod tests {
 
         fn velocity(app: &mut App) -> Vec2 {
             let world = app.world_mut();
-            world.query::<&Velocity>().single(world).unwrap().0
+            world
+                .query_filtered::<&Velocity, With<Player>>()
+                .single(world)
+                .unwrap()
+                .0
         }
 
         fn grounded(app: &mut App) -> bool {
             let world = app.world_mut();
-            world.query::<&Grounded>().single(world).unwrap().0
+            world
+                .query_filtered::<&Grounded, With<Player>>()
+                .single(world)
+                .unwrap()
+                .0
         }
 
         fn teleport(app: &mut App, to: Vec2) {
@@ -1109,7 +1117,7 @@ mod tests {
             assert!(y > STANDING_Y + 40., "tiene que quedar sobre la arena: {y}");
             let on_sand = app
                 .world_mut()
-                .query::<&Footing>()
+                .query_filtered::<&Footing, With<Player>>()
                 .single(app.world())
                 .unwrap()
                 .on_sand;
@@ -1134,7 +1142,10 @@ mod tests {
 
         fn footing(app: &mut App) -> Footing {
             let world = app.world_mut();
-            *world.query::<&Footing>().single(world).unwrap()
+            *world
+                .query_filtered::<&Footing, With<Player>>()
+                .single(world)
+                .unwrap()
         }
 
         /// Parado quieto sobre arena se hunde de a poco, hasta menos de 2 celdas, y ahí se queda.
@@ -1378,7 +1389,7 @@ mod tests {
             run(&mut app, 120);
             let footing = *app
                 .world_mut()
-                .query::<&Footing>()
+                .query_filtered::<&Footing, With<Player>>()
                 .single(app.world())
                 .unwrap();
             assert!(
