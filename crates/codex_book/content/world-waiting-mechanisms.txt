@@ -1,0 +1,16 @@
+id: world.waiting-mechanisms
+kind: concept
+lang: world
+title: Mecanismos que esperan
+
+## Qué es
+Algunos objetos ya traen escrito qué tienen que hacer. Esperan un control con cierto id y, cuando ocurre su evento, hacen su parte.
+
+## En el juego
+La fila escucha: te dice qué id espera el objeto, y la fila evento: qué lo dispara y qué hace. El script: todavía no lo podés leer, pero está ahí.
+
+## Ejemplo
+escucha: gate-btn · evento: click → abrir
+
+## Relacionado
+Atributo id, Botón.

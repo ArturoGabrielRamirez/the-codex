@@ -27,6 +27,25 @@ pub struct HtmlSource(pub Cow<'static, str>);
 #[derive(Component, Debug, Clone, PartialEq, Eq)]
 pub struct Listens(pub Cow<'static, str>);
 
+/// El evento que dispara el listener del objeto y lo que hace, en palabras: el panel del Hacker
+/// Mode lo muestra en la fila `evento:` como `click → abrir` ([D-171]). `event` es el nombre real
+/// del evento en la web (`click`); así el jugador lo reconoce cuando aprenda JS.
+///
+/// [D-171]: ../../../docs/07-audit/decision-log.md
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct ListenEvent {
+    pub event: &'static str,
+    pub action: Cow<'static, str>,
+}
+
+/// El script del listener, en JS. En la slice el panel lo muestra siempre como `???`: el texto
+/// queda para cuando el jugador aprenda JS y vuelva a leerlo ([D-008], [D-171]).
+///
+/// [D-008]: ../../../docs/07-audit/decision-log.md
+/// [D-171]: ../../../docs/07-audit/decision-log.md
+#[derive(Component, Debug, Clone, PartialEq, Eq)]
+pub struct ListenerScript(pub Cow<'static, str>);
+
 /// El `HtmlSource` de un objeto se completa cuando el jugador crea un botón con ese `id`: hasta
 /// entonces muestra lo que tenga (por ejemplo `???`). Al cumplirse, el texto pasa a `then` y este
 /// componente se quita: lo descubierto queda descubierto.
@@ -105,6 +124,11 @@ pub struct Rested;
 /// Id del control que el panel de luz espera (spec de la slice, D-114 y D-125).
 pub const LIGHT_BUTTON_ID: &str = "light-btn";
 
+/// Id del control que la compuerta espera (spec de la slice, R-S1, [D-170]).
+///
+/// [D-170]: ../../../docs/07-audit/decision-log.md
+pub const GATE_BUTTON_ID: &str = "gate-btn";
+
 /// El jugador pulsó en el mundo un control creado por HTML.
 ///
 /// Lo emite el frente de código (S3); el mundo solo lo lee.
@@ -163,4 +187,14 @@ pub enum LightPanelState {
     #[default]
     Off,
     On,
+}
+
+/// Estado de la compuerta ([D-170]). Una vez `Open`, no vuelve a `Closed`: ni al morir.
+///
+/// [D-170]: ../../../docs/07-audit/decision-log.md
+#[derive(Component, Default, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GateState {
+    #[default]
+    Closed,
+    Open,
 }

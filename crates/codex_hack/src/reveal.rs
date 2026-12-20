@@ -95,17 +95,17 @@ fn reveal_located(
     let Ok((_, _, sprite)) = located.get(target) else {
         return;
     };
+    reveal(&mut commands, target, sprite.color);
+    commands.entity(target).insert(Flash(REVEAL_FLASH_SECONDS));
+}
+
+/// Hace aparecer un objeto oculto: deja de estar oculto y se materializa. Lo usan `E` sobre lo
+/// ubicado y el pulso que llega a un mecanismo oculto (D-174). `color` es el de su cuerpo.
+pub(crate) fn reveal(commands: &mut Commands, target: Entity, color: Color) {
     commands
         .entity(target)
         .remove::<(Unscanned, Located)>()
-        .insert((
-            Visibility::Inherited,
-            Flash(REVEAL_FLASH_SECONDS),
-            Materializing {
-                age: 0.,
-                color: sprite.color,
-            },
-        ));
+        .insert((Visibility::Inherited, Materializing { age: 0., color }));
 }
 
 /// Hace parpadear el cuerpo hasta que queda firme y le devuelve su color.
