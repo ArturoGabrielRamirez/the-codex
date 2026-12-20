@@ -1376,6 +1376,44 @@ mod tests {
             );
         }
 
+        /// Visto en el video de Arturo (60 fps): bajando una pendiente de arena caminando, en cada
+        /// escalón de la arena el cuerpo se soltaba y caía en el aire unos cuadros (cada vez más
+        /// rápido) hasta aterrizar: los «saltitos». Baja pegado a la arena, sin caer en el aire.
+        #[test]
+        fn walking_down_a_sand_slope_at_60_fps_never_free_falls() {
+            for ms in [16u64, 17] {
+                let mut app = scene();
+                app.insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
+                    ms,
+                )));
+                without_naranjoso(&mut app);
+                teleport(&mut app, Vec2::new(-200., 0.));
+                run(&mut app, 60);
+                hold(&mut app, KeyCode::KeyA);
+                let start = pos(&mut app).y;
+                let (mut airborne, mut worst) = (0, 0.0f32);
+                let mut last = start;
+                for _ in 0..100 {
+                    app.update();
+                    let y = pos(&mut app).y;
+                    // Mientras todavía baja la pendiente (a más de 6 px del piso).
+                    if y > STANDING_Y + 6. {
+                        if !grounded(&mut app) {
+                            airborne += 1;
+                        }
+                        worst = worst.min(y - last);
+                    }
+                    last = y;
+                }
+                assert!(
+                    airborne <= 2,
+                    "{ms} ms: {airborne} cuadros en el aire bajando la pendiente"
+                );
+                assert!(worst > -3.2, "{ms} ms: bajó {worst} px en un cuadro");
+                release(&mut app, KeyCode::KeyA);
+            }
+        }
+
         /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
         #[test]
         fn digging_always_gets_the_player_out_of_a_pile() {
