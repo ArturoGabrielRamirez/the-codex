@@ -23,6 +23,7 @@ mod movement;
 mod objects;
 mod perception;
 mod pour;
+mod profile;
 mod respawn;
 mod sanctuary;
 mod sim_view;
