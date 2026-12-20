@@ -1820,15 +1820,21 @@ mod tests {
                     }
                 }
             }
+            app.update();
+            // Se mide antes de equipar: desde el primer cuadro con el frasco el mundo ya puede sacar.
+            let before = water(&app);
             *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
                 kind: ContainerKind::Jar,
                 fill: None,
             });
-            app.update();
-            let before = water(&app);
             for _ in 0..20 {
                 app.update();
             }
+            // Juntar va un cuadro atrás: el mundo saca el agua en un cuadro y el frasco la suma en el
+            // siguiente. En pausa no se pide más; dos cuadros dejan llegar lo que estaba en camino.
+            *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+            app.update();
+            app.update();
             let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
                 panic!("el frasco sigue en la mano");
             };

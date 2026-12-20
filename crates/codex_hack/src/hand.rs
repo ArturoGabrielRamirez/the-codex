@@ -9,8 +9,8 @@ use crate::button::PRESS_RADIUS;
 use crate::editor::Facing;
 use bevy::prelude::*;
 use codex_core::{
-    COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, ContainerKind, DropInWorld, Dropped, Hand,
-    Inventory, LooseUnit, Material, MaterialCollected, Player, Simulation,
+    COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, Container, ContainerKind, DropInWorld,
+    Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, Player, Simulation,
 };
 
 /// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
@@ -33,7 +33,7 @@ impl Plugin for HandPlugin {
             .add_systems(
                 Update,
                 (
-                    (pick_up, ask_for_drops, drop_test_wood)
+                    (pick_up, ask_for_drops, drop_test_wood, give_test_jar)
                         .run_if(resource_equals(Simulation::Running)),
                     fill_from_world,
                     show_held,
@@ -214,6 +214,20 @@ fn drop_test_wood(
         item: Dropped::Unit(Material::Wood),
         at,
     });
+}
+
+/// Tecla de prueba: `F8` guarda un frasco vacío en el inventario, para probar equipar y juntar sin
+/// esperar al cofre de W0.
+fn give_test_jar(keys: Res<ButtonInput<KeyCode>>, mut player: Query<&mut Inventory, With<Player>>) {
+    if !keys.just_pressed(KeyCode::F8) {
+        return;
+    }
+    if let Ok(mut inventory) = player.single_mut() {
+        inventory.store_container(Container {
+            kind: ContainerKind::Jar,
+            fill: None,
+        });
+    }
 }
 
 #[cfg(test)]
@@ -425,5 +439,16 @@ mod tests {
         *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Empty;
         app.update();
         assert_eq!(held_view(&mut app).0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn f8_puts_an_empty_test_jar_in_the_inventory() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Empty);
+        tap(&mut app, KeyCode::F8);
+        assert_eq!(
+            app.world().get::<Inventory>(p).unwrap().containers,
+            vec![jar()]
+        );
     }
 }
