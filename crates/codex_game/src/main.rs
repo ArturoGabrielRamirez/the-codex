@@ -1350,6 +1350,32 @@ mod tests {
             }
         }
 
+        /// Subiendo la pendiente tampoco hay escalones: la cima sube de a 3 px y se la seguía de golpe.
+        #[test]
+        fn walking_up_a_sand_slope_is_smooth_not_a_staircase() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            hold(&mut app, KeyCode::KeyD);
+            let mut ys = vec![pos(&mut app).y];
+            for _ in 0..90 {
+                app.update();
+                ys.push(pos(&mut app).y);
+            }
+            let top = ys.iter().cloned().fold(f32::MIN, f32::max);
+            assert!(top > STANDING_Y + 20., "no subió la pendiente ({top})");
+            // Mientras sube (entre 3 y 20 px sobre el piso) cada cuadro avanza: sin escalones frenados.
+            let stalls = ys
+                .windows(2)
+                .filter(|w| {
+                    w[0] > STANDING_Y + 3. && w[0] < STANDING_Y + 20. && (w[1] - w[0]).abs() < 0.05
+                })
+                .count();
+            assert!(
+                stalls <= 1,
+                "{stalls} cuadros frenados a mitad de la subida"
+            );
+        }
+
         /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
         #[test]
         fn digging_always_gets_the_player_out_of_a_pile() {

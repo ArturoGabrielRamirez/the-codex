@@ -64,7 +64,7 @@ pub const HEAVY_RISE_SPEED: f32 = 120.;
 pub const FREE_SPEED: f32 = 45.;
 /// Con qué rapidez, por segundo, el cuerpo sigue hacia abajo la cima de la arena al bajar una
 /// pendiente (suavizado exponencial): más alto, más pegado a los escalones de 3 px.
-pub const DESCENT_RATE: f32 = 30.;
+pub const DESCENT_RATE: f32 = 14.;
 
 /// Segundos que dura un empujón sin poder caminar.
 const KNOCK_SECS: f32 = 0.3;
@@ -359,8 +359,19 @@ pub(crate) fn step_in_world(
                 // solo lo baja al hundirse. Si camina o viene cayendo, sube hasta la cima.
                 let may_rise = walking || !was_grounded;
                 if may_rise && target > bottom {
-                    body.pos.y = target + body.half.y;
-                } else if bottom - target <= cell && target < bottom && body.vel.y <= 0. {
+                    // Subiendo una pendiente, la cima sube de a una celda cada tanto: un escalón chico
+                    // se sigue suavizado (como al bajar); en el aire o uno grande (aterrizar) de golpe.
+                    let rise = target - bottom;
+                    let alpha = 1. - (-DESCENT_RATE * dt).exp();
+                    body.pos.y += if !was_grounded
+                        || rise > contact::STEP_UP_CELLS as f32 * cell
+                        || rise < 0.05
+                    {
+                        rise
+                    } else {
+                        rise * alpha
+                    };
+                } else if bottom - target <= 2. * cell && target < bottom && body.vel.y <= 0. {
                     // Bajando la pendiente, la cima de la arena baja de a una celda (3 px) cada tanto y
                     // seguirla de golpe hacía bajar a saltitos. Se la sigue suavizado: baja fluido, con
                     // un retraso de pocos píxeles.

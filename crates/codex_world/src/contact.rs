@@ -122,14 +122,27 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
         grid.count_in(x0, top, x1, feet, Cell::Water) as f32 / area as f32
     };
     let from = feet.saturating_sub(LIFT_RANGE_CELLS).max(top);
-    let sand_top = grid.first_row_with(x0, x1, from, feet, Cell::Sand);
-    let lift_cells = sand_top.map_or(0, |row| feet - row);
+    // La arena que apoya es la **continua** desde la línea de los pies hacia arriba: un grano suelto
+    // que cae por dentro de la caja no es suelo. Si no, la cima "saltaba" a cada grano que pasaba
+    // y el cuerpo temblaba arriba y abajo mientras caía arena.
+    let height = grid.height();
+    let above = |x: usize| {
+        (from..feet)
+            .rev()
+            .take_while(|&y| grid.get(x, y) == Cell::Sand)
+            .count()
+    };
+    let at_feet = |x: usize| feet < height && grid.get(x, feet) == Cell::Sand;
+    let lift_cells = (x0..x1).map(above).max().unwrap_or(0);
     // Un cuerpo que flota apenas sobre la arena (a menos de una celda) también se apoya en ella.
-    let below = grid
-        .first_row_with(x0, x1, feet, feet + 1, Cell::Sand)
-        .is_some();
-    let support = grid
-        .first_row_with(x0, x1, from, feet + 1, Cell::Sand)
+    let below = (x0..x1).any(at_feet);
+    let support = (x0..x1)
+        .filter_map(|x| match above(x) {
+            0 if at_feet(x) => Some(feet),
+            0 => None,
+            run => Some(feet - run),
+        })
+        .min()
         .map(|row| SCENE.y / 2. - row as f32 * cell_h);
     let columns = x1.saturating_sub(x0);
     let depth = if columns == 0 {
@@ -400,5 +413,34 @@ mod tests {
         assert_eq!(contact.lift_cells, 0);
         assert!(!contact.sand_below);
         assert_eq!(contact.support, None);
+    }
+
+    /// Un grano que cae por dentro de la caja, sin tocar la arena de abajo, no es suelo: la cima
+    /// saltaba a cada grano y el cuerpo temblaba mientras caía arena.
+    #[test]
+    fn a_loose_grain_falling_through_the_box_is_not_support() {
+        let mut grid = grid();
+        let center = standing(0.);
+        let (x0, _, _, feet, _) = cells_of(&grid, center, HALF);
+        grid.set(x0 + 5, feet - 4, Cell::Sand);
+        let contact = sample(&grid, center, HALF);
+        assert_eq!(contact.support, None);
+        assert_eq!(contact.lift_cells, 0);
+        assert!(!contact.sand_below);
+    }
+
+    /// La misma altura de arena, pero continua desde los pies, sí es suelo.
+    #[test]
+    fn sand_connected_to_the_feet_line_is_support() {
+        let mut grid = grid();
+        let center = standing(0.);
+        let (x0, _, _, feet, cell) = cells_of(&grid, center, HALF);
+        for row in (feet - 4)..=feet {
+            grid.set(x0 + 5, row, Cell::Sand);
+        }
+        let contact = sample(&grid, center, HALF);
+        assert_eq!(contact.lift_cells, 4);
+        let top = SCENE.y / 2. - (feet - 4) as f32 * cell;
+        assert!((contact.support.unwrap() - top).abs() < 1e-3);
     }
 }
