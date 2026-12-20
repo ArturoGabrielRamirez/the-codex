@@ -18,7 +18,7 @@ Se introduce en World 0 como el objeto que registra hallazgos.
 | **Quests** | Objetivos, pistas, progreso y aprendizajes relacionados. |
 | **References** | Relaciones entre conceptos (p. ej. una propiedad CSS y el mecanismo del mundo que la interpreta). |
 
-El Codex tiene además una pestaña **Inventario**, aparte de las entradas: `C` abre en las entradas e `I` directo en el inventario. Los ítems se recorren con `↑`/`↓` y el elegido muestra **Equipar** (frasco o bolsa) y **Soltar** ([D-184](../07-audit/decision-log.md#d-184)).
+El Codex tiene además una pestaña **Inventario**, aparte de las entradas: `C` abre en las entradas e `I` directo en el inventario. Con el Codex abierto, la tecla de la pestaña actual lo cierra, la de la otra cambia de pestaña, y `←`/`→` también cambian. Los ítems se recorren con `↑`/`↓`; sobre el elegido, `Enter` equipa el frasco o la bolsa, o guarda el de la mano, y `G` tira una unidad o el recipiente entero al mundo ([D-184](../07-audit/decision-log.md#d-184), [D-185](../07-audit/decision-log.md#d-185)).
 
 ## Estructura de una entrada de Knowledge
 

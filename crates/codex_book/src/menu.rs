@@ -1,10 +1,11 @@
 //! El menú del Codex: `C` lo abre con el Hacker Mode cerrado y pausa el mundo.
 
 use bevy::prelude::*;
-use codex_core::Simulation;
+use codex_core::{Hand, Inventory, Player, Simulation};
 use codex_hack::{HackFont, HackMode};
 
 use crate::catalog::{Catalog, Entry, Lang};
+use crate::inventory::{InventorySelection, inventory_items, item_detail, item_label};
 use crate::registry::Codex;
 
 const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 250);
@@ -32,12 +33,54 @@ pub enum Row {
     Locked,
 }
 
-/// `C` abre (con el Hacker Mode cerrado), `C` o `Esc` cierran, y abrir el Hacker Mode lo cierra.
-pub fn next_book_mode(mode: BookMode, hack: HackMode, c: bool, esc: bool) -> BookMode {
+/// Qué pestaña muestra el Codex ([D-184]): sus entradas o el inventario.
+///
+/// [D-184]: ../../../docs/07-audit/decision-log.md
+#[derive(Resource, Default, PartialEq, Eq, Clone, Copy, Debug)]
+pub enum BookTab {
+    #[default]
+    Entries,
+    Inventory,
+}
+
+/// Las teclas que mueven el estado del Codex en este frame.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct BookKeys {
+    pub c: bool,
+    pub i: bool,
+    pub esc: bool,
+    pub left: bool,
+    pub right: bool,
+}
+
+/// Con el Hacker Mode cerrado, `C` abre en Entradas e `I` en Inventario. Abierto, la tecla de la
+/// pestaña actual cierra y la de la otra cambia; `←`/`→` cambian de pestaña; `Esc` cierra, y
+/// abrir el Hacker Mode también.
+pub fn next_book_state(
+    mode: BookMode,
+    tab: BookTab,
+    hack: HackMode,
+    keys: BookKeys,
+) -> (BookMode, BookTab) {
+    use BookTab::*;
     match mode {
-        BookMode::Closed if c && hack == HackMode::Closed => BookMode::Open,
-        BookMode::Open if hack == HackMode::Open || c || esc => BookMode::Closed,
-        other => other,
+        BookMode::Closed if hack == HackMode::Closed && keys.c => (BookMode::Open, Entries),
+        BookMode::Closed if hack == HackMode::Closed && keys.i => (BookMode::Open, Inventory),
+        BookMode::Closed => (mode, tab),
+        BookMode::Open if hack == HackMode::Open || keys.esc => (BookMode::Closed, tab),
+        BookMode::Open if keys.c => match tab {
+            Entries => (BookMode::Closed, tab),
+            Inventory => (mode, Entries),
+        },
+        BookMode::Open if keys.i => match tab {
+            Inventory => (BookMode::Closed, tab),
+            Entries => (mode, Inventory),
+        },
+        BookMode::Open if keys.left || keys.right => match tab {
+            Entries => (mode, Inventory),
+            Inventory => (mode, Entries),
+        },
+        BookMode::Open => (mode, tab),
     }
 }
 
@@ -112,15 +155,25 @@ pub(crate) fn update_book_mode(
     keys: Res<ButtonInput<KeyCode>>,
     hack: Res<HackMode>,
     mut mode: ResMut<BookMode>,
+    mut tab: ResMut<BookTab>,
 ) {
-    let next = next_book_mode(
+    let (next_mode, next_tab) = next_book_state(
         *mode,
+        *tab,
         *hack,
-        keys.just_pressed(KeyCode::KeyC),
-        keys.just_pressed(KeyCode::Escape),
+        BookKeys {
+            c: keys.just_pressed(KeyCode::KeyC),
+            i: keys.just_pressed(KeyCode::KeyI),
+            esc: keys.just_pressed(KeyCode::Escape),
+            left: keys.just_pressed(KeyCode::ArrowLeft),
+            right: keys.just_pressed(KeyCode::ArrowRight),
+        },
     );
-    if next != *mode {
-        *mode = next;
+    if next_mode != *mode {
+        *mode = next_mode;
+    }
+    if next_tab != *tab {
+        *tab = next_tab;
     }
 }
 
@@ -143,12 +196,16 @@ pub(crate) fn sync_book_pause(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn navigate(
     keys: Res<ButtonInput<KeyCode>>,
     mode: Res<BookMode>,
+    tab: Res<BookTab>,
     catalog: Res<Catalog>,
     codex: Res<Codex>,
+    player: Query<(&Inventory, &Hand), With<Player>>,
     mut selection: ResMut<Selection>,
+    mut item: ResMut<InventorySelection>,
 ) {
     if *mode != BookMode::Open {
         return;
@@ -158,8 +215,18 @@ pub(crate) fn navigate(
     if delta == 0 {
         return;
     }
-    let len = entry_ids(&visible_rows(&catalog, &codex)).len();
-    selection.0 = step_selection(len, selection.0, delta);
+    match *tab {
+        BookTab::Entries => {
+            let len = entry_ids(&visible_rows(&catalog, &codex)).len();
+            selection.0 = step_selection(len, selection.0, delta);
+        }
+        BookTab::Inventory => {
+            let len = player.single().map_or(0, |(inventory, hand)| {
+                inventory_items(inventory, hand).len()
+            });
+            item.0 = step_selection(len, item.0, delta);
+        }
+    }
 }
 
 pub(crate) fn spawn_menu(mut commands: Commands, font: Res<HackFont>) {
@@ -226,22 +293,62 @@ pub(crate) fn show_menu(mode: Res<BookMode>, mut root: Single<&mut Node, With<Me
     }
 }
 
-/// Reconstruye lista y detalle. La entrada que se muestra queda leída.
+/// La fila de arriba de la lista: las dos pestañas, con la actual entre corchetes.
+fn tab_bar(tab: BookTab) -> &'static str {
+    match tab {
+        BookTab::Entries => "[ENTRADAS]  INVENTARIO",
+        BookTab::Inventory => " ENTRADAS  [INVENTARIO]",
+    }
+}
+
+/// Reconstruye lista y detalle de la pestaña actual. En *Entradas*, la que se muestra queda leída.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn refresh_menu(
     mut commands: Commands,
     mode: Res<BookMode>,
+    tab: Res<BookTab>,
     selection: Res<Selection>,
+    item: Res<InventorySelection>,
     catalog: Res<Catalog>,
     mut codex: ResMut<Codex>,
     font: Res<HackFont>,
+    player: Query<(&Inventory, &Hand), With<Player>>,
     column: Single<Entity, With<ListColumn>>,
     mut detail: Single<&mut Text, With<DetailText>>,
 ) {
     if *mode != BookMode::Open {
         return;
     }
-    let ids: Vec<String> = entry_ids(&visible_rows(&catalog, &codex))
+    let (rows, text) = match *tab {
+        BookTab::Entries => entry_rows(&selection, &catalog, &mut codex),
+        BookTab::Inventory => match player.single() {
+            Ok((inventory, hand)) => inventory_rows(inventory, hand, item.0),
+            Err(_) => (Vec::new(), String::new()),
+        },
+    };
+    commands.entity(*column).despawn_related::<Children>();
+    commands.entity(*column).with_children(|list| {
+        let bar = (tab_bar(*tab).to_string(), SELECTED);
+        for (text, color) in std::iter::once(bar).chain(rows) {
+            list.spawn((
+                Text::new(text),
+                TextFont::from(font.0.clone()).with_font_size(14.),
+                TextColor(color),
+            ));
+        }
+    });
+    if detail.0 != text {
+        detail.0 = text;
+    }
+}
+
+/// Filas y detalle de la pestaña *Entradas*. Marca leída la entrada elegida.
+fn entry_rows(
+    selection: &Selection,
+    catalog: &Catalog,
+    codex: &mut Codex,
+) -> (Vec<(String, Color)>, String) {
+    let ids: Vec<String> = entry_ids(&visible_rows(catalog, codex))
         .iter()
         .map(|s| s.to_string())
         .collect();
@@ -253,61 +360,146 @@ pub(crate) fn refresh_menu(
     {
         codex.mark_read(id);
     }
-    let rows = visible_rows(&catalog, &codex);
-    commands.entity(*column).despawn_related::<Children>();
-    commands.entity(*column).with_children(|list| {
-        for row in &rows {
-            let (text, color) = match row {
-                Row::Heading(lang) => (lang_name(*lang).to_string(), LABEL),
-                Row::Locked => ("  ???".to_string(), LABEL),
-                Row::Entry { id, unread } => {
-                    let title = catalog.get(id).map_or(id.as_str(), |e| e.title.as_str());
-                    let is_chosen = chosen.as_deref() == Some(id.as_str());
-                    let cursor = if is_chosen { "> " } else { "  " };
-                    let dot = if *unread { " *" } else { "" };
-                    let color = if *unread {
-                        UNREAD
-                    } else if is_chosen {
-                        SELECTED
-                    } else {
-                        VALUE
-                    };
-                    (format!("{cursor}{title}{dot}"), color)
-                }
-            };
-            list.spawn((
-                Text::new(text),
-                TextFont::from(font.0.clone()).with_font_size(14.),
-                TextColor(color),
-            ));
-        }
-    });
+    let rows = visible_rows(catalog, codex)
+        .iter()
+        .map(|row| match row {
+            Row::Heading(lang) => (lang_name(*lang).to_string(), LABEL),
+            Row::Locked => ("  ???".to_string(), LABEL),
+            Row::Entry { id, unread } => {
+                let title = catalog.get(id).map_or(id.as_str(), |e| e.title.as_str());
+                let is_chosen = chosen.as_deref() == Some(id.as_str());
+                let cursor = if is_chosen { "> " } else { "  " };
+                let dot = if *unread { " *" } else { "" };
+                let color = if *unread {
+                    UNREAD
+                } else if is_chosen {
+                    SELECTED
+                } else {
+                    VALUE
+                };
+                (format!("{cursor}{title}{dot}"), color)
+            }
+        })
+        .collect();
     let text = chosen
         .and_then(|id| catalog.get(&id).map(detail_text))
         .unwrap_or_default();
-    if detail.0 != text {
-        detail.0 = text;
+    (rows, text)
+}
+
+/// Filas y detalle de la pestaña *Inventario*. Sin ítems, dice que está vacío.
+fn inventory_rows(
+    inventory: &Inventory,
+    hand: &Hand,
+    selected: usize,
+) -> (Vec<(String, Color)>, String) {
+    let items = inventory_items(inventory, hand);
+    if items.is_empty() {
+        return (vec![("  (vacío)".to_string(), LABEL)], String::new());
     }
+    let chosen = selected.min(items.len() - 1);
+    let rows = items
+        .iter()
+        .enumerate()
+        .map(|(i, item)| {
+            let (cursor, color) = if i == chosen {
+                ("> ", SELECTED)
+            } else {
+                ("  ", VALUE)
+            };
+            (format!("{cursor}{}", item_label(item)), color)
+        })
+        .collect();
+    (rows, item_detail(&items[chosen]))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{content, registry};
+    use crate::{content, inventory, registry};
+    use codex_core::{
+        Container, ContainerKind, DropInWorld, Dropped, Hand, Inventory, Material, Player,
+    };
 
     // --- puras ---
 
     #[test]
-    fn next_mode_table() {
+    fn next_state_table() {
         use BookMode::*;
+        use BookTab::*;
         use HackMode as H;
-        assert_eq!(next_book_mode(Closed, H::Closed, true, false), Open);
-        assert_eq!(next_book_mode(Closed, H::Open, true, false), Closed);
-        assert_eq!(next_book_mode(Closed, H::Closed, false, true), Closed);
-        assert_eq!(next_book_mode(Open, H::Closed, true, false), Closed);
-        assert_eq!(next_book_mode(Open, H::Closed, false, true), Closed);
-        assert_eq!(next_book_mode(Open, H::Closed, false, false), Open);
-        assert_eq!(next_book_mode(Open, H::Open, false, false), Closed);
+        let k = |c, i, esc, left, right| BookKeys {
+            c,
+            i,
+            esc,
+            left,
+            right,
+        };
+        let none = k(false, false, false, false, false);
+        let c = k(true, false, false, false, false);
+        let i = k(false, true, false, false, false);
+        let esc = k(false, false, true, false, false);
+        let left = k(false, false, false, true, false);
+        let right = k(false, false, false, false, true);
+        // Cerrado: C abre en Entradas, I en Inventario; con el Hacker Mode abierto, nada.
+        assert_eq!(
+            next_book_state(Closed, Inventory, H::Closed, c),
+            (Open, Entries)
+        );
+        assert_eq!(
+            next_book_state(Closed, Entries, H::Closed, i),
+            (Open, Inventory)
+        );
+        assert_eq!(
+            next_book_state(Closed, Entries, H::Open, c),
+            (Closed, Entries)
+        );
+        assert_eq!(
+            next_book_state(Closed, Entries, H::Open, i),
+            (Closed, Entries)
+        );
+        assert_eq!(
+            next_book_state(Closed, Entries, H::Closed, esc),
+            (Closed, Entries)
+        );
+        // Abierto: la tecla de la pestaña actual cierra; la de la otra, cambia.
+        assert_eq!(
+            next_book_state(Open, Entries, H::Closed, c),
+            (Closed, Entries)
+        );
+        assert_eq!(
+            next_book_state(Open, Entries, H::Closed, i),
+            (Open, Inventory)
+        );
+        assert_eq!(
+            next_book_state(Open, Inventory, H::Closed, i),
+            (Closed, Inventory)
+        );
+        assert_eq!(
+            next_book_state(Open, Inventory, H::Closed, c),
+            (Open, Entries)
+        );
+        // ←/→ cambian de pestaña; Esc y abrir el Hacker Mode cierran.
+        assert_eq!(
+            next_book_state(Open, Entries, H::Closed, right),
+            (Open, Inventory)
+        );
+        assert_eq!(
+            next_book_state(Open, Inventory, H::Closed, left),
+            (Open, Entries)
+        );
+        assert_eq!(
+            next_book_state(Open, Inventory, H::Closed, esc),
+            (Closed, Inventory)
+        );
+        assert_eq!(
+            next_book_state(Open, Entries, H::Open, none),
+            (Closed, Entries)
+        );
+        assert_eq!(
+            next_book_state(Open, Entries, H::Closed, none),
+            (Open, Entries)
+        );
     }
 
     #[test]
@@ -411,12 +603,15 @@ mod tests {
             .init_resource::<Simulation>()
             .init_resource::<HackMode>()
             .init_resource::<BookMode>()
+            .init_resource::<BookTab>()
             .init_resource::<Selection>()
             .insert_resource(HackFont(Handle::default()))
             .insert_resource(Codex::new(&cat))
             .insert_resource(cat)
             .add_message::<codex_core::Discovered>()
             .add_message::<registry::Unlocked>()
+            .add_message::<DropInWorld>()
+            .init_resource::<InventorySelection>()
             .add_systems(Startup, spawn_menu)
             .add_systems(
                 Update,
@@ -424,6 +619,7 @@ mod tests {
                     update_book_mode,
                     sync_book_pause,
                     navigate,
+                    inventory::inventory_actions,
                     show_menu,
                     refresh_menu,
                 )
@@ -499,6 +695,18 @@ mod tests {
     }
 
     #[test]
+    fn i_opens_the_inventory_tab_and_pauses_the_world() {
+        let mut app = app();
+        tap(&mut app, KeyCode::KeyI);
+        assert_eq!(mode(&app), BookMode::Open);
+        assert_eq!(*app.world().resource::<BookTab>(), BookTab::Inventory);
+        assert!(sim(&app));
+        tap(&mut app, KeyCode::KeyI);
+        assert_eq!(mode(&app), BookMode::Closed);
+        assert!(!sim(&app));
+    }
+
+    #[test]
     fn the_menu_is_hidden_until_c_and_shown_after() {
         let mut app = app();
         let display = |app: &mut App| {
@@ -553,5 +761,106 @@ mod tests {
             .single(w)
             .unwrap();
         assert!(text.0.starts_with("Atributo id"));
+    }
+
+    // --- pestaña Inventario ---
+
+    fn jar() -> Container {
+        Container {
+            kind: ContainerKind::Jar,
+            fill: None,
+        }
+    }
+
+    /// Un jugador en (10, 20) con 2 maderas y un frasco guardado.
+    fn with_player(app: &mut App) -> Entity {
+        let mut inventory = Inventory::default();
+        inventory.add_unit(Material::Wood);
+        inventory.add_unit(Material::Wood);
+        inventory.store_container(jar());
+        app.world_mut()
+            .spawn((Player, inventory, Transform::from_xyz(10., 20., 0.)))
+            .id()
+    }
+
+    fn list_texts(app: &mut App) -> Vec<String> {
+        let w = app.world_mut();
+        let column = w
+            .query_filtered::<&Children, With<ListColumn>>()
+            .single(w)
+            .unwrap()
+            .to_vec();
+        column
+            .iter()
+            .map(|e| w.get::<Text>(*e).unwrap().0.clone())
+            .collect()
+    }
+
+    #[test]
+    fn the_inventory_tab_lists_the_items_with_the_first_one_chosen() {
+        let mut app = app();
+        with_player(&mut app);
+        tap(&mut app, KeyCode::KeyI);
+        let texts = list_texts(&mut app);
+        assert!(texts.contains(&"> Madera ×2".to_string()), "{texts:?}");
+        assert!(texts.contains(&"  Frasco: vacío".to_string()), "{texts:?}");
+    }
+
+    #[test]
+    fn enter_equips_the_chosen_container() {
+        let mut app = app();
+        let player = with_player(&mut app);
+        tap(&mut app, KeyCode::KeyI);
+        tap(&mut app, KeyCode::ArrowDown);
+        tap(&mut app, KeyCode::Enter);
+        assert_eq!(
+            app.world().get::<Hand>(player),
+            Some(&Hand::Equipped(jar()))
+        );
+        assert!(
+            app.world()
+                .get::<Inventory>(player)
+                .unwrap()
+                .containers
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn g_throws_one_unit_at_the_player() {
+        let mut app = app();
+        let player = with_player(&mut app);
+        tap(&mut app, KeyCode::KeyI);
+        tap(&mut app, KeyCode::KeyG);
+        let dropped: Vec<DropInWorld> = app
+            .world_mut()
+            .resource_mut::<Messages<DropInWorld>>()
+            .drain()
+            .collect();
+        assert_eq!(
+            dropped,
+            vec![DropInWorld {
+                item: Dropped::Unit(Material::Wood),
+                at: Vec2::new(10., 20.),
+            }]
+        );
+        assert_eq!(
+            app.world().get::<Inventory>(player).unwrap().units,
+            vec![(Material::Wood, 1)]
+        );
+    }
+
+    #[test]
+    fn enter_and_g_do_nothing_in_the_entries_tab() {
+        let mut app = app();
+        let player = with_player(&mut app);
+        tap(&mut app, KeyCode::KeyC);
+        tap(&mut app, KeyCode::Enter);
+        tap(&mut app, KeyCode::KeyG);
+        assert_eq!(app.world().get::<Hand>(player), Some(&Hand::Empty));
+        assert_eq!(
+            app.world().get::<Inventory>(player).unwrap().units,
+            vec![(Material::Wood, 2)]
+        );
     }
 }

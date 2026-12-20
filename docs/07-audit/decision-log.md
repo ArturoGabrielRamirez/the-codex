@@ -1537,14 +1537,31 @@
 - Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio).
 - Decisión:
   - **Recoger unidades sueltas:** `G` en teclado. En joystick, `X`/▢, el mismo botón que agarrar: recoge si lo más cercano al alcance es una unidad suelta; si no, agarra.
-  - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Los ítems se recorren con `↑`/`↓`; el elegido muestra **Equipar** (frasco o bolsa) y **Soltar**. El Codex pausa el mundo, así que equipar no cuesta tiempo.
-  - **Soltar** deja una unidad suelta en el suelo, que se recoge con `G`. El frasco o la bolsa caen al mundo con lo que tienen adentro y se agarran con `E`.
+  - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Con el Codex abierto, la tecla de la pestaña actual lo cierra, la de la otra cambia de pestaña, y `←`/`→` también cambian; `Esc` cierra. Los ítems se recorren con `↑`/`↓`: primero el recipiente en la mano, después las unidades y los recipientes guardados. Sobre el elegido, `Enter` **equipa** el frasco o la bolsa (el que estaba en la mano vuelve al inventario) o guarda el de la mano, y `G` **tira** una unidad o el recipiente entero. Con algo agarrado, `Enter` no equipa. El Codex pausa el mundo, así que equipar no cuesta tiempo.
+  - **Tirar** (desde el inventario) deja una unidad suelta en el suelo, que se recoge con `G`. El frasco o la bolsa caen al mundo con lo que tienen adentro y se agarran con `E`. Es otra acción que **soltar** (`E`), que suelta lo agarrado y deja la mano vacía ([D-185](#d-185)).
   - **Juntar gotas:** con el recipiente en la mano, junta solo, sin tecla, lo que llega a su altura, hasta llenarse. Para dejar de juntar, se guarda desde el inventario.
   - **Velocidad:** unas 150 gotas por segundo; un frasco lleno (768 gotas) tarda unos 5 s. Provisorio, se ajusta en el playtest.
   - **Nivel:** ícono del recipiente con su nivel junto a la barra de Energy.
-  - **Reparto:** la vista del inventario y equipar o soltar son de Horacio (B-REC, en `codex_book`); los slots y las cantidades, de Arturo (A-INV). La «mano» se acuerda como contrato en `codex_core`.
+  - **Reparto:** la vista del inventario, equipar y tirar son de Horacio (B-REC, en `codex_book`); los slots y las cantidades, de Arturo (A-INV). La «mano» se acuerda como contrato en `codex_core`.
 - Tensiones: con el frasco equipado junto al estanque se puede vaciar sin buscarlo; caminar sobre arena no llena la bolsa, pero una pila que llegue a la altura de la mano sí.
 - Alternativas descartadas: recoger al pasar por encima (se lleva lo que el jugador dejó de escalón); `E` también recoge en teclado (confunde con agarrar si hay las dos cosas cerca); una tecla de ciclo o atajos para equipar; juntar manteniendo una tecla; juntar al instante.
 - Motivo: cada acción tiene una tecla clara en teclado; el inventario y el Codex comparten la pausa y la navegación; juntar sin tecla mantiene el recipiente simple de usar.
 - Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo, porque cambia la forma de A-INV.
-- Documentos: [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).
+- Documentos: [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md), [hand-contract](../05-technical/hand-contract.md).
+
+<a id="d-185"></a>
+## D-185 — El contrato de la mano, con Tirar aparte de soltar
+- Fecha: 2026-12-20
+- Responde: [Q-182](open-questions.md#q-182). Ajusta [D-184](#d-184) (Soltar del inventario pasa a llamarse Tirar).
+- Decisión:
+  - Se adopta el **[contrato de la mano](../05-technical/hand-contract.md)**: el módulo `hand` en `codex_core` con `Hand`, `Container`, `LooseUnit` e `Inventory`, y los mensajes `CollectMaterial`, `MaterialCollected` y `DropInWorld`. El código pide y el mundo responde, como con `SpawnMaterial` ([D-004](#d-004)).
+  - **Dos acciones con nombres distintos:** **Tirar**, desde el inventario, deja la unidad o el recipiente en el mundo y emite `DropInWorld`. **Soltar**, con `E`, suelta lo agarrado y solo deja la mano en `Hand::Empty`, sin `DropInWorld`.
+  - **Firmas estables:** `add_unit`, `take_unit`, `store_container` y `take_container` de `Inventory` no cambian; A-INV resuelve los slots por categoría por dentro.
+  - **`DropInWorld` no supone que lo emita el jugador:** lo usan Tirar, romper (A-DROP) y, más adelante, los enemigos ([I-48](ideas.md#i-48)).
+  - **La parte del mundo del cambio común** (`Grid::take_in` y los sistemas que atienden `CollectMaterial` y `DropInWorld`, en versión mínima) la escribe Horacio y la revisa Arturo; Arturo la extiende con A-DROP.
+  - **Al morir**, vaciar el contenido del recipiente en la mano y en el inventario ([D-026](#d-026)) lo hace Arturo en `respawn`, fuera del cambio común.
+  - **Deuda:** un recipiente puede estar en `Hand::Equipped(Container)` o en `Hand::Grabbed(Entity)` con un `Container`, y los dos juntan igual. Sirve para la slice; después se unifica para no duplicar la lógica de juntar.
+- Alternativas descartadas: un mismo nombre para las dos acciones de soltar (se confunden en pantalla).
+- Motivo: cada frente sabe qué escribe y qué lee; los nombres en pantalla no se pisan.
+- Confirman: Horacio y Arturo (por mensaje, 2026-12-20), con los ajustes de esta decisión.
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).

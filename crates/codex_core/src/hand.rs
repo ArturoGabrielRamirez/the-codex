@@ -1,0 +1,176 @@
+//! La mano del jugador, los recipientes y el inventario mínimo: el contrato que comparten el frente
+//! de código (recoger y equipar, B-REC) y el del mundo (agarrar, romper, inventario).
+//! Ver [hand-contract](../../../docs/05-technical/hand-contract.md) y
+//! [D-184](../../../docs/07-audit/decision-log.md).
+
+use bevy::prelude::*;
+
+use crate::{Material, PourMaterial};
+
+/// Gotas que lleva un recipiente lleno: tres `div` de 256 ([D-181]).
+///
+/// [D-181]: ../../../docs/07-audit/decision-log.md
+pub const CONTAINER_DROPS: u16 = 768;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ContainerKind {
+    /// Frasco: solo líquidos.
+    Jar,
+    /// Bolsa: solo granulares.
+    Bag,
+}
+
+/// Lo que hay adentro de un recipiente: un material por vez.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Fill {
+    pub material: PourMaterial,
+    pub drops: u16,
+}
+
+/// Un frasco o una bolsa. Es dato en el inventario y en la mano, y componente cuando está en el mundo.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Container {
+    pub kind: ContainerKind,
+    pub fill: Option<Fill>,
+}
+
+impl Container {
+    /// Nivel de 0 a 100, que es como lo ve el jugador.
+    pub fn percent(&self) -> u8 {
+        let drops = self.fill.map_or(0, |f| f.drops.min(CONTAINER_DROPS));
+        (u32::from(drops) * 100 / u32::from(CONTAINER_DROPS)) as u8
+    }
+}
+
+/// Qué tiene el jugador en la mano.
+#[derive(Component, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Hand {
+    #[default]
+    Empty,
+    /// Recipiente equipado desde el inventario (B-REC).
+    Equipped(Container),
+    /// Objeto del mundo agarrado con `E` (A-PUSH).
+    Grabbed(Entity),
+}
+
+/// Lo que se deja en el mundo: una unidad suelta o un recipiente con lo que tiene adentro.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Dropped {
+    Unit(Material),
+    Container(Container),
+}
+
+/// Pide poner algo en el mundo en `at` (píxeles de mundo). No supone que lo emita el jugador:
+/// lo usan Tirar desde el inventario, romper (A-DROP) y, más adelante, los enemigos. Lo atiende el
+/// mundo.
+#[derive(Message, Clone, Copy, Debug, PartialEq)]
+pub struct DropInWorld {
+    pub item: Dropped,
+    pub at: Vec2,
+}
+
+/// Inventario mínimo. A-INV lo extiende con los slots por categoría sin cambiar estos métodos.
+#[derive(Component, Clone, Debug, Default, PartialEq, Eq)]
+pub struct Inventory {
+    /// Unidades por material, en el orden en que llegaron.
+    pub units: Vec<(Material, u16)>,
+    pub containers: Vec<Container>,
+}
+
+impl Inventory {
+    pub fn add_unit(&mut self, material: Material) {
+        match self.units.iter_mut().find(|(m, _)| *m == material) {
+            Some((_, count)) => *count += 1,
+            None => self.units.push((material, 1)),
+        }
+    }
+
+    /// Saca una unidad. `false` si no había.
+    pub fn take_unit(&mut self, material: Material) -> bool {
+        let Some(i) = self.units.iter().position(|(m, _)| *m == material) else {
+            return false;
+        };
+        self.units[i].1 -= 1;
+        if self.units[i].1 == 0 {
+            self.units.remove(i);
+        }
+        true
+    }
+
+    pub fn store_container(&mut self, container: Container) {
+        self.containers.push(container);
+    }
+
+    pub fn take_container(&mut self, index: usize) -> Option<Container> {
+        (index < self.containers.len()).then(|| self.containers.remove(index))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn jar() -> Container {
+        Container {
+            kind: ContainerKind::Jar,
+            fill: None,
+        }
+    }
+
+    #[test]
+    fn units_of_the_same_material_stack() {
+        let mut inventory = Inventory::default();
+        inventory.add_unit(Material::Wood);
+        inventory.add_unit(Material::Wood);
+        inventory.add_unit(Material::Stone);
+        assert_eq!(
+            inventory.units,
+            vec![(Material::Wood, 2), (Material::Stone, 1)]
+        );
+    }
+
+    #[test]
+    fn taking_the_last_unit_removes_the_stack() {
+        let mut inventory = Inventory::default();
+        inventory.add_unit(Material::Wood);
+        assert!(inventory.take_unit(Material::Wood));
+        assert!(inventory.units.is_empty());
+        assert!(!inventory.take_unit(Material::Wood));
+    }
+
+    #[test]
+    fn a_container_keeps_its_fill_in_and_out_of_the_inventory() {
+        let mut inventory = Inventory::default();
+        let full = Container {
+            kind: ContainerKind::Jar,
+            fill: Some(Fill {
+                material: PourMaterial::Water,
+                drops: 300,
+            }),
+        };
+        inventory.store_container(jar());
+        inventory.store_container(full);
+        assert_eq!(inventory.take_container(1), Some(full));
+        assert_eq!(inventory.containers, vec![jar()]);
+        assert_eq!(inventory.take_container(5), None);
+    }
+
+    #[test]
+    fn the_level_is_a_percentage_of_a_full_container() {
+        let mut container = jar();
+        assert_eq!(container.percent(), 0);
+        container.fill = Some(Fill {
+            material: PourMaterial::Water,
+            drops: CONTAINER_DROPS / 2,
+        });
+        assert_eq!(container.percent(), 50);
+    }
+
+    #[test]
+    fn the_player_starts_with_an_empty_hand_and_inventory() {
+        let mut world = World::new();
+        let player = world.spawn(crate::Player).id();
+        assert_eq!(world.get::<Hand>(player), Some(&Hand::Empty));
+        assert_eq!(world.get::<Inventory>(player), Some(&Inventory::default()));
+    }
+}

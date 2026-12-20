@@ -41,7 +41,10 @@ PC primero ([D-014](../07-audit/decision-log.md#d-014)): teclado + mouse y joyst
 | Abrir editor sobre lo seleccionado | `Enter` (el prototipo S3 aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez; [D-138](../07-audit/decision-log.md#d-138), [D-139](../07-audit/decision-log.md#d-139)) | `A` |
 | Ejecutar código | `Ctrl + Enter` | Botón en pantalla |
 | Salir del editor / del Hacker Mode | `Esc` | `B` |
-| Inventario: abre el Codex en la pestaña *Inventario*, con **Equipar** y **Soltar** ([D-184](../07-audit/decision-log.md#d-184)) | `I` | `Select` |
+| Inventario: abre el Codex en la pestaña *Inventario* ([D-184](../07-audit/decision-log.md#d-184)) | `I` | `Select` |
+| Cambiar de pestaña en el Codex | `←`/`→`, o `C` e `I` | Sin asignar ([B-CTRL](slice-plan.md)) |
+| Equipar o guardar el recipiente elegido en el inventario | `Enter` | Sin asignar ([B-CTRL](slice-plan.md)) |
+| Tirar el ítem elegido en el inventario ([D-185](../07-audit/decision-log.md#d-185)) | `G` | Sin asignar ([B-CTRL](slice-plan.md)) |
 | Hablar con NAVI (pedir pista) | `Q` | `LB` |
 | Restaurar backup de sala ([D-016](../07-audit/decision-log.md#d-016)) | Mantener `R` 1 segundo (dentro de Hacker Mode; choca con escribir en la línea, ver [Q-125](../07-audit/open-questions.md#q-125)) | Mantener `RB` |
 | The Codex | `C` | `Start` → Codex |
@@ -60,7 +63,7 @@ Reglas:
 | NAVI | Abajo, globo breve | `_ _ _ _` al llegar, `N _ _ _` al reparar el santuario. |
 | Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md#d-084)) |
 | Recipiente en la mano | Junto a la Energy | Ícono del frasco o la bolsa con su nivel ([D-184](../07-audit/decision-log.md#d-184)) |
-| Inventario | Pestaña *Inventario* del Codex (`I`) | Slots por categoría ([D-020](../07-audit/decision-log.md#d-020)); Equipar y Soltar ([D-184](../07-audit/decision-log.md#d-184)) |
+| Inventario | Pestaña *Inventario* del Codex (`I`) | Slots por categoría ([D-020](../07-audit/decision-log.md#d-020)); Equipar y Tirar ([D-184](../07-audit/decision-log.md#d-184), [D-185](../07-audit/decision-log.md#d-185)) |
 
 ## Pantalla 1 — Final de World 0: "El despertar"
 
