@@ -24,7 +24,12 @@ use crate::movement::{
     self, DIG_ACCEL, Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity, step_in_world, walk_factor,
 };
 use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
-use bevy::prelude::*;
+use bevy::{
+    asset::RenderAssetUsages,
+    image::{CompressedImageFormats, ImageSampler, ImageType},
+    prelude::*,
+    sprite::Anchor,
+};
 use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
 use codex_sim::{Cell, Grid};
 
@@ -142,24 +147,112 @@ pub struct Mimic {
     bite_cooldown: f32,
 }
 
-/// El ojo de Naranjoso, que muestra hacia dónde mira.
-#[derive(Component)]
-struct Eye;
+/// Una tira de cuadros de Naranjoso.
+#[derive(Clone)]
+struct Clip {
+    image: Handle<Image>,
+    layout: Handle<TextureAtlasLayout>,
+    frames: u32,
+}
+
+/// Las tiras de cuadros de Naranjoso: "Sprite Pack 6" de GrafxKid, CC0 (`assets/naranjoso/`). Cada
+/// cuadro mide 32 × 32 px, ampliado ×3 como el resto de la escena.
+#[derive(Resource)]
+struct NaranjosoSheets {
+    idle: Clip,
+    walking: Clip,
+    rolling: Clip,
+    roll_start: Clip,
+    kick: Clip,
+    standing: Clip,
+    jumping: Clip,
+    falling: Clip,
+}
+
+/// Tamaño de un cuadro del dibujo en píxeles del mundo (32 × 32 nativos, ×3).
+const NARANJOSO_ART: f32 = 96.;
+const NARANJOSO_WALK_FPS: f32 = 10.;
+const NARANJOSO_IDLE_FPS: f32 = 5.;
+const NARANJOSO_ROLL_FPS: f32 = 16.;
+
+fn load_naranjoso_sheets(
+    mut commands: Commands,
+    mut images: ResMut<Assets<Image>>,
+    mut layouts: ResMut<Assets<TextureAtlasLayout>>,
+) {
+    let mut clip = |bytes: &[u8], frames: u32| Clip {
+        image: images.add(
+            Image::from_buffer(
+                bytes,
+                ImageType::Extension("png"),
+                CompressedImageFormats::NONE,
+                true,
+                ImageSampler::nearest(),
+                RenderAssetUsages::default(),
+            )
+            .expect("PNG de Naranjoso inválido"),
+        ),
+        layout: layouts.add(TextureAtlasLayout::from_grid(
+            UVec2::splat(32),
+            frames,
+            1,
+            None,
+            None,
+        )),
+        frames,
+    };
+    commands.insert_resource(NaranjosoSheets {
+        idle: clip(include_bytes!("../assets/naranjoso/idle.png"), 4),
+        walking: clip(include_bytes!("../assets/naranjoso/walking.png"), 6),
+        rolling: clip(include_bytes!("../assets/naranjoso/rolling.png"), 6),
+        roll_start: clip(include_bytes!("../assets/naranjoso/roll_start.png"), 3),
+        kick: clip(include_bytes!("../assets/naranjoso/kick_attack.png"), 4),
+        standing: clip(include_bytes!("../assets/naranjoso/standing.png"), 1),
+        jumping: clip(include_bytes!("../assets/naranjoso/jumping.png"), 1),
+        falling: clip(include_bytes!("../assets/naranjoso/falling.png"), 2),
+    });
+}
+
+/// Le pone el dibujo a Naranjoso con los pies a la altura de su caja de colisión: la caja no
+/// cambia (48 × 48), el dibujo puede sobresalir un poco por arriba, como el del jugador.
+fn dress_naranjoso(
+    mut commands: Commands,
+    sheets: Res<NaranjosoSheets>,
+    mut enemies: Query<(Entity, &mut Sprite), Added<Naranjoso>>,
+) {
+    for (entity, mut sprite) in &mut enemies {
+        *sprite = Sprite {
+            image: sheets.idle.image.clone(),
+            texture_atlas: Some(TextureAtlas {
+                layout: sheets.idle.layout.clone(),
+                index: 0,
+            }),
+            custom_size: Some(Vec2::splat(NARANJOSO_ART)),
+            ..default()
+        };
+        commands.entity(entity).insert(Anchor(Vec2::new(
+            0.,
+            -0.5 + NARANJOSO_HALF.y / NARANJOSO_ART,
+        )));
+    }
+}
 
 pub struct EnemiesPlugin;
 
 impl Plugin for EnemiesPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, spawn_enemies).add_systems(
-            Update,
-            (
-                naranjoso_ai.run_if(resource_equals(Simulation::Running)),
-                naranjoso_physics.run_if(resource_equals(Simulation::Running)),
-                mimic_bite.run_if(resource_equals(Simulation::Running)),
-                show_enemies,
-            )
-                .chain(),
-        );
+        app.add_systems(Startup, (load_naranjoso_sheets, spawn_enemies))
+            .add_systems(
+                Update,
+                (
+                    dress_naranjoso,
+                    naranjoso_ai.run_if(resource_equals(Simulation::Running)),
+                    naranjoso_physics.run_if(resource_equals(Simulation::Running)),
+                    mimic_bite.run_if(resource_equals(Simulation::Running)),
+                    show_enemies,
+                )
+                    .chain(),
+            );
     }
 }
 
@@ -170,47 +263,38 @@ pub(crate) fn spawn_enemies(mut commands: Commands) {
 }
 
 fn spawn_naranjoso(commands: &mut Commands) {
-    commands
-        .spawn((
-            RoomObject,
-            Naranjoso {
-                mood: Mood::Idle,
-                facing: -1.,
-                home: NARANJOSO_HOME,
-                last_seen: NARANJOSO_HOME,
-                bite_cooldown: 0.,
-                roll_cooldown: 0.,
-                pushing: false,
-                stuck: 0.,
-                idle_left: IDLE_FIRST_SECS,
-                seed: 0x9E37_79B9,
-            },
-            Velocity::default(),
-            Grounded::default(),
-            Footing::default(),
-            Health::hearts(NARANJOSO_HEARTS),
-            Inspectable {
-                id: "NARANJOSO_01".into(),
-                material: "Orgánico",
-                hardness: 5,
-            },
-            // Amable por fuera, comportamiento morder por dentro (bestiary, D-132).
-            HtmlSource(
-                r#"<div id="NARANJOSO_01" class="friendly" data-behavior="bite"></div>"#.into(),
-            ),
-            Sprite::from_color(NARANJOSO_COLOR, NARANJOSO_HALF * 2.),
-            Transform::from_xyz(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y, 1.),
-            Body {
-                half: NARANJOSO_HALF,
-            },
-        ))
-        .with_children(|body| {
-            body.spawn((
-                Eye,
-                Sprite::from_color(Color::srgb(0.1, 0.08, 0.1), Vec2::new(6., 10.)),
-                Transform::from_xyz(-10., 6., 0.1),
-            ));
-        });
+    commands.spawn((
+        RoomObject,
+        Naranjoso {
+            mood: Mood::Idle,
+            facing: -1.,
+            home: NARANJOSO_HOME,
+            last_seen: NARANJOSO_HOME,
+            bite_cooldown: 0.,
+            roll_cooldown: 0.,
+            pushing: false,
+            stuck: 0.,
+            idle_left: IDLE_FIRST_SECS,
+            seed: 0x9E37_79B9,
+        },
+        Velocity::default(),
+        Grounded::default(),
+        Footing::default(),
+        Health::hearts(NARANJOSO_HEARTS),
+        Inspectable {
+            id: "NARANJOSO_01".into(),
+            material: "Orgánico",
+            hardness: 5,
+        },
+        // Amable por fuera, comportamiento morder por dentro (bestiary, D-132).
+        HtmlSource(r#"<div id="NARANJOSO_01" class="friendly" data-behavior="bite"></div>"#.into()),
+        // El dibujo se pone en `dress_naranjoso`; hasta entonces, un cuadro liso.
+        Sprite::from_color(NARANJOSO_COLOR, NARANJOSO_HALF * 2.),
+        Transform::from_xyz(NARANJOSO_HOME, FLOOR_TOP + NARANJOSO_HALF.y, 1.),
+        Body {
+            half: NARANJOSO_HALF,
+        },
+    ));
 }
 
 fn spawn_mimic(commands: &mut Commands) {
@@ -591,43 +675,92 @@ fn mimic_bite(
     }
 }
 
-/// Dibujo provisorio: Naranjoso mira hacia donde va y inclina la cabeza al verte; el Mímico se
-/// pone rojizo al morder.
+/// Elige el cuadro de Naranjoso según lo que hace, la hace mirar hacia donde va y pone el Mímico
+/// rojizo al morder.
+#[allow(clippy::type_complexity)]
 fn show_enemies(
     time: Res<Time>,
-    mut naranjosos: Query<(&Naranjoso, &mut Transform, &mut Sprite, &Children), Without<Eye>>,
-    mut eyes: Query<&mut Transform, With<Eye>>,
+    sheets: Res<NaranjosoSheets>,
+    mut naranjosos: Query<
+        (
+            &Naranjoso,
+            &Velocity,
+            &Grounded,
+            &Footing,
+            &mut Transform,
+            &mut Sprite,
+        ),
+        Without<Mimic>,
+    >,
     mut mimics: Query<(&Mimic, &mut Sprite), Without<Naranjoso>>,
 ) {
     let t = time.elapsed_secs();
-    for (n, mut transform, mut sprite, children) in &mut naranjosos {
+    for (n, velocity, grounded, footing, mut transform, mut sprite) in &mut naranjosos {
         let shake = (t * 60.).sin();
-        let (rotation, scale, color) = match n.mood {
-            Mood::Alert(_) => (-0.35 * n.facing, Vec3::ONE, NARANJOSO_COLOR),
-            // Se agranda y tiembla: va a morder.
-            Mood::Bite(_) => (
-                0.08 * shake,
-                Vec3::new(1.25, 0.8, 1.),
-                Color::srgb(1., 0.7, 0.35),
+        // El cuadro de una animación que dura lo que dura el aviso: de 0 al último.
+        let progress = |left: f32, total: f32, clip: &Clip| {
+            (((1. - left / total).clamp(0., 1.) * clip.frames as f32) as u32).min(clip.frames - 1)
+        };
+        let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
+        let in_water = footing.water > 0.2;
+        let (clip, index, rotation, color) = match n.mood {
+            Mood::Alert(_) => (&sheets.standing, 0, -0.2 * n.facing, Color::WHITE),
+            // Se agacha y tiembla: va a morder.
+            Mood::Bite(left) => (
+                &sheets.kick,
+                progress(left, BITE_WINDUP, &sheets.kick),
+                0.04 * shake,
+                Color::srgb(1., 0.85, 0.8),
             ),
-            // Se encoge y vibra, más oscuro: va a rodar.
-            Mood::Telegraph(_) => (
-                0.12 * shake,
-                Vec3::new(1.15, 0.75, 1.),
-                Color::srgb(0.85, 0.35, 0.08),
+            // Se encoge y vibra: va a rodar.
+            Mood::Telegraph(left) => (
+                &sheets.roll_start,
+                progress(left, ROLL_TELEGRAPH, &sheets.roll_start),
+                0.06 * shake,
+                Color::srgb(1., 0.8, 0.7),
             ),
-            Mood::Roll(_) => (-t * 20. * n.facing, Vec3::ONE, NARANJOSO_COLOR),
-            _ => (0., Vec3::ONE, NARANJOSO_COLOR),
+            Mood::Roll(_) => (
+                &sheets.rolling,
+                looping(&sheets.rolling, NARANJOSO_ROLL_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            _ if !grounded.0 && !in_water && velocity.0.y > 1. => {
+                (&sheets.jumping, 0, 0., Color::WHITE)
+            }
+            _ if !grounded.0 && !in_water => (
+                &sheets.falling,
+                looping(&sheets.falling, NARANJOSO_IDLE_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            _ if velocity.0.x.abs() > 1. => (
+                &sheets.walking,
+                looping(&sheets.walking, NARANJOSO_WALK_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            _ => (
+                &sheets.idle,
+                looping(&sheets.idle, NARANJOSO_IDLE_FPS),
+                0.,
+                Color::WHITE,
+            ),
         };
         transform.rotation = Quat::from_rotation_z(rotation);
-        transform.scale = scale;
+        if sprite.image != clip.image {
+            sprite.image = clip.image.clone();
+        }
+        if let Some(atlas) = sprite.texture_atlas.as_mut() {
+            if atlas.layout != clip.layout {
+                atlas.layout = clip.layout.clone();
+            }
+            atlas.index = index as usize;
+        }
+        // El dibujo mira hacia la derecha.
+        sprite.flip_x = n.facing < 0.;
         if sprite.color != color {
             sprite.color = color;
-        }
-        for child in children.iter() {
-            if let Ok(mut eye) = eyes.get_mut(child) {
-                eye.translation.x = 10. * n.facing;
-            }
         }
     }
     for (mimic, mut sprite) in &mut mimics {
@@ -1147,5 +1280,30 @@ mod tests {
             naranjoso_x(&mut app)
         );
         assert_ne!(mood(&mut app), Mood::Roll(0.));
+    }
+
+    /// Naranjoso se dibuja con su sprite (no un cuadro liso) y mira hacia donde va.
+    #[test]
+    fn naranjoso_is_drawn_with_its_sprite_and_faces_where_it_goes() {
+        let (mut app, _) = app();
+        run(&mut app, 3);
+        let (textured, flipped) = {
+            let world = app.world_mut();
+            let (n, sprite) = world
+                .query::<(&Naranjoso, &Sprite)>()
+                .single(world)
+                .unwrap();
+            (
+                sprite.texture_atlas.is_some(),
+                sprite.flip_x == (n.facing < 0.),
+            )
+        };
+        assert!(textured, "sigue siendo un cuadro liso");
+        assert!(flipped);
+        let images = app.world().resource::<Assets<Image>>();
+        let sheets = app.world().resource::<NaranjosoSheets>();
+        let idle = images.get(&sheets.idle.image).unwrap();
+        // La esquina del cuadro es transparente (el blanco del archivo original pasó a alfa 0).
+        assert_eq!(idle.get_color_at(0, 0).unwrap().alpha(), 0.);
     }
 }
