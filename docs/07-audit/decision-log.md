@@ -1531,8 +1531,8 @@
 - Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [editor-grammar](../05-technical/editor-grammar.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
 
-<a id="d-185"></a>
-## D-185 — El Esqueleto se desarma al pisarlo y renace si pasa un rato sin que lo pisen; de momento, solo para probar
+<a id="d-186"></a>
+## D-186 — El Esqueleto se desarma al pisarlo y renace si pasa un rato sin que lo pisen; de momento, solo para probar
 - Fecha: 2026-12-20
 - Responde: el rol del Esqueleto en la rebanada y cómo se lo desarma ([Q-183](open-questions.md#q-183), [Q-184](open-questions.md#q-184)). Continúa [D-179](#d-179) y [D-180](#d-180).
 - Decisión:
