@@ -75,7 +75,7 @@ Materiales implícitos mencionados en ejemplos pero no listados: **Stone/Rock** 
 
 ## Alcance MVP
 
-La slice emplea piedra, madera, bloque débil, agua, fuego y humo. El ácido queda para W3 con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md#d-093)). El MVP está postergado ([D-128](../07-audit/decision-log.md#d-128)).
+La slice emplea piedra, madera, agua, arena, ceniza, fuego y humo; el bloque débil es un objeto de piedra ([D-181](../07-audit/decision-log.md#d-181)). El ácido queda para W3 con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md#d-093)). El MVP está postergado ([D-128](../07-audit/decision-log.md#d-128)).
 
 ## Notas de auditoría / pendientes
 

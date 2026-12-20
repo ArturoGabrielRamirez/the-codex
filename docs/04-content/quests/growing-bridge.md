@@ -13,7 +13,7 @@ Desde la repisa ves la otra mitad de la fotografía del Archivo. **Llegá al bal
     caja → repisa ↑    agua profunda
 ```
 
-Para la mesa, colocar al jugador en la entrada con 3 corazones, Energy base, un tablón prescindible y 0 Tokens. Pasó dos salas desde el santuario. Tiene Scanner, HTML y CSS. La criatura no salta ni atraviesa el agua.
+Para la mesa, colocar al jugador en la entrada con 3 corazones, Energy base, una madera prescindible y 0 Tokens. Pasó dos salas desde el santuario. Tiene Scanner, HTML y CSS. La criatura no salta ni atraviesa el agua.
 
 ## Entidades y permisos
 
@@ -34,10 +34,10 @@ Para la mesa, colocar al jugador en la entrada con 3 corazones, Energy base, un 
 
 Repetir la segunda intervención **sin** usar la columna y esperar a la vista en el rellano. En ambos ensayos Naranjoso cruza, el jugador retrocede al agua y, si no busca la escalera, agota el aire y muere. No es un error de ejecución. Cada ensayo parte de la misma posición, inventario, vida y camino recorrido. Anotar qué cree el jugador que pasó antes de sugerir el siguiente paso.
 
-- **Normal hipotético:** reaparecer en la entrada limpia, con ambos tramos en 80 px y sin tablón. Cero salas previas repetidas.
-- **Hardcore hipotético:** volver al santuario y recorrer las dos salas regeneradas de la plantilla de prueba. Sin tablón. Conservar para la comparación una variante con los mismos selectores y huecos.
+- **Normal hipotético:** reaparecer en la entrada limpia, con ambos tramos en 80 px y sin madera. Cero salas previas repetidas.
+- **Hardcore hipotético:** volver al santuario y recorrer las dos salas regeneradas de la plantilla de prueba. Sin madera. Conservar para la comparación una variante con los mismos selectores y huecos.
 
-En ambos casos, restaurar en vida desde la nueva entrada no recupera el tablón ni borra deuda. Segundo intento: limitar el selector a `#south`, comprobar el paso y salir con inventario vacío. La caja local permite una alternativa sin recursos.
+En ambos casos, restaurar en vida desde la nueva entrada no recupera la madera ni borra deuda. Segundo intento: limitar el selector a `#south`, comprobar el paso y salir con inventario vacío. La caja local permite una alternativa sin recursos.
 
 ## Descubrimiento y retorno
 

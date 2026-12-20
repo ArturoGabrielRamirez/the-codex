@@ -27,7 +27,7 @@
 
 `PROPUESTA` para la [slice](vertical-slice-spec.md). No extrapolar resultados de HTML a CSS o JS. Las preguntas generales anteriores también sirven para futuras etapas.
 
-**Antes de invitar jugadores:** probar cada ruta de la pared sin Tokens, con y sin tablones del cofre, y tras morir. Verificar que un `id` incorrecto se puede corregir sin nuevo cobro, que el backup no duplica tablones ni pistas pagas y que el santuario recupera Energy desde cero. La N, la práctica completada y cualquier marca vista deben sobrevivir al reintento. Probar teclado y mando.
+**Antes de invitar jugadores:** probar cada ruta de la pared sin Tokens, con y sin la madera del cofre, y tras morir. Verificar que un `id` incorrecto se puede corregir sin nuevo cobro, que el backup no duplica la madera ni lo recogido con el frasco o la bolsa ni pistas pagas y que el santuario recupera Energy desde cero. La N, la práctica completada y cualquier marca vista deben sobrevivir al reintento. Probar teclado y mando.
 
 **Sesión:** al menos cinco personas con distintos conocimientos previos. Consigna: «Encontrá cómo llegar al otro lado». No sugerir rutas ni señalar `???`. Observar el primer recorrido. Solo después, si faltó observar V-5 o V-6, ofrecer un botón mal conectado o contrastar dos `div`. Anotar por separado cualquier prueba inducida.
 

@@ -61,13 +61,13 @@ El objeto `event` trae `event.type`, `event.target` y `event.detail` (p. ej. `de
 | `obj.setProperty(name, value)` | Cambia una propiedad física dentro de su rango | Capacidad compatible + permiso | Según la propiedad (p. ej. 1 Energy cada 10 de `hardness`) |
 | `obj.move(dx, dy)` | Desplaza un objeto | `Movable` | Según masa y distancia |
 | `obj.activate()` | Dispara un mecanismo | `Interactable`, no `Protected` | Bajo (E8 si no tiene corriente) |
-| `world.spawn(material, { x, y, amount })` | Genera un material o un objeto | Contenedor del inventario con ese material, **o** Energy alta | Usa el material del contenedor; sin contenedor, Energy alta ([D-098](../07-audit/decision-log.md#d-098)) |
+| `world.spawn(material, { x, y, amount })` | Genera un material o un objeto | Ese material en el inventario (unidades, o gotas en el frasco o la bolsa) | Usa el material más la Energy del elemento; sin el material no se genera ([D-179](../07-audit/decision-log.md#d-179)) |
 | `obj.decompose()` | Desarma un objeto **coleccionable** en sus elementos esenciales | Objeto coleccionable | Bajo ([D-098](../07-audit/decision-log.md#d-098)) |
 | `world.signal(id)` | Manda una señal por las conexiones de un objeto | `Conductive` o conexión | Bajo |
 
 Reglas de `spawn` y fabricación ([D-098](../07-audit/decision-log.md#d-098)):
-- Lo **no coleccionable** (celdas: agua, arena, fuego) no vuelve al inventario.
-- Lo **coleccionable** (objetos) se puede recoger y **descomponer** en sus elementos esenciales.
+- Lo **derramado** (celdas: agua, arena, ceniza) queda en el mundo y se vuelve a juntar con el frasco o la bolsa; fuego, humo y vapor no se juntan ([D-179](../07-audit/decision-log.md#d-179)).
+- Lo **fabricado** (objetos) se recupera **rompiéndolo** o **descomponiéndolo** en sus elementos esenciales.
 - Fabricar sin límite está permitido: menos bloqueos a la experimentación.
 - **Conservación** ([D-103](../07-audit/decision-log.md#d-103)): descomponer devuelve como máximo los materiales usados; nunca Energy ni Tokens.
 

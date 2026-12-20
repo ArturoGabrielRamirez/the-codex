@@ -77,7 +77,7 @@ Las fases ordenan toda la slice ([D-159](../07-audit/decision-log.md#d-159)). El
 |---|---|---|---|---|---|
 | **0. Aprender (S0)** | Hecha: probada en las dos máquinas | — | Movimiento y colisiones simples | Inspector, pausa y foco | Base común, movimiento e inspector; prueba en las dos máquinas |
 | **1. Spikes (S1 ‖ S3)** | Abierta. Hecho: Scanner con selección ([D-137](../07-audit/decision-log.md#d-137), [D-144](../07-audit/decision-log.md#d-144)), editor con `button`/`div`/`data-material` de agua y arena ([D-138](../07-audit/decision-log.md#d-138), [D-139](../07-audit/decision-log.md#d-139), [D-147](../07-audit/decision-log.md#d-147)), multi-elemento ([D-145](../07-audit/decision-log.md#d-145)), Codex mínimo ([D-155](../07-audit/decision-log.md#d-155)), cuerpos con física ([D-156](../07-audit/decision-log.md#d-156), [D-157](../07-audit/decision-log.md#d-157)). Falta: `div` con madera, piedra, metal o vidrio; demo cruzada | — | **S1**: grilla de celdas con agua, fuego y humo a ≥60 FPS a 320×180 ([D-136](../07-audit/decision-log.md#d-136)) | **S3**: parsear `<button>`/`<div>` con html5ever y convertirlos en entidades vía `Command` | Demo cruzada al final: el `div` de B aparece en el mundo de A |
-| **2. Sistemas de la slice** | En curso | 4–6 semanas | Objetos rígidos con materiales, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
+| **2. Sistemas de la slice** | En curso | 4–6 semanas | Objetos rígidos con materiales, romper y unidades sueltas, ceniza, Mímico y Naranjoso, santuario, muerte, Energy, inventario | Hacker Mode + Scanner, editor (bloques + libre), recoger y equipar ([D-179](../07-audit/decision-log.md#d-179)), panel de luz, marca `???`, listener de la compuerta, feedback en 3 niveles, diálogos de NAVI | Integración semanal en `codex_game` |
 | **3. Armado de la slice** | Pendiente | 2–3 semanas | Pantalla 1 completa | Pantalla 2 completa | Las 4 soluciones de la pared funcionando ([vertical-slice-spec](vertical-slice-spec.md#las-4-soluciones-de-la-pared-v-4)) |
 | **4. Playtest** | Pendiente | 1–2 semanas | — | — | 5+ jugadores, medir [V-1 a V-10](validation-metrics.md) |
 
@@ -86,7 +86,7 @@ Si una fase se estira, se recorta la fase 2 quitando sistemas, no la fase de pru
 ## Tareas pendientes por responsable
 
 **Arturo** ([D-107](../07-audit/decision-log.md#d-107) — dueño de personajes, lore y arte):
-- Arte: personaje, tiles, Mímico, Naranjoso, NAVI ([guía de estilo](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135)).
+- Arte: personaje, tiles, Mímico, Naranjoso, NAVI, materiales e inventario ([guía de estilo](../00-overview/art-style-guide.md), [D-135](../07-audit/decision-log.md#d-135), [D-179](../07-audit/decision-log.md#d-179)).
 - Mapas de las 2 pantallas (LDtk o Tiled).
 
 **A decidir** ([Q-146](../07-audit/open-questions.md#q-146)):

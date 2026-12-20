@@ -65,11 +65,12 @@
 | `<div>` suelto en el aire | Solo estructura, no sólido | Nada |
 | Texto: `h1`–`h3`, `p`, `label`, `ul`/`ol`/`li`, `span` | Información | Nada ([D-102](../07-audit/decision-log.md#d-102)) |
 | Interactivos: `button`, `a`, `input` | Un **objeto** que aparece en el mundo y se puede usar | **Poca Energy** ([D-102](../07-audit/decision-log.md#d-102)) |
-| `<div data-material="wood">` | **Objeto de madera** con sus propiedades ([materials-matrix](../03-systems/materials-matrix.md)): sólido, hueco (flota), arde y se moja ([D-175](../07-audit/decision-log.md#d-175)). **Implementado** | 3 de Energy, el mismo costo provisorio que derramar; el tope de 3 tablones de la reserva (Z2-10) todavía no |
-| `<div data-material="stone">`, `"metal"`, `"glass"`… | Objeto de ese material: el editor todavía lo rechaza (solo `wood`, `water` y `sand` están habilitados) | Ese material |
-| `<div data-material="water">` / `"sand"` | **Se derrama** en la simulación y el `div` desaparece ([D-147](../07-audit/decision-log.md#d-147)) | 3 de Energy, provisional ([Q-126](../07-audit/open-questions.md#q-126)) |
+| `<div data-material="wood">` | **Objeto de madera** con sus propiedades ([materials-matrix](../03-systems/materials-matrix.md)): sólido, hueco (flota), arde y se moja ([D-175](../07-audit/decision-log.md#d-175)) | 3 de Energy y 1 madera ([D-179](../07-audit/decision-log.md#d-179)). El código cobra solo la Energy hasta que exista el inventario |
+| `<div data-material="stone">` | **Objeto de piedra**: sólido, se hunde, no se rompe a patadas ([D-181](../07-audit/decision-log.md#d-181)). Entra en la slice; el editor todavía lo rechaza | 3 de Energy y 1 piedra |
+| `<div data-material="metal">`, `"glass"`… | Objeto de ese material, después de la slice; el editor lo rechaza | Ese material |
+| `<div data-material="water">` / `"sand"` / `"ash"` | **Se derrama** en la simulación y el `div` desaparece ([D-147](../07-audit/decision-log.md#d-147)); la ceniza flota en el agua ([D-180](../07-audit/decision-log.md#d-180)). `ash` todavía no se acepta | 3 de Energy y 256 gotas del frasco (agua) o la bolsa (arena, ceniza), un tercio del recipiente; con menos, derrama lo que haya ([D-179](../07-audit/decision-log.md#d-179)). El código cobra solo la Energy hasta que existan los recipientes |
 
-`data-*` es un atributo **real** de HTML, así que la sintaxis sigue siendo válida en un navegador ([D-009](../07-audit/decision-log.md#d-009)). Lo que se construye con material es **coleccionable**: se puede desarmar y recuperar como máximo el material usado, nunca la Energy ([D-098](../07-audit/decision-log.md#d-098), [D-103](../07-audit/decision-log.md#d-103)).
+`data-*` es un atributo **real** de HTML, así que la sintaxis sigue siendo válida en un navegador ([D-009](../07-audit/decision-log.md#d-009)). Lo que se construye con material se recupera **rompiéndolo** y devuelve como máximo el material usado, nunca la Energy ([D-098](../07-audit/decision-log.md#d-098), [D-103](../07-audit/decision-log.md#d-103), [D-179](../07-audit/decision-log.md#d-179)); lo derramado se vuelve a juntar con el frasco o la bolsa.
 
 Si una sala **exige** construir algo para salir, el validador garantiza que el costo sea alcanzable ([R-53](../07-audit/game-breaking-risks.md#r-53)).
 

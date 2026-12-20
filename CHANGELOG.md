@@ -7,6 +7,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Documentación
+- **Los materiales como unidad** ([D-179](docs/07-audit/decision-log.md#d-179)): no hay tablón; cada material es su propia unidad, con el mismo nombre que en `data-material`. Los sólidos se cuentan en unidades y los líquidos y granulares en gotas (256 por `div`; un frasco o una bolsa lleno, tres `div`). Lo derramado se vuelve a juntar con el frasco o la bolsa, y lo fabricado se recupera rompiéndolo. Un `div` de madera o de piedra cuesta 3 de Energy y 1 unidad. Recoger y equipar es de Horacio; romper, las unidades sueltas y el inventario, de Arturo. Reemplaza en parte a D-098 y D-175 y resuelve Q-126.
+- **La madera que arde deja humo y ceniza** ([D-180](docs/07-audit/decision-log.md#d-180)): la ceniza es granular, se junta con la bolsa y se derrama con `data-material="ash"`.
+- **El bloque débil es un objeto, no un material** ([D-181](docs/07-audit/decision-log.md#d-181)): suelta su material; lo irrompible queda como marca para volver; la piedra se usa en la slice.
+- Preguntas nuevas [Q-179 a Q-181](docs/07-audit/open-questions.md#plan-de-preguntas-de-los-materiales--2026-12-20) (recoger y equipar, romper, ceniza); idea [I-48](docs/07-audit/ideas.md#i-48), cerrada por D-179. El plan de la slice suma A-DROP, A-ASH, B-REC, B-ED8, ART-MAT y Z2-13.
 - **Informe de [Q-168](docs/07-audit/open-questions.md#q-168):** [enemy-ai-architecture](docs/05-technical/enemy-ai-architecture.md) compara cuatro formas de armar la IA de los enemigos (un sistema por especie, capacidades como componentes, datos, librerías de comportamiento de Bevy) y propone **capacidades como componentes con un contrato `Intent`** entre el cerebro de cada especie y la locomoción compartida, **sin librería por ahora**, migrando en seis pasos sin cambiar el comportamiento. Preguntas nuevas [Q-176](docs/07-audit/open-questions.md#q-176) a [Q-178](docs/07-audit/open-questions.md#q-178).
 
 ## [0.21.2] - 2026-12-20

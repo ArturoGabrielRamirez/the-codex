@@ -21,8 +21,8 @@ THE CODEX es un **roguelite con progresión pedagógica**: morir cuesta, el mund
 | Salas del tramo | Se **regeneran** (nuevo layout a partir de plantillas) |
 | Monstruos del tramo | Reaparecen ([D-024](../07-audit/decision-log.md#d-024)) |
 | Comida del tramo | Reaparece ([D-025](../07-audit/decision-log.md#d-025)) |
-| The Codex, herramientas, llaves, Fragmentos de memoria | **Se conservan** ([D-026](../07-audit/decision-log.md#d-026)) |
-| Consumibles, materiales, componentes | **Se pierden** |
+| The Codex, herramientas (también el frasco y la bolsa, vacíos), llaves, Fragmentos de memoria | **Se conservan** ([D-026](../07-audit/decision-log.md#d-026)) |
+| Consumibles, materiales, componentes | **Se pierden**, también lo que llevan el frasco y la bolsa ([D-179](../07-audit/decision-log.md#d-179)) |
 | Energy | Vuelve a un **valor base**, que sube con mejoras de santuario y con cada Mastery ([D-034](../07-audit/decision-log.md#d-034)) |
 | Tokens | Se conservan (solo se ganan una vez por quest, [D-028](../07-audit/decision-log.md#d-028)) |
 

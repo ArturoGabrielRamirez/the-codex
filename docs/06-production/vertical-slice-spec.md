@@ -73,8 +73,8 @@ Objetivo orientativo: 5–10 minutos de camino directo al santuario ([D-114](../
 | Zona | Qué pasa | Enseña |
 |---|---|---|
 | **Inicio** | Una pantalla vieja se enciende. Mensaje entrecortado de una IA sin nombre. El programador "entra" | Premisa ([D-046](../07-audit/decision-log.md#d-046)) |
-| **Zona de salto** | Plataformas rotas, huecos, un bloque débil que se rompe con patadas | V-1: movimiento, salto, patada |
-| **Sala del cofre** | Dos cofres iguales. NAVI da el **Scanner**. Uno es un **Mímico**: el Scanner muestra `class="chest"` pero `data-type="mimic"`. El real tiene **3 tablones de madera** y un **frasco** vacío | Inspeccionar antes de tocar; capas ocultas (V-2) |
+| **Zona de salto** | Plataformas rotas, huecos, un bloque débil de piedra que se rompe con patadas y suelta 1 piedra ([D-181](../07-audit/decision-log.md#d-181)) | V-1: movimiento, salto, patada |
+| **Sala del cofre** | Dos cofres iguales. NAVI da el **Scanner**. Uno es un **Mímico**: el Scanner muestra `class="chest"` pero `data-type="mimic"`. El real tiene **3 madera** y un **frasco** vacío ([D-179](../07-audit/decision-log.md#d-179)) | Inspeccionar antes de tocar; capas ocultas (V-2) |
 | **Pasillo oscuro** | Un panel apagado: al inspeccionarlo, aparece su HTML (solo lectura) y una luz se enciende al tocarlo | Primer objeto que responde; primer vistazo a la sintaxis |
 | **Santuario** | Roto. Para repararlo hay que **inspeccionar 3 cristales** y empujar a su lugar el que tiene `role: "core"` | Mini-desafío de activación ([D-030](../07-audit/decision-log.md#d-030)) usando solo el Scanner |
 
@@ -107,23 +107,40 @@ La luz revela una inscripción lateral `SIGN_01` casi ilegible. El Scanner muest
 | Elemento | Detalle |
 |---|---|
 | **Compuerta** | Mecanismo con un listener ya escrito que espera un `<button id="gate-btn">` ([D-008](../07-audit/decision-log.md#d-008)). Visible y responde siempre, haya luz o no; abierta, queda abierta ([D-170](../07-audit/decision-log.md#d-170)). Al inspeccionarla se lee qué espera y qué evento dispara la acción; su script se ve como `???` hasta W3 ([D-171](../07-audit/decision-log.md#d-171)) |
-| **Pared** | Al costado de la compuerta: una parte de **piedra** (`hardness` 60), una barrera de **madera mojada** por una gotera, y un **bloque débil** escondido en la base (`hardness` 5, se ve con el Scanner) |
+| **Pared** | Al costado de la compuerta: una parte de **piedra** (`hardness` 60), una barrera de **madera mojada** por una gotera, y un **bloque débil** de piedra escondido en la base (`hardness` 5, se ve con el Scanner; suelta 1 piedra, [D-181](../07-audit/decision-log.md#d-181)) |
 | **Gotera** | Mantiene mojada la madera: mojada no arde ([materials-matrix](../03-systems/materials-matrix.md)) |
 | **Brasero** | Fuente de calor `Movable` (se empuja) |
 | **Andamio** | Contenedor junto a la pared: lo que se construye adentro es sólido ([D-100](../07-audit/decision-log.md#d-100)) |
 | **Estanque** | Agua profunda (barra de aire) |
-| **Reserva de madera** | Si faltan tablones al comenzar el intento, un estante junto al andamio ofrece solo la diferencia hasta 3. Cantidad fijada al entrar, no se rellena al gastar. |
+| **Reserva de madera** | Un estante junto al andamio ofrece la madera que falta para la escalera, hasta 3. La cantidad se fija al entrar y no se rellena al gastar ([D-179](../07-audit/decision-log.md#d-179)). |
+| **Bolsa** | Recipiente para arena y ceniza, uno por vez ([D-179](../07-audit/decision-log.md#d-179)) |
 | **Bayas de datos** | Comida: +1 Energy cada una, 3 en total ([D-025](../07-audit/decision-log.md#d-025)) |
 | **Naranjoso** | Tras la zona segura intenta alcanzar una baya. Cuando ve al jugador se detiene, inclina la cabeza y lo persigue. Se puede inspeccionar antes de acercarse. |
+
+### Los materiales ([D-179](../07-audit/decision-log.md#d-179), [D-180](../07-audit/decision-log.md#d-180), [D-181](../07-audit/decision-log.md#d-181))
+
+Cada material es su propia unidad. En la slice se juntan, se derraman, se fabrican y se rompen el agua, la arena, la ceniza, la madera y la piedra, sin un fin fijo: la ruta que sale de usarlos la elige el jugador.
+
+| Material | Se guarda en | Se consigue en la slice | Se fabrica |
+|---|---|---|---|
+| Madera | Unidades | El cofre de W0 (3), la reserva, el Mímico vencido a patadas, un `div` de madera roto | `div` sólido que flota |
+| Piedra | Unidades | Los bloques débiles de piedra | `div` sólido que se hunde; no se recupera en la slice |
+| Agua | Frasco (tres `div`) | El estanque, los charcos, la gotera | `div` que se derrama |
+| Arena | Bolsa (tres `div`) | Los montones de arena | `div` que se derrama |
+| Ceniza | Bolsa (tres `div`) | La madera que arde | `div` que se derrama y flota en el agua |
+
+- El frasco se usa en la mano: junta el líquido que llega a su altura. Los sólidos caen al suelo como unidades sueltas y se recogen con su propia tecla ([Q-179](../07-audit/open-questions.md#q-179)).
+- Fabricar cuesta 3 de Energy y una unidad o un tercio del recipiente. Lo derramado se puede volver a juntar; lo fabricado se recupera rompiéndolo (el `div` de madera, con una o dos patadas cargadas, [Q-180](../07-audit/open-questions.md#q-180)).
+- Lo que arde se consume en humo y ceniza, nunca suelta madera. Fuego, humo y vapor no se recogen.
 
 ### Las 4 soluciones de la pared (V-4)
 
 | # | Ruta | Pasos | Concepto | Costo |
 |---|---|---|---|---|
 | R-S1 | **HTML: el botón que falta** | Inspeccionar la compuerta, leer su listener, escribir `<button id="gate-btn">Abrir</button>`, apretarlo | `button`, `id` | 1 Energy ([D-102](../07-audit/decision-log.md#d-102)) |
-| R-S2 | **Materiales: fuego** | Cortar la gotera (taparla con un tablón o empujar algo encima), esperar que la madera se seque, empujar el brasero hasta la barrera: arde (y el humo tapa la vista de Naranjoso) | Agua apaga / madera arde | 0 |
+| R-S2 | **Materiales: fuego** | Cortar la gotera (taparla con un `div` de madera o empujar algo encima), esperar que la madera se seque, empujar el brasero hasta la barrera: arde (y el humo tapa la vista de Naranjoso) | Agua apaga / madera arde | 0 |
 | R-S3 | **Física: patadas** | Descubrir en la base el bloque débil, romperlo con varias patadas o una cargada y cruzar por un paso bajo junto al agua. La piedra sigue intacta. | Inspección + patada | 0–1 Energy |
-| R-S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con los tablones disponibles y saltar la pared desde una cornisa elevada | `div`, anidar, material | Los 3 tablones |
+| R-S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con la madera disponible (o mezclando con piedra, [D-181](../07-audit/decision-log.md#d-181)) y saltar la pared desde una cornisa elevada | `div`, anidar, material | 3 de Energy y 1 madera o piedra por escalón ([D-179](../07-audit/decision-log.md#d-179)) |
 
 Error didáctico (V-5): si el jugador escribe `<button id="gatebtn">`, el botón **aparece** (`Applied`), pero al apretarlo no pasa nada (`NoEffect`). NAVI: *"Lindo botón. La compuerta igual está esperando a alguien que se llame distinto. ¿Leíste lo que espera?"*.
 
@@ -140,7 +157,7 @@ La ruta del botón evita riesgos; el fuego produce humo útil, pero exige contro
 
 ### Muerte en la slice
 
-- En W0, si se muere antes del santuario se vuelve al inicio. Equivocar el cristal no mata. En W1 se reaparece en el santuario con Energy base. Se pierden consumibles, materiales y componentes; se conservan el Codex, la N, las herramientas, las llaves, los Tokens y los hitos ya confirmados ([D-026](../07-audit/decision-log.md#d-026), [D-110](../07-audit/decision-log.md#d-110)).
+- En W0, si se muere antes del santuario se vuelve al inicio. Equivocar el cristal no mata. En W1 se reaparece en el santuario con Energy base. Se pierden consumibles, materiales y componentes; se conservan el Codex, la N, las herramientas (el frasco y la bolsa, sin su contenido), las llaves, los Tokens y los hitos ya confirmados ([D-026](../07-audit/decision-log.md#d-026), [D-110](../07-audit/decision-log.md#d-110)).
 - La plantilla de W1 reinicia los objetos locales. Solo varían las posiciones de Naranjoso, bayas y gotera, manteniendo las cuatro rutas. La reserva de madera se calcula al inicio del nuevo intento, sin duplicar el cofre de W0. El [backup](../03-systems/recovery.md) recupera el intento sin recalcular la reserva ni anular transacciones confirmadas.
 - El panel se conserva encendido tras completar la práctica; el secreto conserva su marca solo si fue inspeccionado. La muerte no sustituye el ensayo seguro ni exige repetir el tutorial.
 
@@ -174,7 +191,7 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 |---|---|
 | [editor-grammar](../05-technical/editor-grammar.md) | HTML: `button`, `div`, `p`, `span`; atributos `id`, `class`, `data-material`. Modo bloques + escritura libre. **Sin CSS ni JS** |
 | [world-api](../05-technical/world-api.md) | Solo internamente: el listener de la compuerta, la detección de visión de Naranjoso y los resultados de estado. El jugador no escribe JS |
-| [materials-matrix](../03-systems/materials-matrix.md) | Piedra, madera, bloque débil, agua, fuego, humo |
+| [materials-matrix](../03-systems/materials-matrix.md) | Piedra, madera, agua, arena, ceniza, fuego, humo; el bloque débil es un objeto de piedra ([D-181](../07-audit/decision-log.md#d-181)) |
 | Estados de resultado | `SyntaxError`, `Denied`, `Applied`, `NoEffect`, `Unsupported` |
 | Energy | Base 10 ([D-164](../07-audit/decision-log.md#d-164)); botón 1; patada cargada 1; escaneo de área 1 (E1, E2, E3, [D-032](../07-audit/decision-log.md#d-032)) |
 
@@ -190,7 +207,8 @@ Cada sistema se construye en una fase del [team-plan](team-plan.md#fases) ([D-15
 | Hacker Mode + Scanner + pausa | 0 (pausa) y 1 (Scanner) |
 | Parser HTML (subconjunto) → objetos del mundo; `div` con/sin material | 1 |
 | Panel de luz, listener de compuerta, marca local del secreto y registro mínimo del Codex | 2 |
-| Energy, vida, inventario mínimo (tablones, frasco) | 2 |
+| Energy, vida, inventario mínimo (madera, piedra, frasco, bolsa) | 2 |
+| Recoger, derramar, fabricar y romper con materiales ([D-179](../07-audit/decision-log.md#d-179), [D-180](../07-audit/decision-log.md#d-180)) | 2 |
 | Mímico y Naranjoso (cono de visión, seguir, morder, flotar) | 2 |
 | Santuario, muerte y reaparición, backup de sala | 2 |
 | Diálogo de NAVI + pistas | 2 |

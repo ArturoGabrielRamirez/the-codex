@@ -1451,3 +1451,57 @@
 - Motivo: lo pidió Arturo al probarlo; el dibujo y el dato tienen que decir lo mismo (inspeccionar → `kick`), y una criatura que se obstina o que no se da vuelta se ve torpe, no tierna.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [bestiario](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-179"></a>
+## D-179 — Cada material es su propia unidad: se recoge, se derrama, se fabrica y se rompe
+- Fecha: 2026-12-20
+- Responde: charla de diseño de Horacio al revisar la reserva de madera (Z2-10) y la idea [I-48](ideas.md#i-48). Resuelve [Q-126](open-questions.md#q-126). Reemplaza en parte a [D-098](#d-098) (lo derramado no volvía al inventario) y a [D-175](#d-175) (el costo con tablones).
+- Decisión:
+  - **Sin tablón:** el material es su propia unidad. El cofre real de W0 da **3 madera**; el inventario guarda «madera ×3», con el mismo nombre que usa el código (`data-material="wood"`).
+  - **Cómo se mide:** los sólidos (madera, piedra) en **unidades**; los líquidos y los granulares en **gotas**. Una gota es una celda de la simulación y el jugador nunca ve el número. Un `div` de 48×48 px son 16×16 = **256 gotas**. Un recipiente lleno lleva **768 gotas, tres `div`**, y se ve de 0 a 100 %; si tiene menos de un tercio, el `div` derrama lo que haya.
+  - **Recipientes:** el **frasco** lleva solo líquidos y la **bolsa** solo granulares (arena, ceniza). Cada uno lleva **un material por vez**: para cambiarlo, se vacía. Son **herramientas**: se conservan al morir y su contenido se pierde ([D-026](#d-026)).
+  - **Recoger:** el líquido se junta con el frasco **en la mano**, equipado del inventario o agarrado vacío del mundo: junta lo que llega a la altura del frasco y deja de juntar si el nivel queda por debajo. Los granulares se juntan igual con la bolsa. Un líquido no se agarra ni se recoge suelto. Los sólidos caen al suelo como **unidades sueltas** y se recogen con una **tecla propia**, distinta de agarrar. Fuego, humo y vapor no se recogen.
+  - **Derramar:** hace falta tener el material. Lo derramado queda en el mundo y **se puede volver a juntar**: ni se pierde ni se crea.
+  - **Fabricar:** transforma el material en un objeto. El material se recupera solo **rompiendo** el objeto, y vuelve como máximo lo que costó ([D-103](#d-103)).
+  - **Romper:** depende del objeto. Un `div` de madera se rompe con una o dos patadas cargadas; algo grande, como un árbol, pide una herramienta. Cada tipo de objeto suelta una cantidad según su tamaño o su importancia, que el juego no muestra: el jugador la va aprendiendo. Provisorio: `div` de madera, 1 madera; la caja grande de la sala de pruebas, 4; el Mímico vencido a patadas, 2 madera más su premio, si tiene; el bloque débil, 1 unidad de su material ([D-181](#d-181)).
+  - **Costos** (provisorios, se revisan por material y por elemento): el `div` sin material es gratis ([D-139](#d-139)); un `div` de madera o de piedra cuesta **3 de Energy y 1 unidad**; uno de agua, arena o ceniza, **3 de Energy y 256 gotas**.
+  - **Construir no tiene límite** mientras haya recursos ([D-098](#d-098), [D-100](#d-100)): lo que frena es que haga falta más de uno.
+  - **La reserva de madera** (el estante junto al andamio, Z2-10) ofrece la madera que falta para la escalera, hasta 3. La cantidad se fija al entrar y no se rellena al gastar.
+  - **En la slice** entran recoger, derramar, fabricar y romper con agua, arena, ceniza, madera y piedra. La bolsa está en la pantalla 2.
+  - **Reparto:** recoger, equipar y mostrar el nivel del recipiente es de **Horacio**; agarrar, soltar y empujar siguen con **Arturo** ([D-015](#d-015)), y la «mano» que comparten es un contrato en `codex_core`. El inventario, las unidades sueltas y la patada cargada son del frente A. El arte de los materiales y del inventario es de Arturo ([D-107](#d-107)).
+- Alternativas descartadas: el tablón como unidad aparte de la madera; que el cofre dé Energy en vez de madera ([I-48](ideas.md#i-48)); que lo derramado no se pueda juntar; un solo recipiente para todo.
+- Motivo: un nombre por material, igual en el código y en el inventario; la simulación pasa a ser una fuente de recursos, como en Noita; el frasco del cofre tiene uso; la conservación evita las fábricas de material ([R-50](game-breaking-risks.md#r-50)). Que un `div` sean 256 gotas, un byte, queda para un guiño después del lanzamiento.
+- Quedan abiertas [Q-179](open-questions.md#q-179) (recoger y equipar) y [Q-180](open-questions.md#q-180) (romper).
+- Confirma: Horacio (2026-12-20). El reparto de recoger y equipar lo confirman Horacio y Arturo (2026-12-20).
+- Documentos: [player](../03-systems/player.md), [materials-matrix](../03-systems/materials-matrix.md), [world-api](../05-technical/world-api.md), [editor-grammar](../05-technical/editor-grammar.md), [runs-and-death](../03-systems/runs-and-death.md), [resources](../03-systems/resources.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [team-plan](../06-production/team-plan.md).
+
+<a id="d-180"></a>
+## D-180 — La madera que arde deja humo y ceniza
+- Fecha: 2026-12-20
+- Responde: charla de diseño de Horacio (2026-12-20). Reemplaza en parte a [D-175](#d-175) («al arder desaparece con humo») y cambia lo resuelto en [Q-164](open-questions.md#q-164). Resuelve en parte [I-16](ideas.md#i-16).
+- Decisión:
+  - Un objeto de madera que arde se consume en **humo y ceniza**, y **nunca suelta madera**: tampoco el Mímico quemado.
+  - La **ceniza** es una celda **granular** de densidad 0,5 (flota en el agua), como dice la [tabla de materiales](../03-systems/materials-matrix.md). Se junta con la bolsa y sirve para fabricar: `<div data-material="ash">` la derrama como la arena ([D-179](#d-179)).
+  - La cantidad de ceniza depende del tamaño del objeto, sin mostrarla.
+  - Solo los objetos de madera dejan ceniza: un ser orgánico que arde ([D-176](#d-176)) no.
+  - Entra en la slice.
+- Alternativas descartadas: que la madera quemada desaparezca sin dejar nada; que deje madera.
+- Motivo: es lo que la tabla de materiales ya decía de la madera, y la ceniza queda disponible para interacciones posteriores.
+- Queda abierta [Q-181](open-questions.md#q-181) (cuánta ceniza y para qué más sirve).
+- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
+- Documentos: [materials-matrix](../03-systems/materials-matrix.md), [bestiario](../01-narrative/bestiary.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-181"></a>
+## D-181 — El bloque débil es un objeto, no un material; lo irrompible queda para volver; la piedra se usa en la slice
+- Fecha: 2026-12-20
+- Responde: charla de diseño de Horacio (2026-12-20), al definir qué suelta cada cosa ([D-179](#d-179)). Reemplaza en parte a [D-175](#d-175) (la tabla `Material` con seis materiales).
+- Decisión:
+  - El **bloque débil** es un objeto de algún material con poca dureza, no un material. Al romperse suelta su material: uno de piedra suelta piedra. La tabla `Material` queda con cinco: piedra, madera, metal, vidrio y hielo.
+  - La **piedra** no se rompe a patadas ni suelta nada.
+  - Lo que no se puede romper con lo que el jugador tiene (un bloque de metal en W0, piedra sin herramienta) queda **como marca para volver**, igual que la inscripción ([D-126](#d-126)).
+  - **Todo material que entra en la slice se puede usar para fabricar**, sin un fin fijo: el editor acepta `data-material="stone"` (sólido, se hunde) y la escalera se puede armar mezclando, por ejemplo, una piedra y dos maderas.
+  - Un `div` de piedra no se recupera en la slice. Si encierra al jugador, el backup de sala y la muerte devuelven la sala ([D-016](#d-016), [D-151](#d-151)).
+- Alternativas descartadas: el bloque débil como material propio; que los materiales de la slice solo sirvan para su ruta.
+- Motivo: lo que se rompe suelta lo que es; la creatividad del jugador no se limita a la solución prevista.
+- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
+- Documentos: [materials-matrix](../03-systems/materials-matrix.md), [editor-grammar](../05-technical/editor-grammar.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).

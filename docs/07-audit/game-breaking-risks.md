@@ -273,9 +273,9 @@ Si una receta guardada en The Codex funciona en todas las salas sin cambios, el 
 Las reglas de niveles piden cosas "para volver más adelante" ([D-094](decision-log.md#d-094)), pero cada visita regenera el mundo ([D-043](decision-log.md#d-043)): el elemento que viste puede no existir en la próxima generación, y el backtracking pierde sentido. **Mitigación propuesta**: los ganchos de retorno importantes son nodos fijos de la plantilla del mundo; varía el camino, no su existencia. → [Q-77](open-questions.md#q-77)
 
 <a id="r-50"></a>
-### R-50 ✅ Mitigado ([D-098](decision-log.md#d-098), con R-52) — `world.spawn` como fábrica de recursos
+### R-50 ✅ Mitigado ([D-098](decision-log.md#d-098), [D-179](decision-log.md#d-179), con R-52) — `world.spawn` como fábrica de recursos
 
-Si generar material con Energy permite llenar contenedores y guardarlo, o inundar salas a voluntad, `spawn` se vuelve una fábrica o un arma universal. **Mitigación propuesta**: `spawn` usa el material de un contenedor del inventario; sin contenedor cuesta Energy alta con cantidad tope; lo generado son celdas que no vuelven al inventario como recurso nuevo y se pierden al regenerar el tramo; las cadenas siguen [D-087](decision-log.md#d-087). → [Q-79](open-questions.md#q-79)
+Si generar material con Energy permite llenar contenedores y guardarlo, o inundar salas a voluntad, `spawn` se vuelve una fábrica o un arma universal. **Mitigación**: conservación ([D-179](decision-log.md#d-179)). Derramar exige tener el material en el frasco o la bolsa: la Energy sola no crea material. Lo derramado se puede volver a juntar, pero solo lo que hay en el mundo, y un recipiente lleva como mucho tres `div`. Lo fabricado se recupera rompiéndolo y devuelve como máximo lo que costó ([D-103](decision-log.md#d-103)). Lo recogido se pierde al morir y no se conserva al restaurar si vuelve a aparecer en su origen ([recovery](../03-systems/recovery.md)). Las cadenas siguen [D-087](decision-log.md#d-087). **Aceptado:** con una fuente que no se agota (una gotera) y muchos viajes se puede ir inundando una sala; es lento y no rompe nada. → [Q-79](open-questions.md#q-79)
 
 <a id="r-51"></a>
 ### R-51 ✅ Mitigado ([D-099](decision-log.md#d-099), [D-100](decision-log.md#d-100)) — Estructuras HTML como plataformas gratis
