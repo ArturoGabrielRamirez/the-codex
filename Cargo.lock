@@ -1373,7 +1373,7 @@ dependencies = [
 
 [[package]]
 name = "codex_book"
-version = "0.21.2"
+version = "0.22.0"
 dependencies = [
  "bevy",
  "codex_core",
@@ -1382,14 +1382,14 @@ dependencies = [
 
 [[package]]
 name = "codex_core"
-version = "0.21.2"
+version = "0.22.0"
 dependencies = [
  "bevy",
 ]
 
 [[package]]
 name = "codex_game"
-version = "0.21.2"
+version = "0.22.0"
 dependencies = [
  "bevy",
  "codex_book",
@@ -1401,7 +1401,7 @@ dependencies = [
 
 [[package]]
 name = "codex_hack"
-version = "0.21.2"
+version = "0.22.0"
 dependencies = [
  "bevy",
  "codex_core",
@@ -1410,7 +1410,7 @@ dependencies = [
 
 [[package]]
 name = "codex_html"
-version = "0.21.2"
+version = "0.22.0"
 dependencies = [
  "html5ever",
  "markup5ever_rcdom",
@@ -1418,11 +1418,11 @@ dependencies = [
 
 [[package]]
 name = "codex_sim"
-version = "0.21.2"
+version = "0.22.0"
 
 [[package]]
 name = "codex_world"
-version = "0.21.2"
+version = "0.22.0"
 dependencies = [
  "bevy",
  "codex_core",
