@@ -994,7 +994,7 @@
 ## D-136 — Resolución de la grilla de simulación: 320×180, con escala entera de ventana
 - Fecha: 2026-12-18
 - Responde: Q-16 (resolución; la pregunta de simular todo el mundo o solo zonas sigue en D-038/D-089)
-- Decisión: la grilla de simulación de la slice es de **320×180 celdas**, una por píxel de arte del lienzo nativo ([D-135](#d-135--estilo-de-arte-y-escala-de-la-slice)). La escena se dibuja con el mayor factor entero del lienzo que entre en la ventana (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras si sobra; `F11` alterna pantalla completa sin bordes. La interfaz se escala con la escena.
+- Decisión: la grilla de simulación de la slice es de **320×180 celdas**, una por píxel de arte del lienzo nativo ([D-135](#d-135)). La escena se dibuja con el mayor factor entero del lienzo que entre en la ventana (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras si sobra; `F11` alterna pantalla completa sin bordes. La interfaz se escala con la escena.
 - Alternativas descartadas: 512×288 (también rinde, pero no divide 1920×1080 ni coincide con los píxeles del arte); 960×540 (cabe en el presupuesto, ~26 %, pero no deja margen para el resto del juego).
 - Motivo: [medición de S1](../06-production/s1-simulation-plan.md#rendimiento): con las reglas completas, 320×180 usa ~4 % del presupuesto de un paso y el juego pasa de 850 FPS; divide exacto las pantallas 16:9 comunes.
 - Reversible: es provisoria hasta repetir la medición en el equipo de Horacio y en uno modesto; cambiarla es solo `CODEX_GRID`/constantes, no reglas.
@@ -1530,3 +1530,21 @@
 - Motivo: lo que se rompe suelta lo que es; la creatividad del jugador no se limita a la solución prevista.
 - Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [editor-grammar](../05-technical/editor-grammar.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-184"></a>
+## D-184 — Recoger con G, equipar desde el inventario del Codex, el recipiente junta solo
+- Fecha: 2026-12-20
+- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio).
+- Decisión:
+  - **Recoger unidades sueltas:** `G` en teclado. En joystick, `X`/▢, el mismo botón que agarrar: recoge si lo más cercano al alcance es una unidad suelta; si no, agarra.
+  - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Los ítems se recorren con `↑`/`↓`; el elegido muestra **Equipar** (frasco o bolsa) y **Soltar**. El Codex pausa el mundo, así que equipar no cuesta tiempo.
+  - **Soltar** deja una unidad suelta en el suelo, que se recoge con `G`. El frasco o la bolsa caen al mundo con lo que tienen adentro y se agarran con `E`.
+  - **Juntar gotas:** con el recipiente en la mano, junta solo, sin tecla, lo que llega a su altura, hasta llenarse. Para dejar de juntar, se guarda desde el inventario.
+  - **Velocidad:** unas 150 gotas por segundo; un frasco lleno (768 gotas) tarda unos 5 s. Provisorio, se ajusta en el playtest.
+  - **Nivel:** ícono del recipiente con su nivel junto a la barra de Energy.
+  - **Reparto:** la vista del inventario y equipar o soltar son de Horacio (B-REC, en `codex_book`); los slots y las cantidades, de Arturo (A-INV). La «mano» se acuerda como contrato en `codex_core`.
+- Tensiones: con el frasco equipado junto al estanque se puede vaciar sin buscarlo; caminar sobre arena no llena la bolsa, pero una pila que llegue a la altura de la mano sí.
+- Alternativas descartadas: recoger al pasar por encima (se lleva lo que el jugador dejó de escalón); `E` también recoge en teclado (confunde con agarrar si hay las dos cosas cerca); una tecla de ciclo o atajos para equipar; juntar manteniendo una tecla; juntar al instante.
+- Motivo: cada acción tiene una tecla clara en teclado; el inventario y el Codex comparten la pausa y la navegación; juntar sin tecla mantiene el recipiente simple de usar.
+- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo, porque cambia la forma de A-INV.
+- Documentos: [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).
