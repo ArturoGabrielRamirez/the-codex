@@ -62,6 +62,9 @@ pub const SINK_SPEED: f32 = 6.;
 pub const HEAVY_RISE_SPEED: f32 = 120.;
 /// Velocidad a la que se libera caminando: lo que sube de la arena, en px/s.
 pub const FREE_SPEED: f32 = 45.;
+/// Con qué rapidez, por segundo, el cuerpo sigue hacia abajo la cima de la arena al bajar una
+/// pendiente (suavizado exponencial): más alto, más pegado a los escalones de 3 px.
+pub const DESCENT_RATE: f32 = 30.;
 
 /// Segundos que dura un empujón sin poder caminar.
 const KNOCK_SECS: f32 = 0.3;
@@ -355,10 +358,15 @@ pub(crate) fn step_in_world(
                 // Quieto y apoyado, la arena que llega (de arriba o por abajo) no lo sube (I-39):
                 // solo lo baja al hundirse. Si camina o viene cayendo, sube hasta la cima.
                 let may_rise = walking || !was_grounded;
-                if (may_rise && target > bottom)
-                    || (bottom - target <= cell && target < bottom && body.vel.y <= 0.)
-                {
+                if may_rise && target > bottom {
                     body.pos.y = target + body.half.y;
+                } else if bottom - target <= cell && target < bottom && body.vel.y <= 0. {
+                    // Bajando la pendiente, la cima de la arena baja de a una celda (3 px) cada tanto y
+                    // seguirla de golpe hacía bajar a saltitos. Se la sigue suavizado: baja fluido, con
+                    // un retraso de pocos píxeles.
+                    let alpha = 1. - (-DESCENT_RATE * dt).exp();
+                    let drop = bottom - target;
+                    body.pos.y -= if drop < 0.05 { drop } else { drop * alpha };
                 }
             }
             // Pesado: no lo sube la arena que le cae encima (I-39); al caminar se va liberando.

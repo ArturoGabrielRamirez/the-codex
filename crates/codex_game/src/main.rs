@@ -1320,6 +1320,36 @@ mod tests {
             );
         }
 
+        /// Visto jugando: bajando una pendiente de arena caminando, el jugador bajaba a saltitos
+        /// (un escalón de una celda y frenado, y otro): la cima de la arena baja de a 3 px y se la
+        /// seguía de golpe. Baja fluido: ningún cuadro frenado a mitad de la bajada.
+        #[test]
+        fn walking_down_a_sand_slope_is_smooth_not_a_staircase() {
+            for key in [KeyCode::KeyA, KeyCode::KeyD] {
+                let mut app = scene();
+                without_naranjoso(&mut app);
+                teleport(&mut app, Vec2::new(-200., 0.));
+                run(&mut app, 40);
+                hold(&mut app, key);
+                let mut ys = vec![pos(&mut app).y];
+                for _ in 0..40 {
+                    app.update();
+                    ys.push(pos(&mut app).y);
+                }
+                let bottom = *ys.last().unwrap();
+                // Mientras todavía le queda bajada (más de 6 px por recorrer), cada cuadro baja.
+                let stalls = ys
+                    .windows(2)
+                    .filter(|w| w[0] > bottom + 6. && (w[1] - w[0]).abs() < 0.05)
+                    .count();
+                assert!(
+                    stalls <= 1,
+                    "{key:?}: {stalls} cuadros frenados a mitad de la bajada"
+                );
+                release(&mut app, key);
+            }
+        }
+
         /// Q-155: desde cualquier pila hay salida; cavar siempre avanza.
         #[test]
         fn digging_always_gets_the_player_out_of_a_pile() {
