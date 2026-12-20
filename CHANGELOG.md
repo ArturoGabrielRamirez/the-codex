@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- **Esqueleto, tras probarlo ([D-188](docs/07-audit/decision-log.md#d-188)):** tocarlo ya no lastima (su ataque es el hueso, que ahora también lanza de cerca); el hueso sale de la mano a mitad de la animación y no al final; hecho pila de huesos no se mueve ni escala si lo cubre la arena hasta renacer; el pisotón deja de confundirse con un golpe; y la arena y las paredes frenan el hueso, como la caja del medio, y bajo el agua va lento y decae pesado hacia el piso. **F8** pone cada Esqueleto más lejos que el anterior, para que varios no queden apilados y tiren los huesos en el mismo instante.
+- **Naranjoso y el Esqueleto cavan a saltitos** al salir de la arena, un impulso cada medio segundo, en vez de subir parejo y rápido como si se trasladaran.
+
 ### Añadido
 - **Pestaña *Inventario* del Codex** ([D-184](docs/07-audit/decision-log.md#d-184), [D-185](docs/07-audit/decision-log.md#d-185)): `I` abre el Codex en el inventario y `←`/`→`, `C` o `I` cambian de pestaña. La lista muestra el recipiente en la mano, las unidades y los recipientes guardados; `Enter` equipa o guarda y `G` tira. `codex_core` suma `Hand`, `Container`, `Inventory` y `DropInWorld`, y el jugador siempre trae mano e inventario.
 - **Recoger con `G` y juntar desde la mano** ([D-184](docs/07-audit/decision-log.md#d-184), [D-185](docs/07-audit/decision-log.md#d-185)): `G` recoge la unidad suelta más cercana al alcance. El frasco o la bolsa equipados juntan solos unas 150 gotas por segundo de lo que llega a su caja, al costado del jugador y cerca de los pies, y se ven ahí como un rectángulo de color. El agua y la arena juntadas salen de la grilla: no se crean ni se pierden. Como herramientas de prueba, `F7` tira una madera delante del jugador y `F9` guarda un frasco vacío en el inventario.
