@@ -1747,4 +1747,104 @@ mod tests {
             assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
         }
     }
+
+    /// Recoger y juntar con el juego entero armado: el frente de código pide y el mundo responde
+    /// (D-185).
+    mod hand {
+        use super::*;
+        use codex_core::{Container, ContainerKind, Hand, Inventory, LooseUnit, Material, Player};
+        use codex_sim::Cell;
+
+        fn tap(app: &mut App, key: KeyCode) {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(key);
+            app.update();
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset(key);
+        }
+
+        fn player(app: &mut App) -> Entity {
+            let w = app.world_mut();
+            w.query_filtered::<Entity, With<Player>>()
+                .single(w)
+                .unwrap()
+        }
+
+        fn water(app: &App) -> usize {
+            let grid = &app.world().resource::<SimGrid>().0;
+            grid.cells().iter().filter(|c| **c == Cell::Water).count()
+        }
+
+        #[test]
+        fn f7_drops_a_wood_that_g_picks_up() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            tap(&mut app, KeyCode::F7);
+            for _ in 0..20 {
+                app.update();
+            }
+            let w = app.world_mut();
+            assert_eq!(w.query::<&LooseUnit>().iter(w).count(), 1);
+            tap(&mut app, KeyCode::KeyG);
+            let w = app.world_mut();
+            assert_eq!(w.query::<&LooseUnit>().iter(w).count(), 0);
+            let p = player(&mut app);
+            assert_eq!(
+                app.world().get::<Inventory>(p).unwrap().units,
+                vec![(Material::Wood, 1)]
+            );
+        }
+
+        #[test]
+        fn an_equipped_jar_takes_water_from_the_world_without_creating_or_losing_any() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            let p = player(&mut app);
+            let feet = {
+                let t = app.world().get::<Transform>(p).unwrap().translation;
+                Vec2::new(t.x, t.y - 43.5)
+            };
+            // Un charco hondo alrededor de los pies del jugador.
+            {
+                let grid = &mut app.world_mut().resource_mut::<SimGrid>().0;
+                let (w, h) = (grid.width() as f32, grid.height() as f32);
+                let col = |x: f32| ((x + 480.) / 960. * w) as usize;
+                let row = |y: f32| ((270. - y) / 540. * h) as usize;
+                for y in row(feet.y + 40.)..row(feet.y) {
+                    for x in col(feet.x - 80.)..col(feet.x + 80.) {
+                        if grid.get(x, y) == Cell::Empty {
+                            grid.set(x, y, Cell::Water);
+                        }
+                    }
+                }
+            }
+            app.update();
+            // Se mide antes de equipar: desde el primer cuadro con el frasco el mundo ya puede sacar.
+            let before = water(&app);
+            *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
+                kind: ContainerKind::Jar,
+                fill: None,
+            });
+            for _ in 0..20 {
+                app.update();
+            }
+            // Juntar va un cuadro atrás: el mundo saca el agua en un cuadro y el frasco la suma en el
+            // siguiente. En pausa no se pide más; dos cuadros dejan llegar lo que estaba en camino.
+            *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+            app.update();
+            app.update();
+            let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
+                panic!("el frasco sigue en la mano");
+            };
+            let drops = jar.fill.map_or(0, |f| usize::from(f.drops));
+            assert!(drops > 0, "juntó agua");
+            assert_eq!(
+                before - water(&app),
+                drops,
+                "el agua no se crea ni se pierde"
+            );
+        }
+    }
 }

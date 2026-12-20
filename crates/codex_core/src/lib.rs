@@ -2,8 +2,13 @@ use std::borrow::Cow;
 
 use bevy::prelude::*;
 
+mod hand;
 mod health;
 
+pub use hand::{
+    COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DropInWorld,
+    Dropped, Fill, Hand, Inventory, LooseUnit, MaterialCollected,
+};
 pub use health::{
     DAMAGE_GRACE_SECS, Damage, Died, Grace, Heal, Health, PLAYER_START_HEARTS, QUARTERS_PER_HEART,
 };
@@ -55,8 +60,9 @@ pub struct HtmlReveal {
     pub then: Cow<'static, str>,
 }
 
-/// Marca al personaje controlado por el teclado.
+/// Marca al personaje controlado por el teclado. Siempre tiene mano e inventario.
 #[derive(Component)]
+#[require(Hand, Inventory)]
 pub struct Player;
 
 /// Caja de colisión, centrada en el `Transform` de la entidad.

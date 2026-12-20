@@ -35,12 +35,16 @@ PC primero ([D-014](../07-audit/decision-log.md#d-014)): teclado + mouse y joyst
 | Saltar | `Espacio` | `A` / ✕ |
 | Interactuar / agarrar / soltar / revelar lo ubicado con `/scan` ([D-153](../07-audit/decision-log.md#d-153)) | `E` | `X` / ▢ |
 | Patadita (mantener = patada cargada, cuesta Energy) | `F` | `B` / ◯ |
+| Recoger unidades sueltas ([D-184](../07-audit/decision-log.md#d-184)) | `G` | `X` / ▢, si lo más cercano es una unidad suelta |
 | **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md#d-007)); se abre aunque no haya objeto cerca, para escribir ([D-141](../07-audit/decision-log.md#d-141)) | `Tab` | `Y` / △ |
 | Seleccionar objeto en Hacker Mode | Cercanía automática, `↓`/`↑` para cambiar ([D-137](../07-audit/decision-log.md#d-137), teclas por [D-142](../07-audit/decision-log.md#d-142), firmes por [D-144](../07-audit/decision-log.md#d-144)) | Stick + `A` |
 | Abrir editor sobre lo seleccionado | `Enter` (el prototipo S3 aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez; [D-138](../07-audit/decision-log.md#d-138), [D-139](../07-audit/decision-log.md#d-139)) | `A` |
 | Ejecutar código | `Ctrl + Enter` | Botón en pantalla |
 | Salir del editor / del Hacker Mode | `Esc` | `B` |
-| Inventario | `I` | `Select` |
+| Inventario: abre el Codex en la pestaña *Inventario* ([D-184](../07-audit/decision-log.md#d-184)) | `I` | `Select` |
+| Cambiar de pestaña en el Codex | `←`/`→`, o `C` e `I` | Sin asignar ([B-CTRL](slice-plan.md)) |
+| Equipar o guardar el recipiente elegido en el inventario | `Enter` | Sin asignar ([B-CTRL](slice-plan.md)) |
+| Tirar el ítem elegido en el inventario ([D-185](../07-audit/decision-log.md#d-185)) | `G` | Sin asignar ([B-CTRL](slice-plan.md)) |
 | Hablar con NAVI (pedir pista) | `Q` | `LB` |
 | Restaurar backup de sala ([D-016](../07-audit/decision-log.md#d-016)) | Mantener `R` 1 segundo (dentro de Hacker Mode; choca con escribir en la línea, ver [Q-125](../07-audit/open-questions.md#q-125)) | Mantener `RB` |
 | The Codex | `C` | `Start` → Codex |
@@ -58,7 +62,8 @@ Reglas:
 | Energy | Debajo de la vida | Barra con marca del **valor base** |
 | NAVI | Abajo, globo breve | `_ _ _ _` al llegar, `N _ _ _` al reparar el santuario. |
 | Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md#d-084)) |
-| Inventario | Panel al apretar `I` | Slots por categoría ([D-020](../07-audit/decision-log.md#d-020)) |
+| Recipiente en la mano | Junto a la Energy | Ícono del frasco o la bolsa con su nivel ([D-184](../07-audit/decision-log.md#d-184)) |
+| Inventario | Pestaña *Inventario* del Codex (`I`) | Slots por categoría ([D-020](../07-audit/decision-log.md#d-020)); Equipar y Tirar ([D-184](../07-audit/decision-log.md#d-184), [D-185](../07-audit/decision-log.md#d-185)) |
 
 ## Pantalla 1 — Final de World 0: "El despertar"
 
@@ -129,7 +134,7 @@ Cada material es su propia unidad. En la slice se juntan, se derraman, se fabric
 | Arena | Bolsa (tres `div`) | Los montones de arena | `div` que se derrama |
 | Ceniza | Bolsa (tres `div`) | La madera que arde | `div` que se derrama y flota en el agua |
 
-- El frasco se usa en la mano: junta el líquido que llega a su altura. Los sólidos caen al suelo como unidades sueltas y se recogen con su propia tecla ([Q-179](../07-audit/open-questions.md#q-179)).
+- El frasco y la bolsa se usan en la mano: juntan solos lo que llega a su altura, unas 150 gotas por segundo (provisorio). Los sólidos caen al suelo como unidades sueltas y se recogen con `G` ([D-184](../07-audit/decision-log.md#d-184)).
 - Fabricar cuesta 3 de Energy y una unidad o un tercio del recipiente. Lo derramado se puede volver a juntar; lo fabricado se recupera rompiéndolo (el `div` de madera, con una o dos patadas cargadas, [Q-180](../07-audit/open-questions.md#q-180)).
 - Lo que arde se consume en humo y ceniza, nunca suelta madera. Fuego, humo y vapor no se recogen.
 

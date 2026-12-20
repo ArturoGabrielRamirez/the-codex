@@ -15,6 +15,7 @@ mod attacks;
 mod burning;
 mod combustion;
 mod contact;
+mod drops;
 mod enemies;
 mod gate;
 mod health;

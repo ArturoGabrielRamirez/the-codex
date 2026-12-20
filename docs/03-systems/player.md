@@ -17,8 +17,8 @@
 | Moverse / saltar | Plataformeo básico | Reflejos; el mundo no está pausado |
 | Inspeccionar | Abre Scanner / Hacker Mode | Pausa el mundo ([D-007](../07-audit/decision-log.md#d-007)) |
 | Agarrar / soltar | Toma objetos chicos y contenedores | Ej.: un frasco con ácido |
-| Recoger | Junta materiales: las unidades sueltas, con su propia tecla; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa | [D-181](../07-audit/decision-log.md#d-181); la tecla, [Q-179](../07-audit/open-questions.md#q-179) |
-| Equipar | Pone en la mano el frasco o la bolsa del inventario | [D-181](../07-audit/decision-log.md#d-181) |
+| Recoger | Junta materiales: las unidades sueltas, con `G`; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa. El recipiente junta solo lo que llega a su altura | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) |
+| Equipar | Pone en la mano el frasco o la bolsa desde la pestaña *Inventario* del Codex | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) |
 | Cargar | Lleva un objeto mientras se mueve | ¿Penaliza el salto si es pesado? → propuesta: sí, según `weight` |
 | Empujar | Desplaza objetos `Movable` grandes | Cajas, bloques, carritos |
 | **Patadita** | Ataque mínimo | Ver abajo |

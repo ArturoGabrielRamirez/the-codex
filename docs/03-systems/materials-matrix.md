@@ -58,7 +58,7 @@ Cada material es su propia unidad, con el mismo nombre que en `data-material`.
 
 | Tipo | Se mide en | Se guarda en | Cómo se junta |
 |---|---|---|---|
-| Sólidos (madera, piedra) | Unidades | El inventario | Lo que se rompe suelta unidades al suelo; se recogen con su propia tecla |
+| Sólidos (madera, piedra) | Unidades | El inventario | Lo que se rompe suelta unidades al suelo; se recogen con `G` ([D-184](../07-audit/decision-log.md#d-184)) |
 | Líquidos (agua; después aceite y ácido) | Gotas: una celda | El frasco, un material por vez | Con el frasco en la mano: junta lo que llega a su altura |
 | Granulares (arena, ceniza) | Gotas: una celda | La bolsa, un material por vez (por ahora solo granulares) | Igual que el frasco |
 | Gases y partículas (fuego, humo, vapor) | — | No se guardan | Salen de una fuente o de transformar algo (X3) |

@@ -3,7 +3,7 @@
 //! La grilla (`codex_sim::Grid`) es la fuente de verdad; la textura es solo su dibujo. No hay una
 //! entidad por celda: una textura y un sprite, sin importar cuántas celdas haya.
 
-use crate::pour::pour_requests;
+use crate::pour::{collect_requests, pour_requests};
 use crate::{Collider, Player, combustion};
 use bevy::{
     asset::RenderAssetUsages,
@@ -12,7 +12,7 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     window::PrimaryWindow,
 };
-use codex_core::{Simulation, SpawnMaterial};
+use codex_core::{CollectMaterial, DropInWorld, MaterialCollected, Simulation, SpawnMaterial};
 use codex_sim::{Cell, Grid};
 
 /// Tamaño de la escena en píxeles de pantalla; la grilla se estira para cubrirlo.
@@ -64,6 +64,9 @@ impl Plugin for SimViewPlugin {
             .set_max_delta(std::time::Duration::from_secs_f32(MAX_FRAME_SECS));
         // Registrado también por `codex_hack`; `add_message` no duplica nada.
         app.add_message::<SpawnMaterial>()
+            .add_message::<CollectMaterial>()
+            .add_message::<MaterialCollected>()
+            .add_message::<DropInWorld>()
             .insert_resource(SimGrid(demo_grid(self.width, self.height)))
             .insert_resource(RedrawEveryFrame(self.redraw_every_frame))
             .add_systems(Startup, spawn_view)
@@ -79,6 +82,8 @@ impl Plugin for SimViewPlugin {
                 (
                     pour_with_mouse.run_if(resource_equals(Simulation::Running)),
                     pour_requests,
+                    collect_requests,
+                    crate::drops::spawn_drops,
                     upload_grid,
                 )
                     .chain(),

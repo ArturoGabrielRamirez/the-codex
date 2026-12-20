@@ -994,7 +994,7 @@
 ## D-136 — Resolución de la grilla de simulación: 320×180, con escala entera de ventana
 - Fecha: 2026-12-18
 - Responde: Q-16 (resolución; la pregunta de simular todo el mundo o solo zonas sigue en D-038/D-089)
-- Decisión: la grilla de simulación de la slice es de **320×180 celdas**, una por píxel de arte del lienzo nativo ([D-135](#d-135--estilo-de-arte-y-escala-de-la-slice)). La escena se dibuja con el mayor factor entero del lienzo que entre en la ventana (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras si sobra; `F11` alterna pantalla completa sin bordes. La interfaz se escala con la escena.
+- Decisión: la grilla de simulación de la slice es de **320×180 celdas**, una por píxel de arte del lienzo nativo ([D-135](#d-135)). La escena se dibuja con el mayor factor entero del lienzo que entre en la ventana (×3 en 960×540, ×6 en 1920×1080), centrada y con barras negras si sobra; `F11` alterna pantalla completa sin bordes. La interfaz se escala con la escena.
 - Alternativas descartadas: 512×288 (también rinde, pero no divide 1920×1080 ni coincide con los píxeles del arte); 960×540 (cabe en el presupuesto, ~26 %, pero no deja margen para el resto del juego).
 - Motivo: [medición de S1](../06-production/s1-simulation-plan.md#rendimiento): con las reglas completas, 320×180 usa ~4 % del presupuesto de un paso y el juego pasa de 850 FPS; divide exacto las pantallas 16:9 comunes.
 - Reversible: es provisoria hasta repetir la medición en el equipo de Horacio y en uno modesto; cambiarla es solo `CODEX_GRID`/constantes, no reglas.
@@ -1531,6 +1531,41 @@
 - Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [editor-grammar](../05-technical/editor-grammar.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
 
+<a id="d-184"></a>
+## D-184 — Recoger con G, equipar desde el inventario del Codex, el recipiente junta solo
+- Fecha: 2026-12-20
+- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio).
+- Decisión:
+  - **Recoger unidades sueltas:** `G` en teclado. En joystick, `X`/▢, el mismo botón que agarrar: recoge si lo más cercano al alcance es una unidad suelta; si no, agarra.
+  - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Con el Codex abierto, la tecla de la pestaña actual lo cierra, la de la otra cambia de pestaña, y `←`/`→` también cambian; `Esc` cierra. Los ítems se recorren con `↑`/`↓`: primero el recipiente en la mano, después las unidades y los recipientes guardados. Sobre el elegido, `Enter` **equipa** el frasco o la bolsa (el que estaba en la mano vuelve al inventario) o guarda el de la mano, y `G` **tira** una unidad o el recipiente entero. Con algo agarrado, `Enter` no equipa. El Codex pausa el mundo, así que equipar no cuesta tiempo.
+  - **Tirar** (desde el inventario) deja una unidad suelta en el suelo, que se recoge con `G`. El frasco o la bolsa caen al mundo con lo que tienen adentro y se agarran con `E`. Es otra acción que **soltar** (`E`), que suelta lo agarrado y deja la mano vacía ([D-185](#d-185)).
+  - **Juntar gotas:** con el recipiente en la mano, junta solo, sin tecla, lo que llega a su altura, hasta llenarse. Para dejar de juntar, se guarda desde el inventario.
+  - **Velocidad:** unas 150 gotas por segundo; un frasco lleno (768 gotas) tarda unos 5 s. Provisorio, se ajusta en el playtest.
+  - **Nivel:** ícono del recipiente con su nivel junto a la barra de Energy.
+  - **Reparto:** la vista del inventario, equipar y tirar son de Horacio (B-REC, en `codex_book`); los slots y las cantidades, de Arturo (A-INV). La «mano» se acuerda como contrato en `codex_core`.
+- Tensiones: con el frasco equipado junto al estanque se puede vaciar sin buscarlo; caminar sobre arena no llena la bolsa, pero una pila que llegue a la altura de la mano sí.
+- Alternativas descartadas: recoger al pasar por encima (se lleva lo que el jugador dejó de escalón); `E` también recoge en teclado (confunde con agarrar si hay las dos cosas cerca); una tecla de ciclo o atajos para equipar; juntar manteniendo una tecla; juntar al instante.
+- Motivo: cada acción tiene una tecla clara en teclado; el inventario y el Codex comparten la pausa y la navegación; juntar sin tecla mantiene el recipiente simple de usar.
+- Confirman: Horacio y Arturo (2026-12-20).
+- Documentos: [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md), [hand-contract](../05-technical/hand-contract.md).
+
+<a id="d-185"></a>
+## D-185 — El contrato de la mano, con Tirar aparte de soltar
+- Fecha: 2026-12-20
+- Responde: [Q-182](open-questions.md#q-182). Ajusta [D-184](#d-184) (Soltar del inventario pasa a llamarse Tirar).
+- Decisión:
+  - Se adopta el **[contrato de la mano](../05-technical/hand-contract.md)**: el módulo `hand` en `codex_core` con `Hand`, `Container`, `LooseUnit` e `Inventory`, y los mensajes `CollectMaterial`, `MaterialCollected` y `DropInWorld`. El código pide y el mundo responde, como con `SpawnMaterial` ([D-004](#d-004)).
+  - **Dos acciones con nombres distintos:** **Tirar**, desde el inventario, deja la unidad o el recipiente en el mundo y emite `DropInWorld`. **Soltar**, con `E`, suelta lo agarrado y solo deja la mano en `Hand::Empty`, sin `DropInWorld`.
+  - **Firmas estables:** `add_unit`, `take_unit`, `store_container` y `take_container` de `Inventory` no cambian; A-INV resuelve los slots por categoría por dentro.
+  - **`DropInWorld` no supone que lo emita el jugador:** lo usan Tirar, romper (A-DROP) y, más adelante, los enemigos ([I-48](ideas.md#i-48)).
+  - **La parte del mundo del cambio común** (`Grid::take_in` y los sistemas que atienden `CollectMaterial` y `DropInWorld`, en versión mínima) la escribe Horacio y la revisa Arturo; Arturo la extiende con A-DROP.
+  - **Al morir**, vaciar el contenido del recipiente en la mano y en el inventario ([D-026](#d-026)) lo hace Arturo en `respawn`, fuera del cambio común.
+  - **Deuda:** un recipiente puede estar en `Hand::Equipped(Container)` o en `Hand::Grabbed(Entity)` con un `Container`, y los dos juntan igual. Sirve para la slice; después se unifica para no duplicar la lógica de juntar.
+- Alternativas descartadas: un mismo nombre para las dos acciones de soltar (se confunden en pantalla).
+- Motivo: cada frente sabe qué escribe y qué lee; los nombres en pantalla no se pisan.
+- Confirman: Horacio y Arturo (2026-12-20), con los ajustes de esta decisión.
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).
+
 <a id="d-186"></a>
 ## D-186 — El Esqueleto se desarma al pisarlo y renace si pasa un rato sin que lo pisen; de momento, solo para probar
 - Fecha: 2026-12-20
@@ -1544,6 +1579,19 @@
 - Riesgos revisados contra [game-breaking-risks](game-breaking-risks.md): quedarse sobre la pila para anularlo es inofensivo (no hay premio); la pila no es sólida, así que no corta rutas; el rebote (unos 41 px) es mucho menor que un salto (unos 136), así que no sirve para saltar plataformas.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-187"></a>
+## D-187 — Al morir, lo tirado al mundo: las unidades se van, los recipientes vuelven vacíos
+- Fecha: 2026-12-20
+- Responde: revisión de Arturo del PR #81, que pidió marcar con `RoomObject` lo que deja `DropInWorld`. Precisa la regla de muerte de [D-185](#d-185).
+- Decisión:
+  - Una **unidad tirada** (madera, piedra) lleva `RoomObject` y se va con la sala al morir: los materiales se pierden al morir.
+  - Un **frasco o una bolsa tirados** no llevan `RoomObject`: al morir, `respawn` los devuelve **vacíos al inventario**. Son herramientas y se conservan ([D-181](#d-181), [D-026](#d-026)).
+  - Devolver los recipientes lo hace Arturo en `respawn`, igual que vaciar el de la mano y los del inventario.
+- Alternativas descartadas: `RoomObject` para todo lo tirado (el jugador perdería el frasco para siempre, contra D-181); dejar el recipiente tirado donde estaba (hay que volver a buscarlo).
+- Motivo: la muerte se lleva lo que el jugador juntó, no sus herramientas.
+- Confirman: Horacio y Arturo (2026-12-20).
+- Documentos: [hand-contract](../05-technical/hand-contract.md).
 
 <a id="d-188"></a>
 ## D-188 — El Esqueleto no lastima al tocarlo, el hueso sale a mitad de la animación y los enemigos cavan a saltitos

@@ -539,6 +539,35 @@ impl Grid {
             .count()
     }
 
+    /// Saca hasta `max` celdas de tipo `cell` del rectángulo `[x0, x1) × [y0, y1)` (recortado a la
+    /// grilla), empezando por las filas de arriba para que el nivel baje desde la superficie. Lo que
+    /// está debajo de un sólido marcado no se toca. Devuelve cuántas sacó. Sirve para juntar agua o
+    /// arena con un recipiente.
+    pub fn take_in(
+        &mut self,
+        x0: usize,
+        y0: usize,
+        x1: usize,
+        y1: usize,
+        cell: Cell,
+        max: usize,
+    ) -> usize {
+        let (x1, y1) = (x1.min(self.width), y1.min(self.height));
+        let mut taken = 0;
+        for y in y0..y1 {
+            for x in x0..x1 {
+                if taken == max {
+                    return taken;
+                }
+                if self.get(x, y) == cell {
+                    self.set(x, y, Cell::Empty);
+                    taken += 1;
+                }
+            }
+        }
+        taken
+    }
+
     /// La fila más alta (la de menor `y`) de `[y0, y1)` donde alguna columna de `[x0, x1)` tiene
     /// una celda de tipo `cell`. Sirve para hallar la superficie de la arena bajo un cuerpo.
     pub fn first_row_with(
@@ -708,6 +737,36 @@ mod tests {
         assert_eq!(grid.get(0, 4), Cell::Wall);
         grid.set(99, 99, Cell::Sand);
         assert_eq!(grid.occupied(), 0);
+    }
+
+    #[test]
+    fn take_in_removes_from_the_top_rows_first_up_to_the_limit() {
+        let mut grid = Grid::new(8, 8);
+        grid.fill_rect(0, 4, 8, 8, Cell::Water);
+        assert_eq!(grid.take_in(0, 0, 8, 8, Cell::Water, 10), 10);
+        // La fila de arriba (4) quedó vacía entera y la siguiente perdió dos.
+        assert_eq!(grid.count_in(0, 4, 8, 5, Cell::Water), 0);
+        assert_eq!(grid.count_in(0, 5, 8, 6, Cell::Water), 6);
+        assert_eq!(grid.count_in(0, 6, 8, 8, Cell::Water), 16);
+    }
+
+    #[test]
+    fn take_in_only_takes_that_cell_inside_the_box() {
+        let mut grid = Grid::new(8, 4);
+        grid.fill_rect(0, 2, 8, 4, Cell::Sand);
+        grid.set(1, 1, Cell::Water);
+        assert_eq!(grid.take_in(0, 0, 4, 4, Cell::Sand, 100), 8);
+        assert_eq!(grid.get(1, 1), Cell::Water);
+        assert_eq!(grid.count_in(4, 0, 8, 4, Cell::Sand), 8);
+        assert_eq!(grid.take_in(0, 0, 20, 20, Cell::Fire, 5), 0);
+    }
+
+    #[test]
+    fn take_in_does_not_reach_under_a_solid() {
+        let mut grid = Grid::new(8, 4);
+        grid.fill_rect(0, 0, 8, 4, Cell::Water);
+        grid.add_solid(0, 0, 4, 4);
+        assert_eq!(grid.take_in(0, 0, 8, 4, Cell::Water, 100), 16);
     }
 
     #[test]
