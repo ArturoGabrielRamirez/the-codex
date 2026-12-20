@@ -1,9 +1,10 @@
 //! Derrame de material pedido desde el editor (I-23): un `div` con `data-material` llena de
-//! agua o arena las celdas libres de su zona y desde ahí manda la simulación (D-004).
+//! agua o arena las celdas libres de su zona y desde ahí manda la simulación (D-004). También lo
+//! inverso: el recipiente en la mano saca gotas de su zona con `CollectMaterial` (D-185).
 
 use crate::sim_view::{SCENE, SimGrid};
 use bevy::prelude::*;
-use codex_core::{PourMaterial, SpawnMaterial};
+use codex_core::{CollectMaterial, MaterialCollected, PourMaterial, SpawnMaterial};
 use codex_sim::{Cell, Grid};
 
 /// La celda de la simulación que corresponde a un material que se derrama.
@@ -14,16 +15,26 @@ fn cell_of(material: PourMaterial) -> Cell {
     }
 }
 
-/// Llena con `cell` las celdas **libres** de la caja de centro `center` y tamaño `size`
-/// (píxeles de mundo, sobre la escena de 960 × 540 que la grilla cubre entera). Las ocupadas
-/// (pared, arena, agua, fuego…) y las que están dentro de un sólido no se tocan. Devuelve cuántas celdas llenó.
-pub(crate) fn pour_cells(grid: &mut Grid, center: Vec2, size: Vec2, cell: Cell) -> usize {
+/// Las celdas `[x0, x1) × [y0, y1)` que cubre la caja de centro `center` y tamaño `size`, en
+/// píxeles de mundo sobre la escena de 960 × 540 que la grilla cubre entera.
+fn cell_box(grid: &Grid, center: Vec2, size: Vec2) -> (usize, usize, usize, usize) {
     let (w, h) = (grid.width() as f32, grid.height() as f32);
     let col = |x: f32| ((x + SCENE.x / 2.) / SCENE.x * w).round().clamp(0., w) as usize;
     let row = |y: f32| ((SCENE.y / 2. - y) / SCENE.y * h).round().clamp(0., h) as usize;
     let half = size / 2.;
-    let (x0, x1) = (col(center.x - half.x), col(center.x + half.x));
-    let (y0, y1) = (row(center.y + half.y), row(center.y - half.y));
+    (
+        col(center.x - half.x),
+        row(center.y + half.y),
+        col(center.x + half.x),
+        row(center.y - half.y),
+    )
+}
+
+/// Llena con `cell` las celdas **libres** de la caja de centro `center` y tamaño `size`
+/// (píxeles de mundo). Las ocupadas (pared, arena, agua, fuego…) y las que están dentro de un
+/// sólido no se tocan. Devuelve cuántas celdas llenó.
+pub(crate) fn pour_cells(grid: &mut Grid, center: Vec2, size: Vec2, cell: Cell) -> usize {
+    let (x0, y0, x1, y1) = cell_box(grid, center, size);
     let mut filled = 0;
     for y in y0..y1 {
         for x in x0..x1 {
@@ -34,6 +45,42 @@ pub(crate) fn pour_cells(grid: &mut Grid, center: Vec2, size: Vec2, cell: Cell) 
         }
     }
     filled
+}
+
+/// Saca de la caja del recipiente hasta `max_drops` gotas de un material que acepte: el que ya
+/// lleva o, si está vacío, el primero que encuentre. `None` si no sacó nada.
+pub(crate) fn collect_cells(
+    grid: &mut Grid,
+    request: &CollectMaterial,
+) -> Option<MaterialCollected> {
+    let (x0, y0, x1, y1) = cell_box(grid, request.center, request.size);
+    let candidates = match request.material {
+        Some(material) => vec![material],
+        None => vec![PourMaterial::Water, PourMaterial::Sand],
+    };
+    candidates
+        .into_iter()
+        .filter(|m| request.kind.accepts(*m))
+        .find_map(|material| {
+            let taken = grid.take_in(x0, y0, x1, y1, cell_of(material), request.max_drops.into());
+            (taken > 0).then_some(MaterialCollected {
+                material,
+                drops: taken as u16,
+            })
+        })
+}
+
+/// Atiende los `CollectMaterial` del recipiente en la mano y responde con lo que sacó.
+pub(crate) fn collect_requests(
+    mut requests: MessageReader<CollectMaterial>,
+    mut grid: ResMut<SimGrid>,
+    mut collected: MessageWriter<MaterialCollected>,
+) {
+    for request in requests.read() {
+        if let Some(got) = collect_cells(&mut grid.0, request) {
+            collected.write(got);
+        }
+    }
 }
 
 /// Atiende los `SpawnMaterial` que emite el editor. Corre aunque el mundo esté en pausa: el
@@ -48,6 +95,7 @@ pub(crate) fn pour_requests(mut requests: MessageReader<SpawnMaterial>, mut grid
 #[cfg(test)]
 mod tests {
     use super::*;
+    use codex_core::ContainerKind;
 
     /// Una grilla de 320×180 con piso de pared en las dos últimas filas.
     fn room() -> Grid {
@@ -58,6 +106,60 @@ mod tests {
 
     fn count(grid: &Grid, cell: Cell) -> usize {
         grid.cells().iter().filter(|c| **c == cell).count()
+    }
+
+    fn request(
+        kind: ContainerKind,
+        material: Option<PourMaterial>,
+        max_drops: u16,
+    ) -> CollectMaterial {
+        CollectMaterial {
+            center: Vec2::new(0., 0.),
+            size: Vec2::splat(48.),
+            kind,
+            material,
+            max_drops,
+        }
+    }
+
+    #[test]
+    fn a_jar_in_water_takes_up_to_its_limit() {
+        let mut grid = room();
+        pour_cells(&mut grid, Vec2::new(0., 0.), Vec2::splat(48.), Cell::Water);
+        let got = collect_cells(&mut grid, &request(ContainerKind::Jar, None, 3));
+        assert_eq!(
+            got,
+            Some(MaterialCollected {
+                material: PourMaterial::Water,
+                drops: 3
+            })
+        );
+        assert_eq!(count(&grid, Cell::Water), 16 * 16 - 3);
+    }
+
+    #[test]
+    fn a_container_only_takes_what_it_accepts_and_what_it_already_carries() {
+        let mut grid = room();
+        pour_cells(&mut grid, Vec2::new(0., 0.), Vec2::splat(48.), Cell::Sand);
+        assert_eq!(
+            collect_cells(&mut grid, &request(ContainerKind::Jar, None, 10)),
+            None
+        );
+        assert_eq!(
+            collect_cells(
+                &mut grid,
+                &request(ContainerKind::Bag, Some(PourMaterial::Water), 10)
+            ),
+            None
+        );
+        assert_eq!(count(&grid, Cell::Sand), 16 * 16);
+        assert_eq!(
+            collect_cells(&mut grid, &request(ContainerKind::Bag, None, 10)),
+            Some(MaterialCollected {
+                material: PourMaterial::Sand,
+                drops: 10
+            })
+        );
     }
 
     #[test]

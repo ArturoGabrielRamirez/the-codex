@@ -6,7 +6,8 @@ mod hand;
 mod health;
 
 pub use hand::{
-    CONTAINER_DROPS, Container, ContainerKind, DropInWorld, Dropped, Fill, Hand, Inventory,
+    COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DropInWorld,
+    Dropped, Fill, Hand, Inventory, LooseUnit, MaterialCollected,
 };
 pub use health::{
     DAMAGE_GRACE_SECS, Damage, Died, Grace, Heal, Health, PLAYER_START_HEARTS, QUARTERS_PER_HEART,

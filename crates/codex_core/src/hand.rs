@@ -12,12 +12,29 @@ use crate::{Material, PourMaterial};
 /// [D-181]: ../../../docs/07-audit/decision-log.md
 pub const CONTAINER_DROPS: u16 = 768;
 
+/// Gotas por segundo que junta un recipiente en la mano ([D-184], provisorio).
+///
+/// [D-184]: ../../../docs/07-audit/decision-log.md
+pub const COLLECT_DROPS_PER_SEC: f32 = 150.;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContainerKind {
     /// Frasco: solo líquidos.
     Jar,
     /// Bolsa: solo granulares.
     Bag,
+}
+
+impl ContainerKind {
+    /// Si este recipiente puede llevar `material` ([D-181]): el frasco, líquidos; la bolsa, granulares.
+    ///
+    /// [D-181]: ../../../docs/07-audit/decision-log.md
+    pub fn accepts(self, material: PourMaterial) -> bool {
+        matches!(
+            (self, material),
+            (ContainerKind::Jar, PourMaterial::Water) | (ContainerKind::Bag, PourMaterial::Sand)
+        )
+    }
 }
 
 /// Lo que hay adentro de un recipiente: un material por vez.
@@ -51,6 +68,29 @@ pub enum Hand {
     Equipped(Container),
     /// Objeto del mundo agarrado con `E` (A-PUSH).
     Grabbed(Entity),
+}
+
+/// Unidad suelta en el mundo: se recoge con `G`.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LooseUnit(pub Material);
+
+/// Pide sacar gotas de la grilla para el recipiente en la mano. `center` y `size` son la caja del
+/// recipiente en píxeles de mundo, como en `SpawnMaterial`. `kind` dice qué acepta; `material`, el
+/// que ya lleva, si lleva. Lo emite el frente de código; lo atiende el mundo.
+#[derive(Message, Clone, Copy, Debug, PartialEq)]
+pub struct CollectMaterial {
+    pub center: Vec2,
+    pub size: Vec2,
+    pub kind: ContainerKind,
+    pub material: Option<PourMaterial>,
+    pub max_drops: u16,
+}
+
+/// Lo que el mundo sacó para un `CollectMaterial`: el frente de código lo suma al recipiente.
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MaterialCollected {
+    pub material: PourMaterial,
+    pub drops: u16,
 }
 
 /// Lo que se deja en el mundo: una unidad suelta o un recipiente con lo que tiene adentro.
@@ -164,6 +204,14 @@ mod tests {
             drops: CONTAINER_DROPS / 2,
         });
         assert_eq!(container.percent(), 50);
+    }
+
+    #[test]
+    fn the_jar_takes_liquids_and_the_bag_granulars() {
+        assert!(ContainerKind::Jar.accepts(PourMaterial::Water));
+        assert!(!ContainerKind::Jar.accepts(PourMaterial::Sand));
+        assert!(ContainerKind::Bag.accepts(PourMaterial::Sand));
+        assert!(!ContainerKind::Bag.accepts(PourMaterial::Water));
     }
 
     #[test]
