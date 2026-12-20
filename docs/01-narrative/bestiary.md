@@ -26,7 +26,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 | **Sombra** | Algo que te imita | **Arrays / historial** | Repite tus movimientos de hace unos segundos (lee tu historial de inputs) | Usar su retraso: llevarla a una trampa | W3 |
 | **Enjambre** | Insectos, plaga | **Loop que genera bugs** (literalmente "bugs") | Cientos de bichitos que salen de un nodo sin parar | Cortar el loop que los genera, no matarlos uno por uno | W3 |
 | **Minotauro / laberinto** | Perderse sin salida | **Enlaces circulares** / redirecciones infinitas | Pasillos que vuelven al mismo lugar | Leer los `href` y romper el ciclo | W1 |
-| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `data-type="mimic"` verificable | Una sola criatura con varias formas ([D-154](../07-audit/decision-log.md#d-154)); en la slice imita un cofre, pero muerde al abrirlo. Vencido a patadas suelta madera y su premio, si tiene; quemado deja humo y ceniza ([D-179](../07-audit/decision-log.md#d-179), [D-180](../07-audit/decision-log.md#d-180)) | Inspeccionar antes de tocar | W0+ |
+| **Mímico** | Lo seguro que no es seguro | Apariencia de cofre, `data-type="mimic"` verificable | Una sola criatura con varias formas ([D-154](../07-audit/decision-log.md#d-154)); en la slice imita un cofre, pero muerde al abrirlo. Vencido a patadas suelta madera y su premio, si tiene; quemado deja humo y ceniza ([D-181](../07-audit/decision-log.md#d-181), [D-182](../07-audit/decision-log.md#d-182)) | Inspeccionar antes de tocar | W0+ |
 | **Kraken** | Lo que acecha en lo profundo | **Eventos asíncronos** / timers | Tentáculos que aparecen con retraso desde el agua | Predecir el `setTimeout`: anticipar cuándo sale | W3 |
 
 ## Criaturas disfrazadas

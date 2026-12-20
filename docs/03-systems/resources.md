@@ -31,7 +31,7 @@
 | Inspeccionar, leer código, abrir The Codex | ❌ Gratis |
 | Escribir/editar código y ver el resultado previsto | ❌ Gratis |
 | CSS y HTML informativo; corregir el `id` de un objeto ya creado | Gratis ([D-125](../07-audit/decision-log.md#d-125)) |
-| Materializar un interactivo o una estructura sólida | Energy según [D-100](../07-audit/decision-log.md#d-100) y [D-102](../07-audit/decision-log.md#d-102); si se construye con material, se paga además ese material: una unidad o un tercio del frasco o la bolsa ([D-179](../07-audit/decision-log.md#d-179)). Se cobra al crear, nunca al previsualizar ni por una operación rechazada ([D-125](../07-audit/decision-log.md#d-125)). |
+| Materializar un interactivo o una estructura sólida | Energy según [D-100](../07-audit/decision-log.md#d-100) y [D-102](../07-audit/decision-log.md#d-102); si se construye con material, se paga además ese material: una unidad o un tercio del frasco o la bolsa ([D-181](../07-audit/decision-log.md#d-181)). Se cobra al crear, nunca al previsualizar ni por una operación rechazada ([D-125](../07-audit/decision-log.md#d-125)). |
 | Cambios **físicos** vía `world.*` (dureza, generar materiales) | Cuesta ([D-029](../07-audit/decision-log.md#d-029)) |
 | Mantener scripts activos | No cuesta Energy: lo limita **Memory** |
 

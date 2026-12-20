@@ -17,8 +17,8 @@
 | Moverse / saltar | Plataformeo básico | Reflejos; el mundo no está pausado |
 | Inspeccionar | Abre Scanner / Hacker Mode | Pausa el mundo ([D-007](../07-audit/decision-log.md#d-007)) |
 | Agarrar / soltar | Toma objetos chicos y contenedores | Ej.: un frasco con ácido |
-| Recoger | Junta materiales: las unidades sueltas, con su propia tecla; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa | [D-179](../07-audit/decision-log.md#d-179); la tecla, [Q-179](../07-audit/open-questions.md#q-179) |
-| Equipar | Pone en la mano el frasco o la bolsa del inventario | [D-179](../07-audit/decision-log.md#d-179) |
+| Recoger | Junta materiales: las unidades sueltas, con su propia tecla; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa | [D-181](../07-audit/decision-log.md#d-181); la tecla, [Q-179](../07-audit/open-questions.md#q-179) |
+| Equipar | Pone en la mano el frasco o la bolsa del inventario | [D-181](../07-audit/decision-log.md#d-181) |
 | Cargar | Lleva un objeto mientras se mueve | ¿Penaliza el salto si es pesado? → propuesta: sí, según `weight` |
 | Empujar | Desplaza objetos `Movable` grandes | Cajas, bloques, carritos |
 | **Patadita** | Ataque mínimo | Ver abajo |
@@ -27,7 +27,7 @@
 ### Patadita
 
 - Baja un **mínimo** de vida a enemigos.
-- La **patada cargada** (1 Energy) rompe objetos chicos de madera, como un `div` de madera, en una o dos patadas, y el objeto suelta su madera ([D-179](../07-audit/decision-log.md#d-179), [Q-180](../07-audit/open-questions.md#q-180)).
+- La **patada cargada** (1 Energy) rompe objetos chicos de madera, como un `div` de madera, en una o dos patadas, y el objeto suelta su madera ([D-181](../07-audit/decision-log.md#d-181), [Q-180](../07-audit/open-questions.md#q-180)).
 - Rompe solo objetos **muy débiles** (capacidad `Destructible` + `hardness` muy baja) y con **varias** patadas.
 - No abre cualquier paso. Una ruta alternativa puede consistir en encontrar con el Scanner un punto débil y romperlo; las patadas contra superficies resistentes no acumulan daño ([D-125](../07-audit/decision-log.md#d-125), R-20).
 - **Combinación interesante** (emergente, no prometida): bajar `hardness` con JS hasta el mínimo permitido **y después** romper con patadas. La pared de *Unbreakable Floor* gana una ruta híbrida (código + cuerpo).
@@ -37,14 +37,14 @@
 
 - Guarda una **gran variedad** de elementos de distintas categorías, útiles para otras cosas.
 - **Slots por categoría**, ampliables de forma incremental con el progreso **hasta un tope** ([D-020](../07-audit/decision-log.md#d-020)).
-- **Cada material es su propia unidad** ([D-179](../07-audit/decision-log.md#d-179)): madera y piedra en unidades; los líquidos en un **frasco** y los granulares (arena, ceniza) en una **bolsa**, medidos en gotas. Un recipiente lleno alcanza para tres `div` y se ve de 0 a 100 %; lleva un material por vez.
+- **Cada material es su propia unidad** ([D-181](../07-audit/decision-log.md#d-181)): madera y piedra en unidades; los líquidos en un **frasco** y los granulares (arena, ceniza) en una **bolsa**, medidos en gotas. Un recipiente lleno alcanza para tres `div` y se ve de 0 a 100 %; lleva un material por vez.
 - **Líquidos siempre en contenedor**; hay un **límite de contenedores** que se pueden llevar.
 - Categorías propuestas:
 
 | Categoría | Ejemplos | ¿Se usa en código? |
 |---|---|---|
 | Consumibles | Comida | Se comen → **Energy** ([D-019](../07-audit/decision-log.md#d-019)) |
-| Materiales | Madera y piedra en unidades; agua en el frasco; arena y ceniza en la bolsa | Se fabrican con `data-material` y se derraman ([D-179](../07-audit/decision-log.md#d-179)) |
+| Materiales | Madera y piedra en unidades; agua en el frasco; arena y ceniza en la bolsa | Se fabrican con `data-material` y se derraman ([D-181](../07-audit/decision-log.md#d-181)) |
 | Componentes | Cables, baterías, lentes, engranajes | Se colocan en máquinas |
 | Llaves y datos | Llaves de acceso, fragmentos de código encontrados | Fragmentos → pegables en el editor |
 | Fragmentos de memoria | Imágenes/recuerdos (*Forgotten Memories*) | Narrativa / The Codex |

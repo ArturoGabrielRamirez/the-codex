@@ -39,7 +39,7 @@ Los números son **punto de partida** para el spike S1 y los playtests: lo impor
 | **Aceite** | líquido | 0.8 | Ignición 200° | Flota sobre el agua; propaga fuego |
 | **Fuego** | partícula | — | Se apaga sin combustible u oxígeno | Calienta ~50° por tick a lo vecino |
 | **Humo** | gas | 0.05 | Se disipa | Bloquea la vista (también la de Naranjoso) y activa sensores |
-| **Ceniza** | granular | 0.5 | — | Lo que deja la madera al arder, junto con el humo ([D-180](../07-audit/decision-log.md#d-180)); flota en el agua y se junta con la bolsa |
+| **Ceniza** | granular | 0.5 | — | Lo que deja la madera al arder, junto con el humo ([D-182](../07-audit/decision-log.md#d-182)); flota en el agua y se junta con la bolsa |
 
 ### Puente y digital (grafo de conexiones, [D-037](../07-audit/decision-log.md#d-037))
 
@@ -50,9 +50,9 @@ Los números son **punto de partida** para el spike S1 y los playtests: lo impor
 | **Energy (de máquinas)** | Conexiones | Ver [resources](resources.md) |
 | **Corrupción** | Conexiones y nodos | La propaga NULL; se purga con X5 o se revierte ([D-042](../07-audit/decision-log.md#d-042)) |
 
-El **bloque débil** no es un material: es un objeto de algún material con poca dureza (`hardness` 5) que se rompe con patadas y suelta su material ([D-181](../07-audit/decision-log.md#d-181)).
+El **bloque débil** no es un material: es un objeto de algún material con poca dureza (`hardness` 5) que se rompe con patadas y suelta su material ([D-183](../07-audit/decision-log.md#d-183)).
 
-## Cómo se guarda cada material ([D-179](../07-audit/decision-log.md#d-179))
+## Cómo se guarda cada material ([D-181](../07-audit/decision-log.md#d-181))
 
 Cada material es su propia unidad, con el mismo nombre que en `data-material`.
 
@@ -63,7 +63,7 @@ Cada material es su propia unidad, con el mismo nombre que en `data-material`.
 | Granulares (arena, ceniza) | Gotas: una celda | La bolsa, un material por vez (por ahora solo granulares) | Igual que el frasco |
 | Gases y partículas (fuego, humo, vapor) | — | No se guardan | Salen de una fuente o de transformar algo (X3) |
 
-Un `div` de 48×48 px son 16×16 = 256 gotas; un recipiente lleno lleva 768 gotas, tres `div`. Cuánto suelta cada objeto depende de su tamaño o su importancia y el juego no lo muestra. Lo que no se puede romper con lo que hay queda como marca para volver ([D-181](../07-audit/decision-log.md#d-181)).
+Un `div` de 48×48 px son 16×16 = 256 gotas; un recipiente lleno lleva 768 gotas, tres `div`. Cuánto suelta cada objeto depende de su tamaño o su importancia y el juego no lo muestra. Lo que no se puede romper con lo que hay queda como marca para volver ([D-183](../07-audit/decision-log.md#d-183)).
 
 ## Matriz de interacciones
 
@@ -76,7 +76,7 @@ Filas: lo que **actúa**. Columnas: lo que **recibe**. `—` = no interactúan.
 | **Ácido** | corroe lento | corroe | corroe muy lento | — | derrite | se diluye | — | — | — | — |
 | **Electricidad** | — | — | **conduce** | — | — | **conduce** | — | conduce | — | enciende aceite/madera seca |
 | **Arena** | — | — | — | — | — | se moja | — | absorbe y neutraliza | absorbe | **sofoca** |
-| **Patada / impacto** | daña si `hardness` ≤ 10 | daña si `hardness` ≤ 10; la patada cargada rompe objetos chicos ([D-179](../07-audit/decision-log.md#d-179)) | daña si `hardness` ≤ 10 | **rompe** si ≤ 30 con impacto fuerte | rompe | salpica | — | salpica | salpica | dispersa |
+| **Patada / impacto** | daña si `hardness` ≤ 10 | daña si `hardness` ≤ 10; la patada cargada rompe objetos chicos ([D-181](../07-audit/decision-log.md#d-181)) | daña si `hardness` ≤ 10 | **rompe** si ≤ 30 con impacto fuerte | rompe | salpica | — | salpica | salpica | dispersa |
 
 ### Umbrales clave
 
@@ -104,7 +104,7 @@ Filas: lo que **actúa**. Columnas: lo que **recibe**. `—` = no interactúan.
 
 ## Mezcla de la vertical slice ([D-082](../07-audit/decision-log.md#d-082))
 
-Agua, arena, ceniza, fuego/fuente de calor, piedra y madera; el bloque débil es un objeto de piedra ([D-181](../07-audit/decision-log.md#d-181)). El ácido entra en World 3 junto con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md#d-093)).
+Agua, arena, ceniza, fuego/fuente de calor, piedra y madera; el bloque débil es un objeto de piedra ([D-183](../07-audit/decision-log.md#d-183)). El ácido entra en World 3 junto con *Unbreakable Floor* ([D-093](../07-audit/decision-log.md#d-093)).
 
 ## Pendiente
 
