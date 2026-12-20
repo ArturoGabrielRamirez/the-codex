@@ -1,8 +1,10 @@
 //! Lo que se deja en el mundo con `DropInWorld` ([D-185]): unidades sueltas y recipientes, con
 //! cuerpo físico para que caigan, se apoyen y floten como cualquier objeto. Es la versión mínima
-//! del cambio común; A-DROP la extiende.
+//! del cambio común; A-DROP la extiende. Al morir, las unidades se van con la sala y los recipientes
+//! vuelven vacíos al inventario ([D-187]).
 //!
 //! [D-185]: ../../../docs/07-audit/decision-log.md
+//! [D-187]: ../../../docs/07-audit/decision-log.md
 
 use bevy::prelude::*;
 use codex_core::{
@@ -41,7 +43,9 @@ pub(crate) fn spawn_drops(mut commands: Commands, mut drops: MessageReader<DropI
         match drop.item {
             Dropped::Unit(material) => {
                 let density = material.props().hollow_density.unwrap_or(SINKS);
+                // Los materiales se pierden al morir: la unidad tirada se va con la sala (D-187).
                 commands.spawn((
+                    crate::RoomObject,
                     LooseUnit(material),
                     Sprite::from_color(unit_color(material), UNIT_HALF * 2.),
                     at,
@@ -49,6 +53,8 @@ pub(crate) fn spawn_drops(mut commands: Commands, mut drops: MessageReader<DropI
                     PhysicalBody { density },
                 ));
             }
+            // El recipiente es una herramienta: no se va con la sala; `respawn` lo devuelve vacío al
+            // inventario (D-187).
             Dropped::Container(container) => {
                 commands.spawn((
                     container,
@@ -98,6 +104,32 @@ mod tests {
             .unwrap();
         assert_eq!(*unit, LooseUnit(Material::Wood));
         assert_eq!(transform.translation.truncate(), Vec2::new(30., 40.));
+    }
+
+    #[test]
+    fn a_dropped_unit_goes_away_with_the_room_but_a_container_does_not() {
+        let mut app = app();
+        drop(&mut app, Dropped::Unit(Material::Wood));
+        drop(
+            &mut app,
+            Dropped::Container(Container {
+                kind: ContainerKind::Jar,
+                fill: None,
+            }),
+        );
+        let w = app.world_mut();
+        assert_eq!(
+            w.query_filtered::<(), (With<LooseUnit>, With<crate::RoomObject>)>()
+                .iter(w)
+                .count(),
+            1
+        );
+        assert_eq!(
+            w.query_filtered::<(), (With<Container>, With<crate::RoomObject>)>()
+                .iter(w)
+                .count(),
+            0
+        );
     }
 
     #[test]

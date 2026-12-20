@@ -1579,3 +1579,16 @@
 - Riesgos revisados contra [game-breaking-risks](game-breaking-risks.md): quedarse sobre la pila para anularlo es inofensivo (no hay premio); la pila no es sólida, así que no corta rutas; el rebote (unos 41 px) es mucho menor que un salto (unos 136), así que no sirve para saltar plataformas.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-187"></a>
+## D-187 — Al morir, lo tirado al mundo: las unidades se van, los recipientes vuelven vacíos
+- Fecha: 2026-12-20
+- Responde: revisión de Arturo del PR #81, que pidió marcar con `RoomObject` lo que deja `DropInWorld`. Precisa la regla de muerte de [D-185](#d-185).
+- Decisión:
+  - Una **unidad tirada** (madera, piedra) lleva `RoomObject` y se va con la sala al morir: los materiales se pierden al morir.
+  - Un **frasco o una bolsa tirados** no llevan `RoomObject`: al morir, `respawn` los devuelve **vacíos al inventario**. Son herramientas y se conservan ([D-181](#d-181), [D-026](#d-026)).
+  - Devolver los recipientes lo hace Arturo en `respawn`, igual que vaciar el de la mano y los del inventario.
+- Alternativas descartadas: `RoomObject` para todo lo tirado (el jugador perdería el frasco para siempre, contra D-181); dejar el recipiente tirado donde estaba (hay que volver a buscarlo).
+- Motivo: la muerte se lleva lo que el jugador juntó, no sus herramientas.
+- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo: pidió `RoomObject` para todo, y esto lo deja solo para las unidades.
+- Documentos: [hand-contract](../05-technical/hand-contract.md).

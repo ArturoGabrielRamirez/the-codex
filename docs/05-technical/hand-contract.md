@@ -100,7 +100,7 @@ pub struct Inventory {
 - Se junta solo con `Simulation::Running`: el Codex y el Hacker Mode pausan.
 - Fuego, humo y vapor no se juntan; el frasco no acepta granulares ni la bolsa líquidos.
 - El recipiente deja de pedir cuando llega a `CONTAINER_DROPS`.
-- Al morir, `respawn` vacía el `fill` del recipiente en la mano y en el inventario; los que quedaron en el mundo vuelven con la sala.
+- Al morir ([D-187](../07-audit/decision-log.md#d-187)): `respawn` vacía el `fill` del recipiente en la mano y en el inventario. Las unidades tiradas llevan `RoomObject` y se van con la sala. Los recipientes tirados no: `respawn` los devuelve vacíos al inventario.
 - `G` recoge la `LooseUnit` más cercana al alcance del jugador, si hay una.
 - En joystick, `X` recoge si lo más cercano es una unidad suelta y si no agarra ([D-184](../07-audit/decision-log.md#d-184)). Se resuelve cuando entre B-CTRL: el sistema de recoger corre antes que el de agarrar y, si recogió, consume el botón.
 
@@ -114,7 +114,7 @@ pub struct Inventory {
 | Slots por categoría | Arturo (A-INV) | Sobre `Inventory` |
 | Romper y dejar unidades sueltas | Arturo (A-DROP) | Emite `DropInWorld` |
 | Agarrar y soltar objetos con `E` | Arturo (A-PUSH) | Escribe `Hand::Grabbed` y `Hand::Empty` |
-| Vaciar el contenido al morir | Arturo, fuera del cambio común | `respawn` |
+| Al morir, vaciar los recipientes y devolver al inventario los tirados | Arturo, fuera del cambio común | `respawn` |
 
 ## 5. Cómo se prueba
 
