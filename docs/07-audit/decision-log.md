@@ -1587,7 +1587,7 @@
 - Decisión:
   - Una **unidad tirada** (madera, piedra) lleva `RoomObject` y se va con la sala al morir: los materiales se pierden al morir.
   - Un **frasco o una bolsa tirados** no llevan `RoomObject`: al morir, `respawn` los devuelve **vacíos al inventario**. Son herramientas y se conservan ([D-181](#d-181), [D-026](#d-026)).
-  - Devolver los recipientes lo hace Arturo en `respawn`, igual que vaciar el de la mano y los del inventario.
+  - Devolver los recipientes y vaciar el de la mano y los del inventario lo hace `respawn` (hecho, [PR #84](https://github.com/ArturoGabrielRamirez/the-codex/pull/84)).
 - Alternativas descartadas: `RoomObject` para todo lo tirado (el jugador perdería el frasco para siempre, contra D-181); dejar el recipiente tirado donde estaba (hay que volver a buscarlo).
 - Motivo: la muerte se lleva lo que el jugador juntó, no sus herramientas.
 - Confirman: Horacio y Arturo (2026-12-20).
