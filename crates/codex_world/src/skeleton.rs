@@ -81,6 +81,10 @@ const BONE_GRAVITY: f32 = 900.;
 const BONE_HALF: Vec2 = Vec2::new(8., 8.);
 const BONE_ART: f32 = 48.;
 const BONE_FPS: f32 = 14.;
+/// Frenado del agua sobre el hueso, por segundo: en 0,2 s pierde casi toda la velocidad (`PROPUESTA`).
+const BONE_WATER_DRAG: f32 = 10.;
+/// Velocidad con la que se hunde en el agua, en px/s.
+const BONE_SINK: f32 = 60.;
 /// Cuánto del aviso pasó cuando el hueso sale de la mano: el cuadro 3 de 5 del dibujo del
 /// lanzamiento (el brazo en pleno movimiento), no al final.
 const THROW_RELEASE: f32 = 0.4;
@@ -386,24 +390,26 @@ pub(crate) fn skeleton_ai(
     }
 }
 
-/// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
-/// medio ([D-188](../../../docs/07-audit/decision-log.md#d-188)). El agua no lo frena.
-fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
+/// La celda de la grilla bajo el punto `p` del mundo, si está dentro.
+fn cell_at(grid: &Grid, p: Vec2) -> Option<Cell> {
     let (w, h) = (grid.width() as f32, grid.height() as f32);
-    let cell = SCENE.x / w;
+    let col = ((p.x + SCENE.x / 2.) / SCENE.x * w).floor();
+    let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
+    (col >= 0. && row >= 0. && (col as usize) < grid.width() && (row as usize) < grid.height())
+        .then(|| grid.get(col as usize, row as usize))
+}
+
+/// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
+/// medio ([D-188](../../../docs/07-audit/decision-log.md#d-188)). El agua no lo corta de golpe: lo
+/// frena fuerte y lo hunde (ver `fly_bones`).
+fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
+    let cell = SCENE.x / grid.width() as f32;
     let steps = ((b - a).length() / cell).ceil().max(1.) as usize;
     (0..=steps).any(|i| {
-        let p = a.lerp(b, i as f32 / steps as f32);
-        let col = ((p.x + SCENE.x / 2.) / SCENE.x * w).floor();
-        let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
-        col >= 0.
-            && row >= 0.
-            && (col as usize) < grid.width()
-            && (row as usize) < grid.height()
-            && matches!(
-                grid.get(col as usize, row as usize),
-                Cell::Sand | Cell::Wall
-            )
+        matches!(
+            cell_at(grid, a.lerp(b, i as f32 / steps as f32)),
+            Some(Cell::Sand | Cell::Wall)
+        )
     })
 }
 
@@ -428,6 +434,15 @@ pub(crate) fn fly_bones(
         transform.rotation =
             Quat::from_rotation_z(transform.rotation.to_euler(EulerRot::XYZ).2 - 12. * dt);
         let at = transform.translation.truncate();
+        // En el agua se frena fuerte y se hunde, en vez de seguir de largo: nadar bajo el agua cubre,
+        // pero se paga con el aire.
+        if grid
+            .as_deref()
+            .is_some_and(|g| cell_at(&g.0, at) == Some(Cell::Water))
+        {
+            let k = 1. - (-BONE_WATER_DRAG * dt).exp();
+            bone.vel = bone.vel.lerp(Vec2::new(0., -BONE_SINK), k);
+        }
         if let Ok((player_entity, player_at, player_box, dead)) = player.single()
             && !dead
             && touching(
@@ -951,19 +966,20 @@ mod tests {
         );
     }
 
-    /// El agua no lo frena.
+    /// El agua lo frena fuerte y lo hunde: no sigue de largo como en el aire.
     #[test]
-    fn water_does_not_stop_the_bone() {
+    fn water_slows_the_bone_down_and_sinks_it() {
         let (mut app, _) = with_skeleton(400.);
         {
             let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
             let (w, h) = (grid.0.width(), grid.0.height());
             let floor = h * 366 / 540;
-            let col = w * 180 / 960;
+            // Un estanque de unos 60 px de ancho entre x = -330 y x = -270.
+            let (x0, x1) = (w * 150 / 960, w * 210 / 960);
             grid.0.fill_rect(
-                col,
+                x0,
                 floor.saturating_sub(40),
-                col + 3,
+                x1,
                 floor,
                 codex_sim::Cell::Water,
             );
@@ -977,14 +993,18 @@ mod tests {
             Transform::from_xyz(-250., FLOOR_TOP + 60., 2.),
         ));
         let mut leftmost = f32::MAX;
-        for _ in 0..40 {
+        for _ in 0..60 {
             app.update();
             let world = app.world_mut();
             for t in world.query_filtered::<&Transform, With<Bone>>().iter(world) {
                 leftmost = leftmost.min(t.translation.x);
             }
         }
-        assert!(leftmost < -320., "el agua lo frenó: x = {leftmost}");
+        // Sin agua llega a x = -340 o más; con agua se frena a pocos píxeles de entrar (x = -270).
+        assert!(
+            leftmost > -310.,
+            "el agua no lo frenó: llegó a x = {leftmost}"
+        );
     }
 
     /// F8 no apila los esqueletos: cada uno aparece más lejos que el anterior.
