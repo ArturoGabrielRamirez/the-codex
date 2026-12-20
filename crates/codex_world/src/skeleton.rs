@@ -177,6 +177,7 @@ pub(crate) fn spawn_on_key(
     keys: Res<ButtonInput<KeyCode>>,
     mut commands: Commands,
     player: Query<&Transform, With<Player>>,
+    existing: Query<(), With<Skeleton>>,
 ) {
     if !keys.just_pressed(KeyCode::F8) {
         return;
@@ -184,9 +185,19 @@ pub(crate) fn spawn_on_key(
     let Ok(at) = player.single() else {
         return;
     };
-    let x = at.translation.x;
-    let side = if x > 0. { -1. } else { 1. };
-    spawn_skeleton(&mut commands, (x + side * 260.).clamp(-440., 440.));
+    spawn_skeleton(
+        &mut commands,
+        test_spot(at.translation.x, existing.iter().count()),
+    );
+}
+
+/// Dónde pone F8 el Esqueleto número `existing` (0 es el primero): delante del jugador y un poco más
+/// lejos cada vez, para que varios no queden apilados y tiren los huesos en el mismo instante (los
+/// golpes del mismo cuadro cuentan como uno por el período sin daño).
+fn test_spot(player_x: f32, existing: usize) -> f32 {
+    let side = if player_x > 0. { -1. } else { 1. };
+    let extra = 70. * (existing % 4) as f32;
+    (player_x + side * (260. + extra)).clamp(-440., 440.)
 }
 
 /// Velocidad con la que sale el hueso para caer sobre `to`: un arco, no una línea.
@@ -974,5 +985,35 @@ mod tests {
             }
         }
         assert!(leftmost < -320., "el agua lo frenó: x = {leftmost}");
+    }
+
+    /// F8 no apila los esqueletos: cada uno aparece más lejos que el anterior.
+    #[test]
+    fn the_test_key_spreads_the_skeletons_out() {
+        let spots: Vec<f32> = (0..4).map(|n| test_spot(-400., n)).collect();
+        for pair in spots.windows(2) {
+            assert!((pair[1] - pair[0]).abs() >= 60., "apilados: {spots:?}");
+        }
+    }
+
+    /// Cada esqueleto lanza su hueso: con dos, hay dos huesos en el aire a la vez. (Que al jugador
+    /// le llegue un solo golpe por vez es el período sin daño, no un descuido del Esqueleto.)
+    #[test]
+    fn every_skeleton_throws_its_own_bone() {
+        let (mut app, player) = with_skeleton(-140.);
+        {
+            let world = app.world_mut();
+            let mut commands = world.commands();
+            spawn_skeleton(&mut commands, -190.);
+            world.flush();
+        }
+        put_player(&mut app, player, -440.);
+        let mut most = 0;
+        for _ in 0..80 {
+            app.update();
+            let world = app.world_mut();
+            most = most.max(world.query::<&Bone>().iter(world).count());
+        }
+        assert!(most >= 2, "solo hubo {most} hueso(s) a la vez");
     }
 }
