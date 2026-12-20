@@ -24,7 +24,8 @@ use crate::movement::{
     self, DIG_ACCEL, Footing, Grounded, JUMP_SPEED, MAX_STEP, SWIM_ACCEL, Velocity, step_in_world,
     walk_factor,
 };
-use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
+use crate::perception::{Perceived, Senses, Vision, perceive};
+use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SimGrid};
 use bevy::{
     asset::RenderAssetUsages,
     image::{CompressedImageFormats, ImageSampler, ImageType},
@@ -32,14 +33,17 @@ use bevy::{
     sprite::Anchor,
 };
 use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
-use codex_sim::{Cell, Grid};
 
-/// Alcance de la vista de Naranjoso, en píxeles del mundo.
-const VISION_RANGE: f32 = 300.;
-/// Mitad del ángulo del cono de visión, en grados.
-const VISION_HALF_ANGLE_DEG: f32 = 40.;
-/// Celdas de humo en el camino de la mirada que la tapan.
-const SMOKE_BLOCKS: usize = 3;
+/// Lo que percibe Naranjoso: un cono de 300 px y 40° de media apertura (la vista lee presentación,
+/// [D-011](../../../docs/07-audit/decision-log.md#d-011)) y, cerca, a quien tiene pegado.
+const NARANJOSO_SENSES: Senses = Senses {
+    eye: Vec2::new(0., 6.),
+    vision: Some(Vision {
+        range: 300.,
+        half_angle_deg: 40.,
+    }),
+    notice_range: Some(NOTICE_RANGE),
+};
 const NARANJOSO_HALF: Vec2 = Vec2::new(24., 24.);
 const NARANJOSO_HEARTS: u8 = 2;
 const NARANJOSO_COLOR: Color = Color::srgb(0.96, 0.55, 0.12);
@@ -263,6 +267,7 @@ impl Plugin for EnemiesPlugin {
                 Update,
                 (
                     dress_naranjoso,
+                    perceive.run_if(resource_equals(Simulation::Running)),
                     naranjoso_ai.run_if(resource_equals(Simulation::Running)),
                     naranjoso_physics.run_if(resource_equals(Simulation::Running)),
                     mimic_bite.run_if(resource_equals(Simulation::Running)),
@@ -296,6 +301,8 @@ fn spawn_naranjoso(commands: &mut Commands) {
             idle_left: IDLE_FIRST_SECS,
             seed: 0x9E37_79B9,
         },
+        NARANJOSO_SENSES,
+        Perceived::default(),
         Velocity::default(),
         Grounded::default(),
         Footing::default(),
@@ -335,78 +342,6 @@ fn spawn_mimic(commands: &mut Commands) {
     ));
 }
 
-/// Si el segmento `a`–`b` atraviesa la caja de centro `c` y mitad `h`.
-fn segment_hits(a: Vec2, b: Vec2, c: Vec2, h: Vec2) -> bool {
-    let d = b - a;
-    let (mut t0, mut t1) = (0_f32, 1_f32);
-    for (ai, di, lo, hi) in [
-        (a.x, d.x, c.x - h.x, c.x + h.x),
-        (a.y, d.y, c.y - h.y, c.y + h.y),
-    ] {
-        if di.abs() < 1e-6 {
-            if ai < lo || ai > hi {
-                return false;
-            }
-        } else {
-            let (mut ta, mut tb) = ((lo - ai) / di, (hi - ai) / di);
-            if ta > tb {
-                std::mem::swap(&mut ta, &mut tb);
-            }
-            t0 = t0.max(ta);
-            t1 = t1.min(tb);
-            if t0 > t1 {
-                return false;
-            }
-        }
-    }
-    true
-}
-
-/// Celdas de humo que atraviesa la mirada entre `a` y `b`.
-fn smoke_on_the_way(grid: &Grid, a: Vec2, b: Vec2) -> usize {
-    let (w, h) = (grid.width() as f32, grid.height() as f32);
-    let cell = SCENE.x / w;
-    let steps = ((b - a).length() / cell).ceil().max(1.) as usize;
-    let mut smoke = 0;
-    for i in 0..=steps {
-        let p = a.lerp(b, i as f32 / steps as f32);
-        let col = ((p.x + SCENE.x / 2.) / SCENE.x * w).floor();
-        let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
-        if col >= 0.
-            && row >= 0.
-            && (col as usize) < grid.width()
-            && (row as usize) < grid.height()
-            && grid.get(col as usize, row as usize) == Cell::Smoke
-        {
-            smoke += 1;
-        }
-    }
-    smoke
-}
-
-/// Si desde `eye`, mirando hacia `facing`, se ve a `target`: dentro del alcance y del cono, sin un
-/// sólido ni el humo en el medio.
-fn sees(
-    eye: Vec2,
-    facing: f32,
-    target: Vec2,
-    solids: &[(Vec2, Vec2)],
-    grid: Option<&Grid>,
-) -> bool {
-    let d = target - eye;
-    let distance = d.length();
-    if distance > VISION_RANGE {
-        return false;
-    }
-    if distance > 1. && d.x * facing / distance < VISION_HALF_ANGLE_DEG.to_radians().cos() {
-        return false;
-    }
-    if solids.iter().any(|&(c, h)| segment_hits(eye, target, c, h)) {
-        return false;
-    }
-    grid.is_none_or(|g| smoke_on_the_way(g, eye, target) < SMOKE_BLOCKS)
-}
-
 /// Si dos cajas se tocan, con un margen.
 fn touching(a: Vec2, ah: Vec2, b: Vec2, bh: Vec2, margin: f32) -> bool {
     (a.x - b.x).abs() < ah.x + bh.x + margin && (a.y - b.y).abs() < ah.y + bh.y + margin
@@ -415,14 +350,13 @@ fn touching(a: Vec2, ah: Vec2, b: Vec2, bh: Vec2, margin: f32) -> bool {
 #[allow(clippy::type_complexity)]
 fn naranjoso_ai(
     time: Res<Time>,
-    grid: Option<Res<SimGrid>>,
     mut damage: MessageWriter<Damage>,
     mut knock: MessageWriter<Knock>,
     player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
-    solids: Query<(&Transform, &Collider), (With<Solid>, Without<Naranjoso>, Without<Player>)>,
     mut enemies: Query<
         (
             &mut Naranjoso,
+            &Perceived,
             &Transform,
             &mut Velocity,
             &Footing,
@@ -437,11 +371,7 @@ fn naranjoso_ai(
     };
     let dt = time.delta_secs();
     let target = player_at.translation.truncate();
-    let solid_boxes: Vec<(Vec2, Vec2)> = solids
-        .iter()
-        .map(|(t, c)| (t.translation.truncate(), c.half))
-        .collect();
-    for (mut n, transform, mut velocity, footing, grounded, body) in &mut enemies {
+    for (mut n, perceived, transform, mut velocity, footing, grounded, body) in &mut enemies {
         let at = transform.translation.truncate();
         // La física la dejó sin velocidad después de mandarla caminar: chocó con algo (una caja,
         // una pared de arena más alta que un escalón).
@@ -449,22 +379,11 @@ fn naranjoso_ai(
         n.pushing = false;
         n.stuck = if stalled { n.stuck + dt } else { 0. };
         velocity.0.x = 0.;
-        let eye = at + Vec2::new(0., 6.);
         n.bite_cooldown = (n.bite_cooldown - dt).max(0.);
         n.roll_cooldown = (n.roll_cooldown - dt).max(0.);
-        let sees_it = !dead
-            && sees(
-                eye,
-                n.facing,
-                target,
-                &solid_boxes,
-                grid.as_deref().map(|g| &g.0),
-            );
         // Quien tiene pegado lo nota aunque le haya saltado por encima y quede a su espalda.
-        let notices = !dead
-            && matches!(n.mood, Mood::Chase | Mood::Lost(_))
-            && (target - at).abs().max_element() < NOTICE_RANGE;
-        let spots = sees_it || notices;
+        let notices = perceived.near && matches!(n.mood, Mood::Chase | Mood::Lost(_));
+        let spots = perceived.sees || notices;
         if spots {
             n.last_seen = target.x;
         }
@@ -839,70 +758,8 @@ mod tests {
     use crate::{Knockback, SimViewPlugin, Velocity, WorldPlugin};
     use bevy::time::TimeUpdateStrategy;
     use codex_core::Health;
+    use codex_sim::Cell;
     use std::time::Duration;
-
-    const EYE: Vec2 = Vec2::new(300., -66.);
-
-    #[test]
-    fn it_sees_what_is_in_front_within_range() {
-        assert!(sees(EYE, -1., Vec2::new(235., -63.), &[], None));
-    }
-
-    #[test]
-    fn it_does_not_see_behind_it_or_out_of_the_cone() {
-        assert!(!sees(EYE, -1., Vec2::new(380., -63.), &[], None), "atrás");
-        assert!(
-            !sees(EYE, -1., Vec2::new(280., 200.), &[], None),
-            "casi arriba"
-        );
-    }
-
-    #[test]
-    fn it_does_not_see_beyond_its_range() {
-        assert!(!sees(
-            EYE,
-            -1.,
-            Vec2::new(EYE.x - VISION_RANGE - 10., -66.),
-            &[],
-            None
-        ));
-        assert!(sees(
-            EYE,
-            -1.,
-            Vec2::new(EYE.x - VISION_RANGE + 10., -66.),
-            &[],
-            None
-        ));
-    }
-
-    #[test]
-    fn a_solid_in_between_hides_the_player() {
-        let wall = [(Vec2::new(200., -66.), Vec2::new(10., 30.))];
-        assert!(!sees(EYE, -1., Vec2::new(100., -63.), &wall, None));
-        let low = [(Vec2::new(200., -200.), Vec2::new(10., 30.))];
-        assert!(
-            sees(EYE, -1., Vec2::new(100., -63.), &low, None),
-            "uno que no está en el medio"
-        );
-    }
-
-    #[test]
-    fn enough_smoke_in_between_hides_the_player_but_a_wisp_does_not() {
-        let mut grid = Grid::new(320, 180);
-        // Una columna de humo de 2 celdas de ancho a mitad de camino: 2 celdas de humo.
-        let col = ((200. + 480.) / 3.) as usize;
-        let row = ((270. + 66.) / 3.) as usize;
-        grid.fill_rect(col, row - 5, col + 2, row + 5, Cell::Smoke);
-        assert!(
-            sees(EYE, -1., Vec2::new(100., -66.), &[], Some(&grid)),
-            "un hilo no tapa"
-        );
-        grid.fill_rect(col, row - 5, col + 8, row + 5, Cell::Smoke);
-        assert!(
-            !sees(EYE, -1., Vec2::new(100., -66.), &[], Some(&grid)),
-            "una nube sí"
-        );
-    }
 
     fn app() -> (App, Entity) {
         let mut app = App::new();

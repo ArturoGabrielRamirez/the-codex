@@ -19,6 +19,7 @@ mod gate;
 mod health;
 mod movement;
 mod objects;
+mod perception;
 mod pour;
 mod respawn;
 mod sanctuary;

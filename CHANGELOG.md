@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Cambiado
+- **Percepción de los enemigos compartida (E0 de [D-179](docs/07-audit/decision-log.md#d-179)):** la vista (cono, alcance, sólidos y humo) y la cercanía salen de `naranjoso_ai` a `perception.rs`. Un sistema lee `Senses` y escribe `Perceived`, y el cerebro de la especie solo lo lee. Sin cambios visibles: Naranjoso se comporta igual y los tests de visión pasan sin tocarlos.
+
 ### Documentación
 - **Los materiales como unidad** ([D-181](docs/07-audit/decision-log.md#d-181)): no hay tablón; cada material es su propia unidad, con el mismo nombre que en `data-material`. Los sólidos se cuentan en unidades y los líquidos y granulares en gotas (256 por `div`; un frasco o una bolsa lleno, tres `div`). Lo derramado se vuelve a juntar con el frasco o la bolsa, y lo fabricado se recupera rompiéndolo. Un `div` de madera o de piedra cuesta 3 de Energy y 1 unidad. Recoger y equipar es de Horacio; romper, las unidades sueltas y el inventario, de Arturo. Reemplaza en parte a D-098 y D-175 y resuelve Q-126.
 - **La madera que arde deja humo y ceniza** ([D-182](docs/07-audit/decision-log.md#d-182)): la ceniza es granular, se junta con la bolsa y se derrama con `data-material="ash"`.
