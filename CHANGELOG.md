@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.23.0] - 2026-12-20
+
 ### Corregido
 - **Esqueleto, tras probarlo ([D-188](docs/07-audit/decision-log.md#d-188)):** tocarlo ya no lastima (su ataque es el hueso, que ahora también lanza de cerca); el hueso sale de la mano a mitad de la animación y no al final; hecho pila de huesos no se mueve ni escala si lo cubre la arena hasta renacer; el pisotón deja de confundirse con un golpe; y la arena y las paredes frenan el hueso, como la caja del medio, y bajo el agua va lento y decae pesado hacia el piso. **F8** pone cada Esqueleto más lejos que el anterior, para que varios no queden apilados y tiren los huesos en el mismo instante.
 - **Naranjoso y el Esqueleto cavan a saltitos** al salir de la arena, un impulso cada medio segundo, en vez de subir parejo y rápido como si se trasladaran.
@@ -415,7 +417,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.22.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.23.0...dev
+[0.23.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.2...v0.22.0
 [0.21.2]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.1...v0.21.2
 [0.21.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.0...v0.21.1
