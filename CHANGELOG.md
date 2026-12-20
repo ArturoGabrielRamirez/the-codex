@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.21.1] - 2026-12-20
+
 ### Corregido
 - **Bajar una pendiente de arena caminando ya no es a saltitos**, ni para el jugador ni para Naranjoso (misma física): la cima de la arena baja de a una celda (3 px) y se la seguía de golpe, con cuadros frenados entre escalón y escalón. Ahora se la sigue suavizado (`DESCENT_RATE`), con un retraso de pocos píxeles. Un test mide que no haya cuadros frenados a mitad de la bajada.
 
@@ -360,7 +362,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.1...dev
+[0.21.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.0...v0.21.1
 [0.21.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.20.0...v0.21.0
 [0.20.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.1...v0.20.0
 [0.19.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.19.0...v0.19.1
