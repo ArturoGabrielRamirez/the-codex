@@ -10,6 +10,7 @@
 //! - Sin combustible, se quema del todo y desaparece.
 
 use bevy::prelude::*;
+use codex_core::Material;
 use codex_sim::Cell;
 
 use crate::{Collider, sim_view::SimGrid, sim_view::body_cells};
@@ -45,6 +46,8 @@ pub struct Burnable {
     pub wetness: f32,
     pub fuel: f32,
     pub burning: bool,
+    /// Color con el que se ve seco: el sprite se tiñe a partir de él al mojarse o arder.
+    pub base: Color,
 }
 
 impl Burnable {
@@ -55,8 +58,44 @@ impl Burnable {
             wetness: 0.,
             fuel: WOOD_FUEL,
             burning: false,
+            base: Color::WHITE,
         }
     }
+
+    /// Madera lisa del color `base` (un `div` de madera creado con código, [D-175]).
+    ///
+    /// [D-175]: ../../../docs/07-audit/decision-log.md
+    pub fn wood_of(base: Color) -> Self {
+        Self {
+            base,
+            ..Self::wood()
+        }
+    }
+}
+
+/// Un objeto con `Material` recién creado al que todavía no se le puso `Burnable`.
+type NewWithoutFuel = (Added<Material>, Without<Burnable>);
+
+/// Todo objeto hecho de madera (`Material::Wood`) puede mojarse, calentarse y arder: lo que lo
+/// crea (el editor, la sala) solo dice de qué está hecho ([D-175]).
+///
+/// [D-175]: ../../../docs/07-audit/decision-log.md
+pub(crate) fn wooden_objects_burn(
+    mut commands: Commands,
+    made: Query<(Entity, &Material, Option<&Sprite>), NewWithoutFuel>,
+) {
+    for (entity, material, sprite) in &made {
+        if material.props().ignition.is_some() {
+            let base = sprite.map_or(Color::WHITE, |s| s.color);
+            commands.entity(entity).insert(Burnable::wood_of(base));
+        }
+    }
+}
+
+/// Tiñe `base` multiplicándolo por `tint`, canal por canal.
+fn tinted(base: Color, tint: Color) -> Color {
+    let (a, b) = (base.to_srgba(), tint.to_srgba());
+    Color::srgba(a.red * b.red, a.green * b.green, a.blue * b.blue, a.alpha)
 }
 
 /// Aplica a cada cuerpo `Burnable` lo que lo toca en la grilla. Corre antes de cada paso de la
@@ -117,11 +156,11 @@ pub(crate) fn burn(
         }
         if let Some(mut sprite) = sprite {
             sprite.color = if b.burning {
-                Color::srgb(1., 0.72, 0.55)
+                tinted(b.base, Color::srgb(1., 0.72, 0.55))
             } else if b.wetness > 30. {
-                Color::srgb(0.6, 0.72, 0.9)
+                tinted(b.base, Color::srgb(0.6, 0.72, 0.9))
             } else {
-                Color::WHITE
+                b.base
             };
         }
     }
@@ -197,6 +236,56 @@ mod tests {
         }
         assert!(ignited, "la caja seca tenía que prenderse");
         assert!(state(&app, crate_).is_none(), "y consumirse del todo");
+    }
+
+    /// D-175: lo que se crea de `Material::Wood` (un `div` de madera del editor) arde sin que nadie le
+    /// ponga `Burnable`, y conserva su color liso en vez de volverse blanco.
+    #[test]
+    fn an_object_made_of_wood_burns_without_being_given_burnable() {
+        let (mut app, _) = world();
+        let brown = Color::srgb(0.55, 0.36, 0.2);
+        let plank = app
+            .world_mut()
+            .spawn((
+                Transform::from_xyz(0., -70., 0.),
+                Collider {
+                    half: Vec2::splat(50.),
+                },
+                Sprite::from_color(brown, Vec2::splat(100.)),
+                Material::Wood,
+            ))
+            .id();
+        app.update();
+        let b = state(&app, plank).expect("la madera tenía que quedar combustible");
+        assert_eq!(b.base, brown);
+        assert_eq!(app.world().get::<Sprite>(plank).unwrap().color, brown);
+        let mut ignited = false;
+        for _ in 0..400 {
+            touch(&mut app, Cell::Fire);
+            app.update();
+            ignited |= state(&app, plank).is_some_and(|b| b.burning);
+            if state(&app, plank).is_none() {
+                break;
+            }
+        }
+        assert!(ignited, "la madera seca tenía que prenderse");
+    }
+
+    #[test]
+    fn stone_is_not_given_burnable() {
+        let (mut app, _) = world();
+        let stone = app
+            .world_mut()
+            .spawn((
+                Transform::from_xyz(200., -70., 0.),
+                Collider {
+                    half: Vec2::splat(20.),
+                },
+                Material::Stone,
+            ))
+            .id();
+        app.update();
+        assert!(state(&app, stone).is_none());
     }
 
     #[test]

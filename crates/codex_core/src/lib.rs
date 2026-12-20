@@ -160,6 +160,85 @@ impl Discovered {
     }
 }
 
+/// De qué material rígido está hecho un objeto ([D-175]): la tabla única de la
+/// [matriz de materiales]. Hoy solo la madera tiene comportamiento (arde, flota y se moja); el resto
+/// de la tabla ya tiene sus números para cuando haga falta, sin repetirlos en cada objeto.
+///
+/// [D-175]: ../../../docs/07-audit/decision-log.md
+/// [matriz de materiales]: ../../../docs/03-systems/materials-matrix.md
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Material {
+    Stone,
+    Wood,
+    Metal,
+    Glass,
+    Ice,
+    /// Bloque débil: se rompe con patadas.
+    Weak,
+}
+
+/// Qué tan pesado es, en la escala de la matriz.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Mass {
+    Low,
+    Medium,
+    High,
+}
+
+/// Los números de un [`Material`], tal cual la matriz (se ajustan jugando).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct MaterialProps {
+    /// Cómo lo muestra el Scanner.
+    pub name: &'static str,
+    /// De 0 (se rompe con la patada básica) a 100 (irrompible por medios físicos).
+    pub hardness: u8,
+    pub mass: Mass,
+    /// Temperatura a la que se enciende, si arde.
+    pub ignition: Option<f32>,
+    /// Temperatura a la que se funde, si lo hace.
+    pub melts_at: Option<f32>,
+    pub conductivity: f32,
+    pub acid_resistance: f32,
+    /// Densidad respecto del agua del objeto **hueco** que se crea por defecto
+    /// ([D-176]); la maciza (un tronco) se hunde y todavía no existe. `None`: sin definir.
+    ///
+    /// [D-176]: ../../../docs/07-audit/decision-log.md
+    pub hollow_density: Option<f32>,
+}
+
+impl Material {
+    pub fn props(self) -> MaterialProps {
+        let (name, hardness, mass, ignition, melts_at, conductivity, acid_resistance, density) =
+            match self {
+                Material::Stone => ("Piedra", 60, Mass::High, None, Some(1200.), 0., 0.4, None),
+                Material::Wood => (
+                    "Madera",
+                    25,
+                    Mass::Medium,
+                    Some(300.),
+                    None,
+                    0.,
+                    0.2,
+                    Some(0.6),
+                ),
+                Material::Metal => ("Metal", 80, Mass::High, None, Some(1500.), 1., 0.7, None),
+                Material::Glass => ("Vidrio", 30, Mass::Medium, None, Some(1400.), 0., 1., None),
+                Material::Ice => ("Hielo", 20, Mass::Medium, None, Some(0.), 0.3, 0.5, None),
+                Material::Weak => ("Bloque débil", 5, Mass::Low, None, None, 0., 0.1, None),
+            };
+        MaterialProps {
+            name,
+            hardness,
+            mass,
+            ignition,
+            melts_at,
+            conductivity,
+            acid_resistance,
+            hollow_density: density,
+        }
+    }
+}
+
 /// Material de la simulación que el jugador puede derramar escribiendo un `div` con
 /// `data-material` (I-23). Es el nombre del material, no una celda: `codex_world` lo traduce.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -197,4 +276,37 @@ pub enum GateState {
     #[default]
     Closed,
     Open,
+}
+
+#[cfg(test)]
+mod material_tests {
+    use super::*;
+
+    #[test]
+    fn the_wood_row_matches_the_materials_matrix() {
+        let wood = Material::Wood.props();
+        assert_eq!(wood.name, "Madera");
+        assert_eq!(wood.hardness, 25);
+        assert_eq!(wood.mass, Mass::Medium);
+        assert_eq!(wood.ignition, Some(300.));
+        assert_eq!(wood.hollow_density, Some(0.6));
+        // Hueca flota: menos que el agua.
+        assert!(wood.hollow_density.unwrap() < 1.);
+    }
+
+    #[test]
+    fn every_material_has_a_name_and_only_wood_burns() {
+        for material in [
+            Material::Stone,
+            Material::Wood,
+            Material::Metal,
+            Material::Glass,
+            Material::Ice,
+            Material::Weak,
+        ] {
+            let props = material.props();
+            assert!(!props.name.is_empty());
+            assert_eq!(props.ignition.is_some(), material == Material::Wood);
+        }
+    }
 }

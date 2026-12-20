@@ -11,8 +11,8 @@ use crate::{
 };
 use bevy::prelude::*;
 use codex_core::{
-    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, PhysicalBody, Player, PourMaterial,
-    Solid, SpawnMaterial,
+    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Material, PhysicalBody, Player,
+    PourMaterial, Solid, SpawnMaterial,
 };
 use codex_html::{CodeError, parse};
 
@@ -192,6 +192,11 @@ pub(crate) struct NewElement {
     pub id: String,
     /// El elemento escrito de nuevo como HTML, para la fila `html:` del panel.
     pub html: String,
+    /// El material rígido de que está hecho el `div` (`data-material="wood"`, [D-175]): queda en
+    /// el mundo como un objeto sólido, a diferencia del que se derrama.
+    ///
+    /// [D-175]: ../../../docs/07-audit/decision-log.md
+    pub body: Option<Material>,
     /// El material que el `div` derrama (`data-material`). Con material no queda ningún
     /// elemento en el mundo: el `div` se disuelve en la simulación (I-23).
     pub material: Option<PourMaterial>,
@@ -244,27 +249,28 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
     };
     // `data-material` solo tiene efecto en un `div`; en un botón se ignora como cualquier
     // otro `data-*`.
-    let material = match (kind, element.attr("data-material")) {
-        (Kind::Div, Some(value)) => match pour_material(value) {
-            Some(material) => Some(material),
-            None => {
+    let (material, body) = match (kind, element.attr("data-material")) {
+        (Kind::Div, Some(value)) => match (pour_material(value), solid_material(value)) {
+            (Some(material), _) => (Some(material), None),
+            (None, Some(body)) => (None, Some(body)),
+            (None, None) => {
                 return refuse(
                     CodeResult::Unsupported,
                     Some(format!(
-                        "el material \"{value}\" no está habilitado: por ahora water o sand"
+                        "el material \"{value}\" no está habilitado: por ahora water, sand o wood"
                     )),
                 );
             }
         },
-        _ => None,
+        _ => (None, None),
     };
-    let cost = if material.is_some() {
+    let cost = if material.is_some() || body.is_some() {
         MATERIAL_COST
     } else {
         kind.cost()
     };
     if energy < cost {
-        let what = if material.is_some() {
+        let what = if material.is_some() || body.is_some() {
             "el material"
         } else {
             "el botón"
@@ -280,6 +286,7 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
             kind,
             id: element.attr("id").unwrap_or_default().to_string(),
             html: element.to_html(),
+            body,
             material,
             text: element.text.clone(),
         }),
@@ -296,6 +303,22 @@ fn pour_material(value: &str) -> Option<PourMaterial> {
         _ => None,
     }
 }
+
+/// El material rígido que nombra el valor de `data-material`, si está habilitado: por ahora solo la
+/// madera ([D-175]); el resto de la tabla `Material` espera su comportamiento.
+///
+/// [D-175]: ../../../docs/07-audit/decision-log.md
+fn solid_material(value: &str) -> Option<Material> {
+    match value {
+        "wood" => Some(Material::Wood),
+        _ => None,
+    }
+}
+
+/// Color liso de la madera creada, hasta que haya tile ([D-175]).
+///
+/// [D-175]: ../../../docs/07-audit/decision-log.md
+pub(crate) const WOOD_COLOR: Color = Color::srgb(0.55, 0.36, 0.2);
 
 /// El `id` tal como se muestra al jugador: uno vacío se ve como `(sin id)`.
 pub(crate) fn shown_id(id: &str) -> &str {
@@ -593,7 +616,7 @@ pub(crate) fn apply_code(
         Kind::Button => "html.button",
         Kind::Div => "html.div",
     }));
-    if new.material.is_some() {
+    if new.material.is_some() || new.body.is_some() {
         discovered.write(codex_core::Discovered::new("html.data-attribute"));
     }
     // Sin `custom_size` (imagen sin tamaño fijo) los pies quedan a la altura del centro.
@@ -638,11 +661,18 @@ pub(crate) fn apply_code(
         },
         Inspectable {
             id: Cow::Owned(new.id),
-            material: kind.material(),
-            hardness: 0,
+            material: new.body.map_or(kind.material(), |m| m.props().name),
+            hardness: new.body.map_or(0, |m| m.props().hardness),
         },
         HtmlSource(Cow::Owned(new.html)),
-        Sprite::from_color(kind.color(), kind.size()),
+        Sprite::from_color(
+            if new.body.is_some() {
+                WOOD_COLOR
+            } else {
+                kind.color()
+            },
+            kind.size(),
+        ),
         // Se crea un poco más arriba y la física del mundo lo asienta ([D-157]).
         Transform::from_translation((position + Vec2::new(0., CREATED_DROP)).extend(CREATED_Z)),
         // Un cuerpo físico y sólido ([D-156]): cae, se apoya, flota y el material no lo atraviesa.
@@ -650,7 +680,10 @@ pub(crate) fn apply_code(
             half: kind.size() / 2.,
         },
         PhysicalBody {
-            density: kind.density(),
+            density: new
+                .body
+                .and_then(|m| m.props().hollow_density)
+                .unwrap_or_else(|| kind.density()),
         },
     ));
     // El jugador solo choca con el botón. El `div` es un marco hueco: cae, flota y el material no
@@ -658,7 +691,10 @@ pub(crate) fn apply_code(
     if kind.solid() {
         element.insert(Solid);
     }
-    if kind == Kind::Div {
+    if let Some(body) = new.body {
+        // Un objeto rígido de un material ([D-175]): sólido, se pisa y se apila, y arde si es madera.
+        element.insert((Solid, body));
+    } else if kind == Kind::Div {
         element.insert(Hollow).with_children(|parent| {
             for (size, offset) in frame_edges(kind.size()) {
                 parent.spawn((
@@ -733,7 +769,7 @@ mod tests {
 
     #[test]
     fn decide_an_unknown_material_is_unsupported_and_free() {
-        for value in ["wood", "lava", "", "WATER"] {
+        for value in ["lava", "", "WATER", "stone"] {
             let source = format!("<div data-material=\"{value}\"></div>");
             let decision = decide(&source, 10);
             assert_eq!(decision.result, Some(CodeResult::Unsupported), "{value:?}");
@@ -741,7 +777,7 @@ mod tests {
             assert!(decision.element.is_none(), "{value:?}");
             let message = decision.message.unwrap();
             assert!(
-                message.contains("water") && message.contains("sand"),
+                message.contains("water") && message.contains("sand") && message.contains("wood"),
                 "{message}"
             );
         }
@@ -1212,6 +1248,44 @@ mod tests {
         assert_eq!(pour.center.x, BUTTON_DISTANCE);
         // La línea queda libre para lo siguiente.
         assert_eq!(app.world().resource::<InputLine>().0, "");
+    }
+
+    #[test]
+    fn decide_a_div_of_wood_costs_energy_and_is_a_body_not_a_pour() {
+        let decision = decide("<div id=\"plank\" data-material=\"wood\"></div>", 10);
+        assert_eq!(decision.result, Some(CodeResult::Applied));
+        assert_eq!(decision.cost, MATERIAL_COST);
+        let element = decision.element.unwrap();
+        assert_eq!(element.body, Some(Material::Wood));
+        assert_eq!(element.material, None);
+        let denied = decide("<div data-material=\"wood\"></div>", MATERIAL_COST - 1);
+        assert_eq!(denied.result, Some(CodeResult::Denied));
+        assert_eq!(denied.cost, 0);
+    }
+
+    /// D-175: un `div` de madera es un objeto rígido y sólido que se queda en el mundo, de madera
+    /// hueca (flota) y con los números de la tabla `Material`.
+    #[test]
+    fn a_div_of_wood_stays_in_the_world_as_a_solid_wooden_body() {
+        let mut app = app();
+        apply(&mut app, "<div id=\"plank\" data-material=\"wood\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        assert!(poured(&mut app).is_empty(), "no se derrama nada");
+        let (entity, id, _) = divs(&mut app)[0].clone();
+        assert_eq!(id, "plank");
+        let world = app.world();
+        assert_eq!(world.get::<Material>(entity), Some(&Material::Wood));
+        assert!(world.get::<Solid>(entity).is_some(), "se pisa y se apila");
+        assert!(
+            world.get::<Hollow>(entity).is_none(),
+            "no es un marco hueco"
+        );
+        assert_eq!(world.get::<PhysicalBody>(entity).unwrap().density, 0.6);
+        let inspectable = world.get::<Inspectable>(entity).unwrap();
+        assert_eq!(inspectable.material, "Madera");
+        assert_eq!(inspectable.hardness, 25);
+        assert_eq!(world.get::<Sprite>(entity).unwrap().color, WOOD_COLOR);
     }
 
     #[test]

@@ -6,6 +6,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- El `div` de madera ([D-175](docs/07-audit/decision-log.md#d-175)): `<div data-material="wood">` crea un objeto rígido de madera: sólido (se pisa y se apila), hueco (flota, densidad 0,6), que se moja y arde como la caja de la sala, de color liso hasta tener tile. Cuesta 3 de Energy. Destraba S3-WOOD (la escalera de Horacio).
+- `Material` en `codex_core`: la tabla de la matriz con los seis materiales (piedra, madera, metal, vidrio, hielo y bloque débil); por ahora solo la madera tiene comportamiento. Lo que es de madera arde solo, sin que nadie le ponga `Burnable`.
+
+### Cambiado
+- Los materiales rígidos que el editor no habilita (piedra, metal, vidrio) siguen rechazados; el mensaje ahora dice «por ahora water, sand o wood».
+
 ### Documentación
 - [D-177](docs/07-audit/decision-log.md#d-177): Naranjoso flota, nada y salta en el agua; en la arena funciona como el jugador con excepciones por especie, el que respira se asfixia de a poco, y rodando sube si hay rampa o lo para la arena. Ideas nuevas: el fuego que se contagia a casi todo ([I-44](docs/07-audit/ideas.md#i-44)) y el gusano que cava y deja huevos ([I-45](docs/07-audit/ideas.md#i-45)).
 - [D-176](docs/07-audit/decision-log.md#d-176): la madera mojada se oscurece y se seca por temperatura; el `div` de madera es hueco por defecto; Naranjoso tendrá idle con vida (el oído y la patrulla, en su propio plan); rodando sube la arena y sigue de largo contra el Mímico en llamas; un ser orgánico se puede incendiar.

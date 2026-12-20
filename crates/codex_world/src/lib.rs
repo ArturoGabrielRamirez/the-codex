@@ -127,6 +127,7 @@ pub(crate) fn spawn_crate(commands: &mut Commands, images: &mut Assets<Image>) {
         HtmlSource(r#"<div id="WOOD_BOX_001" data-material="wood"></div>"#.into()),
         Inspected,
         Burnable::wood(),
+        codex_core::Material::Wood,
         Sprite::from_image(images.add(pixel_image(include_bytes!("../assets/crate.png")))),
         Transform::from_xyz(0., -12., 0.).with_scale(Vec3::splat(3.0)),
         // 32 px de sprite × 3 de escala = 96 px de lado.
