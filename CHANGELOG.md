@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- **Informe de [Q-168](docs/07-audit/open-questions.md#q-168):** [enemy-ai-architecture](docs/05-technical/enemy-ai-architecture.md) compara cuatro formas de armar la IA de los enemigos (un sistema por especie, capacidades como componentes, datos, librerías de comportamiento de Bevy) y propone **capacidades como componentes con un contrato `Intent`** entre el cerebro de cada especie y la locomoción compartida, **sin librería por ahora**, migrando en seis pasos sin cambiar el comportamiento. Preguntas nuevas [Q-176](docs/07-audit/open-questions.md#q-176) a [Q-178](docs/07-audit/open-questions.md#q-178).
+
 ## [0.21.2] - 2026-12-20
 
 ### Corregido
