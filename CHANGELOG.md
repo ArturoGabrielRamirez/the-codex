@@ -6,6 +6,11 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- **El cuerpo ya no «salta» cuando cae arena** (jugador y Naranjoso): para saber dónde se apoya, el contacto tomaba el grano de arena más alto que hubiera dentro de la caja del cuerpo, aunque fuera un grano suelto cayendo, así que la cima saltaba a cada grano que pasaba y el sprite temblaba arriba y abajo. Ahora solo cuenta la arena **continua desde la línea de los pies hacia arriba**. Dos tests del contacto lo comprueban (un grano suelto no es suelo; la misma altura conectada, sí).
+- **Los «saltitos» al bajar una pendiente de arena, a 60 fps** (visto en un video de Arturo): en cada escalón de la arena el cuerpo se soltaba y caía en el aire unos cuadros, cada vez más rápido, hasta aterrizar, y repetía. Ahora, caminando apoyado en la arena y con la arena hasta cuatro celdas más abajo, **baja pegado a ella** (sigue contado como apoyado) en vez de caer. Un test a 16 y 17 ms mide que no haya cuadros en el aire en la bajada (falla sin el arreglo: 21 cuadros en el aire).
+- **Subir una pendiente de arena caminando también es fluido** (en v0.21.1 solo se había suavizado al bajar): la cima sube de a una celda y se la seguía de golpe, con escalones. Ahora se la sigue suavizado mientras camina apoyado (en el aire o ante un escalón grande, de golpe, como antes). `DESCENT_RATE` pasa a 14 y vale para subir y bajar; al bajar el suavizado alcanza hasta dos celdas por cuadro. Un test mide que al subir no haya cuadros frenados.
+
 ## [0.21.1] - 2026-12-20
 
 ### Corregido
