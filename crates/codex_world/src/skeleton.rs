@@ -20,7 +20,7 @@
 use crate::attacks::{Attacks, Strike, Throw, hit};
 use crate::enemies::{Body, Clip, make_clip, touching};
 use crate::locomotion::{Facing, Intent, Locomotion, Motion, Walk};
-use crate::movement::{Footing, Grounded, MAX_STEP, Velocity};
+use crate::movement::{Footing, Grounded, JUMP_SPEED, MAX_STEP, Velocity};
 use crate::perception::{Perceived, Senses, Vision};
 use crate::profile::BodyProfile;
 use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead};
@@ -39,8 +39,14 @@ const RETURN_SPEED: f32 = 45.;
 const GIVE_UP_SECS: f32 = 3.;
 /// Cuánto frenado contra algo antes de perder el interés, en segundos.
 const STUCK_GIVE_UP: f32 = 1.2;
-/// Segundos que dura desarmado (la caída y la pila de huesos).
+/// Segundos que dura desarmado (la caída y la pila de huesos) desde la última vez que lo pisaron.
 const CRUMBLE_SECS: f32 = 4.;
+/// Velocidad de caída mínima del jugador para que cuente como pisotón, en px/s.
+const STOMP_MIN_FALL: f32 = 60.;
+/// Rebote del jugador al pisarlo: una fracción de un salto.
+const STOMP_BOUNCE: f32 = JUMP_SPEED * 0.55;
+/// Mitad del alto de la pila de huesos: lo que cuenta como «pisarla».
+const PILE_HALF_H: f32 = 20.;
 /// Segundos de la caída de huesos, al principio del desarme.
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
 /// Segundos que tarda en rearmarse.
@@ -190,7 +196,7 @@ pub(crate) fn skeleton_ai(
     mut commands: Commands,
     mut damage: MessageWriter<Damage>,
     mut knock: MessageWriter<Knock>,
-    player: Query<(Entity, &Collider, Has<Dead>), With<Player>>,
+    mut player: Query<(Entity, &Transform, &Collider, &mut Velocity, Has<Dead>), With<Player>>,
     mut skeletons: Query<
         (
             &mut Skeleton,
@@ -206,9 +212,11 @@ pub(crate) fn skeleton_ai(
         Without<Player>,
     >,
 ) {
-    let Ok((player_entity, player_box, dead)) = player.single() else {
+    let Ok((player_entity, player_at, player_box, mut player_vel, dead)) = player.single_mut()
+    else {
         return;
     };
+    let player_at = player_at.translation.truncate();
     let dt = time.delta_secs();
     for (mut s, perceived, transform, mut facing, mut intent, motion, attacks, body, health) in
         &mut skeletons
@@ -225,6 +233,29 @@ pub(crate) fn skeleton_ai(
             s.pose = Pose::Crumbled(CRUMBLE_SECS);
         }
         s.last_quarters = health.quarters;
+        // Pisarlo lo desarma (y rebota al jugador); pisar la pila de huesos, o quedarse sobre
+        // ella, la mantiene desarmada: renace cuando pasa un rato sin que la pisen.
+        let down = matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_));
+        let stomped = !dead
+            && !down
+            && player_vel.0.y < -STOMP_MIN_FALL
+            && touching(at, body.half, player_at, player_box.half, 0.)
+            && player_at.y - player_box.half.y > at.y;
+        let on_pile = !dead
+            && down
+            && touching(
+                Vec2::new(at.x, at.y - body.half.y + PILE_HALF_H),
+                Vec2::new(body.half.x, PILE_HALF_H),
+                player_at,
+                player_box.half,
+                0.,
+            );
+        if stomped {
+            player_vel.0.y = STOMP_BOUNCE;
+        }
+        if stomped || on_pile {
+            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+        }
         let spots =
             perceived.sees || (perceived.near && matches!(s.pose, Pose::Chase | Pose::Lost(_)));
         if spots && !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_)) {
@@ -532,6 +563,13 @@ mod tests {
     use crate::enemies::tests::{app, put_player, run};
     use crate::{Air, Naranjoso};
 
+    /// Pone al jugador en el aire sobre `x`, `height` px por encima de sus pies, para que caiga.
+    fn drop_player_onto(app: &mut App, player: Entity, x: f32, height: f32) {
+        let mut t = app.world_mut().get_mut::<Transform>(player).unwrap();
+        t.translation.x = x;
+        t.translation.y = FLOOR_TOP + crate::PLAYER_HALF.y + height;
+    }
+
     /// Una sala sin Naranjoso (que perseguiría al jugador) y con un Esqueleto en `x`.
     fn with_skeleton(x: f32) -> (App, Entity) {
         let (mut app, player) = app();
@@ -683,6 +721,63 @@ mod tests {
         assert!(
             !matches!(skeleton(&mut app).0, Pose::Crumbled(_) | Pose::Rearm(_)),
             "no se rearmó"
+        );
+    }
+
+    /// Pisarlo (caerle encima) lo desarma, no le hace daño al jugador y lo hace rebotar.
+    #[test]
+    fn stomping_it_crumbles_it_and_does_not_hurt_the_player() {
+        let (mut app, player) = with_skeleton(-200.);
+        let before = quarters(&mut app, player);
+        drop_player_onto(&mut app, player, -200., 140.);
+        let mut bounced = false;
+        for _ in 0..40 {
+            app.update();
+            bounced |= app.world().get::<Velocity>(player).unwrap().0.y > 100.;
+        }
+        assert!(
+            matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "no se desarmó"
+        );
+        assert_eq!(
+            quarters(&mut app, player),
+            before,
+            "el pisotón lastimó al jugador"
+        );
+        assert!(bounced, "no rebotó");
+    }
+
+    /// Caminar contra él (sin caerle encima) no lo desarma: lo lastima a uno.
+    #[test]
+    fn walking_into_it_is_not_a_stomp() {
+        let (mut app, player) = with_skeleton(-200.);
+        put_player(&mut app, player, -190.);
+        run(&mut app, 6);
+        assert!(!matches!(skeleton(&mut app).0, Pose::Crumbled(_)));
+    }
+
+    /// Renace si pasa un rato sin que lo pisen; mientras uno se queda sobre la pila, sigue desarmado.
+    #[test]
+    fn it_comes_back_only_after_a_while_without_being_stepped_on() {
+        let (mut app, player) = with_skeleton(-200.);
+        drop_player_onto(&mut app, player, -200., 140.);
+        run(&mut app, 30);
+        assert!(matches!(skeleton(&mut app).0, Pose::Crumbled(_)));
+        // Se queda sobre la pila mucho más que el tiempo de desarme: sigue en el suelo.
+        for _ in 0..140 {
+            put_player(&mut app, player, -200.);
+            app.update();
+        }
+        assert!(
+            matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "renació con el jugador encima"
+        );
+        // Se va: pasa el rato y renace.
+        put_player(&mut app, player, -420.);
+        run(&mut app, 120);
+        assert!(
+            !matches!(skeleton(&mut app).0, Pose::Crumbled(_) | Pose::Rearm(_)),
+            "no renació"
         );
     }
 }

@@ -1530,3 +1530,17 @@
 - Motivo: lo que se rompe suelta lo que es; la creatividad del jugador no se limita a la solución prevista.
 - Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [editor-grammar](../05-technical/editor-grammar.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-185"></a>
+## D-185 — El Esqueleto se desarma al pisarlo y renace si pasa un rato sin que lo pisen; de momento, solo para probar
+- Fecha: 2026-12-20
+- Responde: el rol del Esqueleto en la rebanada y cómo se lo desarma ([Q-183](open-questions.md#q-183), [Q-184](open-questions.md#q-184)). Continúa [D-179](#d-179) y [D-180](#d-180).
+- Decisión:
+  - **Rol:** de momento el Esqueleto es **solo para probar** (la tecla `F8` lo pone delante del jugador). Dónde vive en la sala y qué papel tiene se decide **al armar el nivel**.
+  - **Cómo se desarma, por ahora:** **pisándolo**. Caerle encima lo deshace en una pila de huesos, y **pisar la pila (o quedarse sobre ella) la mantiene desarmada**; si pasa un rato sin que la pisen, **renace** y vuelve a seguirte. Los otros métodos (los ya planeados: patada cargada, fuego, llevarse el cráneo) se agregan después.
+  - **Detalles que propuse y Arturo aceptó (provisorios):** el pisotón **no lastima** al jugador y lo hace **rebotar un poco** (un 55 % de un salto); **chocarlo de costado o pegarle sin caer encima sí lastima**; la pila es inofensiva y no bloquea el paso; renace a los **4 s** sin pisarla; sigue desarmándose con cualquier daño.
+- Alternativas descartadas: que no se pueda desarmar hasta tener la patada cargada (deja la mecánica sin probar); que el pisotón dañe al Esqueleto en cuartos de corazón (no es lo que enseña el bestiario: se desarma y se rearma).
+- Motivo: el jugador todavía no tiene un ataque; pisar es el primero que cabe en lo que ya existe (caer y chocar cajas). Se parece al «aplastado» del dibujo de Naranjoso ([I-50](ideas.md#i-50)).
+- Riesgos revisados contra [game-breaking-risks](game-breaking-risks.md): quedarse sobre la pila para anularlo es inofensivo (no hay premio); la pila no es sólida, así que no corta rutas; el rebote (unos 41 px) es mucho menor que un salto (unos 136), así que no sirve para saltar plataformas.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
