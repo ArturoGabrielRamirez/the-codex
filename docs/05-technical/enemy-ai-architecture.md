@@ -101,7 +101,7 @@ Los tests de `enemies.rs` (29 hoy, incluidas la rendición ante obstáculos, el 
 
 | Paso | Qué | Cómo saber que está bien |
 |---|---|---|
-| **E0** | Sacar la **percepción** a un sistema y un componente `Perceived` (vista, cercanía, último lugar visto) | los tests de visión y de girar al lado de la espalda pasan igual |
+| **E0** ✅ | Sacar la **percepción** a un sistema y un componente `Perceived` (vista y cercanía; el *último lugar visto* sigue en el cerebro hasta E1). Hecho en `perception.rs`: `Senses`, `Perceived` y `perceive` | los tests de visión y de girar al lado de la espalda pasan igual (pasan; los de visión se movieron sin cambios) |
 | **E1** | Introducir **`Intent`** y la **locomoción compartida** (la parte de caminar, saltar y rendirse que hoy está en `naranjoso_ai`) | mismos tests de saltos, rendición y flotar; Naranjoso se ve idéntico |
 | **E2** | **`Attacks`** como datos (patada y rodada) | los tests de aviso, daño y empuje pasan igual |
 | **E3** | **`BodyProfile`**: `water_lift` sale de la constante; entra `breathes` y la **asfixia de los que respiran** (lo que quedó afuera de B4) | test nuevo: un enemigo enterrado o sumergido pierde vida de a poco |

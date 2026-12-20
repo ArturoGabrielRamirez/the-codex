@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Cambiado
+- **Percepción de los enemigos compartida (E0 de [D-179](docs/07-audit/decision-log.md#d-179)):** la vista (cono, alcance, sólidos y humo) y la cercanía salen de `naranjoso_ai` a `perception.rs`. Un sistema lee `Senses` y escribe `Perceived`, y el cerebro de la especie solo lo lee. Sin cambios visibles: Naranjoso se comporta igual y los tests de visión pasan sin tocarlos.
+
 ### Documentación
 - [D-180](docs/07-audit/decision-log.md#d-180): el **Esqueleto lanza un hueso** (ataque a distancia, con aviso). Si también pega de cerca o lanza cosas del entorno queda en [I-48](docs/07-audit/ideas.md#i-48).
 - [D-179](docs/07-audit/decision-log.md#d-179): la IA de los enemigos se arma con **capacidades como componentes** y un contrato `Intent` entre el cerebro y la locomoción; el **Esqueleto** (sprite «3 - Skeleton» de *Sprite Pack 6*, CC0) es la segunda especie que prueba el contrato. Q-177 (cerebro propio o librería) sigue abierta.
