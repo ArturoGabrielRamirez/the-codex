@@ -1386,3 +1386,24 @@
 - Motivo: la aparición ahora sí sale de lo que hizo el jugador: escribió el `id` exacto y pulsó el botón. Es la objeción con la que [D-153](#d-153) descartó que la luz revelara el panel. `/scan` + `E` sigue siendo la otra manera de encontrarlo.
 - Confirma: Horacio. Velocidad, duraciones y el «medio» exacto son provisionales.
 - Documentos: [diseño de la compuerta](../superpowers/specs/2026-12-19-gate-btn-design.md).
+
+<a id="d-175"></a>
+## D-175 — La madera creable, el Material y el contacto de los enemigos con el material
+- Fecha: 2026-12-20
+- Responde: [Q-159](open-questions.md#q-159), [Q-160](open-questions.md#q-160), [Q-161](open-questions.md#q-161), [Q-162](open-questions.md#q-162), [Q-164](open-questions.md#q-164), [Q-165](open-questions.md#q-165), [Q-166](open-questions.md#q-166), [Q-167](open-questions.md#q-167), [Q-169](open-questions.md#q-169), [Q-172](open-questions.md#q-172) y [Q-173](open-questions.md#q-173).
+- Decisión:
+  - **`div data-material="wood"`:** un **objeto rígido** (no celdas), con cuerpo físico y que arde. Es **sólido y apilable**, y además **se puede patear o mover según su tamaño y peso**; los detalles (sostenerlo, que ruede, que cueste más empujar una pila, desgranarlo, armas y proyectiles) quedan como idea en [I-42](ideas.md#i-42).
+  - **`Material`:** una tabla única en `codex_core` con los seis materiales de la [matriz](../03-systems/materials-matrix.md), con sus números tal cual (madera: dureza 25). Solo la madera tiene comportamiento por ahora; los números se ajustan jugando (más duros si se ven blandos, y al revés).
+  - **Peso:** la madera **hueca flota y la maciza se hunde**, como un tronco. Cuál es la forma por defecto del `div` queda en [Q-175](open-questions.md#q-175).
+  - **Al arder:** desaparece con humo, como hoy; la **ceniza** se aplica en la fase de [I-16](ideas.md#i-16).
+  - **Costo:** 3 de Energy por `div` más el tope por sala de la reserva de 3 tablones (Z2-10). Si resulta mucho se ajusta. La idea de que la Energy sean los tokens que gasta NAVI queda en [I-43](ideas.md#i-43) porque choca con [D-018](#d-018).
+  - **Arte:** primero un color liso y después los tiles (cuando Arturo los tenga).
+  - **El Mímico:** en modo cofre es de madera y se comporta como tal (flota, se moja, arde); **cuando imita a otro enemigo, toma sus características**.
+  - **Enemigos y material:** usan el **mismo contacto** que el jugador, con un perfil por especie: un material puede **perjudicar más** a una, ser **inmune** para otras o curarla (las brujas son débiles al agua; un ser de fuego se apaga con agua; uno de hielo se derrite con fuego; los vampiros temen a la luz; ejemplos en [I-41](ideas.md#i-41)).
+  - **Choques:** los enemigos chocan con el mundo y **no entre sí**, salvo que la especie diga otra cosa.
+  - **Saltar y trepar** son capacidades **distintas** y una especie tiene la que le corresponde, las dos o ninguna: Naranjoso no tiene manos pero sí pies, así que **salta y no trepa**; el que no salta puede trepar. Saltar no se descarta. Cuándo se programa se decide con el plan de IA y el arte.
+- Alternativas descartadas: celdas de madera; madera que siempre flota o siempre se hunde; el Mímico sin material propio; que los enemigos choquen entre sí; que todos trepen el mismo escalón.
+- Motivo: la madera objeto es lo que ya estaba firme y lo que necesita la escalera; la tabla única evita números distintos para la misma madera; un solo contacto con perfiles por especie sirve a todo el bestiario.
+- Quedan abiertas [Q-163](open-questions.md#q-163), [Q-170](open-questions.md#q-170), [Q-171](open-questions.md#q-171), [Q-174](open-questions.md#q-174) y [Q-175](open-questions.md#q-175); [Q-168](open-questions.md#q-168) queda en investigación.
+- Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
+- Documentos: [materials-matrix](../03-systems/materials-matrix.md), [body-material-interaction](../03-systems/body-material-interaction.md), [bestiario](../01-narrative/bestiary.md).
