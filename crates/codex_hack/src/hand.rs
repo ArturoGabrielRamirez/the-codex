@@ -38,7 +38,7 @@ const GRANULAR_KEY: KeyCode = KeyCode::KeyE;
 #[derive(Resource, Default, Debug, PartialEq)]
 pub(crate) struct PourAim(pub Option<Vec2>);
 
-/// El click izquierdo mantenido vuelca el recipiente de la mano (D-195).
+/// El click izquierdo mantenido vuelca el recipiente de la mano (D-196).
 fn pour_held(mouse: &Option<Res<ButtonInput<MouseButton>>>) -> bool {
     mouse.as_ref().is_some_and(|m| m.pressed(MouseButton::Left))
 }
@@ -132,13 +132,13 @@ pub(crate) fn hand_box(player: Vec2, half: Vec2, facing: f32) -> (Vec2, Vec2) {
     (Vec2::new(x, player.y), HAND_SIZE)
 }
 
-/// Alto de la franja donde la bolsa toma granulares: lo que toca los pies (D-194).
+/// Alto de la franja donde la bolsa toma granulares: lo que toca los pies (D-195).
 const CONTACT_DEPTH: f32 = 6.;
 /// Cuánto se estira la franja a cada lado del cuerpo, para lo que toca al jugador de costado.
 const CONTACT_SIDE: f32 = 3.;
 
 /// Franja bajo los pies donde la bolsa toma granulares: no a media altura, sino lo que toca al
-/// jugador. La arena parada o pisada entra acá aunque esté más abajo que la mano (D-194).
+/// jugador. La arena parada o pisada entra acá aunque esté más abajo que la mano (D-195).
 pub(crate) fn contact_box(player: Vec2, half: Vec2) -> (Vec2, Vec2) {
     let feet = player.y - half.y;
     let size = Vec2::new(2. * half.x + 2. * CONTACT_SIDE, CONTACT_DEPTH);

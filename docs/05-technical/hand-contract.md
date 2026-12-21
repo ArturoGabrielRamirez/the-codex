@@ -1,6 +1,6 @@
 # Contrato de la mano
 
-> **Estado:** `FIRME` desde [D-185](../07-audit/decision-log.md#d-185), que lo acuerdan Horacio y Arturo. Las reglas de juego vienen de [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) y [D-193](../07-audit/decision-log.md#d-193): qué se recoge, con qué tecla, cuánto lleva un recipiente y a qué velocidad junta.
+> **Estado:** `FIRME` desde [D-185](../07-audit/decision-log.md#d-185), que lo acuerdan Horacio y Arturo. Las reglas de juego vienen de [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) y [D-194](../07-audit/decision-log.md#d-194): qué se recoge, con qué tecla, cuánto lleva un recipiente y a qué velocidad junta.
 >
 > **Resumen:** un módulo `hand` en `codex_core` con los tipos que comparten los dos frentes (la mano, el recipiente, la unidad suelta y el inventario mínimo) y los mensajes para juntar gotas, derramarlas con confirmación y dejar cosas en el mundo. La grilla de la simulación sigue siendo del mundo: el frente de código pide y el mundo responde, igual que derramar con `SpawnMaterial` ([D-004](../07-audit/decision-log.md#d-004)).
 
@@ -19,9 +19,9 @@
 
 - Recoger unidades sueltas con `G` ([D-184](../07-audit/decision-log.md#d-184)).
 - Equipar y tirar desde la pestaña *Inventario* del Codex.
-- El frasco en la mano junta solo lo que llega a su caja, a media altura del cuerpo, unas 150 gotas por segundo, hasta 768 ([D-181](../07-audit/decision-log.md#d-181), [D-193](../07-audit/decision-log.md#d-193)).
-- La bolsa en la mano junta arena mientras se mantiene `E`, de una franja bajo los pies: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. No usa la caja de media altura ([D-194](../07-audit/decision-log.md#d-194)).
-- Mantener el click izquierdo vuelca el recipiente de la mano hacia el cursor, unas 150 gotas por segundo ([D-193](../07-audit/decision-log.md#d-193), [D-195](../07-audit/decision-log.md#d-195)).
+- El frasco en la mano junta solo lo que llega a su caja, a media altura del cuerpo, unas 150 gotas por segundo, hasta 768 ([D-181](../07-audit/decision-log.md#d-181), [D-194](../07-audit/decision-log.md#d-194)).
+- La bolsa en la mano junta arena mientras se mantiene `E`, de una franja bajo los pies: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. No usa la caja de media altura ([D-195](../07-audit/decision-log.md#d-195)).
+- Mantener el click izquierdo vuelca el recipiente de la mano hacia el cursor, unas 150 gotas por segundo ([D-194](../07-audit/decision-log.md#d-194), [D-196](../07-audit/decision-log.md#d-196)).
 - Agarrar un frasco vacío del mundo también lo pone en la mano y junta igual (A-PUSH, de Arturo).
 - El nivel del recipiente se ve junto a la Energy.
 - Al morir, el recipiente se conserva y su contenido se pierde ([D-026](../07-audit/decision-log.md#d-026)).

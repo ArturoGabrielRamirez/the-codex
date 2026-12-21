@@ -1,4 +1,4 @@
-//! El chorro de volcar ([D-193](../../../docs/07-audit/decision-log.md#d-193)): la grilla no tiene
+//! El chorro de volcar ([D-194](../../../docs/07-audit/decision-log.md#d-194)): la grilla no tiene
 //! velocidad, así que lo que sale del recipiente vuela como gotas sueltas, con impulso y gravedad, y
 //! cada una se vuelve una celda al tocar algo. Desde ahí manda la simulación (D-004). Ninguna se
 //! pierde: aterriza en el último lugar libre de su camino o, si está ocupado, en el primero libre
@@ -29,7 +29,7 @@ pub(crate) struct FlyingDrop {
 pub(crate) fn launch(commands: &mut Commands, request: &SpawnMaterial, cell: Cell) {
     let color = drop_color(request.material);
     // Una mano pegada al borde queda fuera de la grilla: las gotas arrancan dentro, así la primera
-    // muestra cae en una celda libre y ninguna se atasca afuera (D-193).
+    // muestra cae en una celda libre y ninguna se atasca afuera (D-194).
     let half = DROP_SIZE / 2.;
     let x = request
         .center

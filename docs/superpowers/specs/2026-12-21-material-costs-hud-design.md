@@ -1,6 +1,6 @@
 # Costos con material, volcar el recipiente y nivel en el HUD: diseño
 
-> Estado: ejecutado en la rama (2026-12-21), pendiente de PR a `dev` · decisiones en [D-193](../../07-audit/decision-log.md#d-193) · Frente B, Horacio · Rama `feat/material-costs-hud` · Piezas: B-REC (nivel en el HUD, volcar y altura del recipiente), B-ED8 (costos con material), S3-WOOD (`div` de piedra) del [slice-plan](../../06-production/slice-plan.md) · Fuentes: [D-139](../../07-audit/decision-log.md#d-139), [D-181](../../07-audit/decision-log.md#d-181), [D-183](../../07-audit/decision-log.md#d-183), [D-184](../../07-audit/decision-log.md#d-184), [D-185](../../07-audit/decision-log.md#d-185), [I-54](../../07-audit/ideas.md#i-54), [vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [editor-grammar](../../05-technical/editor-grammar.md), [hand-contract](../../05-technical/hand-contract.md)
+> Estado: ejecutado en la rama (2026-12-21), pendiente de PR a `dev` · decisiones en [D-194](../../07-audit/decision-log.md#d-194) · Frente B, Horacio · Rama `feat/material-costs-hud` · Piezas: B-REC (nivel en el HUD, volcar y altura del recipiente), B-ED8 (costos con material), S3-WOOD (`div` de piedra) del [slice-plan](../../06-production/slice-plan.md) · Fuentes: [D-139](../../07-audit/decision-log.md#d-139), [D-181](../../07-audit/decision-log.md#d-181), [D-183](../../07-audit/decision-log.md#d-183), [D-184](../../07-audit/decision-log.md#d-184), [D-185](../../07-audit/decision-log.md#d-185), [I-54](../../07-audit/ideas.md#i-54), [vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [editor-grammar](../../05-technical/editor-grammar.md), [hand-contract](../../05-technical/hand-contract.md)
 
 ## Intención
 
@@ -11,7 +11,7 @@ Hacer jugable la economía de materiales de [D-181](../../07-audit/decision-log.
 1. **HUD:** barra de Energy debajo de los corazones, con la marca del valor base, y a su derecha el ícono del recipiente en la mano con su nivel ([vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [D-184](../../07-audit/decision-log.md#d-184)).
 2. **Costos con material:** el editor descuenta la unidad o las gotas además de la Energy y rechaza sin material ([D-181](../../07-audit/decision-log.md#d-181)).
 3. **Piedra:** el editor acepta `data-material="stone"` ([D-183](../../07-audit/decision-log.md#d-183)).
-4. **Volcar:** mantener el click izquierdo vuelca el recipiente de la mano hacia el cursor, sin HTML ni Energy ([I-54](../../07-audit/ideas.md#i-54)); la tecla de la primera versión, `V`, la reemplaza el click ([D-195](../../07-audit/decision-log.md#d-195)).
+4. **Volcar:** mantener el click izquierdo vuelca el recipiente de la mano hacia el cursor, sin HTML ni Energy ([I-54](../../07-audit/ideas.md#i-54)); la tecla de la primera versión, `V`, la reemplaza el click ([D-196](../../07-audit/decision-log.md#d-196)).
 5. **Altura del recipiente:** el recipiente en la mano se sostiene a media altura del cuerpo, para juntar y para volcar.
 
 ## No objetivos
@@ -75,7 +75,7 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 
 ### Volcar
 
-- **Mantener el click izquierdo** vuelca el recipiente de la mano (`Hand::Equipped`): sale un chorro de unas **150 gotas por segundo** (provisorio, igual que juntar) desde la base de la caja del recipiente, apuntado al cursor con la misma velocidad ([D-195](../../07-audit/decision-log.md#d-195)). Al soltar el click se corta. Decisión de Horacio (2026-12-21), [I-54](../../07-audit/ideas.md#i-54).
+- **Mantener el click izquierdo** vuelca el recipiente de la mano (`Hand::Equipped`): sale un chorro de unas **150 gotas por segundo** (provisorio, igual que juntar) desde la base de la caja del recipiente, apuntado al cursor con la misma velocidad ([D-196](../../07-audit/decision-log.md#d-196)). Al soltar el click se corta. Decisión de Horacio (2026-12-21), [I-54](../../07-audit/ideas.md#i-54).
 - Vale para el frasco (agua) y la bolsa (arena). Con la mano vacía o el recipiente vacío, el click no hace nada.
 - **Gratis:** no cuesta Energy ni pasa por el editor.
 - Solo con el mundo andando (`Simulation::Running`): con el Codex o el Hacker Mode abiertos no se vuelca.
@@ -99,4 +99,4 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 
 ## Documentos que cambian al ejecutarlo
 
-[editor-grammar](../../05-technical/editor-grammar.md) (costos y `stone` ya no «todavía»), [hand-contract](../../05-technical/hand-contract.md) (el nivel en el HUD, el tope de `SpawnMaterial`, `MaterialPoured`, volcar y la altura del recipiente), [slice-plan](../../06-production/slice-plan.md) (B-REC, B-ED8, S3-WOOD), [player](../../03-systems/player.md) (volcar con `V`), una decisión nueva D-193 (volcar y altura del recipiente, que ajusta [D-184](../../07-audit/decision-log.md#d-184) y cierra [I-54](../../07-audit/ideas.md#i-54)) y el [CHANGELOG](../../../CHANGELOG.md).
+[editor-grammar](../../05-technical/editor-grammar.md) (costos y `stone` ya no «todavía»), [hand-contract](../../05-technical/hand-contract.md) (el nivel en el HUD, el tope de `SpawnMaterial`, `MaterialPoured`, volcar y la altura del recipiente), [slice-plan](../../06-production/slice-plan.md) (B-REC, B-ED8, S3-WOOD), [player](../../03-systems/player.md) (volcar con `V`), una decisión nueva D-194 (volcar y altura del recipiente, que ajusta [D-184](../../07-audit/decision-log.md#d-184) y cierra [I-54](../../07-audit/ideas.md#i-54)) y el [CHANGELOG](../../../CHANGELOG.md).

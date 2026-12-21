@@ -224,7 +224,7 @@ fn step_grid(mut grid: ResMut<SimGrid>) {
 }
 
 /// Herramienta de prueba de S1: el botón del medio pone fuego. El izquierdo vuelca el recipiente
-/// de la mano ([D-195]), así que no pinta agua ni arena.
+/// de la mano ([D-196]), así que no pinta agua ni arena.
 fn pour_with_mouse(
     buttons: Option<Res<ButtonInput<MouseButton>>>,
     windows: Query<&Window, With<PrimaryWindow>>,
