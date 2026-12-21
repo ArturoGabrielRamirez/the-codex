@@ -94,7 +94,7 @@ pub struct Inventory {
 | `CollectMaterial { center, size, kind, material, max_drops }` | Código (B-REC), cada frame con el mundo andando | Mundo | Saca hasta `max_drops` celdas de la caja del recipiente. `kind` dice qué acepta; `material` es el que ya tiene, si tiene. |
 | `MaterialCollected { material, drops }` | Mundo | Código | Cuántas gotas sacó y de qué. El código las suma al recipiente de la mano. |
 | `SpawnMaterial { center, size, material, max_drops, origin }` | Código: el `div` con material y volcar con el click | Mundo | Llena hasta `max_drops` celdas libres de la caja, empezando por la fila de abajo. `max_drops` es lo que tiene el recipiente, como mucho `DIV_DROPS`. Se atiende también con el mundo en pausa. |
-| `MaterialPoured { material, drops, origin }` | Mundo, una respuesta por pedido aunque sea 0 | Código | Las celdas que de verdad llenó. El código descuenta solo eso del recipiente de la mano; `origin` repite el del pedido. |
+| `MaterialPoured { material, drops, origin }` | Mundo, una respuesta por pedido aunque sea 0 | Código | Las celdas que de verdad llenó. El código descuenta solo eso del recipiente de la mano, si es un `div`; el volcado ya se descontó al enviar. `origin` repite el del pedido. |
 | `DropInWorld { item, at }` | Cualquiera: Tirar y la tecla de prueba (código), romper (A-DROP) y, más adelante, los enemigos ([I-48](../07-audit/ideas.md#i-48)) | Mundo | Pone en el mundo una `LooseUnit` o un `Container` con física. `item` es `Dropped::Unit(Material)` o `Dropped::Container(Container)`. |
 
 `center` y `size` van en píxeles de mundo, como en `SpawnMaterial`. Se sacan primero las celdas de arriba, para que el nivel baje desde la superficie.
@@ -105,7 +105,7 @@ pub struct Inventory {
 - Se junta solo con `Simulation::Running`: el Codex y el Hacker Mode pausan.
 - Fuego, humo y vapor no se juntan; el frasco no acepta granulares ni la bolsa líquidos.
 - El recipiente deja de pedir cuando llega a `CONTAINER_DROPS`.
-- **Derramar se paga con la respuesta:** las gotas del `div` y de volcar se descuentan del recipiente en la mano al llegar `MaterialPoured`, no al pedir. Si la mano ya no lleva ese material, no se descuenta nada. La Energy y las unidades del `div` se cobran al aplicar.
+- **Cada derrame se paga donde sale:** las gotas del `div` se descuentan del recipiente en la mano al llegar `MaterialPoured`, y solo si la mano sigue con ese material. Las de volcar se descuentan al enviar el pedido, porque el chorro ya es material en vuelo: cambiar de recipiente antes de la respuesta no las duplica. La Energy y las unidades del `div` se cobran al aplicar.
 - **Volcar tiene un solo pedido en vuelo:** no vuelve a pedir hasta la respuesta con `origin: Hand`, que se lee también con el mundo en pausa. Mientras espera, el chorro acumula gotas, así la velocidad no cambia.
 - Solo se vuelca con `Simulation::Running`, y mientras se mantiene el click el recipiente no junta.
 - Al morir ([D-187](../07-audit/decision-log.md#d-187)): `respawn` vacía el `fill` del recipiente en la mano y en el inventario. Las unidades tiradas llevan `RoomObject` y se van con la sala. Los recipientes tirados no: `respawn` los devuelve vacíos al inventario.
