@@ -31,6 +31,9 @@ const POUR_SIZE: Vec2 = Vec2::new(12., 6.);
 pub(crate) struct HandPourInFlight(pub bool);
 /// La tecla que vuelca el recipiente de la mano mientras se mantiene.
 const POUR_KEY: KeyCode = KeyCode::KeyV;
+/// Con qué velocidad sale el chorro, en px/s, mirando a la derecha: hacia adelante y un poco hacia
+/// arriba, así dibuja una curva antes de caer.
+const POUR_SPEED: Vec2 = Vec2::new(120., 40.);
 /// Cuánto se inclina el recipiente hacia el suelo mientras vuelca, en radianes (unos 20°).
 pub(crate) const POUR_TILT: f32 = 0.35;
 /// A qué distancia del costado del jugador aparece la madera de prueba de `F7`.
@@ -140,6 +143,7 @@ fn pour_from_hand(
         material: fill.material,
         max_drops,
         origin: PourOrigin::Hand,
+        velocity: Vec2::new(facing.0 * POUR_SPEED.x, POUR_SPEED.y),
     });
     in_flight.0 = true;
 }

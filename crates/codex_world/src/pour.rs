@@ -8,7 +8,7 @@ use codex_core::{CollectMaterial, MaterialCollected, MaterialPoured, PourMateria
 use codex_sim::{Cell, Grid};
 
 /// La celda de la simulación que corresponde a un material que se derrama.
-fn cell_of(material: PourMaterial) -> Cell {
+pub(crate) fn cell_of(material: PourMaterial) -> Cell {
     match material {
         PourMaterial::Water => Cell::Water,
         PourMaterial::Sand => Cell::Sand,
@@ -97,12 +97,23 @@ pub(crate) fn collect_requests(
 /// aunque el mundo esté en pausa: el jugador escribe con el Hacker Mode abierto, y el material
 /// empieza a moverse al reanudar.
 pub(crate) fn pour_requests(
+    mut commands: Commands,
     mut requests: MessageReader<SpawnMaterial>,
     mut grid: ResMut<SimGrid>,
     mut poured: MessageWriter<MaterialPoured>,
 ) {
     for request in requests.read() {
         let cell = cell_of(request.material);
+        if request.velocity != Vec2::ZERO {
+            // Volcar: cada gota vuela y termina en la grilla, así que ya están todas derramadas.
+            crate::stream::launch(&mut commands, request, cell);
+            poured.write(MaterialPoured {
+                material: request.material,
+                drops: request.max_drops,
+                origin: request.origin,
+            });
+            continue;
+        }
         let filled = pour_cells(
             &mut grid.0,
             request.center,
@@ -237,6 +248,7 @@ mod tests {
             material: PourMaterial::Water,
             max_drops: 256,
             origin: PourOrigin::Div,
+            velocity: Vec2::ZERO,
         });
         app.update();
         let mut cursor = app
@@ -373,6 +385,7 @@ mod tests {
             material: PourMaterial::Water,
             max_drops: 256,
             origin: PourOrigin::Div,
+            velocity: Vec2::ZERO,
         });
         app.update();
         assert_eq!(

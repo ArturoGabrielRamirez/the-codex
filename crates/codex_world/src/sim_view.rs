@@ -85,6 +85,7 @@ impl Plugin for SimViewPlugin {
                 (
                     pour_with_mouse.run_if(resource_equals(Simulation::Running)),
                     pour_requests,
+                    crate::stream::fly_drops.run_if(resource_equals(Simulation::Running)),
                     collect_requests,
                     crate::drops::spawn_drops,
                     upload_grid,

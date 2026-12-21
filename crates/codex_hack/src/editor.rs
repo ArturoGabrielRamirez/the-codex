@@ -742,6 +742,7 @@ pub(crate) fn apply_code(
             material,
             max_drops: new.pour_drops,
             origin: codex_core::PourOrigin::Div,
+            velocity: Vec2::ZERO,
         });
         return;
     }

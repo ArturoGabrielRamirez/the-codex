@@ -273,6 +273,9 @@ pub struct SpawnMaterial {
     pub max_drops: u16,
     /// Quién lo pidió. El mundo lo devuelve igual en la respuesta.
     pub origin: PourOrigin,
+    /// En píxeles por segundo. Con `Vec2::ZERO` (el `div`) llena la caja de una vez; con velocidad
+    /// (volcar) el mundo larga gotas en vuelo que se vuelven celdas al tocar algo.
+    pub velocity: Vec2,
 }
 
 /// Estado del panel de luz. Una vez `On`, no vuelve a `Off`.

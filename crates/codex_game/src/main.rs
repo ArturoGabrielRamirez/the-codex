@@ -1840,7 +1840,7 @@ mod tests {
                     drops: codex_core::CONTAINER_DROPS,
                 }),
             });
-            // 1 s de `V` (20 cuadros de 50 ms) y dos cuadros más para que lleguen las respuestas.
+            // 1 s de `V` (20 cuadros de 50 ms) y 2 s más para que las gotas en vuelo aterricen.
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
                 .press(KeyCode::KeyV);
@@ -1850,9 +1850,9 @@ mod tests {
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
                 .reset(KeyCode::KeyV);
-            *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
-            app.update();
-            app.update();
+            for _ in 0..40 {
+                app.update();
+            }
             let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
                 panic!("el frasco sigue en la mano");
             };
