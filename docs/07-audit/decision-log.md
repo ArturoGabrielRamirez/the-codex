@@ -1674,7 +1674,7 @@
 <a id="d-193"></a>
 ## D-193 — Volcar con V a media altura, con chorro en curva; el material pagado con la respuesta
 - Fecha: 2026-12-21
-- Responde: [I-54](ideas.md#i-54). Ajusta [D-184](#d-184) (la altura del recipiente) y [D-181](#d-181) (el tope de gotas del `div` y de volcar).
+- Responde: [I-54](ideas.md#i-54). Ajusta [D-184](#d-184) (la altura del recipiente) y [D-181](#d-181) (el tope de gotas del `div` y de volcar). La tecla de volcar, `V`, la reemplaza el click de [D-195](#d-195).
 - Decisión (Horacio, en conversación):
   - **Volcar:** mantener `V` vuelca el frasco o la bolsa de la mano. Sale un chorro de unas 150 gotas por segundo, provisorio, como juntar. Es gratis y solo corre con el mundo andando. Mientras vuelca, el recipiente no junta.
   - **Altura:** el recipiente se sostiene a **media altura del cuerpo**, para todo (juntar, volcar y el `div`). No a la altura de los pies.
@@ -1694,7 +1694,7 @@
 <a id="d-194"></a>
 ## D-194 — Los granulares se juntan con la bolsa solo mientras se mantiene Z
 - Fecha: 2026-12-21
-- Responde: pedido de Horacio al probar la bolsa: estar parado en la arena no la llenaba. Ajusta [D-184](#d-184) (juntar sin tecla), solo para los granulares.
+- Responde: pedido de Horacio al probar la bolsa: estar parado en la arena no la llenaba. Ajusta [D-184](#d-184) (juntar sin tecla), solo para los granulares. La tecla `Z` la reemplaza `E` ([D-195](#d-195)).
 - Decisión (Horacio, en conversación):
   - **Granulares:** la bolsa junta arena (y ceniza, cuando exista) **solo mientras se mantiene `Z`**, como `V` para volcar. Sin `Z`, no junta.
   - **Dónde junta:** la bolsa no toma de la caja de la mano. Toma de una **franja bajo los pies**: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. Así junta la arena en la que estás parado o que tocás, aunque esté más abajo que la mano.
@@ -1704,5 +1704,23 @@
   - **Juntar siempre que haya arena en la caja (lo de D-184):** el jugador no decide cuándo junta, y la bolsa se llena sin querer al pasar cerca de un montículo.
   - **Pedir `Z` también para el agua:** no se pidió, y el frasco ya funciona sin tecla.
 - Tensión que queda: la franja de los pies toma arena de costado que el jugador quizá no esperaba. Se ve en el playtest.
+- Confirma: Horacio (2026-12-21).
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-195"></a>
+## D-195 — Volcar con el click izquierdo hacia el cursor; granulares con E
+- Fecha: 2026-12-21
+- Responde: pedido de Horacio al probar el volcado: que el click apunte el chorro. Reemplaza las teclas `V` ([D-193](#d-193)) y `Z` ([D-194](#d-194)).
+- Decisión (Horacio, en conversación):
+  - **Volcar:** mantener el **click izquierdo** vuelca el frasco o la bolsa de la mano. El chorro apunta **hacia el cursor** desde la boca del recipiente, con la misma velocidad de antes (la magnitud de `(120, 40)` px/s). La gravedad sigue igual.
+  - **Sin cursor:** si el cursor está fuera de la ventana, o encima del recipiente, el chorro sale hacia adelante, como antes.
+  - **Granulares:** mantener `E` hace juntar a la bolsa arena de la franja bajo los pies ([D-194](#d-194)). El frasco sigue juntando agua sola.
+  - **Herramienta de prueba S1:** el click izquierdo ya no pinta agua y el derecho ya no pinta arena, porque el izquierdo ahora vuelca. Queda el botón del medio, que pone fuego.
+- Alternativas descartadas:
+  - **Dejar las teclas y sumar el click como alternativa:** dos formas de hacer lo mismo, y el teclado no apunta.
+  - **Juntar granulares con el click:** el mismo botón no puede volcar y juntar a la vez.
+- Tensiones que quedan:
+  - `E` ya abre cosas (botones, revelar, agarrar). Apretarla para juntar, al lado de un botón, también lo activa. Mantenerla no lo vuelve a disparar.
+  - Sin mouse no hay apuntado: el joystick vuelca hacia adelante hasta que exista un stick de apuntado ([B-CTRL](../06-production/slice-plan.md)).
 - Confirma: Horacio (2026-12-21).
 - Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).

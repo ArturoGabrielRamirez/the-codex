@@ -10,7 +10,7 @@
 |---|---|
 | Tipos y mensajes | El módulo `hand` de `codex_core` tiene los de la [sección 3](#3-diseño). `Player` trae siempre `Hand` e `Inventory`. |
 | Simulación | `codex_sim::Grid::take_in` saca celdas de una zona empezando por arriba. En `codex_world`, `pour.rs` atiende `SpawnMaterial`, que derrama hasta un tope de gotas, y `CollectMaterial`, y responde con `MaterialPoured` y `MaterialCollected`; `drops.rs` atiende `DropInWorld`. |
-| Recoger, juntar y volcar | `codex_hack` lee `G` para recoger, hace juntar solo al recipiente en la mano y lo vuelca mientras se mantiene `V`. |
+| Recoger, juntar y volcar | `codex_hack` lee `G` para recoger, hace juntar solo al recipiente en la mano y lo vuelca mientras se mantiene el click izquierdo, hacia el cursor. |
 | Inventario | Pestaña del Codex en `codex_book`: `I` la abre, `Enter` equipa o guarda y `G` tira. |
 | Energy | Privada de `codex_hack` (`Energy`, base 10). El HUD (`hud.rs`) la muestra como barra debajo de los corazones, con el nivel del recipiente al lado. |
 | Falta | Los slots (A-INV), soltar unidades al romper (A-DROP), agarrar con `E` (A-PUSH). Al morir, `respawn` ya vacía los recipientes y devuelve al inventario los tirados. No hay soporte de joystick (B-CTRL). |
@@ -20,8 +20,8 @@
 - Recoger unidades sueltas con `G` ([D-184](../07-audit/decision-log.md#d-184)).
 - Equipar y tirar desde la pestaña *Inventario* del Codex.
 - El frasco en la mano junta solo lo que llega a su caja, a media altura del cuerpo, unas 150 gotas por segundo, hasta 768 ([D-181](../07-audit/decision-log.md#d-181), [D-193](../07-audit/decision-log.md#d-193)).
-- La bolsa en la mano junta arena mientras se mantiene `Z`, de una franja bajo los pies: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. No usa la caja de media altura ([D-194](../07-audit/decision-log.md#d-194)).
-- Mantener `V` vuelca el recipiente de la mano, unas 150 gotas por segundo ([D-193](../07-audit/decision-log.md#d-193)).
+- La bolsa en la mano junta arena mientras se mantiene `E`, de una franja bajo los pies: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. No usa la caja de media altura ([D-194](../07-audit/decision-log.md#d-194)).
+- Mantener el click izquierdo vuelca el recipiente de la mano hacia el cursor, unas 150 gotas por segundo ([D-193](../07-audit/decision-log.md#d-193), [D-195](../07-audit/decision-log.md#d-195)).
 - Agarrar un frasco vacío del mundo también lo pone en la mano y junta igual (A-PUSH, de Arturo).
 - El nivel del recipiente se ve junto a la Energy.
 - Al morir, el recipiente se conserva y su contenido se pierde ([D-026](../07-audit/decision-log.md#d-026)).
@@ -93,7 +93,7 @@ pub struct Inventory {
 |---|---|---|---|
 | `CollectMaterial { center, size, kind, material, max_drops }` | Código (B-REC), cada frame con el mundo andando | Mundo | Saca hasta `max_drops` celdas de la caja del recipiente. `kind` dice qué acepta; `material` es el que ya tiene, si tiene. |
 | `MaterialCollected { material, drops }` | Mundo | Código | Cuántas gotas sacó y de qué. El código las suma al recipiente de la mano. |
-| `SpawnMaterial { center, size, material, max_drops, origin }` | Código: el `div` con material y volcar con `V` | Mundo | Llena hasta `max_drops` celdas libres de la caja, empezando por la fila de abajo. `max_drops` es lo que tiene el recipiente, como mucho `DIV_DROPS`. Se atiende también con el mundo en pausa. |
+| `SpawnMaterial { center, size, material, max_drops, origin }` | Código: el `div` con material y volcar con el click | Mundo | Llena hasta `max_drops` celdas libres de la caja, empezando por la fila de abajo. `max_drops` es lo que tiene el recipiente, como mucho `DIV_DROPS`. Se atiende también con el mundo en pausa. |
 | `MaterialPoured { material, drops, origin }` | Mundo, una respuesta por pedido aunque sea 0 | Código | Las celdas que de verdad llenó. El código descuenta solo eso del recipiente de la mano; `origin` repite el del pedido. |
 | `DropInWorld { item, at }` | Cualquiera: Tirar y la tecla de prueba (código), romper (A-DROP) y, más adelante, los enemigos ([I-48](../07-audit/ideas.md#i-48)) | Mundo | Pone en el mundo una `LooseUnit` o un `Container` con física. `item` es `Dropped::Unit(Material)` o `Dropped::Container(Container)`. |
 
@@ -107,7 +107,7 @@ pub struct Inventory {
 - El recipiente deja de pedir cuando llega a `CONTAINER_DROPS`.
 - **Derramar se paga con la respuesta:** las gotas del `div` y de volcar se descuentan del recipiente en la mano al llegar `MaterialPoured`, no al pedir. Si la mano ya no lleva ese material, no se descuenta nada. La Energy y las unidades del `div` se cobran al aplicar.
 - **Volcar tiene un solo pedido en vuelo:** no vuelve a pedir hasta la respuesta con `origin: Hand`, que se lee también con el mundo en pausa. Mientras espera, el chorro acumula gotas, así la velocidad no cambia.
-- Solo se vuelca con `Simulation::Running`, y mientras se mantiene `V` el recipiente no junta.
+- Solo se vuelca con `Simulation::Running`, y mientras se mantiene el click el recipiente no junta.
 - Al morir ([D-187](../07-audit/decision-log.md#d-187)): `respawn` vacía el `fill` del recipiente en la mano y en el inventario. Las unidades tiradas llevan `RoomObject` y se van con la sala. Los recipientes tirados no: `respawn` los devuelve vacíos al inventario.
 - `G` recoge la `LooseUnit` más cercana al alcance del jugador, si hay una.
 - En joystick, `X` recoge si lo más cercano es una unidad suelta y si no agarra ([D-184](../07-audit/decision-log.md#d-184)). Se resuelve cuando entre B-CTRL: el sistema de recoger corre antes que el de agarrar y, si recogió, consume el botón.
@@ -118,7 +118,7 @@ pub struct Inventory {
 |---|---|---|
 | Módulo `hand` y sus mensajes, el tope de `SpawnMaterial` y `MaterialPoured` | Juntos: lo escribe Horacio, lo revisa Arturo | `codex_core` |
 | `Grid::take_in` (sacar celdas de una zona), el derrame con tope y respuesta, y los sistemas que atienden `CollectMaterial` y `DropInWorld`, en versión mínima | Horacio, en el cambio común; lo revisa Arturo | `codex_sim`, `codex_world` |
-| `G`, juntar, volcar con `V`, juntar granulares con `Z`, pestaña *Inventario* con Equipar y Tirar, nivel en el HUD, tecla de prueba | Horacio (B-REC) | `codex_hack`, `codex_book` |
+| `G`, juntar, volcar con el click, juntar granulares con `E`, pestaña *Inventario* con Equipar y Tirar, nivel en el HUD, tecla de prueba | Horacio (B-REC) | `codex_hack`, `codex_book` |
 | Slots por categoría | Arturo (A-INV) | Sobre `Inventory` |
 | Romper y dejar unidades sueltas | Arturo (A-DROP) | Emite `DropInWorld` |
 | Agarrar y soltar objetos con `E` | Arturo (A-PUSH) | Escribe `Hand::Grabbed` y `Hand::Empty` |
@@ -128,7 +128,7 @@ pub struct Inventory {
 
 Con placeholders, sin sprites ([team-plan](../06-production/team-plan.md#arte-con-ia)).
 
-- **Tests:** `G` con una unidad al alcance suma 1 al inventario y la unidad desaparece; el frasco tocando agua junta unas 150 gotas en 1 s y se detiene lleno; la bolsa no junta agua; equipar y tirar mueven el recipiente sin perder gotas; en pausa no se junta; mantener `V` vuelca unas 150 gotas por segundo y no pide más de lo que hay; pausar con un pedido en vuelo no traba `V`; la respuesta de un `div` no libera el pedido de volcar; en `codex_game`, el agua que sale del frasco es la misma que aparece en la grilla.
+- **Tests:** `G` con una unidad al alcance suma 1 al inventario y la unidad desaparece; el frasco tocando agua junta unas 150 gotas en 1 s y se detiene lleno; la bolsa no junta agua; equipar y tirar mueven el recipiente sin perder gotas; en pausa no se junta; mantener el click vuelca unas 150 gotas por segundo y no pide más de lo que hay; pausar con un pedido en vuelo no traba el click; la respuesta de un `div` no libera el pedido de volcar; en `codex_game`, el agua que sale del frasco es la misma que aparece en la grilla.
 - **A mano, en la sala de pruebas:** la unidad suelta es un cuadradito del color de su material; el recipiente en la mano, un rectángulo al costado del jugador, a media altura; la Energy, una barra debajo de los corazones; el nivel, un ícono con barra a su derecha.
 - **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin esperar al cofre.
 
