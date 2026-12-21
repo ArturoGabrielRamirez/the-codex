@@ -173,55 +173,86 @@ pub struct Naranjoso {
     seed: u32,
 }
 
-/// Lo que queda un instante de un enemigo eliminado: su propio dibujo aplastado, hasta que tengan sus
-/// dibujos de muerte (el humo violeta oscuro es del Esqueleto embrujado,
-/// [D-190](../../../docs/07-audit/decision-log.md#d-190)). Lleva los segundos que le quedan.
+/// Lo que queda un instante de un enemigo eliminado, hasta que tenga su dibujo de muerte:
+/// Naranjoso, su dibujo «Squished»; los demás, el suyo aplastado
+/// ([D-189](../../../docs/07-audit/decision-log.md#d-189)). El humo violeta oscuro es del Esqueleto
+/// embrujado ([D-190](../../../docs/07-audit/decision-log.md#d-190)). Lleva los segundos que le quedan
+/// y cuántos cuadros alternar (1 si es fijo).
 #[derive(Component, Debug)]
-pub(crate) struct Corpse(f32);
+pub(crate) struct Corpse(f32, u32);
 
 /// Cuánto dura.
 const CORPSE_SECS: f32 = 0.5;
+/// Cuántos cuadros por segundo alterna el dibujo de Naranjoso aplastado.
+const CORPSE_FPS: f32 = 6.;
 
 /// Un enemigo que se queda sin vida se elimina y la sala lo trae de vuelta al reiniciarse
 /// ([D-189](../../../docs/07-audit/decision-log.md#d-189)). Antes no morían: quedaban en pie con 0 de
 /// vida.
+#[allow(clippy::type_complexity)]
 fn enemies_die(
     mut commands: Commands,
+    sheets: Option<Res<NaranjosoSheets>>,
     mut died: MessageReader<codex_core::Died>,
-    enemies: Query<(&Transform, &Body, &Sprite)>,
+    enemies: Query<(&Transform, &Body, &Sprite, Option<&Anchor>, Has<Naranjoso>)>,
 ) {
     for d in died.read() {
-        let Ok((transform, body, sprite)) = enemies.get(d.entity) else {
+        let Ok((transform, body, sprite, anchor, is_naranjoso)) = enemies.get(d.entity) else {
             continue;
         };
         commands.entity(d.entity).despawn();
-        // Su dibujo, aplastado contra el piso.
-        commands.spawn((
-            Corpse(CORPSE_SECS),
-            sprite.clone(),
-            Transform {
-                translation: Vec3::new(
-                    transform.translation.x,
-                    transform.translation.y - body.half.y * 0.6,
-                    3.,
-                ),
-                scale: Vec3::new(1.15, 0.4, 1.),
-                ..default()
-            },
-        ));
+        if let (true, Some(sheets)) = (is_naranjoso, sheets.as_ref()) {
+            // Su propio dibujo de aplastado, con los pies donde estaban.
+            let mut corpse = commands.spawn((
+                Corpse(CORPSE_SECS, sheets.squished.frames),
+                Sprite {
+                    image: sheets.squished.image.clone(),
+                    texture_atlas: Some(TextureAtlas {
+                        layout: sheets.squished.layout.clone(),
+                        index: 0,
+                    }),
+                    flip_x: sprite.flip_x,
+                    custom_size: sprite.custom_size,
+                    ..default()
+                },
+                Transform::from_translation(transform.translation.truncate().extend(3.)),
+            ));
+            if let Some(anchor) = anchor {
+                corpse.insert(*anchor);
+            }
+        } else {
+            // Su dibujo, aplastado contra el piso.
+            commands.spawn((
+                Corpse(CORPSE_SECS, 1),
+                sprite.clone(),
+                Transform {
+                    translation: Vec3::new(
+                        transform.translation.x,
+                        transform.translation.y - body.half.y * 0.6,
+                        3.,
+                    ),
+                    scale: Vec3::new(1.15, 0.4, 1.),
+                    ..default()
+                },
+            ));
+        }
     }
 }
 
-/// Lo que queda se apaga solo.
+/// Lo que queda se apaga solo, alternando sus cuadros.
 fn fade_corpses(
     time: Res<Time>,
     mut commands: Commands,
-    mut corpses: Query<(Entity, &mut Corpse)>,
+    mut corpses: Query<(Entity, &mut Corpse, &mut Sprite)>,
 ) {
-    for (entity, mut corpse) in &mut corpses {
+    for (entity, mut corpse, mut sprite) in &mut corpses {
         corpse.0 -= time.delta_secs();
         if corpse.0 <= 0. {
             commands.entity(entity).despawn();
+        } else if corpse.1 > 1
+            && let Some(atlas) = sprite.texture_atlas.as_mut()
+        {
+            atlas.index = ((CORPSE_SECS - corpse.0) * CORPSE_FPS) as usize % corpse.1 as usize;
         }
     }
 }
@@ -291,6 +322,10 @@ struct NaranjosoSheets {
     standing: Clip,
     jumping: Clip,
     falling: Clip,
+    /// Aplastado, al eliminarlo (2 cuadros).
+    squished: Clip,
+    /// De costado, al recibir una patada (1 cuadro).
+    smacked: Clip,
 }
 
 /// Tamaño de un cuadro del dibujo en píxeles del mundo (32 × 32 nativos, ×3).
@@ -334,6 +369,8 @@ fn load_naranjoso_sheets(
         standing: clip(include_bytes!("../assets/naranjoso/standing.png"), 1),
         jumping: clip(include_bytes!("../assets/naranjoso/jumping.png"), 1),
         falling: clip(include_bytes!("../assets/naranjoso/falling.png"), 2),
+        squished: clip(include_bytes!("../assets/naranjoso/squished.png"), 2),
+        smacked: clip(include_bytes!("../assets/naranjoso/smacked.png"), 1),
     });
 }
 
@@ -769,13 +806,14 @@ fn show_enemies(
             &Footing,
             &mut Transform,
             &mut Sprite,
+            Has<crate::locomotion::Shoved>,
         ),
         Without<Mimic>,
     >,
     mut mimics: Query<(&Mimic, &mut Sprite), Without<Naranjoso>>,
 ) {
     let t = time.elapsed_secs();
-    for (n, facing, attacks, velocity, grounded, footing, mut transform, mut sprite) in
+    for (n, facing, attacks, velocity, grounded, footing, mut transform, mut sprite, shoved) in
         &mut naranjosos
     {
         let shake = (t * 60.).sin();
@@ -786,6 +824,10 @@ fn show_enemies(
         let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
         let in_water = footing.water > 0.2;
         let (clip, index, rotation, color) = match n.mood {
+            // Recién pateado y saliendo despedido: de costado.
+            _ if shoved && !matches!(n.mood, Mood::Roll(_)) => {
+                (&sheets.smacked, 0, 0., Color::WHITE)
+            }
             Mood::Alert(_) => (&sheets.standing, 0, -0.2 * facing.0, Color::WHITE),
             // Se agacha y tiembla: va a morder.
             Mood::Bite(left) => (

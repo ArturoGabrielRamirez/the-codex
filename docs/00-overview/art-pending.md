@@ -38,7 +38,7 @@ Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y emp
 
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|
-| **Muerte** | 4–8 | Si se lo elimina a patadas. Arturo cree que su pack original ya la trae («Squished» o similar): **copiarla a `assets/naranjoso/`** y conectarla | Su dibujo aplastado medio segundo | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
+| **Muerte** | 4–8 | Si se lo elimina a patadas. Resuelta con el pack original (`Sprite Pack 6/4 - Orange`, CC0): «Squished» (2 cuadros) ya está en `assets/naranjoso/` y conectada; «Smacked» sirve al salir despedido por una patada. Quedan copiadas sin usar «Blink» (parpadeo, 2 cuadros) y «Roll_Stop» (frenar al rodar, 3 cuadros) | Su dibujo aplastado medio segundo | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
 | **Rodando, golpeado** (recibe la patada y sigue) | 2–4 | Patearlo mientras rueda | El cuadro de golpe recibido | [D-189](../07-audit/decision-log.md#d-189) |
 | **Aplastado** | 2–4 | Pisotón | — | [I-50](../07-audit/ideas.md#i-50) |
 
