@@ -13,7 +13,7 @@
 | Recoger y juntar | `codex_hack` lee `G` para recoger y hace juntar solo al recipiente en la mano. |
 | Inventario | Pestaña del Codex en `codex_book`: `I` la abre, `Enter` equipa o guarda y `G` tira. |
 | Energy | Privada de `codex_hack` (`Energy`, base 10). El nivel del recipiente todavía no se ve junto a ella. |
-| Falta | El nivel en el HUD (B-REC), los slots (A-INV), soltar unidades al romper (A-DROP), agarrar con `E` (A-PUSH). Al morir, `respawn` ya vacía los recipientes y devuelve al inventario los tirados. No hay soporte de joystick (B-CTRL). |
+| Falta | El nivel en el HUD (B-REC), los slots (A-INV), soltar unidades al romper (A-DROP) y agarrar un **recipiente** del mundo con `E` (los recipientes todavía no son `Grabbable`: hay que decidir cómo junta uno agarrado). Agarrar y soltar **cajas** con `E` ya está (A-PUSH, [D-189](../07-audit/decision-log.md#d-189)). Al morir, `respawn` ya vacía los recipientes y devuelve al inventario los tirados. No hay soporte de joystick (B-CTRL). |
 
 ## 2. Qué tiene que cubrir
 
@@ -112,7 +112,7 @@ pub struct Inventory {
 | `G`, juntar, pestaña *Inventario* con Equipar y Tirar, nivel en el HUD, tecla de prueba | Horacio (B-REC) | `codex_hack`, `codex_book` |
 | Slots por categoría | Arturo (A-INV) | Sobre `Inventory` |
 | Romper y dejar unidades sueltas | Arturo (A-DROP) | Emite `DropInWorld` |
-| Agarrar y soltar objetos con `E` | Arturo (A-PUSH) | Escribe `Hand::Grabbed` y `Hand::Empty` |
+| Agarrar y soltar objetos con `E` | Arturo (A-PUSH) | Escribe `Hand::Grabbed` y `Hand::Empty` (hecho para lo `Grabbable`: una caja a la vez, hasta cierto peso) |
 | Al morir, vaciar los recipientes y devolver al inventario los tirados | Arturo, fuera del cambio común | `respawn` (hecho) |
 
 ## 5. Cómo se prueba
@@ -121,7 +121,7 @@ Con placeholders, sin sprites ([team-plan](../06-production/team-plan.md#arte-co
 
 - **Tests:** `G` con una unidad al alcance suma 1 al inventario y la unidad desaparece; el frasco tocando agua junta unas 150 gotas en 1 s y se detiene lleno; la bolsa no junta agua; equipar y tirar mueven el recipiente sin perder gotas; en pausa no se junta.
 - **A mano, en la sala de pruebas:** la unidad suelta es un cuadradito del color de su material; el recipiente en la mano, un rectángulo al costado del jugador; el nivel, un ícono con barra junto a la Energy.
-- **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin esperar al cofre.
+- **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin esperar al cofre; `F10` pone delante del jugador una caja liviana, un bloque pesado y un brasero que no se mueve, para probar patear (`F`), empujar y agarrar (`E`).
 
 ## 6. Deuda
 

@@ -183,6 +183,8 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
         Sprite::from_color(Color::srgb(0.9, 0.88, 0.8), HALF * 2.),
         Transform::from_xyz(x, FLOOR_TOP + HALF.y, 1.),
         Body { half: HALF },
+        // La patada lo desarma en vez de dañarlo (D-189).
+        crate::kick::Disarmable,
     ));
 }
 
@@ -407,6 +409,23 @@ fn cell_at(grid: &Grid, p: Vec2) -> Option<Cell> {
     let row = ((SCENE.y / 2. - p.y) / SCENE.y * h).floor();
     (col >= 0. && row >= 0. && (col as usize) < grid.width() && (row as usize) < grid.height())
         .then(|| grid.get(col as usize, row as usize))
+}
+
+/// Una patada lo desarma ([D-189](../../../docs/07-audit/decision-log.md#d-189)): al armado lo deja
+/// hecho una pila de huesos, sin quitarle vida. A la pila ya desarmada no le hace nada (la cabeza
+/// que rueda con la patada cargada espera a [Q-188](../../../docs/07-audit/open-questions.md#q-188)).
+pub(crate) fn disarm_on_kick(
+    mut kicks: MessageReader<crate::kick::Kicked>,
+    mut skeletons: Query<&mut Skeleton>,
+) {
+    for kick in kicks.read() {
+        let Ok(mut s) = skeletons.get_mut(kick.target) else {
+            continue;
+        };
+        if !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_)) {
+            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+        }
+    }
 }
 
 /// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
@@ -1056,5 +1075,26 @@ mod tests {
             most = most.max(world.query::<&Bone>().iter(world).count());
         }
         assert!(most >= 2, "solo hubo {most} hueso(s) a la vez");
+    }
+
+    /// D-189: una patada lo desarma, sin quitarle vida; a la pila ya desarmada no le hace nada.
+    #[test]
+    fn a_kick_crumbles_it_without_hurting_it() {
+        let (mut app, player) = with_skeleton(-200.);
+        put_player(&mut app, player, -440.);
+        let e = skeleton_entity(&mut app);
+        let before = quarters(&mut app, e);
+        assert!(matches!(skeleton(&mut app).0, Pose::Idle));
+        app.world_mut().write_message(crate::kick::PlayerKick {
+            from: Vec2::new(-200. - 18. - 20., FLOOR_TOP + 43.5),
+            dir: 1.,
+            charged: false,
+        });
+        run(&mut app, 3);
+        assert!(
+            matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "no se desarmó"
+        );
+        assert_eq!(quarters(&mut app, e), before, "le quitó vida");
     }
 }

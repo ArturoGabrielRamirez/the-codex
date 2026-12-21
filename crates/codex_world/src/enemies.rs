@@ -318,7 +318,13 @@ impl Plugin for EnemiesPlugin {
                 (
                     dress_naranjoso,
                     (feel_motion, perceive).run_if(resource_equals(Simulation::Running)),
-                    (naranjoso_ai, crate::skeleton::skeleton_ai, locomote)
+                    (
+                        naranjoso_ai,
+                        crate::skeleton::skeleton_ai,
+                        locomote,
+                        // Un empujón (una patada) pisa lo que la locomoción acaba de decidir.
+                        crate::locomotion::apply_shove,
+                    )
                         .chain()
                         .run_if(resource_equals(Simulation::Running)),
                     enemy_physics.run_if(resource_equals(Simulation::Running)),
@@ -336,7 +342,7 @@ pub(crate) fn spawn_enemies(mut commands: Commands) {
     spawn_mimic(&mut commands);
 }
 
-fn spawn_naranjoso(commands: &mut Commands) {
+pub(crate) fn spawn_naranjoso(commands: &mut Commands) {
     commands.spawn((
         RoomObject,
         Naranjoso {

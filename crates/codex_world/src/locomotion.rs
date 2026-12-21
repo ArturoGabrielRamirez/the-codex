@@ -22,6 +22,35 @@ const HOP_PROGRESS: f32 = 12.;
 #[derive(Component, Debug, Clone, Copy, PartialEq)]
 pub struct Facing(pub f32);
 
+/// Un empujón (una patada): durante `left` segundos la velocidad lateral es `vx` y se va frenando, y
+/// la criatura no camina por su cuenta.
+#[derive(Component, Debug, Clone, Copy)]
+pub(crate) struct Shoved {
+    pub vx: f32,
+    pub left: f32,
+}
+
+/// Cuánto frena por segundo un empujón.
+const SHOVE_DRAG: f32 = 4.;
+
+/// Aplica los empujones: pisa la velocidad lateral que decidió la locomoción y los va quitando.
+pub(crate) fn apply_shove(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut shoved: Query<(Entity, &mut Shoved, &mut Velocity)>,
+) {
+    let dt = time.delta_secs();
+    for (entity, mut shove, mut velocity) in &mut shoved {
+        shove.left -= dt;
+        if shove.left <= 0. {
+            commands.entity(entity).remove::<Shoved>();
+            continue;
+        }
+        velocity.0.x = shove.vx;
+        shove.vx *= (1. - SHOVE_DRAG * dt).max(0.);
+    }
+}
+
 /// Ir caminando hacia `x` a `speed` px/s (llega justo, sin pasarse).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub(crate) struct Walk {

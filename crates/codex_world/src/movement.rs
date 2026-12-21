@@ -119,7 +119,15 @@ impl Plugin for MovementPlugin {
             .add_systems(Startup, spawn_player)
             .add_systems(
                 Update,
-                (apply_knock, control, physics)
+                (
+                    apply_knock,
+                    control,
+                    // Empujar mueve las cajas que el jugador tiene delante antes de que él se mueva.
+                    crate::push::push_objects,
+                    physics,
+                    // Lo agarrado se acomoda delante del jugador ya movido.
+                    crate::grab::hold_in_front,
+                )
                     .chain()
                     .run_if(resource_equals(Simulation::Running)),
             );
@@ -149,6 +157,7 @@ fn spawn_player(mut commands: Commands) {
         Velocity::default(),
         Grounded::default(),
         Footing::default(),
+        crate::kick::Kicker::default(),
         Collider { half: PLAYER_HALF },
         Sprite::from_color(Color::srgb_u8(255, 196, 94), PLAYER_HALF * 2.),
         Transform::from_translation(PLAYER_START.extend(1.)),
@@ -170,7 +179,7 @@ pub(crate) fn walk_factor(footing: &Footing) -> f32 {
 /// Traduce el teclado en velocidad: izquierda/derecha caminan (más lento sobre arena o con agua
 /// encima), salta solo si hay piso y, dentro del agua, mantener salto nada hacia arriba.
 #[allow(clippy::type_complexity)]
-fn control(
+pub(crate) fn control(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
@@ -182,11 +191,12 @@ fn control(
             &Footing,
             Has<Dead>,
             Option<&mut Knockback>,
+            Option<&crate::grab::Carrying>,
         ),
         With<Player>,
     >,
 ) {
-    let (entity, mut velocity, grounded, footing, dead, knock) = player.into_inner();
+    let (entity, mut velocity, grounded, footing, dead, knock, carrying) = player.into_inner();
     if let Some(mut knock) = knock {
         knock.0 -= time.delta_secs();
         if knock.0 <= 0. {
@@ -205,7 +215,9 @@ fn control(
     let left = keys.any_pressed([KeyCode::KeyA, KeyCode::ArrowLeft]);
     let right = keys.any_pressed([KeyCode::KeyD, KeyCode::ArrowRight]);
     let jump_keys = [KeyCode::Space, KeyCode::KeyW, KeyCode::ArrowUp];
-    velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * walk_factor(footing);
+    // Llevar algo en las manos lo hace caminar más lento, según lo que pese ([D-189]).
+    let carry = carrying.map_or(1., |c| c.0);
+    velocity.0.x = (right as i8 - left as i8) as f32 * WALK_SPEED * walk_factor(footing) * carry;
     let in_water = footing.water > 0. || footing.water_below;
     if footing.zone == contact::Zone::Buried && !in_water {
         // Enterrado se cava: un toque es un salto corto y mantener es la brazada. Siempre avanza.
@@ -229,7 +241,7 @@ fn control(
 type WorldSolids = (With<Solid>, Without<Player>);
 
 /// Mueve al jugador, lo frena contra las cajas sólidas y lo hace pisar la arena y flotar en el agua.
-fn physics(
+pub(crate) fn physics(
     time: Res<Time>,
     grid: Option<Res<SimGrid>>,
     player: Single<

@@ -18,13 +18,16 @@ mod contact;
 mod drops;
 mod enemies;
 mod gate;
+mod grab;
 mod health;
+mod kick;
 mod locomotion;
 mod movement;
 mod objects;
 mod perception;
 mod pour;
 mod profile;
+mod push;
 mod respawn;
 mod sanctuary;
 mod sim_view;
@@ -36,10 +39,13 @@ pub use codex_core::{Collider, Player, Solid};
 pub use combustion::Burnable;
 pub use contact::Zone;
 pub use enemies::{Mimic, Mood, Naranjoso};
+pub use grab::{Carrying, Grabbable, Held};
+pub use kick::Kicker;
 pub use movement::{
     Footing, Grounded, JUMP_SPEED, Knock, Knockback, MovementPlugin, PLAYER_HALF, PLAYER_START,
     SINK_MAX, Velocity, WALK_SPEED,
 };
+pub use push::Weight;
 pub use sanctuary::{ActiveSanctuary, SANCTUARY_HEAL, SANCTUARY_X, Sanctuary};
 pub use sim_view::{RedrawEveryFrame, SimGrid, SimViewPlugin};
 
@@ -67,6 +73,9 @@ impl Plugin for WorldPlugin {
             skeleton::SkeletonPlugin,
             sanctuary::SanctuaryPlugin,
             objects::ObjectsPlugin,
+            kick::KickPlugin,
+            push::PushPlugin,
+            grab::GrabPlugin,
         ))
         .add_message::<ControlPressed>()
         .add_message::<ControlHandled>()
@@ -88,7 +97,10 @@ impl Plugin for WorldPlugin {
                 face_walk_direction,
                 animate_walk.run_if(resource_equals(Simulation::Running)),
             )
-                .chain(),
+                .chain()
+                // Lee la velocidad que acaba de escribir el movimiento: sin este orden explícito
+                // depende de cómo ordene el planificador.
+                .after(movement::physics),
         )
         .add_systems(
             Update,
