@@ -27,8 +27,8 @@
 ### Patadita
 
 - Baja un **mínimo** de vida a enemigos. **Desarma al Esqueleto** y **puede eliminar a Naranjoso**: patearlo mientras rueda le hace daño y lo desvía ([D-189](../07-audit/decision-log.md#d-189)).
-- La **patada cargada empuja más** que la simple; el costo (Energy o aguante) está abierto en [Q-187](../07-audit/open-questions.md#q-187).
-- La **patada cargada** (1 Energy) rompe objetos chicos de madera, como un `div` de madera, en una o dos patadas, y el objeto suelta su madera ([D-181](../07-audit/decision-log.md#d-181), [Q-180](../07-audit/open-questions.md#q-180)).
+- La **patada cargada empuja más** que la simple; gasta **aguante**, no Energy ([D-192](../07-audit/decision-log.md#d-192); el aguante, en [Q-191](../07-audit/open-questions.md#q-191)).
+- La **patada cargada** (aguante) rompe objetos chicos de madera, como un `div` de madera, en una o dos patadas, y el objeto suelta su madera ([D-181](../07-audit/decision-log.md#d-181), [Q-180](../07-audit/open-questions.md#q-180)).
 - Rompe solo objetos **muy débiles** (capacidad `Destructible` + `hardness` muy baja) y con **varias** patadas.
 - No abre cualquier paso. Una ruta alternativa puede consistir en encontrar con el Scanner un punto débil y romperlo; las patadas contra superficies resistentes no acumulan daño ([D-125](../07-audit/decision-log.md#d-125), R-20).
 - **Combinación interesante** (emergente, no prometida): bajar `hardness` con JS hasta el mínimo permitido **y después** romper con patadas. La pared de *Unbreakable Floor* gana una ruta híbrida (código + cuerpo).

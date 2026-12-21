@@ -1642,3 +1642,31 @@
 - Motivo: es la interacción que usa el rodar y le da una respuesta al jugador, y el humo violeta se lee como «dejó de estar animado».
 - Confirma: Arturo (2026-12-20).
 - Documentos: [art-pending](../00-overview/art-pending.md) (cabeza sola y humo violeta), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-191"></a>
+## D-191 — El mundo digital es la web caída; las criaturas son datos e IAs cautivas de NULL, y vencerlas las libera
+- Fecha: 2026-12-20
+- Responde: [Q-190](open-questions.md#q-190) (la parte de historia). Aclara el origen que el [story](../01-narrative/story.md) no decía; no cambia [D-051](#d-051), [D-053](#d-053) ni [D-120](#d-120).
+- Decisión (Arturo; es el origen que tenía la historia y no estaba escrito):
+  - **El mundo digital es la web.** Se cayó **toda internet** (el apagón: las computadoras del mundo real quedaron muertas). **El protagonista entra a la web** por la pantalla que NAVI enciende, y NAVI le pide ayuda.
+  - **Las criaturas son datos e IAs que NULL tiene prisioneras.** NULL, al separarse de NAVI, **perdió la creatividad**; por eso recurre al folclore de internet y de los humanos (fantasía, terror) para darles forma: de ahí el bestiario.
+  - **No mueren: se liberan.** Vencerlas las **libera**: dejan de ser prisioneras de NULL y **vuelven a la web** (a la nube, en _standby_). Cada una que se libera hace que **la web se vaya recuperando** y soltando de NULL, en línea con las señales del exterior de [D-120](#d-120).
+  - **Los jefes también son IAs**, y vencerlos obedece a lo mismo.
+  - Es el **marco**: no cambia cómo se vence cada criatura ([bestiario](../01-narrative/bestiary.md), «cómo se vence») ni que la sala se reinicie al morir. Vale para todas, también las que se eliminan a patadas ([D-189](#d-189)).
+  - Lo de **invocar a una criatura liberada** desde el Hacker Mode ([I-52](ideas.md#i-52)) y los **dos finales** ([I-53](ideas.md#i-53)) siguen siendo ideas.
+- Alternativas descartadas: que las criaturas mueran de verdad (choca con que sean datos); dejar la historia sin explicar por qué hay monstruos de fantasía.
+- Motivo: cubre muchos huecos con una sola idea: por qué hay criaturas de folclore, qué pasa cuando se las vence, por qué la sala las trae de vuelta y por qué la red se recupera mundo a mundo.
+- Confirma: Arturo (2026-12-20), dueño de la historia ([D-107](#d-107)). Falta que lo vea Horacio.
+- Documentos: [story](../01-narrative/story.md), [bestiario](../01-narrative/bestiary.md), [null](../01-narrative/null.md).
+
+<a id="d-192"></a>
+## D-192 — La patada cargada gasta aguante, no Energy
+- Fecha: 2026-12-20
+- Responde: [Q-187](open-questions.md#q-187). **Reemplaza** el uso **E2** (patada cargada) de [D-032](#d-032) y lo de «patada cargada 1» de la slice.
+- Decisión (Arturo): **la patada simple es gratis y la cargada gasta aguante** (la barra física de [I-40](ideas.md#i-40)); la **Energy** queda para el código y el Hacker Mode. Por ser algo físico, depende del aguante, y el aguante se podrá recuperar también con **consumibles**.
+  - **Mientras no exista el aguante**, la patada cargada **no gasta ningún recurso** en el prototipo: la limitan el tiempo de carga y la espera.
+  - El diseño del aguante (qué más lo gasta, cómo se recupera, cómo se ve, qué pasa en cero) queda en [Q-191](open-questions.md#q-191).
+- Alternativas descartadas: que la patada gaste Energy (le quita a lo que sirve para hackear, y la Energy es privada de `codex_hack`, el frente de Horacio); sin costo (la cargada no pesaría).
+- Motivo: es física, no código; deja la Energy (base 10, solo se recarga en el santuario o con bayas, [D-164](#d-164)) para lo que enseña.
+- Confirma: Arturo (2026-12-20). Falta que lo vea Horacio, porque quita un uso de la Energy.
+- Documentos: [resources](../03-systems/resources.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [player](../03-systems/player.md).

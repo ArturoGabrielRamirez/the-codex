@@ -34,7 +34,7 @@ PC primero ([D-014](../07-audit/decision-log.md#d-014)): teclado + mouse y joyst
 | Moverse | `A` / `D` (o flechas) | Stick izquierdo |
 | Saltar | `Espacio` | `A` / ✕ |
 | Interactuar / agarrar / soltar / revelar lo ubicado con `/scan` ([D-153](../07-audit/decision-log.md#d-153)) | `E` | `X` / ▢ |
-| Patadita (mantener = patada cargada, cuesta Energy) | `F` | `B` / ◯ |
+| Patadita (mantener = patada cargada, gasta aguante, [D-192](../07-audit/decision-log.md#d-192)) | `F` | `B` / ◯ |
 | Recoger unidades sueltas ([D-184](../07-audit/decision-log.md#d-184)) | `G` | `X` / ▢, si lo más cercano es una unidad suelta |
 | **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md#d-007)); se abre aunque no haya objeto cerca, para escribir ([D-141](../07-audit/decision-log.md#d-141)) | `Tab` | `Y` / △ |
 | Seleccionar objeto en Hacker Mode | Cercanía automática, `↓`/`↑` para cambiar ([D-137](../07-audit/decision-log.md#d-137), teclas por [D-142](../07-audit/decision-log.md#d-142), firmes por [D-144](../07-audit/decision-log.md#d-144)) | Stick + `A` |
@@ -198,7 +198,7 @@ Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gr
 | [world-api](../05-technical/world-api.md) | Solo internamente: el listener de la compuerta, la detección de visión de Naranjoso y los resultados de estado. El jugador no escribe JS |
 | [materials-matrix](../03-systems/materials-matrix.md) | Piedra, madera, agua, arena, ceniza, fuego, humo; el bloque débil es un objeto de piedra ([D-183](../07-audit/decision-log.md#d-183)) |
 | Estados de resultado | `SyntaxError`, `Denied`, `Applied`, `NoEffect`, `Unsupported` |
-| Energy | Base 10 ([D-164](../07-audit/decision-log.md#d-164)); botón 1; patada cargada 1; escaneo de área 1 (E1, E2, E3, [D-032](../07-audit/decision-log.md#d-032)) |
+| Energy | Base 10 ([D-164](../07-audit/decision-log.md#d-164)); botón 1; escaneo de área 1 (E1, E3; la patada cargada ya no gasta Energy sino aguante, [D-192](../07-audit/decision-log.md#d-192); antes E2, [D-032](../07-audit/decision-log.md#d-032)) |
 
 ### Sistemas que hay que construir
 

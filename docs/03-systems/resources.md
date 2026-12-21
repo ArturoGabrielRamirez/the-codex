@@ -53,7 +53,7 @@
 | # | Uso | Qué hace | Riesgo |
 |---|---|---|---|
 | E1 | **Cambios físicos `world.*`** | Bajar dureza, generar materiales, mover objetos pesados | Decidido ([D-029](../07-audit/decision-log.md#d-029)) |
-| E2 | **Patada cargada** | Mantener apretado: patada más fuerte (sigue siendo modesta) | Bajo |
+| ~~E2~~ | ~~**Patada cargada**~~ | **Ya no gasta Energy: gasta aguante** ([D-192](../07-audit/decision-log.md#d-192)). Mantener apretado: patada más fuerte (sigue siendo modesta) | — |
 | E3 | **Escaneo de área** | Inspeccionar *un* objeto es gratis; escanear **toda la sala** de una vez cuesta | Bajo |
 | E4 | **Overclock de Memory** | +1 script activo durante un rato | Medio ([R-07](../07-audit/game-breaking-risks.md#r-07)) |
 | E5 | **Linterna / luz** | Iluminar salas oscuras (zonas corruptas sin luz) | Bajo |

@@ -8,7 +8,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 
 > Regla de diseño: cada criatura es un **arquetipo genérico** del folclore (zombie, fantasma, hidra…), nunca la versión concreta de una película, libro o juego.
 
-`PROPUESTA` de Arturo ([Q-190](../07-audit/open-questions.md#q-190), 2026-12-20): las criaturas son **datos** que NULL usa. Sin NAVI, NULL no tiene creatividad propia y recurre al folclore de internet y de los humanos: de ahí los personajes de fantasía y de terror. Como son datos, **no mueren: quedan en _standby_ y vuelven a la nube** (por eso la sala las trae de vuelta al reiniciarse). Falta revisarla contra [story](story.md): que NULL carezca de creatividad por haberse extirpado a NAVI no está escrito hoy.
+`FIRME` [D-191](../07-audit/decision-log.md#d-191): el mundo digital es la web caída y las criaturas son **datos e IAs que NULL tiene prisioneras**. NULL, al separarse de NAVI, perdió la creatividad y recurre al folclore de internet y de los humanos: de ahí la fantasía y el terror. **No mueren: se liberan**; vencerlas las devuelve a la web (a la nube, en _standby_) y la red se va recuperando. Invocarlas como aliadas ([I-52](../07-audit/ideas.md#i-52)) y los dos finales ([I-53](../07-audit/ideas.md#i-53)) son ideas.
 
 ## Criaturas
 

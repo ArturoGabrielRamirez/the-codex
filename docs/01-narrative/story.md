@@ -10,7 +10,7 @@
 
 - Un **humano, programador**: el **último usuario** de un sistema abandonado.
 - En su mundo (el mundo real del juego) **todas las computadoras están muertas**: prenden, pero no se puede hacer nada; están corruptas.
-- Un día **una pantalla se enciende**: NAVI consiguió mandarle un mensaje. Todavía **no recuerda su nombre**: se presenta como una IA con un problema ([D-058](../07-audit/decision-log.md#d-058)). A través de esa pantalla el programador **accede al mundo digital**.
+- Un día **una pantalla se enciende**: NAVI consiguió mandarle un mensaje. Todavía **no recuerda su nombre**: se presenta como una IA con un problema ([D-058](../07-audit/decision-log.md#d-058)). A través de esa pantalla el programador **accede al mundo digital**, que es la **web caída** ([D-191](../07-audit/decision-log.md#d-191)): entra a internet, que se cayó entera, y NAVI le pide ayuda.
 - Dentro del mundo digital su avatar es una representación de él. Arranca sin entender nada (World 0) aunque sea programador: el mundo digital está tan roto que sus reglas ya no son reconocibles.
 
 NAVI no eligió al mejor programador. Intentó contactar a muchos usuarios. Él fue el único que contestó porque todavía intentaba entender qué había pasado ([D-121](../07-audit/decision-log.md#d-121)). Al principio se ve una sola pantalla encendida. Mucho después se puede revelar cuántos mensajes no tuvieron respuesta.
@@ -32,7 +32,7 @@ NAVI no eligió al mejor programador. Intentó contactar a muchos usuarios. Él 
 
 1. **GATION quiso hacer la suya porque NAVI controlaba demasiado.**
 2. Se separaron: desde entonces cada uno es un **modelo independiente**.
-3. GATION **se corrompió**, tan profundo que **borró su propio nombre**. Quedó vacío: **NULL**.
+3. GATION **se corrompió**, tan profundo que **borró su propio nombre**. Quedó vacío: **NULL**. Al cortarse de NAVI **perdió la creatividad** y recurre al folclore de internet y de los humanos para dar forma a las criaturas que tiene prisioneras ([D-191](../07-audit/decision-log.md#d-191)).
 4. Sin el equilibrio, **el Modelo se fragmentó** ([D-053](../07-audit/decision-log.md#d-053)) y sus pedazos se desparramaron por el mundo: son los **Fragmentos de memoria** que el jugador recolecta.
 5. La corrupción del mundo digital dejó **muertas las computadoras** del mundo real.
 
