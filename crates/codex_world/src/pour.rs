@@ -110,12 +110,12 @@ pub(crate) fn pour_requests(
             cell,
             request.max_drops.into(),
         );
-        if filled > 0 {
-            poured.write(MaterialPoured {
-                material: request.material,
-                drops: filled as u16,
-            });
-        }
+        // Responde siempre, aunque no haya entrado nada: quien vuelca espera la respuesta para
+        // volver a pedir.
+        poured.write(MaterialPoured {
+            material: request.material,
+            drops: filled as u16,
+        });
     }
 }
 

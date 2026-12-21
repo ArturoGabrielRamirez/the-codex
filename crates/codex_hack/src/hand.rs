@@ -1,6 +1,7 @@
-//! Recoger y juntar (B-REC, [D-184]): `G` recoge la unidad suelta más cercana al alcance, y el
-//! frasco o la bolsa en la mano juntan solos lo que llega a su caja. La grilla es del mundo: este
-//! frente pide con `CollectMaterial` y suma lo que vuelve en `MaterialCollected` ([D-185]).
+//! Recoger, juntar y volcar (B-REC, [D-184]): `G` recoge la unidad suelta más cercana al alcance,
+//! el frasco o la bolsa en la mano juntan solos lo que llega a su caja, y mantener `V` los vuelca
+//! (I-54). La grilla es del mundo: este frente pide con `CollectMaterial` y `SpawnMaterial`, y
+//! suma o descuenta lo que vuelve en `MaterialCollected` y `MaterialPoured` ([D-185]).
 //!
 //! [D-184]: ../../../docs/07-audit/decision-log.md
 //! [D-185]: ../../../docs/07-audit/decision-log.md
@@ -11,15 +12,18 @@ use bevy::prelude::*;
 use codex_core::{
     COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, Container, ContainerKind, DropInWorld,
     Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player,
-    Simulation,
+    Simulation, SpawnMaterial,
 };
 
 /// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
 /// mundo. Provisorio.
 const HAND_SIZE: Vec2 = Vec2::new(12., 18.);
-/// Cuánto sube la base del recipiente desde los pies: cuelga bajo, como un balde, para alcanzar
-/// los charcos. Provisorio.
-const HAND_LIFT: f32 = 3.;
+/// Gotas por segundo que salen al volcar el recipiente con `V` (I-54). Provisorio, igual que juntar.
+pub(crate) const POUR_DROPS_PER_SEC: f32 = 150.;
+/// Tamaño de la caja donde cae lo volcado, pegada bajo la base del recipiente: 2×2 celdas.
+const POUR_SIZE: Vec2 = Vec2::new(6., 6.);
+/// La tecla que vuelca el recipiente de la mano mientras se mantiene.
+const POUR_KEY: KeyCode = KeyCode::KeyV;
 /// A qué distancia del costado del jugador aparece la madera de prueba de `F7`.
 const TEST_DROP_GAP: f32 = 20.;
 
@@ -31,11 +35,17 @@ impl Plugin for HandPlugin {
         app.add_message::<CollectMaterial>()
             .add_message::<MaterialCollected>()
             .add_message::<MaterialPoured>()
+            .add_message::<SpawnMaterial>()
             .add_message::<DropInWorld>()
             .add_systems(
                 Update,
                 (
-                    (pick_up, ask_for_drops, drop_test_wood, give_test_jar)
+                    (
+                        pick_up,
+                        (pour_from_hand, ask_for_drops).chain().after(pay_poured),
+                        drop_test_wood,
+                        give_test_jar,
+                    )
                         .run_if(resource_equals(Simulation::Running)),
                     fill_from_world,
                     pay_poured,
@@ -61,12 +71,69 @@ pub(crate) fn nearest_within(
         .map(|(_, entity)| entity)
 }
 
-/// Centro y tamaño de la caja del recipiente en la mano: al costado hacia donde mira el jugador,
-/// colgando cerca de los pies. `half` es la media caja del jugador.
+/// Centro y tamaño de la caja del recipiente en la mano: al costado hacia donde mira el jugador, a
+/// media altura del cuerpo, como se sostiene. `half` es la media caja del jugador.
 pub(crate) fn hand_box(player: Vec2, half: Vec2, facing: f32) -> (Vec2, Vec2) {
     let x = player.x + facing * (half.x + HAND_SIZE.x / 2.);
-    let y = player.y - half.y + HAND_LIFT + HAND_SIZE.y / 2.;
-    (Vec2::new(x, y), HAND_SIZE)
+    (Vec2::new(x, player.y), HAND_SIZE)
+}
+
+/// Centro y tamaño de la caja donde cae lo volcado: pegada bajo la base del recipiente.
+pub(crate) fn pour_box(hand_center: Vec2, hand_size: Vec2) -> (Vec2, Vec2) {
+    let y = hand_center.y - hand_size.y / 2. - POUR_SIZE.y / 2.;
+    (Vec2::new(hand_center.x, y), POUR_SIZE)
+}
+
+/// Mantener `V` vuelca el recipiente de la mano: pide al mundo que derrame bajo él unas 150 gotas
+/// por segundo, sin pasar lo que tiene. Lo descuenta `pay_poured` al llegar la respuesta.
+///
+/// Hay un solo pedido en vuelo: hasta que el mundo responde, el nivel del recipiente no bajó, y
+/// pedir otra vez sobre ese nivel derramaría más de lo que tiene. Mientras espera, las gotas del
+/// chorro se acumulan, así la velocidad no cambia.
+#[allow(clippy::too_many_arguments)]
+fn pour_from_hand(
+    time: Res<Time>,
+    keys: Res<ButtonInput<KeyCode>>,
+    facing: Res<Facing>,
+    player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
+    mut answers: MessageReader<MaterialPoured>,
+    mut waiting: Local<bool>,
+    mut owed: Local<f32>,
+    mut pour: MessageWriter<SpawnMaterial>,
+) {
+    if answers.read().count() > 0 {
+        *waiting = false;
+    }
+    let fill = match player.single() {
+        Ok((_, Hand::Equipped(container), _)) => container.fill,
+        _ => None,
+    };
+    let (Some(fill), true) = (fill, keys.pressed(POUR_KEY)) else {
+        *owed = 0.;
+        return;
+    };
+    let Ok((transform, _, collider)) = player.single() else {
+        return;
+    };
+    *owed = (*owed + POUR_DROPS_PER_SEC * time.delta_secs()).min(POUR_DROPS_PER_SEC);
+    if *waiting {
+        return;
+    }
+    let max_drops = (owed.floor() as u16).min(fill.drops);
+    if max_drops == 0 {
+        return;
+    }
+    *owed -= f32::from(max_drops);
+    let half = collider.map_or(Vec2::ZERO, |c| c.half);
+    let (hand, size) = hand_box(transform.translation.truncate(), half, facing.0);
+    let (center, size) = pour_box(hand, size);
+    pour.write(SpawnMaterial {
+        center,
+        size,
+        material: fill.material,
+        max_drops,
+    });
+    *waiting = true;
 }
 
 /// `G` recoge la unidad suelta más cercana al alcance y la suma al inventario.
@@ -100,15 +167,21 @@ fn pick_up(
 /// `COLLECT_DROPS_PER_SEC`, guardando la fracción que sobra para el cuadro siguiente.
 fn ask_for_drops(
     time: Res<Time>,
+    keys: Res<ButtonInput<KeyCode>>,
     facing: Res<Facing>,
     player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
     mut owed: Local<f32>,
     mut requests: MessageWriter<CollectMaterial>,
 ) {
+    // Volcado no junta: se anularía con lo que sale (I-54).
     let Ok((transform, Hand::Equipped(container), collider)) = player.single() else {
         *owed = 0.;
         return;
     };
+    if keys.pressed(POUR_KEY) {
+        *owed = 0.;
+        return;
+    }
     let room = container.room();
     if room == 0 {
         *owed = 0.;
@@ -259,7 +332,8 @@ mod tests {
     use bevy::time::TimeUpdateStrategy;
     use codex_core::{
         CollectMaterial, Collider, Container, ContainerKind, DropInWorld, Dropped, Fill, Hand,
-        Inventory, LooseUnit, Material, MaterialCollected, Player, PourMaterial, Simulation,
+        Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player, PourMaterial,
+        Simulation, SpawnMaterial,
     };
     use std::time::Duration;
 
@@ -439,6 +513,164 @@ mod tests {
         assert_eq!(dropped.len(), 1);
         assert_eq!(dropped[0].item, Dropped::Unit(Material::Wood));
         assert!(dropped[0].at.x > 0., "adelante, mirando a la derecha");
+    }
+
+    fn water_jar(drops: u16) -> Hand {
+        Hand::Equipped(Container {
+            kind: ContainerKind::Jar,
+            fill: Some(Fill {
+                material: PourMaterial::Water,
+                drops,
+            }),
+        })
+    }
+
+    /// Hace de mundo: responde cada derrame como si hubiera entrado entero. Corre en `PostUpdate`,
+    /// después del pedido y antes de que el test vacíe los mensajes.
+    fn answer_pours(
+        mut asked: MessageReader<SpawnMaterial>,
+        mut poured: MessageWriter<MaterialPoured>,
+    ) {
+        for ask in asked.read() {
+            poured.write(MaterialPoured {
+                material: ask.material,
+                drops: ask.max_drops,
+            });
+        }
+    }
+
+    fn with_world(mut app: App) -> App {
+        app.add_systems(PostUpdate, answer_pours);
+        app
+    }
+
+    fn spawns(app: &mut App) -> Vec<SpawnMaterial> {
+        app.world_mut()
+            .resource_mut::<Messages<SpawnMaterial>>()
+            .drain()
+            .collect()
+    }
+
+    /// Mantiene `V` durante `frames` cuadros y devuelve los pedidos de derrame y de juntar.
+    fn hold_v(app: &mut App, frames: usize) -> (Vec<SpawnMaterial>, Vec<CollectMaterial>) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyV);
+        let (mut poured, mut asked) = (Vec::new(), Vec::new());
+        for _ in 0..frames {
+            app.update();
+            poured.extend(spawns(app));
+            asked.extend(requests(app));
+        }
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::KeyV);
+        keys.clear();
+        (poured, asked)
+    }
+
+    fn total(poured: &[SpawnMaterial]) -> u32 {
+        poured.iter().map(|p| u32::from(p.max_drops)).sum()
+    }
+
+    #[test]
+    fn the_hand_box_is_at_mid_body() {
+        let (center, size) = hand_box(Vec2::ZERO, Vec2::new(10., 33.), 1.);
+        assert_eq!(center, Vec2::new(10. + 6., 0.));
+        assert_eq!(size, Vec2::new(12., 18.));
+        let (left, _) = hand_box(Vec2::new(0., 50.), Vec2::new(10., 33.), -1.);
+        assert_eq!(left, Vec2::new(-16., 50.));
+    }
+
+    #[test]
+    fn holding_v_pours_from_under_the_hand_at_the_set_rate() {
+        let mut app = with_world(app());
+        player(&mut app, water_jar(768));
+        spawns(&mut app);
+        let (poured, _) = hold_v(&mut app, 10);
+        // 10 cuadros de 100 ms a 150 gotas por segundo.
+        assert!((140..=150).contains(&total(&poured)), "{}", total(&poured));
+        let (hand, size) = hand_box(Vec2::ZERO, HALF, 1.);
+        for pour in &poured {
+            assert_eq!(pour.material, PourMaterial::Water);
+            assert!(
+                pour.center.y < hand.y - size.y / 2.,
+                "debajo de la base del frasco"
+            );
+            assert_eq!(pour.center.x, hand.x);
+        }
+    }
+
+    #[test]
+    fn pouring_never_asks_for_more_than_the_container_has() {
+        // Con el mundo respondiendo y sin respuesta: nunca se pide más de lo que hay.
+        for answered in [true, false] {
+            let mut app = if answered { with_world(app()) } else { app() };
+            let p = player(&mut app, water_jar(5));
+            let (poured, _) = hold_v(&mut app, 10);
+            assert_eq!(total(&poured), 5, "respondido: {answered}");
+            if answered {
+                assert_eq!(app.world().get::<Hand>(p), Some(&Hand::Equipped(jar())));
+            }
+        }
+    }
+
+    #[test]
+    fn pouring_waits_for_the_answer_before_asking_again() {
+        let mut app = app();
+        player(&mut app, water_jar(768));
+        let (poured, _) = hold_v(&mut app, 5);
+        assert_eq!(
+            poured.len(),
+            1,
+            "sin respuesta no vuelve a pedir: {poured:?}"
+        );
+    }
+
+    #[test]
+    fn releasing_v_stops_the_pour_and_collecting_resumes() {
+        let mut app = app();
+        player(&mut app, water_jar(300));
+        requests(&mut app);
+        let (_, asked) = hold_v(&mut app, 5);
+        assert!(asked.is_empty(), "volcando no junta: {asked:?}");
+        let mut poured = Vec::new();
+        let mut asked = Vec::new();
+        for _ in 0..5 {
+            app.update();
+            poured.extend(spawns(&mut app));
+            asked.extend(requests(&mut app));
+        }
+        assert!(poured.is_empty(), "{poured:?}");
+        assert!(!asked.is_empty(), "al soltar V vuelve a juntar");
+    }
+
+    #[test]
+    fn v_does_nothing_paused_with_an_empty_hand_or_an_empty_container() {
+        for (hand, paused) in [
+            (water_jar(300), true),
+            (Hand::Empty, false),
+            (Hand::Equipped(jar()), false),
+        ] {
+            let mut app = app();
+            player(&mut app, hand);
+            if paused {
+                *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+            }
+            let (poured, _) = hold_v(&mut app, 5);
+            assert!(poured.is_empty(), "{hand:?} {paused}");
+        }
+    }
+
+    #[test]
+    fn a_poured_answer_from_v_empties_the_jar_like_the_div() {
+        let mut app = app();
+        let p = player(&mut app, water_jar(768));
+        app.world_mut().write_message(MaterialPoured {
+            material: PourMaterial::Water,
+            drops: 768,
+        });
+        app.update();
+        assert_eq!(app.world().get::<Hand>(p), Some(&Hand::Equipped(jar())));
     }
 
     fn held_view(app: &mut App) -> (Visibility, Vec2) {

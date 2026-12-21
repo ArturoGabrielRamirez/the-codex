@@ -1835,13 +1835,14 @@ mod tests {
                 let t = app.world().get::<Transform>(p).unwrap().translation;
                 Vec2::new(t.x, t.y - 43.5)
             };
-            // Un charco hondo alrededor de los pies del jugador.
+            // Agua hasta la cintura: el frasco se sostiene a media altura (de 34,5 a 52,5 px sobre
+            // los pies) y junta lo que le llega ahí.
             {
                 let grid = &mut app.world_mut().resource_mut::<SimGrid>().0;
                 let (w, h) = (grid.width() as f32, grid.height() as f32);
                 let col = |x: f32| ((x + 480.) / 960. * w) as usize;
                 let row = |y: f32| ((270. - y) / 540. * h) as usize;
-                for y in row(feet.y + 40.)..row(feet.y) {
+                for y in row(feet.y + 70.)..row(feet.y) {
                     for x in col(feet.x - 80.)..col(feet.x + 80.) {
                         if grid.get(x, y) == Cell::Empty {
                             grid.set(x, y, Cell::Water);

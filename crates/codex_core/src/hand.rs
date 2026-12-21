@@ -127,8 +127,9 @@ pub struct CollectMaterial {
     pub max_drops: u16,
 }
 
-/// Lo que el mundo derramó para un `SpawnMaterial`: las celdas que de verdad llenó. El frente de
-/// código descuenta solo eso del recipiente en la mano, así el material no se pierde ([D-181]).
+/// Lo que el mundo derramó para un `SpawnMaterial`: las celdas que de verdad llenó, una respuesta
+/// por pedido aunque sea 0. El frente de código descuenta solo eso del recipiente en la mano, así
+/// el material no se pierde ([D-181]).
 ///
 /// [D-181]: ../../../docs/07-audit/decision-log.md
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
