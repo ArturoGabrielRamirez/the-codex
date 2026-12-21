@@ -24,6 +24,8 @@ Hoy: parado y ciclo de caminar de 4 cuadros (`player.png`, provisorio, 20×32 px
 
 Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanzar hueso y el hueso en vuelo.
 
+**Ya copiadas del pack original sin conectar** (`Sprite Pack 6/3 - Skeleton`, CC0; en `crates/codex_world/assets/skeleton/`): `preparing_jump` (3 cuadros: se agacha), `jumping` (1: en el aire), `landed` (2: aterriza), `hurt` (2: golpe recibido), `limping` (6: cojea, para cuando esté herido o arrastrándose), `twitching` (4: reposo inquieto), `inactive` (1: dormido en la sala) y `standing_wakeup` (3: despertar parado, no desde la pila). Con las tres del salto alcanza para cuando el Esqueleto salte ([Q-183](../07-audit/open-questions.md#q-183)); la Hada y el Pingüino del pack siguen sin copiar.
+
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|
 | **Golpe de patada** (se desarma) | 2–4 | Desarmarse al patearlo | Usa el desarmarse de pisarlo | [D-189](../07-audit/decision-log.md#d-189) |
