@@ -95,6 +95,19 @@ pub(crate) fn hand_box(player: Vec2, half: Vec2, facing: f32) -> (Vec2, Vec2) {
     (Vec2::new(x, player.y), HAND_SIZE)
 }
 
+/// Alto de la franja donde la bolsa toma granulares: lo que toca los pies (D-194).
+const CONTACT_DEPTH: f32 = 6.;
+/// Cuánto se estira la franja a cada lado del cuerpo, para lo que toca al jugador de costado.
+const CONTACT_SIDE: f32 = 3.;
+
+/// Franja bajo los pies donde la bolsa toma granulares: no a media altura, sino lo que toca al
+/// jugador. La arena parada o pisada entra acá aunque esté más abajo que la mano (D-194).
+pub(crate) fn contact_box(player: Vec2, half: Vec2) -> (Vec2, Vec2) {
+    let feet = player.y - half.y;
+    let size = Vec2::new(2. * half.x + 2. * CONTACT_SIDE, CONTACT_DEPTH);
+    (Vec2::new(player.x, feet - CONTACT_DEPTH / 2.), size)
+}
+
 /// Centro y tamaño de la caja donde cae lo volcado: pegada bajo la base del recipiente.
 pub(crate) fn pour_box(hand_center: Vec2, hand_size: Vec2) -> (Vec2, Vec2) {
     let y = hand_center.y - hand_size.y / 2. - POUR_SIZE.y / 2.;
@@ -213,7 +226,12 @@ fn ask_for_drops(
     }
     *owed -= f32::from(max_drops);
     let half = collider.map_or(Vec2::ZERO, |c| c.half);
-    let (center, size) = hand_box(transform.translation.truncate(), half, facing.0);
+    let at = transform.translation.truncate();
+    // Granulares: la franja de los pies. Líquidos: la caja de la mano, a media altura.
+    let (center, size) = match container.kind {
+        ContainerKind::Bag => contact_box(at, half),
+        ContainerKind::Jar => hand_box(at, half, facing.0),
+    };
     requests.write(CollectMaterial {
         center,
         size,
@@ -811,6 +829,34 @@ mod tests {
         let asked = requests(&mut app);
         assert!(!asked.is_empty(), "con Z sí junta");
         assert_eq!(asked[0].kind, ContainerKind::Bag);
+    }
+
+    #[test]
+    fn a_bag_takes_granulars_from_the_feet_while_z_is_held() {
+        let mut app = app();
+        player(
+            &mut app,
+            Hand::Equipped(Container {
+                kind: ContainerKind::Bag,
+                fill: None,
+            }),
+        );
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyZ);
+        app.update();
+        let asked = requests(&mut app);
+        let feet = -HALF.y;
+        let top = asked[0].center.y + asked[0].size.y / 2.;
+        assert!(
+            (top - feet).abs() < 1e-4,
+            "la caja empieza en los pies: {top}"
+        );
+        assert!(
+            asked[0].center.x.abs() < 1e-4,
+            "debajo del jugador, no adelante"
+        );
+        assert!(asked[0].size.x > 2. * HALF.x, "cubre el ancho del cuerpo");
     }
 
     #[test]

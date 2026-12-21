@@ -1806,6 +1806,11 @@ mod tests {
             grid.cells().iter().filter(|c| **c == Cell::Water).count()
         }
 
+        fn sand(app: &App) -> usize {
+            let grid = &app.world().resource::<SimGrid>().0;
+            grid.cells().iter().filter(|c| **c == Cell::Sand).count()
+        }
+
         #[test]
         fn f7_drops_a_wood_that_g_picks_up() {
             let mut app = scene();
@@ -1850,7 +1855,7 @@ mod tests {
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
                 .reset(KeyCode::KeyV);
-            for _ in 0..40 {
+            for _ in 0..80 {
                 app.update();
             }
             let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
@@ -1860,6 +1865,59 @@ mod tests {
             let out = usize::from(codex_core::CONTAINER_DROPS) - left;
             assert_eq!(water(&app) - before, out, "el agua no se crea ni se pierde");
             assert!((110..=150).contains(&out), "unas 150 gotas en 1 s: {out}");
+        }
+
+        #[test]
+        fn standing_in_sand_with_z_held_fills_the_bag_without_creating_or_losing_any() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            let p = player(&mut app);
+            let feet = {
+                let t = app.world().get::<Transform>(p).unwrap().translation;
+                Vec2::new(t.x, t.y - 43.5)
+            };
+            // Arena en el piso, a la altura de los pies: más abajo que la mano, y aun así se junta.
+            {
+                let grid = &mut app.world_mut().resource_mut::<SimGrid>().0;
+                let (w, h) = (grid.width() as f32, grid.height() as f32);
+                let col = |x: f32| ((x + 480.) / 960. * w) as usize;
+                let row = |y: f32| ((270. - y) / 540. * h) as usize;
+                for y in row(feet.y)..row(feet.y - 6.) {
+                    for x in col(feet.x - 30.)..col(feet.x + 30.) {
+                        if grid.get(x, y) == Cell::Empty {
+                            grid.set(x, y, Cell::Sand);
+                        }
+                    }
+                }
+            }
+            app.update();
+            let before = sand(&app);
+            *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
+                kind: ContainerKind::Bag,
+                fill: None,
+            });
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyZ);
+            for _ in 0..20 {
+                app.update();
+            }
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset(KeyCode::KeyZ);
+            for _ in 0..40 {
+                app.update();
+            }
+            let Some(Hand::Equipped(bag)) = app.world().get::<Hand>(p).copied() else {
+                panic!("la bolsa sigue en la mano");
+            };
+            let held = bag.fill.map_or(0, |f| usize::from(f.drops));
+            assert!(held > 0, "parado en la arena con Z, la bolsa junta");
+            assert_eq!(
+                before - sand(&app),
+                held,
+                "la arena no se crea ni se pierde"
+            );
         }
 
         #[test]
