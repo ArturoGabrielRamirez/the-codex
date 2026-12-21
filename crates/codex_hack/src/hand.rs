@@ -12,7 +12,7 @@ use bevy::prelude::*;
 use codex_core::{
     COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, Container, ContainerKind, DropInWorld,
     Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player,
-    Simulation, SpawnMaterial,
+    PourOrigin, Simulation, SpawnMaterial,
 };
 
 /// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
@@ -20,8 +20,15 @@ use codex_core::{
 const HAND_SIZE: Vec2 = Vec2::new(12., 18.);
 /// Gotas por segundo que salen al volcar el recipiente con `V` (I-54). Provisorio, igual que juntar.
 pub(crate) const POUR_DROPS_PER_SEC: f32 = 150.;
-/// Tamaño de la caja donde cae lo volcado, pegada bajo la base del recipiente: 2×2 celdas.
-const POUR_SIZE: Vec2 = Vec2::new(6., 6.);
+/// Tamaño de la caja donde cae lo volcado, pegada bajo la base del recipiente: el ancho del
+/// recipiente y dos filas de celdas (4×2), para que el chorro no se ahogue en su propia caja.
+const POUR_SIZE: Vec2 = Vec2::new(12., 6.);
+
+/// Si hay un pedido de volcar sin responder. Lo pone `pour_from_hand` al pedir y lo saca
+/// `pay_poured` al llegar la respuesta de ese pedido, que corre también con el mundo en pausa:
+/// así abrir el Hacker Mode con `V` apretada no deja la respuesta sin leer.
+#[derive(Resource, Default, Debug, PartialEq, Eq)]
+pub(crate) struct HandPourInFlight(pub bool);
 /// La tecla que vuelca el recipiente de la mano mientras se mantiene.
 const POUR_KEY: KeyCode = KeyCode::KeyV;
 /// A qué distancia del costado del jugador aparece la madera de prueba de `F7`.
@@ -32,7 +39,8 @@ pub(crate) struct HandPlugin;
 impl Plugin for HandPlugin {
     fn build(&self, app: &mut App) {
         // `add_message` no duplica nada si el mundo ya los registró.
-        app.add_message::<CollectMaterial>()
+        app.init_resource::<HandPourInFlight>()
+            .add_message::<CollectMaterial>()
             .add_message::<MaterialCollected>()
             .add_message::<MaterialPoured>()
             .add_message::<SpawnMaterial>()
@@ -90,20 +98,15 @@ pub(crate) fn pour_box(hand_center: Vec2, hand_size: Vec2) -> (Vec2, Vec2) {
 /// Hay un solo pedido en vuelo: hasta que el mundo responde, el nivel del recipiente no bajó, y
 /// pedir otra vez sobre ese nivel derramaría más de lo que tiene. Mientras espera, las gotas del
 /// chorro se acumulan, así la velocidad no cambia.
-#[allow(clippy::too_many_arguments)]
 fn pour_from_hand(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
     facing: Res<Facing>,
     player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
-    mut answers: MessageReader<MaterialPoured>,
-    mut waiting: Local<bool>,
+    mut in_flight: ResMut<HandPourInFlight>,
     mut owed: Local<f32>,
     mut pour: MessageWriter<SpawnMaterial>,
 ) {
-    if answers.read().count() > 0 {
-        *waiting = false;
-    }
     let fill = match player.single() {
         Ok((_, Hand::Equipped(container), _)) => container.fill,
         _ => None,
@@ -116,7 +119,7 @@ fn pour_from_hand(
         return;
     };
     *owed = (*owed + POUR_DROPS_PER_SEC * time.delta_secs()).min(POUR_DROPS_PER_SEC);
-    if *waiting {
+    if in_flight.0 {
         return;
     }
     let max_drops = (owed.floor() as u16).min(fill.drops);
@@ -132,8 +135,9 @@ fn pour_from_hand(
         size,
         material: fill.material,
         max_drops,
+        origin: PourOrigin::Hand,
     });
-    *waiting = true;
+    in_flight.0 = true;
 }
 
 /// `G` recoge la unidad suelta más cercana al alcance y la suma al inventario.
@@ -225,6 +229,7 @@ fn fill_from_world(
 /// material, no toca nada.
 fn pay_poured(
     mut poured: MessageReader<MaterialPoured>,
+    mut in_flight: ResMut<HandPourInFlight>,
     mut player: Query<&mut Hand, With<Player>>,
 ) {
     let Ok(mut hand) = player.single_mut() else {
@@ -232,6 +237,9 @@ fn pay_poured(
         return;
     };
     for got in poured.read() {
+        if got.origin == PourOrigin::Hand {
+            in_flight.0 = false;
+        }
         if let Hand::Equipped(container) = hand.as_mut()
             && container.fill.is_some_and(|f| f.material == got.material)
         {
@@ -333,7 +341,7 @@ mod tests {
     use codex_core::{
         CollectMaterial, Collider, Container, ContainerKind, DropInWorld, Dropped, Fill, Hand,
         Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player, PourMaterial,
-        Simulation, SpawnMaterial,
+        PourOrigin, Simulation, SpawnMaterial,
     };
     use std::time::Duration;
 
@@ -535,6 +543,7 @@ mod tests {
             poured.write(MaterialPoured {
                 material: ask.material,
                 drops: ask.max_drops,
+                origin: ask.origin,
             });
         }
     }
@@ -615,6 +624,39 @@ mod tests {
     }
 
     #[test]
+    fn pausing_with_a_pour_in_flight_does_not_jam_v() {
+        let mut app = with_world(app());
+        player(&mut app, water_jar(768));
+        hold_v(&mut app, 1);
+        // Se abre el Hacker Mode con `V` apretada: la respuesta llega con el mundo en pausa.
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+        for _ in 0..5 {
+            app.update();
+        }
+        *app.world_mut().resource_mut::<Simulation>() = Simulation::Running;
+        let (poured, _) = hold_v(&mut app, 3);
+        assert!(!poured.is_empty(), "V sigue volcando después de la pausa");
+    }
+
+    #[test]
+    fn a_div_answer_does_not_free_the_hand_pour() {
+        let mut app = app();
+        player(&mut app, water_jar(768));
+        let (first, _) = hold_v(&mut app, 1);
+        assert_eq!(first.len(), 1);
+        app.world_mut().write_message(MaterialPoured {
+            material: PourMaterial::Water,
+            drops: 0,
+            origin: PourOrigin::Div,
+        });
+        let (again, _) = hold_v(&mut app, 3);
+        assert!(
+            again.is_empty(),
+            "la respuesta de un div no es la de V: {again:?}"
+        );
+    }
+
+    #[test]
     fn pouring_waits_for_the_answer_before_asking_again() {
         let mut app = app();
         player(&mut app, water_jar(768));
@@ -668,6 +710,7 @@ mod tests {
         app.world_mut().write_message(MaterialPoured {
             material: PourMaterial::Water,
             drops: 768,
+            origin: PourOrigin::Hand,
         });
         app.update();
         assert_eq!(app.world().get::<Hand>(p), Some(&Hand::Equipped(jar())));

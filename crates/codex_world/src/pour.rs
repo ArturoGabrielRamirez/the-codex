@@ -115,6 +115,7 @@ pub(crate) fn pour_requests(
         poured.write(MaterialPoured {
             material: request.material,
             drops: filled as u16,
+            origin: request.origin,
         });
     }
 }
@@ -122,7 +123,7 @@ pub(crate) fn pour_requests(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use codex_core::ContainerKind;
+    use codex_core::{ContainerKind, PourOrigin};
 
     /// Una grilla de 320×180 con piso de pared en las dos últimas filas.
     fn room() -> Grid {
@@ -235,6 +236,7 @@ mod tests {
             size: Vec2::splat(48.),
             material: PourMaterial::Water,
             max_drops: 256,
+            origin: PourOrigin::Div,
         });
         app.update();
         let mut cursor = app
@@ -249,7 +251,8 @@ mod tests {
             answers,
             [MaterialPoured {
                 material: PourMaterial::Water,
-                drops: 156
+                drops: 156,
+                origin: PourOrigin::Div,
             }]
         );
     }
@@ -369,6 +372,7 @@ mod tests {
             size: Vec2::splat(48.),
             material: PourMaterial::Water,
             max_drops: 256,
+            origin: PourOrigin::Div,
         });
         app.update();
         assert_eq!(

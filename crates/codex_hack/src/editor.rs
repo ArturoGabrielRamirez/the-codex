@@ -741,6 +741,7 @@ pub(crate) fn apply_code(
             size: kind.size(),
             material,
             max_drops: new.pour_drops,
+            origin: codex_core::PourOrigin::Div,
         });
         return;
     }
@@ -801,7 +802,7 @@ mod tests {
     };
     use codex_core::{
         Collider, Container, ContainerKind, Fill, Hand, Inspectable, Inventory, MaterialPoured,
-        Player, Simulation, Solid,
+        Player, PourOrigin, Simulation, Solid,
     };
     use std::{any::TypeId, collections::HashSet};
 
@@ -1228,6 +1229,7 @@ mod tests {
         app.world_mut().write_message(MaterialPoured {
             material: PourMaterial::Water,
             drops: 156,
+            origin: PourOrigin::Div,
         });
         app.update();
         assert_eq!(hand_of(&mut app), jar(PourMaterial::Water, 144));
@@ -1240,6 +1242,7 @@ mod tests {
         app.world_mut().write_message(MaterialPoured {
             material: PourMaterial::Sand,
             drops: 50,
+            origin: PourOrigin::Div,
         });
         app.update();
         assert_eq!(hand_of(&mut app), jar(PourMaterial::Water, 300));
@@ -1247,6 +1250,7 @@ mod tests {
         app.world_mut().write_message(MaterialPoured {
             material: PourMaterial::Water,
             drops: 50,
+            origin: PourOrigin::Div,
         });
         app.update();
         assert_eq!(hand_of(&mut app), Hand::Empty);

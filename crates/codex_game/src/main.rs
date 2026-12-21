@@ -1827,6 +1827,42 @@ mod tests {
         }
 
         #[test]
+        fn holding_v_pours_the_jar_into_the_world_at_about_the_set_rate() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            let p = player(&mut app);
+            app.update();
+            let before = water(&app);
+            *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
+                kind: ContainerKind::Jar,
+                fill: Some(codex_core::Fill {
+                    material: codex_core::PourMaterial::Water,
+                    drops: codex_core::CONTAINER_DROPS,
+                }),
+            });
+            // 1 s de `V` (20 cuadros de 50 ms) y dos cuadros más para que lleguen las respuestas.
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyV);
+            for _ in 0..20 {
+                app.update();
+            }
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset(KeyCode::KeyV);
+            *app.world_mut().resource_mut::<Simulation>() = Simulation::Paused;
+            app.update();
+            app.update();
+            let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
+                panic!("el frasco sigue en la mano");
+            };
+            let left = jar.fill.map_or(0, |f| usize::from(f.drops));
+            let out = usize::from(codex_core::CONTAINER_DROPS) - left;
+            assert_eq!(water(&app) - before, out, "el agua no se crea ni se pierde");
+            assert!((110..=150).contains(&out), "unas 150 gotas en 1 s: {out}");
+        }
+
+        #[test]
         fn an_equipped_jar_takes_water_from_the_world_without_creating_or_losing_any() {
             let mut app = scene();
             without_naranjoso(&mut app);

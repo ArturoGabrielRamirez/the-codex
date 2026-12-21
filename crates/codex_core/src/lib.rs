@@ -8,6 +8,7 @@ mod health;
 pub use hand::{
     COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DIV_DROPS,
     DropInWorld, Dropped, Fill, Hand, Inventory, LooseUnit, MaterialCollected, MaterialPoured,
+    PourOrigin,
 };
 pub use health::{
     DAMAGE_GRACE_SECS, Damage, Died, Grace, Heal, Health, PLAYER_START_HEARTS, QUARTERS_PER_HEART,
@@ -270,6 +271,8 @@ pub struct SpawnMaterial {
     ///
     /// [D-181]: ../../../docs/07-audit/decision-log.md
     pub max_drops: u16,
+    /// Quién lo pidió. El mundo lo devuelve igual en la respuesta.
+    pub origin: PourOrigin,
 }
 
 /// Estado del panel de luz. Una vez `On`, no vuelve a `Off`.

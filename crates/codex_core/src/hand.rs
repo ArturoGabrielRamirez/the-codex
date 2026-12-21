@@ -136,6 +136,16 @@ pub struct CollectMaterial {
 pub struct MaterialPoured {
     pub material: PourMaterial,
     pub drops: u16,
+    /// El mismo `origin` del pedido.
+    pub origin: PourOrigin,
+}
+
+/// Quién pidió un derrame: el `div` con material o volcar el recipiente de la mano. El descuento no
+/// depende de esto; sirve para que volcar reconozca la respuesta a su propio pedido.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PourOrigin {
+    Div,
+    Hand,
 }
 
 /// Lo que el mundo sacó para un `CollectMaterial`: el frente de código lo suma al recipiente.
