@@ -20,13 +20,14 @@
 | Recoger | Junta materiales: las unidades sueltas, con `G`; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa. El recipiente junta solo lo que llega a su altura | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) |
 | Equipar | Pone en la mano el frasco o la bolsa desde la pestaña *Inventario* del Codex | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) |
 | Cargar | Lleva un objeto mientras se mueve | ¿Penaliza el salto si es pesado? → propuesta: sí, según `weight` |
-| Empujar | Desplaza objetos `Movable` grandes | Cajas, bloques, carritos |
+| Empujar | Desplaza objetos `Movable`: lo liviano fácil, lo pesado cuesta y algunos no se mueven; sobre arena más lento, en agua flota ([D-189](../07-audit/decision-log.md#d-189)) | Cajas, bloques, carritos |
 | **Patadita** | Ataque mínimo | Ver abajo |
 | Interactuar | Usa terminales, botones, palancas | — |
 
 ### Patadita
 
-- Baja un **mínimo** de vida a enemigos.
+- Baja un **mínimo** de vida a enemigos. **Desarma al Esqueleto** y **puede eliminar a Naranjoso**: patearlo mientras rueda le hace daño y lo desvía ([D-189](../07-audit/decision-log.md#d-189)).
+- La **patada cargada empuja más** que la simple; el costo (Energy o aguante) está abierto en [Q-187](../07-audit/open-questions.md#q-187).
 - La **patada cargada** (1 Energy) rompe objetos chicos de madera, como un `div` de madera, en una o dos patadas, y el objeto suelta su madera ([D-181](../07-audit/decision-log.md#d-181), [Q-180](../07-audit/open-questions.md#q-180)).
 - Rompe solo objetos **muy débiles** (capacidad `Destructible` + `hardness` muy baja) y con **varias** patadas.
 - No abre cualquier paso. Una ruta alternativa puede consistir en encontrar con el Scanner un punto débil y romperlo; las patadas contra superficies resistentes no acumulan daño ([D-125](../07-audit/decision-log.md#d-125), R-20).

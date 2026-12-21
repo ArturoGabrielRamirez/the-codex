@@ -9,6 +9,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Añadido
 - **Al morir se pierde el contenido de los recipientes** ([D-187](docs/07-audit/decision-log.md#d-187)): el frasco o la bolsa en la mano y los del inventario quedan vacíos, y los que dejaste tirados en el mundo vuelven vacíos al inventario. Los recipientes se conservan; lo agarrado se suelta. Las unidades del inventario no se tocan.
 
+### Documentación
+- **Patada, empujar y agarrar ([D-189](docs/07-audit/decision-log.md#d-189)):** alcance del primer paso (patada contra enemigos y empujar; romper queda para A-DROP). La patada desarma al Esqueleto y **se quita la regla de que no se puede eliminar a Naranjoso a patadas**: patearlo mientras rueda lo daña y lo desvía. Preguntas nuevas Q-187 a Q-190 (¿Energy o aguante?, la cabeza del Esqueleto, pesos, qué pasa con Naranjoso), idea I-51 (física con giro y arrojar), y [arte pendiente](docs/00-overview/art-pending.md) para ir dibujando.
+
 ## [0.23.0] - 2026-12-20
 
 ### Corregido

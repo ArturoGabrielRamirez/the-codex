@@ -1,0 +1,61 @@
+# Arte pendiente
+
+Lista de lo que falta **dibujar o modelar**, para que se vaya dibujando mientras el código usa **placeholders** ([D-189](../07-audit/decision-log.md#d-189)). Estado: `PROPUESTA` salvo lo que cite una decisión. Reglas de escala, paleta y cantidad de cuadros: [art-style-guide](art-style-guide.md) (jugador ~24–32 px de alto; contorno de 1 px; solo rotar en múltiplos de 90°). Formato: PNG con fondo transparente, una hoja por estado, celdas de tamaño fijo, nombre `entidad_estado.png`.
+
+Cómo leerla: **Hoy** es lo que existe en `crates/codex_world/assets/`; **Falta** es lo que se pide; **Mientras tanto** es el placeholder que usa el código.
+
+## Jugador
+
+Hoy: parado y ciclo de caminar de 4 cuadros (`player.png`, provisorio, 20×32 px).
+
+| Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
+|---|---|---|---|---|
+| **Patada simple** | 4–6 | `F` | Destello delante del jugador | [D-015](../07-audit/decision-log.md#d-015), [D-189](../07-audit/decision-log.md#d-189) |
+| **Cargando la patada** (mantener `F`) | 2–4 en bucle | Se ve que se está cargando | El mismo cuadro parado, con una barrita | [D-189](../07-audit/decision-log.md#d-189) |
+| **Patada cargada** | 4–8 | Suelta lo cargado; empuja más | El destello, más grande | [D-189](../07-audit/decision-log.md#d-189) |
+| **Empujar** (caminar contra algo) | 4–6 en bucle | Empujar cajas | El ciclo de caminar | [D-189](../07-audit/decision-log.md#d-189) |
+| **Agarrar** y **llevar** (objeto delante) | 2–4 + bucle de caminar cargando | `E` | El ciclo de caminar | [D-189](../07-audit/decision-log.md#d-189) |
+| **Soltar** | 2–3 | `E` otra vez | Sin animación | [D-185](../07-audit/decision-log.md#d-185) |
+| **Arrojar** | 3–5 | Más adelante | — | [I-51](../07-audit/ideas.md#i-51) |
+| Saltar y caer | 1–3 cada uno | Hoy no hay | El cuadro parado | [art-style-guide](art-style-guide.md) |
+| Golpe recibido, muerte, descansar | 2–4 / 4–8 / 4–6 | Ya previstos | — | [art-style-guide](art-style-guide.md), [D-104](../07-audit/decision-log.md#d-104) |
+
+## Esqueleto
+
+Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanzar hueso y el hueso en vuelo.
+
+| Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
+|---|---|---|---|---|
+| **Golpe de patada** (se desarma) | 2–4 | Desarmarse al patearlo | Usa el desarmarse de pisarlo | [D-189](../07-audit/decision-log.md#d-189) |
+| **Cabeza sola** (calavera) | 1 + 4–6 rodando | Si la patada cargada la saca de la pila | — | [Q-188](../07-audit/open-questions.md#q-188) |
+| **Pila sin cabeza** | 1 | Lo que queda al llevarse la cabeza | La pila de siempre | [Q-188](../07-audit/open-questions.md#q-188), [Q-185](../07-audit/open-questions.md#q-185) |
+| **Manotazo** (golpe de cerca) | 4–8 | Solo si se decide un golpe cuerpo a cuerpo | — | [I-48](../07-audit/ideas.md#i-48) |
+
+## Naranjoso
+
+Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y empezar a rodar. Falta lo de [D-178](../07-audit/decision-log.md#d-178) más:
+
+| Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
+|---|---|---|---|---|
+| **Muerte** | 4–8 | Si se lo elimina a patadas | Se desvanece | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
+| **Rodando, golpeado** (recibe la patada y sigue) | 2–4 | Patearlo mientras rueda | El cuadro de golpe recibido | [D-189](../07-audit/decision-log.md#d-189) |
+| **Aplastado** | 2–4 | Pisotón | — | [I-50](../07-audit/ideas.md#i-50) |
+
+## Objetos
+
+Hoy: la caja de madera (`crate.png`, 32×32).
+
+| Falta | Para qué | Mientras tanto | Fuente |
+|---|---|---|---|
+| **Caja liviana / pesada / inmóvil** (tres aspectos, o uno con marca) | Que se lea qué se empuja fácil, qué cuesta y qué no se mueve | Rectángulos de colores | [D-189](../07-audit/decision-log.md#d-189), [Q-189](../07-audit/open-questions.md#q-189) |
+| **Brasero** y **cristal núcleo** | Cosas para empujar en el santuario | Rectángulos | [slice-plan](../06-production/slice-plan.md) (A-PUSH, A-SANC) |
+| **Caja rota** (astillas) y **unidad suelta** de madera y de piedra | Lo que suelta al romperse | Rectángulos | [D-181](../07-audit/decision-log.md#d-181) |
+| **Frasco** y **bolsa** (vacío y con nivel) | Equipar, tirar y agarrar | Rectángulos de colores | [D-184](../07-audit/decision-log.md#d-184), [D-185](../07-audit/decision-log.md#d-185) |
+| **Efectos**: destello de patada, polvo al empujar, impacto | Que se sienta | Un destello simple | [D-189](../07-audit/decision-log.md#d-189) |
+
+## Orden sugerido
+
+1. Patada simple y cargada del jugador, y empujar: son lo que se prueba primero.
+2. Agarrar y llevar.
+3. Cabeza del Esqueleto y muerte de Naranjoso.
+4. Arrojar y lo que pida la física de [I-51](../07-audit/ideas.md#i-51).

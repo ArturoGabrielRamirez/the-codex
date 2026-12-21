@@ -1608,3 +1608,25 @@
 - Motivo: tocarlo lastimando no se leía como un ataque, y Naranjoso no lo hace; un hueso que sale tarde no se esquiva con lo que se ve; subir parejo por la arena parecía un traslado y no un esfuerzo.
 - Confirma: Arturo (2026-12-20). Falta que lo confirme Horacio.
 - Documentos: [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md), [bestiario](../01-narrative/bestiary.md).
+
+<a id="d-189"></a>
+## D-189 — Patada, empujar y agarrar: alcance del primer paso (A-KICK + A-PUSH) y Naranjoso se puede eliminar a patadas
+- Fecha: 2026-12-20
+- Responde: el plan de preguntas de A-KICK y A-PUSH. Ajusta [D-015](#d-015) (verbos físicos y patadita), [D-181](#d-181) (patada cargada), [D-186](#d-186) (el Esqueleto se desarma) y resuelve [Q-184](open-questions.md#q-184).
+- Decisión (Arturo):
+  - **Alcance del primer paso:** la **patada** (simple y cargada) contra enemigos y **empujar** objetos sueltos. **Romper** objetos queda para A-DROP, que viene después.
+  - **La patada desarma al Esqueleto**, por ser el enemigo más débil: por lógica queda una pila de huesos. Una **patada cargada sobre la pila** podría hacer rodar la cabeza fuera de ella, y entonces el Esqueleto tendría que ir a buscarla o desaparecería ([Q-188](open-questions.md#q-188)).
+  - **Se quita la regla «la patada no mata a Naranjoso»:** ahora **se lo puede eliminar a patadas**. Patearlo mientras **rueda** le hace daño y lo **desvía**, y sigue rodando. `PROPUESTA`: Naranjoso solo le hace daño a otro enemigo con **el rebote de una patada del jugador**, no por su cuenta. Qué pasa con la viñeta y con el tono («era bueno», [D-132](#d-132)) queda en [Q-190](open-questions.md#q-190).
+  - **La patada cargada empuja más** que la simple.
+  - **Costo de la patada cargada:** no se decide (¿Energy o aguante?). Análisis en [Q-187](open-questions.md#q-187). Mientras tanto, en el prototipo no gasta recurso: limita el tiempo de carga y la espera.
+  - **Empujar:** lo liviano se empuja fácil, lo pesado cuesta más y algunas cosas no se mueven, según tamaño y peso ([Q-189](open-questions.md#q-189) fija los números). **Sí se empuja sobre la arena** (más lento) y **en el agua flota**, como el `div` de madera.
+  - **Agarrar (`E`):** botones, **una sola caja a la vez**, invocables de tamaño lógico y herramientas. Lo grande se empuja, o se empujan varias cajas **hasta un punto**: con muchas, el peso acumulado cuesta más y llega a ser imposible. Se puede **tirar una caja a un enemigo**.
+  - **Lo agarrado** va delante del jugador, **sigue su caída**, y `E` lo suelta (Soltar, [D-185](#d-185)). Caminar y saltar con él es más lento si pesa.
+  - **Arrojar lo agarrado: sí, se podrá.** No entra en el primer paso: la física de lo arrojado (giro, rodar, seguir una rampa, como las cajas de Noita) necesita planearse y analizarse antes ([I-51](ideas.md#i-51)).
+  - **Arte:** se hace con **placeholders** para probar; el listado de lo que falta dibujar está en [art-pending](../00-overview/art-pending.md).
+  - **Prueba:** una tecla de debug que pone frente al jugador un objeto liviano, uno pesado y un frasco para empujar y agarrar.
+- Alternativas descartadas: dejar la patada solo contra enemigos (no se prueba el empuje, que es lo que destraba A-DROP); que Naranjoso siga sin poder morir a patadas (le saca gracia a patearlo cuando viene rodando); incluir arrojar en el primer paso (la física del giro es un tema aparte).
+- Riesgos revisados ([game-breaking-risks](game-breaking-risks.md)): **(1)** pilas de cajas que tapan un paso: el jugador siempre tiene salida ([Q-155](open-questions.md#q-155)) y morir reinicia la sala. **(2)** Matar a Naranjoso con una patada quita un obstáculo con poco esfuerzo: tiene 2 corazones y rueda y patea, así que no es gratis. **(3)** Arrojar una caja a un enemigo puede volver trivial un combate: queda para cuando se planee ([I-51](ideas.md#i-51)).
+- Motivo: la patada de Naranjoso rodando se siente bien de probar, y el empuje y el agarrar son lo que falta para A-DROP y para el santuario.
+- Confirma: Arturo (2026-12-20). `Hand::Grabbed` ya está en el contrato de Horacio ([D-185](#d-185)); no cambia.
+- Documentos: [player](../03-systems/player.md), [bestiario](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md), [slice-plan](../06-production/slice-plan.md).

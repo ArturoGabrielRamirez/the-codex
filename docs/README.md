@@ -86,6 +86,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [core-loop.md](00-overview/core-loop.md) — Bucle principal de juego
 - [art-direction.md](00-overview/art-direction.md) — Dirección visual
 - [art-style-guide.md](00-overview/art-style-guide.md) — Guía de estilo de arte (paleta, escala, proceso)
+- [art-pending.md](00-overview/art-pending.md) — Arte que falta dibujar, por personaje y objeto
 - [glossary.md](00-overview/glossary.md) — Glosario canónico
 
 ### 01 — Narrativa

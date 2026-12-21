@@ -43,7 +43,7 @@ Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si
 
 ### Antes de la corrupción
 
-`FIRME` [D-132](../07-audit/decision-log.md#d-132): Naranjoso era bueno antes de corromperse. Hoy se acerca, persigue y muerde al jugador que ve. Conserva `class="friendly"`, pero su comportamiento dice `bite`. En la slice una patada solo lo aparta.
+`FIRME` [D-132](../07-audit/decision-log.md#d-132): Naranjoso era bueno antes de corromperse. Hoy se acerca, persigue y muerde al jugador que ve. Conserva `class="friendly"`, pero su comportamiento dice `bite`. Se lo puede **eliminar a patadas** ([D-189](../07-audit/decision-log.md#d-189)): patearlo mientras rueda le hace daño y lo desvía, y sigue rodando. Qué pasa con su viñeta: [Q-190](../07-audit/open-questions.md#q-190).
 
 `PROPUESTA`: antes se acercaba a quienes se perdían para guiarlos. Una imagen antigua podría mostrar ese mismo gesto y cambiar la lectura del primer encuentro. Su oficio y su destino siguen abiertos ([Q-120](../07-audit/open-questions.md#q-120)).
 

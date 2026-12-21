@@ -31,7 +31,7 @@
 |---|---|---|---|---|---|---|
 | | | | | | Sin playtest | |
 
-**Control previo:** en la [compuerta](../06-production/vertical-slice-spec.md), después de encender la luz, crear `gatebtn` en vez de `gate-btn`. Aparece el botón, pero al pulsar no abre. Corregir el `id` o resolver por fuego, bloque débil o escalera. Si se corta la gotera y arde la madera seca, el humo interrumpe la visión de Naranjoso; al disiparse puede volver a perseguir. La patada solo lo aparta. No agregar enlaces editables, JS ni adaptación de NULL aquí.
+**Control previo:** en la [compuerta](../06-production/vertical-slice-spec.md), después de encender la luz, crear `gatebtn` en vez de `gate-btn`. Aparece el botón, pero al pulsar no abre. Corregir el `id` o resolver por fuego, bloque débil o escalera. Si se corta la gotera y arde la madera seca, el humo interrumpe la visión de Naranjoso; al disiparse puede volver a perseguir. Una patada lo daña y lo desvía, y puede eliminarlo ([D-189](../07-audit/decision-log.md#d-189)); la sala se reinicia al morir. No agregar enlaces editables, JS ni adaptación de NULL aquí.
 
 **Preguntas para revisar:** ¿qué cambió realmente al editar el enlace? ¿Por qué llegó la criatura al rellano y qué probarías ahora? ¿Qué pista permite reconocer la adaptación posterior? Las fichas predicen consecuencias; sin sesiones observadas no se puede concluir nada sobre diversión o balance.
 
