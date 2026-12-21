@@ -1,16 +1,18 @@
-# Costos con material y nivel del recipiente en el HUD: diseño
+# Costos con material, volcar el recipiente y nivel en el HUD: diseño
 
-> Estado: diseño aprobado por Horacio (2026-12-21), sin ejecutar · Frente B, Horacio · Rama `feat/material-costs-hud` · Piezas: B-REC (nivel en el HUD), B-ED8 (costos con material), S3-WOOD (`div` de piedra) del [slice-plan](../../06-production/slice-plan.md) · Fuentes: [D-139](../../07-audit/decision-log.md#d-139), [D-181](../../07-audit/decision-log.md#d-181), [D-183](../../07-audit/decision-log.md#d-183), [D-184](../../07-audit/decision-log.md#d-184), [D-185](../../07-audit/decision-log.md#d-185), [vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [editor-grammar](../../05-technical/editor-grammar.md), [hand-contract](../../05-technical/hand-contract.md)
+> Estado: diseño aprobado por Horacio (2026-12-21), sin ejecutar · Frente B, Horacio · Rama `feat/material-costs-hud` · Piezas: B-REC (nivel en el HUD, volcar y altura del recipiente), B-ED8 (costos con material), S3-WOOD (`div` de piedra) del [slice-plan](../../06-production/slice-plan.md) · Fuentes: [D-139](../../07-audit/decision-log.md#d-139), [D-181](../../07-audit/decision-log.md#d-181), [D-183](../../07-audit/decision-log.md#d-183), [D-184](../../07-audit/decision-log.md#d-184), [D-185](../../07-audit/decision-log.md#d-185), [I-54](../../07-audit/ideas.md#i-54), [vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [editor-grammar](../../05-technical/editor-grammar.md), [hand-contract](../../05-technical/hand-contract.md)
 
 ## Intención
 
-Hacer jugable la economía de materiales de [D-181](../../07-audit/decision-log.md#d-181): juntar agua o arena, ver cuánto queda, gastarla al crear y quedarse sin material. Hoy el editor cobra solo la Energy y el nivel del recipiente no se ve en ningún lado; con este cambio fabricar transforma material que el jugador tiene, y el jugador ve qué tiene mientras junta.
+Hacer jugable la economía de materiales de [D-181](../../07-audit/decision-log.md#d-181): juntar agua o arena, ver cuánto queda, gastarla al crear o volcándola, y quedarse sin material. Hoy el editor cobra solo la Energy y el nivel del recipiente no se ve en ningún lado; con este cambio fabricar transforma material que el jugador tiene, y el jugador ve qué tiene mientras junta.
 
 ## Objetivos
 
 1. **HUD:** barra de Energy debajo de los corazones, con la marca del valor base, y a su derecha el ícono del recipiente en la mano con su nivel ([vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [D-184](../../07-audit/decision-log.md#d-184)).
 2. **Costos con material:** el editor descuenta la unidad o las gotas además de la Energy y rechaza sin material ([D-181](../../07-audit/decision-log.md#d-181)).
 3. **Piedra:** el editor acepta `data-material="stone"` ([D-183](../../07-audit/decision-log.md#d-183)).
+4. **Volcar:** mantener `V` vuelca el recipiente de la mano, sin HTML ni Energy ([I-54](../../07-audit/ideas.md#i-54)).
+5. **Altura del recipiente:** el recipiente en la mano se sostiene a media altura del cuerpo, para juntar y para volcar.
 
 ## No objetivos
 
@@ -22,7 +24,7 @@ Hacer jugable la economía de materiales de [D-181](../../07-audit/decision-log.
 
 ## Anti-objetivos
 
-- Que el material se cree o se pierda al fabricar: lo que se derrama sale del recipiente y queda en el mundo ([D-181](../../07-audit/decision-log.md#d-181), [R-50](../../07-audit/game-breaking-risks.md#r-50)).
+- Que el material se cree o se pierda al fabricar o al volcar: lo que se derrama sale del recipiente y queda en el mundo ([D-181](../../07-audit/decision-log.md#d-181), [R-50](../../07-audit/game-breaking-risks.md#r-50)).
 - Que el editor cobre algo y después no cree nada por falta de material: se valida todo antes de cobrar.
 
 ## Enfoques
@@ -66,17 +68,30 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 - **Se hunde:** `Material::Stone` no tiene `hollow_density`. El editor usa una densidad propia para el material sin densidad definida, mayor que la del agua (provisorio: 2,5), así el `PhysicalBody` se hunde. La tabla `Material` de `codex_core` no cambia.
 - No arde ni se rompe a patadas ([D-183](../../07-audit/decision-log.md#d-183)). En la slice no se recupera; si encierra al jugador, la muerte devuelve la sala.
 
-### Tensión que queda a la vista
+### Altura del recipiente
 
-El recipiente en la mano junta solo lo que llega a su caja, al costado del jugador y a la altura de los pies ([D-184](../../07-audit/decision-log.md#d-184)). El `div` derrama justo adelante, a la misma altura. Lo derramado que se esparce hacia el jugador puede volver a entrar al mismo recipiente. **Se deja así** (decisión de Horacio, 2026-12-21): el jugador aprende a alejarse o a guardar el recipiente. Se revisa en el playtest; si molesta, una salida es que el recipiente deje de juntar unos segundos después de derramar.
+- El recipiente en la mano se sostiene a **media altura del cuerpo**, al costado hacia donde mira el jugador: la caja de 12×18 px queda centrada en la altura del centro del jugador, no colgando de los pies. Vale para juntar, para volcar y para el rectángulo que lo muestra en el mundo. Decisión de Horacio (2026-12-21). Cambia lo que hoy hace el código (`HAND_LIFT` en `hand.rs`) y ajusta [D-184](../../07-audit/decision-log.md#d-184).
+- **Juntar pasa a ser un gesto:** para llenar el frasco el agua tiene que llegar a la cintura; un charco bajo o la arena al ras del piso no se juntan. Esto también resuelve la tensión de D-184 («con el frasco equipado junto al estanque se puede vaciar sin buscarlo»).
+
+### Volcar
+
+- **Mantener `V`** vuelca el recipiente de la mano (`Hand::Equipped`): sale un chorro de unas **150 gotas por segundo** (provisorio, igual que juntar) desde la base de la caja del recipiente, y cae por gravedad. Al soltar `V` se corta. Decisión de Horacio (2026-12-21), [I-54](../../07-audit/ideas.md#i-54).
+- Vale para el frasco (agua) y la bolsa (arena). Con la mano vacía o el recipiente vacío, `V` no hace nada.
+- **Gratis:** no cuesta Energy ni pasa por el editor.
+- Solo con el mundo andando (`Simulation::Running`): con el Codex o el Hacker Mode abiertos no se vuelca.
+- **Mientras se mantiene `V`, el recipiente no junta** (propuesta de Claude, aceptada al diseñar): volcado no tiene sentido que junte, y parado en el agua se anularía con lo que entra. Al soltar `V`, vuelve a juntar como siempre; lo volcado que quede a su altura puede volver a entrar, **y está permitido**.
+- **Conservación:** cada cuadro pide un `SpawnMaterial` chico bajo el recipiente, con tope = lo que corresponde a ese cuadro (sin pasar lo que tiene); el mundo responde con `MaterialPoured` y solo eso se descuenta. Si debajo está ocupado (volcar parado en el agua), sale menos.
+- **Le quita parte del sentido al `div` de agua, y está bien:** el `div` con material da el material con forma cuadrada y a distancia; volcar lo deja caer donde estás. El jugador descubre la diferencia solo (Horacio, [I-54](../../07-audit/ideas.md#i-54)).
+- Joystick: queda para B-CTRL.
 
 ## Para quien lo construya
 
 - `decide` necesita saber qué hay en la mano y en el inventario: pasarle una vista simple (las unidades disponibles y el `fill` de la mano), no componentes de Bevy, así sigue siendo una función pura con tests.
 - El cobro de unidades va junto al de la Energy en `apply_code` (`take_unit` del `Inventory` del jugador). Las gotas se restan del `Container` en `Hand::Equipped` en un sistema que lee `MaterialPoured`.
 - Dónde va exactamente el HUD, sus tamaños y si la barra comparte el nodo de los corazones (de `codex_world`) o es un nodo propio de `codex_hack` alineado debajo: a criterio de quien lo construya.
-- Tests: los de la sección de reglas (cada fila de la tabla, el derrame parcial, el recipiente con otro material, la mano vacía) y el HUD siguiendo a la Energy y al recipiente.
+- Tests: los de la sección de reglas (cada fila de la tabla, el derrame parcial, el recipiente con otro material, la mano vacía), volcar (chorro mientras se mantiene `V`, se corta al soltar, no junta mientras vuelca, en pausa no vuelca), la caja del recipiente a media altura y el HUD siguiendo a la Energy y al recipiente.
+- `MaterialPoured` lo responden por igual el `div` y volcar: el sistema que descuenta no distingue de dónde vino el pedido.
 
 ## Documentos que cambian al ejecutarlo
 
-[editor-grammar](../../05-technical/editor-grammar.md) (costos y `stone` ya no «todavía»), [hand-contract](../../05-technical/hand-contract.md) (el nivel en el HUD, el tope de `SpawnMaterial` y `MaterialPoured`), [slice-plan](../../06-production/slice-plan.md) (B-REC, B-ED8, S3-WOOD), [D-184](../../07-audit/decision-log.md#d-184) (tensión de derramar con el recipiente en la mano) y el [CHANGELOG](../../../CHANGELOG.md).
+[editor-grammar](../../05-technical/editor-grammar.md) (costos y `stone` ya no «todavía»), [hand-contract](../../05-technical/hand-contract.md) (el nivel en el HUD, el tope de `SpawnMaterial`, `MaterialPoured`, volcar y la altura del recipiente), [slice-plan](../../06-production/slice-plan.md) (B-REC, B-ED8, S3-WOOD), [player](../../03-systems/player.md) (volcar con `V`), una decisión nueva D-193 (volcar y altura del recipiente, que ajusta [D-184](../../07-audit/decision-log.md#d-184) y cierra [I-54](../../07-audit/ideas.md#i-54)) y el [CHANGELOG](../../../CHANGELOG.md).

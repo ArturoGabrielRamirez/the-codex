@@ -1,10 +1,10 @@
-# Costos con material y nivel del recipiente en el HUD: plan de implementación
+# Costos con material, volcar el recipiente y nivel en el HUD: plan de implementación
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Que fabricar con el editor gaste material (unidades o gotas) con conservación exacta, que el editor acepte `stone`, y que el HUD muestre la barra de Energy y el nivel del recipiente en la mano.
+**Goal:** Que fabricar con el editor gaste material (unidades o gotas) con conservación exacta, que el editor acepte `stone`, que mantener `V` vuelque el recipiente de la mano (sostenido a media altura), y que el HUD muestre la barra de Energy y el nivel del recipiente en la mano.
 
-**Architecture:** El contrato de `codex_core` suma un tope de gotas a `SpawnMaterial` y la respuesta `MaterialPoured`; el mundo (`pour.rs`) derrama hasta el tope y responde. `codex_hack` valida el material en `decide`, cobra unidades y Energy al aplicar y descuenta gotas al llegar `MaterialPoured`. Un módulo nuevo `hud.rs` en `codex_hack` dibuja la barra y el ícono con `bevy_ui`.
+**Architecture:** El contrato de `codex_core` suma un tope de gotas a `SpawnMaterial` y la respuesta `MaterialPoured`; el mundo (`pour.rs`) derrama hasta el tope y responde. `codex_hack` valida el material en `decide`, cobra unidades y Energy al aplicar y descuenta gotas al llegar `MaterialPoured`; volcar usa el mismo pedido y la misma respuesta. Un módulo nuevo `hud.rs` en `codex_hack` dibuja la barra y el ícono con `bevy_ui`.
 
 **Tech Stack:** Rust, Bevy 0.17.3 (`Message`, `bevy_ui`), workspace con `codex_core`, `codex_world`, `codex_hack`.
 
@@ -19,6 +19,8 @@
 - Material desconocido: el rechazo nombra `water, sand, wood o stone`.
 - `ash` sigue rechazado (no existe en la simulación).
 - Densidad del `div` de piedra: 2,5 (provisorio), constante del editor; la tabla `Material` no cambia.
+- Volcar: mantener `V`, unas 150 gotas por segundo (`POUR_DROPS_PER_SEC = 150.`, provisorio), gratis, solo con `Simulation::Running`, solo `Hand::Equipped`; mientras se vuelca el recipiente no junta.
+- La caja del recipiente en la mano (12×18 px) queda centrada en la altura del centro del jugador: juntar, volcar y el rectángulo que lo muestra.
 - Todo con placeholders, sin arte.
 - Verificación de cada tarea: `cargo test --workspace` y `cargo clippy --workspace --all-targets -- -D warnings` en verde.
 
@@ -27,8 +29,8 @@
 1. **Caja medio ocupada:** derramar agua donde ya hay arena llena menos de 256 y el frasco conserva el resto. Test en Task 1 (`pour_cells` con tope y caja ocupada) y Task 2 (descuenta solo lo que responde el mundo).
 2. **El frasco cambia antes de la respuesta:** si al llegar `MaterialPoured` la mano ya no tiene ese material, no se toca nada ni entra en pánico. Test en Task 2.
 3. **Rechazo sin cobrar:** sin material no se cobra Energy ni se saca nada del inventario, y la línea se conserva. Test en Task 2.
-4. **Derrame que vacía el recipiente:** queda `fill: None` y después junta otro material. Test en Task 1 (`Container::remove`).
-5. **Energy por encima de la base:** la barra muestra más de 10 segmentos con la marca después del décimo. Test en Task 3.
+4. **Volcar con el mundo en pausa o con el Codex abierto:** `V` no hace nada y el recipiente no cambia. Test en Task 3.
+5. **Energy por encima de la base:** la barra muestra más de 10 segmentos con la marca después del décimo. Test en Task 4.
 
 ---
 
@@ -220,7 +222,83 @@ Expected: todo en verde.
 
 ---
 
-### Task 3: Barra de Energy y nivel del recipiente en el HUD
+### Task 3: Volcar con `V` y el recipiente a media altura
+
+**Files:**
+- Modify: `crates/codex_hack/src/hand.rs`
+
+**Interfaces:**
+- Consumes: `SpawnMaterial.max_drops`, `MaterialPoured` (Task 1); `pay_poured` (Task 2), que ya descuenta lo que responde el mundo sin importar quién pidió.
+- Produces:
+  - `hand_box(player: Vec2, half: Vec2, facing: f32) -> (Vec2, Vec2)` con la misma firma y la caja centrada en `player.y`; se borra `HAND_LIFT`.
+  - `pub(crate) const POUR_DROPS_PER_SEC: f32 = 150.;`
+  - `pub(crate) fn pour_box(hand_center: Vec2, hand_size: Vec2) -> (Vec2, Vec2)`: caja de 6×6 px pegada debajo de la base de la caja del recipiente.
+  - Sistema `pour_from_hand` (solo con `Simulation::Running`): con `V` mantenida y `Hand::Equipped` con `fill`, acumula `POUR_DROPS_PER_SEC * dt` como `ask_for_drops` y escribe `SpawnMaterial { center, size, material, max_drops }` con `max_drops = min(acumulado, drops del fill)`.
+  - `ask_for_drops` no pide nada mientras `V` está mantenida.
+
+- [ ] **Step 1: Tests que fallan** (en `hand.rs`, con el `app()` y `player()` de ahí)
+
+```rust
+#[test]
+fn the_hand_box_is_at_mid_body() {
+    let (center, size) = hand_box(Vec2::new(0., 0.), Vec2::new(10., 33.), 1.);
+    assert_eq!(center.y, 0.);
+    assert_eq!(size, Vec2::new(12., 18.));
+    assert_eq!(center.x, 10. + 6.);
+}
+
+#[test]
+fn holding_v_pours_from_under_the_hand_at_the_set_rate() {
+    // Frasco con 768 de agua en la mano; mantener V ~1 s de cuadros →
+    // la suma de max_drops de los SpawnMaterial ≈ 150 (±1 cuadro), todos de agua,
+    // con center.y por debajo de la base de hand_box.
+}
+
+#[test]
+fn pouring_never_asks_for_more_than_the_container_has() {
+    // Frasco con 5 de agua; V 1 s → la suma de max_drops ≤ 5.
+}
+
+#[test]
+fn releasing_v_stops_the_pour_and_collecting_resumes() {
+    // Mientras V: ningún CollectMaterial. Al soltar: no más SpawnMaterial y vuelve a pedir CollectMaterial.
+}
+
+#[test]
+fn v_does_nothing_paused_with_an_empty_hand_or_an_empty_container() {
+    // Simulation::Paused, Hand::Empty, frasco con fill None → ningún SpawnMaterial.
+}
+
+#[test]
+fn a_poured_answer_from_v_empties_the_jar_like_the_div() {
+    // MaterialPoured { Water, 768 } con el frasco lleno → fill None (lo resuelve pay_poured).
+}
+```
+Ajustar `the_held_container_shows_at_the_hand_...` y los tests de `ask_for_drops` que miran la posición de la caja.
+
+- [ ] **Step 2: Correr y ver que fallan**
+
+Run: `cargo test -p codex_hack hand`
+Expected: fallan `the_hand_box_is_at_mid_body` y los de volcar (no existe `pour_from_hand`).
+
+- [ ] **Step 3: Implementar** lo de Interfaces y registrar `pour_from_hand` en `HandPlugin` con `run_if(resource_equals(Simulation::Running))`, antes de `ask_for_drops`.
+
+- [ ] **Step 4: Correr y ver que pasan**
+
+Run: `cargo test --workspace` y `cargo clippy --workspace --all-targets -- -D warnings`
+Expected: todo en verde.
+
+- [ ] **Step 5: Probar a mano**
+
+`F9`, equipar el frasco, meterse en el estanque hasta la cintura y ver que junta; en un charco bajo no junta. Fuera del agua, mantener `V`: cae un chorro y el frasco baja; al soltar se corta.
+
+- [ ] **Step 6: Commit**
+
+`git commit -m "Volcar el recipiente con V y sostenerlo a media altura (I-54)"`
+
+---
+
+### Task 4: Barra de Energy y nivel del recipiente en el HUD
 
 **Files:**
 - Create: `crates/codex_hack/src/hud.rs`
@@ -285,20 +363,22 @@ Expected: todo en verde.
 
 ---
 
-### Task 4: Documentación y CHANGELOG
+### Task 5: Documentación y CHANGELOG
 
 **Files:**
 - Modify: `docs/05-technical/editor-grammar.md` (filas de madera, piedra, agua/arena: sin «todavía»; `ash` sigue pendiente)
-- Modify: `docs/05-technical/hand-contract.md` (sección 1: nivel en el HUD hecho; sección 3: `SpawnMaterial.max_drops` y `MaterialPoured` en la tabla de mensajes; `Container::remove`)
+- Modify: `docs/05-technical/hand-contract.md` (sección 1: nivel en el HUD hecho; sección 3: `SpawnMaterial.max_drops` y `MaterialPoured` en la tabla de mensajes, `Container::remove`, volcar con `V` y la caja a media altura)
+- Modify: `docs/03-systems/player.md` (volcar con `V`; el recipiente a media altura)
 - Modify: `docs/06-production/slice-plan.md` (B-REC Hecho; B-ED8 Parcial: falta `ash`; S3-WOOD: piedra hecha)
-- Modify: `docs/07-audit/decision-log.md` (D-184, línea «Tensiones»: derramar con el recipiente en la mano puede volver a juntarlo; se deja así, se revisa en el playtest)
+- Modify: `docs/07-audit/decision-log.md` (D-193 nueva: volcar con `V` y el recipiente a media altura; ajusta D-184 y cierra I-54. Antes de numerar, `git fetch upstream` y confirmar que el último sigue siendo D-192)
+- Modify: `docs/07-audit/ideas.md` (I-54: «Cerrada → D-193»)
 - Modify: `CHANGELOG.md` (`[Sin publicar]` → Añadido)
 - Modify: `docs/superpowers/specs/2026-12-21-material-costs-hud-design.md` (Estado: ejecutado en `feat/material-costs-hud`)
 
 - [ ] **Step 1: Mostrar a Horacio cada cambio de documento antes de aplicarlo**, uno por vez y en tiempo presente, sin historia en los docs (preferencias del proyecto). Usar la skill `doc-audit` para no olvidar ninguno.
 - [ ] **Step 2: Commit**
 
-`git commit -m "Documenta costos con material, el derrame con respuesta y el HUD"`
+`git commit -m "Documenta costos con material, volcar, el derrame con respuesta y el HUD (D-193)"`
 
 ---
 
