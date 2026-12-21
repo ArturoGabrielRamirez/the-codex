@@ -173,41 +173,54 @@ pub struct Naranjoso {
     seed: u32,
 }
 
-/// Humo violeta oscuro provisorio de un enemigo que se elimina: «vuelve a la nube»
-/// ([D-190](../../../docs/07-audit/decision-log.md#d-190), [D-191](../../../docs/07-audit/decision-log.md#d-191)).
-/// Lleva los segundos que le quedan.
+/// Lo que queda un instante de un enemigo eliminado: su propio dibujo aplastado, hasta que tengan sus
+/// dibujos de muerte (el humo violeta oscuro es del Esqueleto embrujado,
+/// [D-190](../../../docs/07-audit/decision-log.md#d-190)). Lleva los segundos que le quedan.
 #[derive(Component, Debug)]
-pub(crate) struct DeathPuff(f32);
+pub(crate) struct Corpse(f32);
 
-/// Cuánto dura el humo.
-const PUFF_SECS: f32 = 0.6;
+/// Cuánto dura.
+const CORPSE_SECS: f32 = 0.5;
 
-/// Un enemigo que se queda sin vida se elimina en un humo violeta oscuro, y la sala lo trae de vuelta
-/// al reiniciarse ([D-189](../../../docs/07-audit/decision-log.md#d-189)). Antes no morían: quedaban en
-/// pie con 0 de vida.
+/// Un enemigo que se queda sin vida se elimina y la sala lo trae de vuelta al reiniciarse
+/// ([D-189](../../../docs/07-audit/decision-log.md#d-189)). Antes no morían: quedaban en pie con 0 de
+/// vida.
 fn enemies_die(
     mut commands: Commands,
     mut died: MessageReader<codex_core::Died>,
-    enemies: Query<(&Transform, &Body)>,
+    enemies: Query<(&Transform, &Body, &Sprite)>,
 ) {
     for d in died.read() {
-        let Ok((transform, body)) = enemies.get(d.entity) else {
+        let Ok((transform, body, sprite)) = enemies.get(d.entity) else {
             continue;
         };
         commands.entity(d.entity).despawn();
+        // Su dibujo, aplastado contra el piso.
         commands.spawn((
-            DeathPuff(PUFF_SECS),
-            Sprite::from_color(Color::srgb_u8(60, 20, 90), body.half * 2. * 1.2),
-            Transform::from_translation(transform.translation.truncate().extend(3.)),
+            Corpse(CORPSE_SECS),
+            sprite.clone(),
+            Transform {
+                translation: Vec3::new(
+                    transform.translation.x,
+                    transform.translation.y - body.half.y * 0.6,
+                    3.,
+                ),
+                scale: Vec3::new(1.15, 0.4, 1.),
+                ..default()
+            },
         ));
     }
 }
 
-/// El humo se apaga solo.
-fn fade_puffs(time: Res<Time>, mut commands: Commands, mut puffs: Query<(Entity, &mut DeathPuff)>) {
-    for (entity, mut puff) in &mut puffs {
-        puff.0 -= time.delta_secs();
-        if puff.0 <= 0. {
+/// Lo que queda se apaga solo.
+fn fade_corpses(
+    time: Res<Time>,
+    mut commands: Commands,
+    mut corpses: Query<(Entity, &mut Corpse)>,
+) {
+    for (entity, mut corpse) in &mut corpses {
+        corpse.0 -= time.delta_secs();
+        if corpse.0 <= 0. {
             commands.entity(entity).despawn();
         }
     }
@@ -369,7 +382,7 @@ impl Plugin for EnemiesPlugin {
                         .run_if(resource_equals(Simulation::Running)),
                     enemy_physics.run_if(resource_equals(Simulation::Running)),
                     mimic_bite.run_if(resource_equals(Simulation::Running)),
-                    (enemies_die, fade_puffs),
+                    (enemies_die, fade_corpses),
                     show_enemies,
                 )
                     .chain(),

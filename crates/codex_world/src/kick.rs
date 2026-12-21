@@ -754,10 +754,7 @@ mod tests {
         }
         assert!(app.world().get_entity(n).is_err(), "sigue en pie");
         let world = app.world_mut();
-        let puffs = world
-            .query::<&crate::enemies::DeathPuff>()
-            .iter(world)
-            .count();
-        assert!(puffs <= 1, "el humo se queda");
+        let corpses = world.query::<&crate::enemies::Corpse>().iter(world).count();
+        assert!(corpses <= 1, "queda más de un cuerpo");
     }
 }

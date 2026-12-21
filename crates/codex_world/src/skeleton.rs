@@ -42,7 +42,7 @@ const RETURN_SPEED: f32 = 45.;
 const GIVE_UP_SECS: f32 = 3.;
 /// Cuánto frenado contra algo antes de perder el interés, en segundos.
 const STUCK_GIVE_UP: f32 = 1.2;
-/// Segundos que dura desarmado (la caída y la pila de huesos) desde la última vez que lo pisaron.
+/// Segundos que descansa hecho pila de huesos desde la última vez que lo pisaron, antes de rearmarse.
 const CRUMBLE_SECS: f32 = 4.;
 /// Velocidad de caída mínima del jugador para que cuente como pisotón, en px/s.
 const STOMP_MIN_FALL: f32 = 60.;
@@ -50,8 +50,10 @@ const STOMP_MIN_FALL: f32 = 60.;
 const STOMP_BOUNCE: f32 = JUMP_SPEED * 0.55;
 /// Mitad del alto de la pila de huesos: lo que cuenta como «pisarla».
 const PILE_HALF_H: f32 = 20.;
-/// Segundos de la caída de huesos, al principio del desarme.
+/// Segundos de la caída de huesos, al principio del desarme (antes de quedar en pila).
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
+/// Lo que le queda al desarmarse: la caída y después el descanso en la pila.
+const CRUMBLE_START: f32 = CRUMBLE_SECS + CRUMBLE_ANIM_SECS;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
 /// Su único ataque es el hueso: cuarto de corazón, con aviso y arco, de cerca y de lejos. Tocarlo no
@@ -260,7 +262,7 @@ pub(crate) fn skeleton_ai(
             && health.quarters > 0
             && !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_))
         {
-            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+            s.pose = Pose::Crumbled(CRUMBLE_START);
         }
         s.last_quarters = health.quarters;
         // Pisarlo lo desarma (y rebota al jugador); pisar la pila de huesos, o quedarse sobre
@@ -282,9 +284,16 @@ pub(crate) fn skeleton_ai(
             );
         if stomped {
             player_vel.0.y = STOMP_BOUNCE;
-        }
-        if stomped || on_pile {
-            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+            s.pose = Pose::Crumbled(CRUMBLE_START);
+        } else if on_pile {
+            // Quedarse sobre la pila la mantiene en la pila: si todavía está cayendo sigue cayendo,
+            // y si ya cayó, vuelve a contar el descanso sin repetir la caída (que dejaría el
+            // dibujo clavado en su primer cuadro hasta salir de encima).
+            let left = match s.pose {
+                Pose::Crumbled(left) => left.max(CRUMBLE_SECS),
+                _ => CRUMBLE_SECS,
+            };
+            s.pose = Pose::Crumbled(left);
         }
         let spots =
             perceived.sees || (perceived.near && matches!(s.pose, Pose::Chase | Pose::Lost(_)));
@@ -423,7 +432,7 @@ pub(crate) fn disarm_on_kick(
             continue;
         };
         if !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_)) {
-            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+            s.pose = Pose::Crumbled(CRUMBLE_START);
         }
     }
 }
@@ -584,13 +593,9 @@ pub(crate) fn show(
     let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
     for (s, facing, velocity, mut sprite) in &mut skeletons {
         let (clip, index) = match s.pose {
-            Pose::Crumbled(left) if left > CRUMBLE_SECS - CRUMBLE_ANIM_SECS => (
+            Pose::Crumbled(left) if left > CRUMBLE_SECS => (
                 &sheets.crumbling,
-                progress(
-                    left - (CRUMBLE_SECS - CRUMBLE_ANIM_SECS),
-                    CRUMBLE_ANIM_SECS,
-                    &sheets.crumbling,
-                ),
+                progress(left - CRUMBLE_SECS, CRUMBLE_ANIM_SECS, &sheets.crumbling),
             ),
             Pose::Crumbled(_) => (&sheets.pile, 0),
             Pose::Rearm(left) => (&sheets.wakeup, progress(left, REARM_SECS, &sheets.wakeup)),
@@ -887,8 +892,8 @@ mod tests {
             matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
             "no se desarmó"
         );
-        // 4 s desarmado + 0,7 s rearmándose.
-        run(&mut app, 100);
+        // 0,5 s de caída + 4 s en la pila + 0,7 s rearmándose (cuadros de 50 ms).
+        run(&mut app, 110);
         assert!(
             !matches!(skeleton(&mut app).0, Pose::Crumbled(_) | Pose::Rearm(_)),
             "no se rearmó"
@@ -1096,5 +1101,40 @@ mod tests {
             "no se desarmó"
         );
         assert_eq!(quarters(&mut app, e), before, "le quitó vida");
+    }
+
+    /// Quedarse parado sobre la pila la deja en la pila (no clavada en el primer cuadro de la caída
+    /// hasta salir de encima), y al salir cuenta el descanso completo antes de rearmarse.
+    #[test]
+    fn standing_on_the_pile_keeps_it_a_pile_not_the_first_falling_frame() {
+        let (mut app, player) = with_skeleton(-200.);
+        drop_player_onto(&mut app, player, -200., 140.);
+        run(&mut app, 40);
+        assert!(matches!(skeleton(&mut app).0, Pose::Crumbled(_)));
+        // Parado sobre la pila, un buen rato.
+        for _ in 0..200 {
+            put_player(&mut app, player, -200.);
+            app.world_mut().get_mut::<Velocity>(player).unwrap().0 = Vec2::ZERO;
+            app.update();
+            match skeleton(&mut app).0 {
+                Pose::Crumbled(left) => assert!(
+                    left <= CRUMBLE_SECS + 1e-3,
+                    "volvió a la caída: le quedan {left}"
+                ),
+                other => panic!("dejó de ser pila: {other:?}"),
+            }
+        }
+        // Al salir de encima rearma después del descanso, no antes.
+        put_player(&mut app, player, -440.);
+        run(&mut app, ((CRUMBLE_SECS - 1.) / 0.05) as usize);
+        assert!(
+            matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "se rearmó antes de tiempo"
+        );
+        run(&mut app, (2. / 0.05) as usize);
+        assert!(
+            !matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "no se rearmó"
+        );
     }
 }
