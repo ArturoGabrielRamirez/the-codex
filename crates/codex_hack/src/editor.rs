@@ -650,6 +650,7 @@ pub(crate) fn apply_code(
             center: position,
             size: kind.size(),
             material,
+            max_drops: codex_core::DIV_DROPS,
         });
         return;
     }

@@ -17,6 +17,11 @@ pub const CONTAINER_DROPS: u16 = 768;
 /// [D-184]: ../../../docs/07-audit/decision-log.md
 pub const COLLECT_DROPS_PER_SEC: f32 = 150.;
 
+/// Gotas que derrama un `div` con material: 16×16 celdas, un tercio de recipiente ([D-181]).
+///
+/// [D-181]: ../../../docs/07-audit/decision-log.md
+pub const DIV_DROPS: u16 = 256;
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ContainerKind {
     /// Frasco: solo líquidos.
@@ -74,6 +79,20 @@ impl Container {
         added
     }
 
+    /// Saca hasta `drops` gotas y devuelve cuántas sacó. Si queda en 0, el recipiente queda vacío
+    /// y puede juntar otro material.
+    pub fn remove(&mut self, drops: u16) -> u16 {
+        let Some(fill) = self.fill.as_mut() else {
+            return 0;
+        };
+        let removed = drops.min(fill.drops);
+        fill.drops -= removed;
+        if fill.drops == 0 {
+            self.fill = None;
+        }
+        removed
+    }
+
     /// Nivel de 0 a 100, que es como lo ve el jugador.
     pub fn percent(&self) -> u8 {
         let drops = self.fill.map_or(0, |f| f.drops.min(CONTAINER_DROPS));
@@ -106,6 +125,16 @@ pub struct CollectMaterial {
     pub kind: ContainerKind,
     pub material: Option<PourMaterial>,
     pub max_drops: u16,
+}
+
+/// Lo que el mundo derramó para un `SpawnMaterial`: las celdas que de verdad llenó. El frente de
+/// código descuenta solo eso del recipiente en la mano, así el material no se pierde ([D-181]).
+///
+/// [D-181]: ../../../docs/07-audit/decision-log.md
+#[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MaterialPoured {
+    pub material: PourMaterial,
+    pub drops: u16,
 }
 
 /// Lo que el mundo sacó para un `CollectMaterial`: el frente de código lo suma al recipiente.
@@ -243,6 +272,30 @@ mod tests {
         other.add(PourMaterial::Water, 1);
         assert_eq!(other.add(PourMaterial::Sand, 10), 0);
         assert_eq!(jar().add(PourMaterial::Sand, 10), 0);
+    }
+
+    #[test]
+    fn remove_takes_up_to_what_there_is_and_empties_at_zero() {
+        let mut container = Container {
+            kind: ContainerKind::Jar,
+            fill: Some(Fill {
+                material: PourMaterial::Water,
+                drops: 300,
+            }),
+        };
+        assert_eq!(container.remove(256), 256);
+        assert_eq!(
+            container.fill,
+            Some(Fill {
+                material: PourMaterial::Water,
+                drops: 44
+            })
+        );
+        assert_eq!(container.remove(256), 44);
+        assert_eq!(container.fill, None);
+        assert_eq!(container.remove(10), 0);
+        // Vacío, vuelve a juntar cualquier material que acepte.
+        assert_eq!(container.add(PourMaterial::Water, 10), 10);
     }
 
     #[test]

@@ -12,7 +12,9 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     window::PrimaryWindow,
 };
-use codex_core::{CollectMaterial, DropInWorld, MaterialCollected, Simulation, SpawnMaterial};
+use codex_core::{
+    CollectMaterial, DropInWorld, MaterialCollected, MaterialPoured, Simulation, SpawnMaterial,
+};
 use codex_sim::{Cell, Grid};
 
 /// Tamaño de la escena en píxeles de pantalla; la grilla se estira para cubrirlo.
@@ -66,6 +68,7 @@ impl Plugin for SimViewPlugin {
         app.add_message::<SpawnMaterial>()
             .add_message::<CollectMaterial>()
             .add_message::<MaterialCollected>()
+            .add_message::<MaterialPoured>()
             .add_message::<DropInWorld>()
             .insert_resource(SimGrid(demo_grid(self.width, self.height)))
             .insert_resource(RedrawEveryFrame(self.redraw_every_frame))

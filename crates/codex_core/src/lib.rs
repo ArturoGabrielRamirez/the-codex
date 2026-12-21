@@ -6,8 +6,8 @@ mod hand;
 mod health;
 
 pub use hand::{
-    COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DropInWorld,
-    Dropped, Fill, Hand, Inventory, LooseUnit, MaterialCollected,
+    COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DIV_DROPS,
+    DropInWorld, Dropped, Fill, Hand, Inventory, LooseUnit, MaterialCollected, MaterialPoured,
 };
 pub use health::{
     DAMAGE_GRACE_SECS, Damage, Died, Grace, Heal, Health, PLAYER_START_HEARTS, QUARTERS_PER_HEART,
@@ -257,13 +257,19 @@ pub enum PourMaterial {
 /// llena con él en las celdas libres de esa zona y, desde ahí, el material se comporta como
 /// cualquier otro (D-004: solo la simulación mueve el material).
 ///
-/// Lo emite el frente de código (S3); el mundo lo atiende. `center` y `size` están en píxeles
-/// de mundo, como el `Transform` y el `Collider` de un objeto.
+/// Lo emite el frente de código (el `div` con material y volcar el recipiente); el mundo lo
+/// atiende y responde con [`MaterialPoured`]. `center` y `size` están en píxeles de mundo, como el
+/// `Transform` y el `Collider` de un objeto.
 #[derive(Message, Clone, Copy, Debug, PartialEq)]
 pub struct SpawnMaterial {
     pub center: Vec2,
     pub size: Vec2,
     pub material: PourMaterial,
+    /// Tope de gotas: el mundo llena como mucho esta cantidad de celdas libres. Es lo que tiene el
+    /// recipiente, así el material no se crea ([D-181]).
+    ///
+    /// [D-181]: ../../../docs/07-audit/decision-log.md
+    pub max_drops: u16,
 }
 
 /// Estado del panel de luz. Una vez `On`, no vuelve a `Off`.

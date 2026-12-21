@@ -355,6 +355,7 @@ mod tests {
                 Vec2::new(300., rest + 60.),
                 Vec2::new(40., 60.),
                 Cell::Sand,
+                usize::MAX,
             );
             assert!(cells > 0);
         }
@@ -502,7 +503,13 @@ mod tests {
         let y = y_of(&app, e);
         // Se derrama arena sobre la caja del objeto: solo entra en las celdas libres.
         let mut g = app.world_mut().resource_mut::<SimGrid>();
-        let filled = crate::pour::pour_cells(&mut g.0, Vec2::new(300., y), HALF * 2., Cell::Sand);
+        let filled = crate::pour::pour_cells(
+            &mut g.0,
+            Vec2::new(300., y),
+            HALF * 2.,
+            Cell::Sand,
+            usize::MAX,
+        );
         assert_eq!(filled, 0, "no llena un objeto");
     }
 
