@@ -27,7 +27,8 @@ Hacer jugable la economía de materiales de [D-181](../../07-audit/decision-log.
 
 ## Enfoques
 
-- **Elegido: todo en `codex_hack`, HUD con `bevy_ui`.** `codex_hack` ya es dueño de la Energy, el editor y la mano; los corazones del HUD ya son UI.
+- **Elegido: todo en `codex_hack`, HUD con `bevy_ui`.** `codex_hack` ya es dueño de la Energy, el editor y la mano; los corazones del HUD ya son UI. La única excepción es el derrame: `SpawnMaterial` suma un tope y el mundo responde con `MaterialPoured` (ver Reglas), así se conserva el material exacto.
+- Descartado para el derrame: solo tope, sin respuesta del mundo. Es más chico, pero lo que no entra en una caja medio ocupada se pierde ([R-50](../../07-audit/game-breaking-risks.md#r-50)).
 - Descartado: mover la Energy a `codex_core`. Nadie fuera de `codex_hack` la lee; el reinicio y el santuario se comunican por mensajes.
 - Descartado: dibujar el HUD como sprites en el mundo. Se movería con la cámara.
 - Descartado: el nivel del recipiente en el panel del Hacker Mode, junto a `energy:`. El panel pausa el mundo, y el recipiente solo junta con el mundo andando: no se vería mientras importa.
@@ -52,7 +53,9 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 | `<div data-material="sand">` | 3 de Energy y hasta 256 gotas de arena del recipiente **en la mano** | `Denied`: «Necesitás arena en la bolsa.» |
 
 - **Las gotas salen solo del recipiente en la mano** (`Hand::Equipped`), y solo si su `fill` es de ese material. El inventario no paga gotas. Decisión de Horacio en el brainstorming (2026-12-21).
-- **Con menos de 256 gotas** se derrama lo que haya y se cobran igual los 3 de Energy ([D-181](../../07-audit/decision-log.md#d-181)). La zona que se llena es la misma caja de 48×48 px; derrama menos celdas. El recipiente queda vacío (`fill: None`), y entonces puede juntar otro material.
+- **Con menos de 256 gotas** se derrama lo que haya y se cobran igual los 3 de Energy ([D-181](../../07-audit/decision-log.md#d-181)). La zona que se llena es la misma caja de 48×48 px; derrama menos celdas. Si el recipiente queda en 0 gotas, queda vacío (`fill: None`), y entonces puede juntar otro material.
+- **Conservación exacta: el mundo confirma cuánto derramó.** `SpawnMaterial` suma un **tope de gotas** (`max_drops: u16`): el mundo llena como mucho esa cantidad de celdas libres de la caja. El tope es lo que tiene el recipiente, como máximo 256. El mundo responde con un mensaje nuevo, `MaterialPoured { material, drops }`, con las celdas que de verdad llenó, y **solo eso** se descuenta del recipiente en la mano. Si la caja está medio ocupada, lo que no entró se queda en el recipiente. Es el mismo ida y vuelta que juntar (`CollectMaterial` → `MaterialCollected`). Decisión de Horacio (2026-12-21). Cambia el contrato de `codex_core` y toca `pour.rs` del mundo: lo revisa Arturo en el PR ([D-185](../../07-audit/decision-log.md#d-185)).
+- La Energy se cobra al aplicar, como hoy; las gotas, al llegar `MaterialPoured`.
 - **Las unidades** (madera, piedra) salen de `Inventory::take_unit`.
 - Si falta Energy y también material, el mensaje es el de la Energy, como hoy.
 - El rechazo de un material desconocido nombra los habilitados: `water`, `sand`, `wood` o `stone`.
@@ -60,7 +63,7 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 ### Piedra
 
 - `<div data-material="stone">` crea un objeto rígido de piedra igual que el de madera: sólido, se pisa y se apila. Gris liso hasta que haya tile.
-- **Se hunde:** hoy `Material::Stone` no tiene `hollow_density`; se le da una mayor que la del agua (provisorio: 2,5), así el `PhysicalBody` se hunde.
+- **Se hunde:** `Material::Stone` no tiene `hollow_density`. El editor usa una densidad propia para el material sin densidad definida, mayor que la del agua (provisorio: 2,5), así el `PhysicalBody` se hunde. La tabla `Material` de `codex_core` no cambia.
 - No arde ni se rompe a patadas ([D-183](../../07-audit/decision-log.md#d-183)). En la slice no se recupera; si encierra al jugador, la muerte devuelve la sala.
 
 ### Tensión que queda a la vista
@@ -70,10 +73,10 @@ El recipiente en la mano junta solo lo que llega a su caja, al costado del jugad
 ## Para quien lo construya
 
 - `decide` necesita saber qué hay en la mano y en el inventario: pasarle una vista simple (las unidades disponibles y el `fill` de la mano), no componentes de Bevy, así sigue siendo una función pura con tests.
-- El cobro de material va junto al de la Energy en `apply_code`: `take_unit` del `Inventory` del jugador, o restar gotas del `Container` en `Hand::Equipped`.
+- El cobro de unidades va junto al de la Energy en `apply_code` (`take_unit` del `Inventory` del jugador). Las gotas se restan del `Container` en `Hand::Equipped` en un sistema que lee `MaterialPoured`.
 - Dónde va exactamente el HUD, sus tamaños y si la barra comparte el nodo de los corazones (de `codex_world`) o es un nodo propio de `codex_hack` alineado debajo: a criterio de quien lo construya.
 - Tests: los de la sección de reglas (cada fila de la tabla, el derrame parcial, el recipiente con otro material, la mano vacía) y el HUD siguiendo a la Energy y al recipiente.
 
 ## Documentos que cambian al ejecutarlo
 
-[editor-grammar](../../05-technical/editor-grammar.md) (costos y `stone` ya no «todavía»), [hand-contract](../../05-technical/hand-contract.md) (el nivel en el HUD), [slice-plan](../../06-production/slice-plan.md) (B-REC, B-ED8, S3-WOOD), [D-184](../../07-audit/decision-log.md#d-184) (tensión de derramar con el recipiente en la mano) y el [CHANGELOG](../../../CHANGELOG.md).
+[editor-grammar](../../05-technical/editor-grammar.md) (costos y `stone` ya no «todavía»), [hand-contract](../../05-technical/hand-contract.md) (el nivel en el HUD, el tope de `SpawnMaterial` y `MaterialPoured`), [slice-plan](../../06-production/slice-plan.md) (B-REC, B-ED8, S3-WOOD), [D-184](../../07-audit/decision-log.md#d-184) (tensión de derramar con el recipiente en la mano) y el [CHANGELOG](../../../CHANGELOG.md).
