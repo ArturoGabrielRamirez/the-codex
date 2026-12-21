@@ -520,6 +520,8 @@ pub(crate) struct SkeletonSheets {
     pile: Clip,
     wakeup: Clip,
     standing: Clip,
+    /// En el aire: los saltitos al cavar en la arena, el salto de un escalón y las caídas.
+    jumping: Clip,
     bone: Clip,
 }
 
@@ -539,6 +541,7 @@ pub(crate) fn load_sheets(
         pile: clip(include_bytes!("../assets/skeleton/bone_pile.png"), 32, 1),
         wakeup: clip(include_bytes!("../assets/skeleton/wakeup.png"), 32, 7),
         standing: clip(include_bytes!("../assets/skeleton/standing.png"), 32, 1),
+        jumping: clip(include_bytes!("../assets/skeleton/jumping.png"), 32, 1),
         bone: clip(include_bytes!("../assets/skeleton/bone.png"), 16, 4),
     });
 }
@@ -583,7 +586,17 @@ pub(crate) fn dress(
 pub(crate) fn show(
     time: Res<Time>,
     sheets: Res<SkeletonSheets>,
-    mut skeletons: Query<(&Skeleton, &Facing, &Velocity, &mut Sprite), Without<Bone>>,
+    mut skeletons: Query<
+        (
+            &Skeleton,
+            &Facing,
+            &Velocity,
+            &Grounded,
+            &Footing,
+            &mut Sprite,
+        ),
+        Without<Bone>,
+    >,
     mut bones: Query<&mut Sprite, (With<Bone>, Without<Skeleton>)>,
 ) {
     let t = time.elapsed_secs();
@@ -591,7 +604,7 @@ pub(crate) fn show(
         (((1. - left / total).clamp(0., 1.) * clip.frames as f32) as u32).min(clip.frames - 1)
     };
     let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
-    for (s, facing, velocity, mut sprite) in &mut skeletons {
+    for (s, facing, velocity, grounded, footing, mut sprite) in &mut skeletons {
         let (clip, index) = match s.pose {
             Pose::Crumbled(left) if left > CRUMBLE_SECS => (
                 &sheets.crumbling,
@@ -608,6 +621,8 @@ pub(crate) fn show(
                 ),
             ),
             Pose::Alert(_) => (&sheets.standing, 0),
+            // En el aire (cada impulso al cavar en la arena, un escalón o una caída), fuera del agua.
+            _ if !grounded.0 && footing.water <= 0.2 => (&sheets.jumping, 0),
             _ if velocity.0.x.abs() > 1. => (&sheets.walking, looping(&sheets.walking, 8.)),
             _ => (&sheets.idle, looping(&sheets.idle, 6.)),
         };
@@ -1136,5 +1151,43 @@ mod tests {
             !matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
             "no se rearmó"
         );
+    }
+
+    /// En el aire (cada impulso al cavar, un escalón, una caída) muestra el dibujo del salto; en el
+    /// piso, no.
+    #[test]
+    fn it_shows_the_jumping_drawing_only_while_airborne() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<TextureAtlasLayout>>()
+            .add_systems(Startup, load_sheets)
+            .add_systems(Update, show);
+        app.update();
+        let jumping = app
+            .world()
+            .resource::<SkeletonSheets>()
+            .jumping
+            .image
+            .clone();
+        let mut seen: Vec<Entity> = Vec::new();
+        let mut spawn = |grounded: bool| {
+            let mut commands = app.world_mut().commands();
+            spawn_skeleton(&mut commands, 0.);
+            app.world_mut().flush();
+            let world = app.world_mut();
+            let e = world
+                .query_filtered::<Entity, With<Skeleton>>()
+                .iter(world)
+                .find(|e| !seen.contains(e))
+                .expect("un Esqueleto nuevo");
+            seen.push(e);
+            world.entity_mut(e).insert(Grounded(grounded));
+            e
+        };
+        let (in_air, on_floor) = (spawn(false), spawn(true));
+        app.update();
+        assert_eq!(app.world().get::<Sprite>(in_air).unwrap().image, jumping);
+        assert_ne!(app.world().get::<Sprite>(on_floor).unwrap().image, jumping);
     }
 }
