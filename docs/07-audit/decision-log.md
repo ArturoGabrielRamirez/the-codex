@@ -1630,3 +1630,15 @@
 - Motivo: la patada de Naranjoso rodando se siente bien de probar, y el empuje y el agarrar son lo que falta para A-DROP y para el santuario.
 - Confirma: Arturo (2026-12-20). `Hand::Grabbed` ya está en el contrato de Horacio ([D-185](#d-185)); no cambia.
 - Documentos: [player](../03-systems/player.md), [bestiario](../01-narrative/bestiary.md), [health-plan](../06-production/health-plan.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-190"></a>
+## D-190 — La cabeza del Esqueleto rueda y, si no se recoge a tiempo, se pierde en humo violeta; pesos de prueba
+- Fecha: 2026-12-20
+- Responde: [Q-188](open-questions.md#q-188) y [Q-189](open-questions.md#q-189). Completa [D-189](#d-189).
+- Decisión (Arturo):
+  - **La cabeza rueda fuera de la pila** al patear la pila con una patada cargada, y el Esqueleto sin cabeza **va a buscarla**. Si la recupera, se rearma. Si pasa un tiempo sin que se la recoja, la cabeza **pierde el «hechizo» y se pierde en un humo violeta oscuro**: el Esqueleto queda eliminado. `PROPUESTA`: unos 15 s, a ajustar al probar. Quién cuenta como «recogerla» (el Esqueleto, y si el jugador también puede llevársela, [Q-185](open-questions.md#q-185)) queda a confirmar.
+  - **Pesos y umbrales de empujar y agarrar: valores de prueba** (la `mass` de la [matriz de materiales](../03-systems/materials-matrix.md)); los números finales se ajustan al probar. Cierra la parte de diseño de Q-189; lo que falta es de afinación.
+- Alternativas descartadas: que la cabeza desaparezca sin más (no da reacción al jugador); que el Esqueleto sin cabeza se quede quieto.
+- Motivo: es la interacción que usa el rodar y le da una respuesta al jugador, y el humo violeta se lee como «dejó de estar animado».
+- Confirma: Arturo (2026-12-20).
+- Documentos: [art-pending](../00-overview/art-pending.md) (cabeza sola y humo violeta), [bestiario](../01-narrative/bestiary.md).

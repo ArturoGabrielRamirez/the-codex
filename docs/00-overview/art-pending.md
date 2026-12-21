@@ -28,7 +28,8 @@ Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanza
 |---|---|---|---|---|
 | **Golpe de patada** (se desarma) | 2–4 | Desarmarse al patearlo | Usa el desarmarse de pisarlo | [D-189](../07-audit/decision-log.md#d-189) |
 | **Cabeza sola** (calavera) | 1 + 4–6 rodando | Si la patada cargada la saca de la pila | — | [Q-188](../07-audit/open-questions.md#q-188) |
-| **Pila sin cabeza** | 1 | Lo que queda al llevarse la cabeza | La pila de siempre | [Q-188](../07-audit/open-questions.md#q-188), [Q-185](../07-audit/open-questions.md#q-185) |
+| **Pila sin cabeza** | 1 | Lo que queda al rodar la cabeza fuera | La pila de siempre | [D-190](../07-audit/decision-log.md#d-190), [Q-185](../07-audit/open-questions.md#q-185) |
+| **Humo violeta oscuro** | 6–8 | La cabeza (o el Esqueleto) pierde el «hechizo» y se disipa | Un destello violeta | [D-190](../07-audit/decision-log.md#d-190) |
 | **Manotazo** (golpe de cerca) | 4–8 | Solo si se decide un golpe cuerpo a cuerpo | — | [I-48](../07-audit/ideas.md#i-48) |
 
 ## Naranjoso
@@ -37,7 +38,7 @@ Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y emp
 
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|
-| **Muerte** | 4–8 | Si se lo elimina a patadas | Se desvanece | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
+| **Muerte** | 4–8 | Si se lo elimina a patadas; `PROPUESTA`: el mismo humo violeta de [D-190](../07-audit/decision-log.md#d-190), por «vuelve a la nube» | Se desvanece | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
 | **Rodando, golpeado** (recibe la patada y sigue) | 2–4 | Patearlo mientras rueda | El cuadro de golpe recibido | [D-189](../07-audit/decision-log.md#d-189) |
 | **Aplastado** | 2–4 | Pisotón | — | [I-50](../07-audit/ideas.md#i-50) |
 
