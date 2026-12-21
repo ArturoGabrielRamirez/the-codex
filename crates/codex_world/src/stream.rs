@@ -28,13 +28,21 @@ pub(crate) struct FlyingDrop {
 /// Larga las gotas de un pedido con velocidad: tantas como `max_drops`, desde el centro de la caja.
 pub(crate) fn launch(commands: &mut Commands, request: &SpawnMaterial, cell: Cell) {
     let color = drop_color(request.material);
+    // Una mano pegada al borde queda fuera de la grilla: las gotas arrancan dentro, así la primera
+    // muestra cae en una celda libre y ninguna se atasca afuera (D-193).
+    let half = DROP_SIZE / 2.;
+    let x = request
+        .center
+        .x
+        .clamp(-SCENE.x / 2. + half, SCENE.x / 2. - half);
+    let start = Vec2::new(x, request.center.y);
     for i in 0..request.max_drops {
         let velocity = request.velocity * (1. + SPREAD * jitter(i));
         commands.spawn((
             FlyingDrop { cell, velocity },
             RoomObject,
             Sprite::from_color(color, Vec2::splat(DROP_SIZE)),
-            Transform::from_translation(request.center.extend(3.)),
+            Transform::from_translation(start.extend(3.)),
         ));
     }
 }
@@ -215,6 +223,47 @@ mod tests {
             .resource_mut::<Messages<MaterialPoured>>()
             .drain()
             .collect()
+    }
+
+    #[test]
+    fn a_pour_from_beside_the_right_wall_still_lands_in_the_grid() {
+        // La mano pegada a la pared derecha queda fuera de la grilla: ninguna gota se atasca.
+        let mut app = app(room());
+        app.world_mut().write_message(SpawnMaterial {
+            center: Vec2::new(SCENE.x / 2. + 6., 0.),
+            size: Vec2::splat(6.),
+            material: PourMaterial::Water,
+            max_drops: 20,
+            origin: PourOrigin::Hand,
+            velocity: Vec2::new(120., 40.),
+        });
+        for _ in 0..60 {
+            app.update();
+        }
+        assert!(
+            flying(&mut app).is_empty(),
+            "ninguna se queda atascada afuera"
+        );
+        assert_eq!(water(&app), 20, "todas aterrizaron en la grilla");
+    }
+
+    #[test]
+    fn drops_land_on_a_solid_floor_not_inside_it() {
+        let mut grid = Grid::new(320, 180);
+        grid.add_solid(0, 170, 320, 180);
+        let mut app = app(grid);
+        launch(&mut app, 10);
+        for _ in 0..60 {
+            app.update();
+        }
+        assert!(flying(&mut app).is_empty(), "todas aterrizaron");
+        let grid = &app.world().resource::<SimGrid>().0;
+        let inside = (170..180)
+            .flat_map(|y| (0..320).map(move |x| (x, y)))
+            .filter(|&(x, y)| grid.get(x, y) == Cell::Water)
+            .count();
+        assert_eq!(inside, 0, "ninguna entra en el sólido");
+        assert_eq!(water(&app), 10);
     }
 
     #[test]

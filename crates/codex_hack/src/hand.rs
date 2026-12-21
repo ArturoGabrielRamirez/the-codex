@@ -163,20 +163,21 @@ fn pour_from_hand(
     mouse: Option<Res<ButtonInput<MouseButton>>>,
     facing: Res<Facing>,
     aim: Res<PourAim>,
-    player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
+    mut player: Query<(&Transform, &mut Hand, Option<&Collider>), With<Player>>,
     mut in_flight: ResMut<HandPourInFlight>,
     mut owed: Local<f32>,
     mut pour: MessageWriter<SpawnMaterial>,
 ) {
-    let fill = match player.single() {
-        Ok((_, Hand::Equipped(container), _)) => container.fill,
+    let Ok((transform, mut hand, collider)) = player.single_mut() else {
+        *owed = 0.;
+        return;
+    };
+    let fill = match hand.as_ref() {
+        Hand::Equipped(container) => container.fill,
         _ => None,
     };
     let (Some(fill), true) = (fill, pour_held(&mouse)) else {
         *owed = 0.;
-        return;
-    };
-    let Ok((transform, _, collider)) = player.single() else {
         return;
     };
     *owed = (*owed + POUR_DROPS_PER_SEC * time.delta_secs()).min(POUR_DROPS_PER_SEC);
@@ -188,16 +189,21 @@ fn pour_from_hand(
         return;
     }
     *owed -= f32::from(max_drops);
+    // Las gotas salen del recipiente al enviar: el chorro ya es material en vuelo, aunque cambie
+    // lo que hay en la mano antes de la respuesta (no se duplica).
+    if let Hand::Equipped(container) = hand.as_mut() {
+        container.remove(max_drops);
+    }
     let half = collider.map_or(Vec2::ZERO, |c| c.half);
-    let (hand, size) = hand_box(transform.translation.truncate(), half, facing.0);
-    let (center, size) = pour_box(hand, size);
+    let (hand_center, size) = hand_box(transform.translation.truncate(), half, facing.0);
+    let (center, size) = pour_box(hand_center, size);
     pour.write(SpawnMaterial {
         center,
         size,
         material: fill.material,
         max_drops,
         origin: PourOrigin::Hand,
-        velocity: pour_velocity(hand, aim.0, facing.0),
+        velocity: pour_velocity(hand_center, aim.0, facing.0),
     });
     in_flight.0 = true;
 }
@@ -311,7 +317,9 @@ fn pay_poured(
     };
     for got in poured.read() {
         if got.origin == PourOrigin::Hand {
+            // El volcado ya descontó al enviar: la respuesta solo libera el pedido.
             in_flight.0 = false;
+            continue;
         }
         if let Hand::Equipped(container) = hand.as_mut()
             && container.fill.is_some_and(|f| f.material == got.material)
@@ -693,6 +701,23 @@ mod tests {
     }
 
     #[test]
+    fn a_pour_takes_its_drops_from_the_jar_when_it_is_sent() {
+        let mut app = with_world(app());
+        let p = player(&mut app, water_jar(768));
+        let (poured, _) = hold_v(&mut app, 1);
+        let sent = total(&poured);
+        assert!(sent > 0, "hay un pedido");
+        let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
+            panic!("el frasco sigue en la mano");
+        };
+        assert_eq!(
+            jar.fill.map_or(0, |f| u32::from(f.drops)),
+            768 - sent,
+            "las gotas salen del frasco al enviar, no al llegar la respuesta"
+        );
+    }
+
+    #[test]
     fn a_pour_aims_at_the_cursor_at_the_same_speed() {
         let mut app = with_world(app());
         player(&mut app, water_jar(768));
@@ -841,16 +866,20 @@ mod tests {
     }
 
     #[test]
-    fn a_poured_answer_from_v_empties_the_jar_like_the_div() {
+    fn a_hand_answer_frees_the_pour_and_does_not_pay_twice() {
+        // El volcado ya descontó al enviar: su respuesta no vuelve a restar.
         let mut app = app();
-        let p = player(&mut app, water_jar(768));
+        let p = player(&mut app, water_jar(500));
         app.world_mut().write_message(MaterialPoured {
             material: PourMaterial::Water,
-            drops: 768,
+            drops: 100,
             origin: PourOrigin::Hand,
         });
         app.update();
-        assert_eq!(app.world().get::<Hand>(p), Some(&Hand::Equipped(jar())));
+        let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
+            panic!("el frasco sigue en la mano");
+        };
+        assert_eq!(jar.fill.map(|f| f.drops), Some(500));
     }
 
     fn held_view(app: &mut App) -> (Visibility, Vec2) {
