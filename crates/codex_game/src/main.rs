@@ -161,6 +161,7 @@ mod tests {
             .init_resource::<Assets<Image>>()
             .init_resource::<Assets<TextureAtlasLayout>>()
             .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<ButtonInput<MouseButton>>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
                 50,
             )));
@@ -1847,14 +1848,14 @@ mod tests {
             });
             // 1 s de `V` (20 cuadros de 50 ms) y 2 s más para que las gotas en vuelo aterricen.
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyV);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Left);
             for _ in 0..20 {
                 app.update();
             }
             app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .reset(KeyCode::KeyV);
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .reset(MouseButton::Left);
             for _ in 0..80 {
                 app.update();
             }
@@ -1898,13 +1899,13 @@ mod tests {
             });
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
-                .press(KeyCode::KeyZ);
+                .press(KeyCode::KeyE);
             for _ in 0..20 {
                 app.update();
             }
             app.world_mut()
                 .resource_mut::<ButtonInput<KeyCode>>()
-                .reset(KeyCode::KeyZ);
+                .reset(KeyCode::KeyE);
             for _ in 0..40 {
                 app.update();
             }

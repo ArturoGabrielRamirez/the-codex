@@ -9,6 +9,7 @@
 use crate::button::PRESS_RADIUS;
 use crate::editor::Facing;
 use bevy::prelude::*;
+use bevy::window::PrimaryWindow;
 use codex_core::{
     COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, Container, ContainerKind, DropInWorld,
     Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player,
@@ -29,10 +30,43 @@ const POUR_SIZE: Vec2 = Vec2::new(12., 6.);
 /// así abrir el Hacker Mode con `V` apretada no deja la respuesta sin leer.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub(crate) struct HandPourInFlight(pub bool);
-/// La tecla que vuelca el recipiente de la mano mientras se mantiene.
-const POUR_KEY: KeyCode = KeyCode::KeyV;
 /// La tecla que hace juntar a la bolsa mientras se mantiene: los granulares se juntan solo así.
-const GRANULAR_KEY: KeyCode = KeyCode::KeyZ;
+const GRANULAR_KEY: KeyCode = KeyCode::KeyE;
+
+/// Hacia dónde está el cursor en el mundo, o `None` si está fuera de la ventana. Lo llena
+/// `read_aim` cada cuadro; el volcado apunta ahí.
+#[derive(Resource, Default, Debug, PartialEq)]
+pub(crate) struct PourAim(pub Option<Vec2>);
+
+/// El click izquierdo mantenido vuelca el recipiente de la mano (D-195).
+fn pour_held(mouse: &Option<Res<ButtonInput<MouseButton>>>) -> bool {
+    mouse.as_ref().is_some_and(|m| m.pressed(MouseButton::Left))
+}
+
+/// Velocidad del chorro: la misma magnitud de siempre, apuntada desde la boca del recipiente
+/// hacia el cursor. Sin cursor, o con el cursor encima del recipiente, sale hacia adelante.
+pub(crate) fn pour_velocity(origin: Vec2, aim: Option<Vec2>, facing: f32) -> Vec2 {
+    let toward = aim.map(|a| a - origin).filter(|d| d.length() > 1.);
+    let dir = toward
+        .map(Vec2::normalize)
+        .unwrap_or_else(|| Vec2::new(facing * POUR_SPEED.x, POUR_SPEED.y).normalize());
+    dir * POUR_SPEED.length()
+}
+
+/// Lee dónde está el cursor en el mundo. Igual que la herramienta de prueba de la simulación.
+fn read_aim(
+    windows: Query<&Window, With<PrimaryWindow>>,
+    cameras: Query<(&Camera, &GlobalTransform)>,
+    mut aim: ResMut<PourAim>,
+) {
+    // Sin ventana (los tests) no toca lo que haya puesto quien la usa.
+    let (Ok(window), Ok((camera, transform))) = (windows.single(), cameras.single()) else {
+        return;
+    };
+    aim.0 = window
+        .cursor_position()
+        .and_then(|cursor| camera.viewport_to_world_2d(transform, cursor).ok());
+}
 /// Con qué velocidad sale el chorro, en px/s, mirando a la derecha: hacia adelante y un poco hacia
 /// arriba, así dibuja una curva antes de caer.
 const POUR_SPEED: Vec2 = Vec2::new(120., 40.);
@@ -47,6 +81,7 @@ impl Plugin for HandPlugin {
     fn build(&self, app: &mut App) {
         // `add_message` no duplica nada si el mundo ya los registró.
         app.init_resource::<HandPourInFlight>()
+            .init_resource::<PourAim>()
             .add_message::<CollectMaterial>()
             .add_message::<MaterialCollected>()
             .add_message::<MaterialPoured>()
@@ -57,7 +92,9 @@ impl Plugin for HandPlugin {
                 (
                     (
                         pick_up,
-                        (pour_from_hand, ask_for_drops).chain().after(pay_poured),
+                        (read_aim, pour_from_hand, ask_for_drops)
+                            .chain()
+                            .after(pay_poured),
                         drop_test_wood,
                         drop_test_stone,
                         give_test_jar,
@@ -120,10 +157,12 @@ pub(crate) fn pour_box(hand_center: Vec2, hand_size: Vec2) -> (Vec2, Vec2) {
 /// Hay un solo pedido en vuelo: hasta que el mundo responde, el nivel del recipiente no bajó, y
 /// pedir otra vez sobre ese nivel derramaría más de lo que tiene. Mientras espera, las gotas del
 /// chorro se acumulan, así la velocidad no cambia.
+#[allow(clippy::too_many_arguments)]
 fn pour_from_hand(
     time: Res<Time>,
-    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Option<Res<ButtonInput<MouseButton>>>,
     facing: Res<Facing>,
+    aim: Res<PourAim>,
     player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
     mut in_flight: ResMut<HandPourInFlight>,
     mut owed: Local<f32>,
@@ -133,7 +172,7 @@ fn pour_from_hand(
         Ok((_, Hand::Equipped(container), _)) => container.fill,
         _ => None,
     };
-    let (Some(fill), true) = (fill, keys.pressed(POUR_KEY)) else {
+    let (Some(fill), true) = (fill, pour_held(&mouse)) else {
         *owed = 0.;
         return;
     };
@@ -158,7 +197,7 @@ fn pour_from_hand(
         material: fill.material,
         max_drops,
         origin: PourOrigin::Hand,
-        velocity: Vec2::new(facing.0 * POUR_SPEED.x, POUR_SPEED.y),
+        velocity: pour_velocity(hand, aim.0, facing.0),
     });
     in_flight.0 = true;
 }
@@ -195,6 +234,7 @@ fn pick_up(
 fn ask_for_drops(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
+    mouse: Option<Res<ButtonInput<MouseButton>>>,
     facing: Res<Facing>,
     player: Query<(&Transform, &Hand, Option<&Collider>), With<Player>>,
     mut owed: Local<f32>,
@@ -205,7 +245,7 @@ fn ask_for_drops(
         *owed = 0.;
         return;
     };
-    if keys.pressed(POUR_KEY) {
+    if pour_held(&mouse) {
         *owed = 0.;
         return;
     }
@@ -307,7 +347,7 @@ type PlayerHand = (&'static Transform, &'static Hand, Option<&'static Collider>)
 /// Pone el rectángulo en la caja de la mano, con el color del recipiente, o lo oculta.
 fn show_held(
     facing: Res<Facing>,
-    keys: Res<ButtonInput<KeyCode>>,
+    mouse: Option<Res<ButtonInput<MouseButton>>>,
     simulation: Res<Simulation>,
     player: Query<PlayerHand, (With<Player>, Without<HeldView>)>,
     mut view: Query<(&mut Transform, &mut Sprite, &mut Visibility), With<HeldView>>,
@@ -331,7 +371,7 @@ fn show_held(
     transform.translation = center.extend(transform.translation.z);
     // Mientras vuelca, la boca baja hacia adelante; al soltar `V` vuelve a quedar derecho.
     let pouring =
-        keys.pressed(POUR_KEY) && container.fill.is_some() && *simulation == Simulation::Running;
+        pour_held(&mouse) && container.fill.is_some() && *simulation == Simulation::Running;
     let tilt = if pouring { -facing.0 * POUR_TILT } else { 0. };
     transform.rotation = Quat::from_rotation_z(tilt);
     sprite.color = held_color(container.kind);
@@ -424,6 +464,7 @@ mod tests {
                 100,
             )))
             .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<ButtonInput<MouseButton>>()
             .init_resource::<Simulation>()
             .init_resource::<crate::editor::Facing>()
             .add_plugins(HandPlugin);
@@ -629,25 +670,52 @@ mod tests {
             .collect()
     }
 
-    /// Mantiene `V` durante `frames` cuadros y devuelve los pedidos de derrame y de juntar.
+    /// Mantiene el click izquierdo durante `frames` cuadros y devuelve los pedidos de derrame y de
+    /// juntar.
     fn hold_v(app: &mut App, frames: usize) -> (Vec<SpawnMaterial>, Vec<CollectMaterial>) {
         app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyV);
+            .resource_mut::<ButtonInput<MouseButton>>()
+            .press(MouseButton::Left);
         let (mut poured, mut asked) = (Vec::new(), Vec::new());
         for _ in 0..frames {
             app.update();
             poured.extend(spawns(app));
             asked.extend(requests(app));
         }
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(KeyCode::KeyV);
-        keys.clear();
+        let mut mouse = app.world_mut().resource_mut::<ButtonInput<MouseButton>>();
+        mouse.release(MouseButton::Left);
+        mouse.clear();
         (poured, asked)
     }
 
     fn total(poured: &[SpawnMaterial]) -> u32 {
         poured.iter().map(|p| u32::from(p.max_drops)).sum()
+    }
+
+    #[test]
+    fn a_pour_aims_at_the_cursor_at_the_same_speed() {
+        let mut app = with_world(app());
+        player(&mut app, water_jar(768));
+        // La boca del recipiente queda en (24, 0): el cursor está abajo, a la izquierda.
+        app.world_mut().resource_mut::<PourAim>().0 = Some(Vec2::new(-76., -100.));
+        let (poured, _) = hold_v(&mut app, 1);
+        let shot = poured.first().expect("hay un pedido de derrame");
+        let dir = shot.velocity.normalize();
+        // Desde la boca (24, 0) hacia el cursor (-76, -100): (-100, -100).
+        assert!(
+            (dir - Vec2::new(-100., -100.).normalize()).length() < 1e-4,
+            "{dir}"
+        );
+        assert!((shot.velocity.length() - POUR_SPEED.length()).abs() < 1e-3);
+    }
+
+    #[test]
+    fn with_no_cursor_a_pour_still_goes_forward() {
+        let mut app = with_world(app());
+        player(&mut app, water_jar(768));
+        let (poured, _) = hold_v(&mut app, 1);
+        let shot = poured.first().expect("hay un pedido de derrame");
+        assert!(shot.velocity.x > 0. && shot.velocity.y > 0.);
     }
 
     #[test]
@@ -824,7 +892,7 @@ mod tests {
         assert!(requests(&mut app).is_empty(), "sin Z no junta");
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyZ);
+            .press(KeyCode::KeyE);
         app.update();
         let asked = requests(&mut app);
         assert!(!asked.is_empty(), "con Z sí junta");
@@ -843,7 +911,7 @@ mod tests {
         );
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::KeyZ);
+            .press(KeyCode::KeyE);
         app.update();
         let asked = requests(&mut app);
         let feet = -HALF.y;
