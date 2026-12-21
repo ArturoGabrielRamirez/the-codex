@@ -130,8 +130,8 @@ Con placeholders, sin sprites ([team-plan](../06-production/team-plan.md#arte-co
 
 - **Tests:** `G` con una unidad al alcance suma 1 al inventario y la unidad desaparece; el frasco tocando agua junta unas 150 gotas en 1 s y se detiene lleno; la bolsa no junta agua; equipar y tirar mueven el recipiente sin perder gotas; en pausa no se junta; mantener el click vuelca unas 150 gotas por segundo y no pide más de lo que hay; pausar con un pedido en vuelo no traba el click; la respuesta de un `div` no libera el pedido de volcar; en `codex_game`, el agua que sale del frasco es la misma que aparece en la grilla.
 - **A mano, en la sala de pruebas:** la unidad suelta es un cuadradito del color de su material; el recipiente en la mano, un rectángulo al costado del jugador, a media altura; la Energy, una barra debajo de los corazones; el nivel, un ícono con barra a su derecha.
-- **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin esperar al cofre.
+- **Teclas de prueba:** `F7` emite `DropInWorld` con una madera frente al jugador, para probar `G` sin esperar a A-DROP; `F9` guarda un frasco vacío en el inventario, `F10` una bolsa vacía y `F12` tira una piedra delante del jugador (`F11` es pantalla completa), para probar equipar y juntar sin esperar al cofre.
 
 ## 6. Deuda
 
-Un recipiente puede estar en `Hand::Equipped(Container)` o en `Hand::Grabbed(Entity)` con un `Container`, y los dos juntan igual. Sirve para la slice; después se unifica en una sola forma para no duplicar la lógica de juntar ([D-185](../07-audit/decision-log.md#d-185)).
+Un recipiente puede estar en `Hand::Equipped(Container)` o en `Hand::Grabbed(Entity)` con un `Container`. Hoy solo el equipado junta y vuelca: `ask_for_drops` y `pour_from_hand` no miran el agarrado, así que el agarrado no junta hasta que se unifique. Sirve para la slice; después se unifica en una sola forma para no duplicar la lógica de juntar ([D-185](../07-audit/decision-log.md#d-185)).

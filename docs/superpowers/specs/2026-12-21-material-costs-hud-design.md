@@ -11,7 +11,7 @@ Hacer jugable la economía de materiales de [D-181](../../07-audit/decision-log.
 1. **HUD:** barra de Energy debajo de los corazones, con la marca del valor base, y a su derecha el ícono del recipiente en la mano con su nivel ([vertical-slice-spec](../../06-production/vertical-slice-spec.md#interfaz-en-pantalla), [D-184](../../07-audit/decision-log.md#d-184)).
 2. **Costos con material:** el editor descuenta la unidad o las gotas además de la Energy y rechaza sin material ([D-181](../../07-audit/decision-log.md#d-181)).
 3. **Piedra:** el editor acepta `data-material="stone"` ([D-183](../../07-audit/decision-log.md#d-183)).
-4. **Volcar:** mantener `V` vuelca el recipiente de la mano, sin HTML ni Energy ([I-54](../../07-audit/ideas.md#i-54)).
+4. **Volcar:** mantener el click izquierdo vuelca el recipiente de la mano hacia el cursor, sin HTML ni Energy ([I-54](../../07-audit/ideas.md#i-54)); la tecla de la primera versión, `V`, la reemplaza el click ([D-195](../../07-audit/decision-log.md#d-195)).
 5. **Altura del recipiente:** el recipiente en la mano se sostiene a media altura del cuerpo, para juntar y para volcar.
 
 ## No objetivos
@@ -75,15 +75,15 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 
 ### Volcar
 
-- **Mantener `V`** vuelca el recipiente de la mano (`Hand::Equipped`): sale un chorro de unas **150 gotas por segundo** (provisorio, igual que juntar) desde la base de la caja del recipiente, y cae por gravedad. Al soltar `V` se corta. Decisión de Horacio (2026-12-21), [I-54](../../07-audit/ideas.md#i-54).
-- Vale para el frasco (agua) y la bolsa (arena). Con la mano vacía o el recipiente vacío, `V` no hace nada.
+- **Mantener el click izquierdo** vuelca el recipiente de la mano (`Hand::Equipped`): sale un chorro de unas **150 gotas por segundo** (provisorio, igual que juntar) desde la base de la caja del recipiente, apuntado al cursor con la misma velocidad ([D-195](../../07-audit/decision-log.md#d-195)). Al soltar el click se corta. Decisión de Horacio (2026-12-21), [I-54](../../07-audit/ideas.md#i-54).
+- Vale para el frasco (agua) y la bolsa (arena). Con la mano vacía o el recipiente vacío, el click no hace nada.
 - **Gratis:** no cuesta Energy ni pasa por el editor.
 - Solo con el mundo andando (`Simulation::Running`): con el Codex o el Hacker Mode abiertos no se vuelca.
-- **Mientras se mantiene `V`, el recipiente no junta** (propuesta de Claude, aceptada al diseñar): volcado no tiene sentido que junte, y parado en el agua se anularía con lo que entra. Al soltar `V`, vuelve a juntar como siempre; lo volcado que quede a su altura puede volver a entrar, **y está permitido**.
+- **Mientras se mantiene el click, el recipiente no junta** (propuesta de Claude, aceptada al diseñar): volcado no tiene sentido que junte, y parado en el agua se anularía con lo que entra. Al soltar el click, vuelve a juntar como siempre; lo volcado que quede a su altura puede volver a entrar, **y está permitido**.
 - **Conservación:** cada cuadro pide un `SpawnMaterial` chico bajo el recipiente, con tope = lo que corresponde a ese cuadro (sin pasar lo que tiene); el mundo responde con `MaterialPoured` y solo eso se descuenta. Si debajo está ocupado (volcar parado en el agua), sale menos.
 - **Le quita parte del sentido al `div` de agua, y está bien:** el `div` con material da el material con forma cuadrada y a distancia; volcar lo deja caer donde estás. El jugador descubre la diferencia solo (Horacio, [I-54](../../07-audit/ideas.md#i-54)).
-- **El recipiente se inclina** unos 20° con la boca hacia adelante y abajo mientras vuelca, y vuelve a quedar derecho al soltar `V` (Horacio, 2026-12-21).
-- **El chorro sale con impulso y curva** (Horacio, 2026-12-21). La grilla no tiene velocidad: cada celda solo cae o se desparrama. Por eso lo volcado sale como **gotas en vuelo**, cuerpos chiquitos con velocidad y gravedad (900 px/s², la del hueso del Esqueleto), hacia adelante a unos 120 px/s y un poco hacia arriba, con una variación leve por gota para que el chorro se abra. Al tocar una celda ocupada, un sólido o el borde de la grilla, cada gota se vuelve una celda en el último lugar libre de su camino o, si está ocupado, en el primero libre hacia arriba: ninguna se pierde. En pausa quedan quietas; al morir se van con la sala.
+- **El recipiente se inclina** unos 20° con la boca hacia adelante y abajo mientras vuelca, y vuelve a quedar derecho al soltar el click (Horacio, 2026-12-21).
+- **El chorro sale con impulso y curva** (Horacio, 2026-12-21). La grilla no tiene velocidad: cada celda solo cae o se desparrama. Por eso lo volcado sale como **gotas en vuelo**, cuerpos chiquitos con velocidad y gravedad (900 px/s², la del hueso del Esqueleto), con la magnitud de (120, 40) px/s, apuntado al cursor desde la boca del recipiente (unos 126 px/s), con una variación leve por gota para que el chorro se abra. Al tocar una celda ocupada, un sólido o el borde de la grilla, cada gota se vuelve una celda en el último lugar libre de su camino o, si está ocupado, en el primero libre hacia arriba: ninguna se pierde. En pausa quedan quietas; al morir se van con la sala.
 - Contrato: `SpawnMaterial` suma `velocity: Vec2`. Con `Vec2::ZERO` (el `div`) llena la caja como siempre; con velocidad, el mundo larga gotas en vuelo y responde enseguida con todas las lanzadas, porque cada una termina en la grilla. Las gotas viven en `codex_world` (`stream.rs`), porque el material lo mueve el mundo ([D-004](../../07-audit/decision-log.md#d-004)); las escribe Horacio en el cambio común y las revisa Arturo.
 - Descartados para el chorro: poner las celdas ya sobre una curva fija (se ve como una cortina que nace en el aire) y darle velocidad a las celdas de `codex_sim` (cambia la simulación entera, fuera de la slice).
 - Teclas de prueba: `F10` guarda una bolsa vacía y `F12` tira una piedra (`F11` es pantalla completa).
@@ -94,7 +94,7 @@ El orden sigue siendo **validar, cobrar, crear** (`decide` en `editor.rs`). La v
 - `decide` necesita saber qué hay en la mano y en el inventario: pasarle una vista simple (las unidades disponibles y el `fill` de la mano), no componentes de Bevy, así sigue siendo una función pura con tests.
 - El cobro de unidades va junto al de la Energy en `apply_code` (`take_unit` del `Inventory` del jugador). Las gotas se restan del `Container` en `Hand::Equipped` en un sistema que lee `MaterialPoured`.
 - Dónde va exactamente el HUD, sus tamaños y si la barra comparte el nodo de los corazones (de `codex_world`) o es un nodo propio de `codex_hack` alineado debajo: a criterio de quien lo construya.
-- Tests: los de la sección de reglas (cada fila de la tabla, el derrame parcial, el recipiente con otro material, la mano vacía), volcar (chorro mientras se mantiene `V`, se corta al soltar, no junta mientras vuelca, en pausa no vuelca), la caja del recipiente a media altura y el HUD siguiendo a la Energy y al recipiente.
+- Tests: los de la sección de reglas (cada fila de la tabla, el derrame parcial, el recipiente con otro material, la mano vacía), volcar (chorro mientras se mantiene el click, apuntado al cursor, se corta al soltar, no junta mientras vuelca, en pausa no vuelca), la caja del recipiente a media altura y el HUD siguiendo a la Energy y al recipiente.
 - `MaterialPoured` lo responden por igual el `div` y volcar: el sistema que descuenta no distingue de dónde vino el pedido.
 
 ## Documentos que cambian al ejecutarlo

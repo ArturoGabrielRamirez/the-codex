@@ -8,14 +8,16 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Añadido
 - **Al morir se pierde el contenido de los recipientes** ([D-187](docs/07-audit/decision-log.md#d-187)): el frasco o la bolsa en la mano y los del inventario quedan vacíos, y los que dejaste tirados en el mundo vuelven vacíos al inventario. Los recipientes se conservan; lo agarrado se suelta. Las unidades del inventario no se tocan.
-- **Volcar con `V`** ([D-193](docs/07-audit/decision-log.md#d-193)): mantener `V` vuelca el frasco o la bolsa de la mano, unas 150 gotas por segundo. El recipiente se inclina hacia el suelo y el chorro sale con impulso y curva: cada gota se vuelve material al tocar algo.
+- **Volcar con el click izquierdo** ([D-193](docs/07-audit/decision-log.md#d-193), [D-195](docs/07-audit/decision-log.md#d-195)): mantener el click vuelca el frasco o la bolsa de la mano, unas 150 gotas por segundo, hacia donde está el cursor. El recipiente se inclina hacia el suelo y el chorro sale con impulso y curva: cada gota se vuelve material al tocar algo.
+- **Juntar granulares con `E`** ([D-194](docs/07-audit/decision-log.md#d-194), [D-195](docs/07-audit/decision-log.md#d-195)): la bolsa junta arena mientras se mantiene `E`, de lo que toca los pies. El frasco sigue juntando agua sola, a media altura.
 - **Costos con material en el editor** ([D-181](docs/07-audit/decision-log.md#d-181), [D-183](docs/07-audit/decision-log.md#d-183)): el `div` descuenta la unidad de madera o piedra del inventario, o las gotas del recipiente en la mano, además de la Energy. Sin material, lo rechaza y dice qué le falta. Falta la ceniza.
 - **`div` de piedra** ([D-183](docs/07-audit/decision-log.md#d-183)): `data-material="stone"` crea un sólido que se hunde en el agua.
 - **Nivel del recipiente en el HUD** ([D-181](docs/07-audit/decision-log.md#d-181), [D-184](docs/07-audit/decision-log.md#d-184)): la Energy se ve como barra debajo de los corazones, con el ícono del recipiente y su nivel al costado.
 - **Teclas de prueba** ([D-193](docs/07-audit/decision-log.md#d-193)): `F10` guarda una bolsa vacía en el inventario y `F12` tira una piedra adelante del jugador.
 
 ### Cambiado
-- El frasco y la bolsa se sostienen a media altura del cuerpo, no a la altura de los pies: juntan lo que llega ahí ([D-193](docs/07-audit/decision-log.md#d-193)).
+- El frasco se sostiene a media altura del cuerpo, no a la altura de los pies: junta lo que llega ahí ([D-193](docs/07-audit/decision-log.md#d-193)).
+- La herramienta de prueba S1 ya no pinta agua con el botón izquierdo ni arena con el derecho, porque el izquierdo vuelca. Queda el fuego con el botón del medio ([D-195](docs/07-audit/decision-log.md#d-195)).
 
 ### Documentación
 - **Contrato de la mano** ([D-193](docs/07-audit/decision-log.md#d-193), [hand-contract](docs/05-technical/hand-contract.md)): `SpawnMaterial` lleva tope de gotas, origen y velocidad; `MaterialPoured` responde con lo que de verdad se derramó; `Container::remove` y `DIV_DROPS = 256`.
