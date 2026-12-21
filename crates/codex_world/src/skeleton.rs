@@ -42,7 +42,7 @@ const RETURN_SPEED: f32 = 45.;
 const GIVE_UP_SECS: f32 = 3.;
 /// Cuánto frenado contra algo antes de perder el interés, en segundos.
 const STUCK_GIVE_UP: f32 = 1.2;
-/// Segundos que dura desarmado (la caída y la pila de huesos) desde la última vez que lo pisaron.
+/// Segundos que descansa hecho pila de huesos desde la última vez que lo pisaron, antes de rearmarse.
 const CRUMBLE_SECS: f32 = 4.;
 /// Velocidad de caída mínima del jugador para que cuente como pisotón, en px/s.
 const STOMP_MIN_FALL: f32 = 60.;
@@ -50,8 +50,10 @@ const STOMP_MIN_FALL: f32 = 60.;
 const STOMP_BOUNCE: f32 = JUMP_SPEED * 0.55;
 /// Mitad del alto de la pila de huesos: lo que cuenta como «pisarla».
 const PILE_HALF_H: f32 = 20.;
-/// Segundos de la caída de huesos, al principio del desarme.
+/// Segundos de la caída de huesos, al principio del desarme (antes de quedar en pila).
 const CRUMBLE_ANIM_SECS: f32 = 0.5;
+/// Lo que le queda al desarmarse: la caída y después el descanso en la pila.
+const CRUMBLE_START: f32 = CRUMBLE_SECS + CRUMBLE_ANIM_SECS;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
 /// Su único ataque es el hueso: cuarto de corazón, con aviso y arco, de cerca y de lejos. Tocarlo no
@@ -183,6 +185,8 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
         Sprite::from_color(Color::srgb(0.9, 0.88, 0.8), HALF * 2.),
         Transform::from_xyz(x, FLOOR_TOP + HALF.y, 1.),
         Body { half: HALF },
+        // La patada lo desarma en vez de dañarlo (D-189).
+        crate::kick::Disarmable,
     ));
 }
 
@@ -258,7 +262,7 @@ pub(crate) fn skeleton_ai(
             && health.quarters > 0
             && !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_))
         {
-            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+            s.pose = Pose::Crumbled(CRUMBLE_START);
         }
         s.last_quarters = health.quarters;
         // Pisarlo lo desarma (y rebota al jugador); pisar la pila de huesos, o quedarse sobre
@@ -280,9 +284,16 @@ pub(crate) fn skeleton_ai(
             );
         if stomped {
             player_vel.0.y = STOMP_BOUNCE;
-        }
-        if stomped || on_pile {
-            s.pose = Pose::Crumbled(CRUMBLE_SECS);
+            s.pose = Pose::Crumbled(CRUMBLE_START);
+        } else if on_pile {
+            // Quedarse sobre la pila la mantiene en la pila: si todavía está cayendo sigue cayendo,
+            // y si ya cayó, vuelve a contar el descanso sin repetir la caída (que dejaría el
+            // dibujo clavado en su primer cuadro hasta salir de encima).
+            let left = match s.pose {
+                Pose::Crumbled(left) => left.max(CRUMBLE_SECS),
+                _ => CRUMBLE_SECS,
+            };
+            s.pose = Pose::Crumbled(left);
         }
         let spots =
             perceived.sees || (perceived.near && matches!(s.pose, Pose::Chase | Pose::Lost(_)));
@@ -409,6 +420,23 @@ fn cell_at(grid: &Grid, p: Vec2) -> Option<Cell> {
         .then(|| grid.get(col as usize, row as usize))
 }
 
+/// Una patada lo desarma ([D-189](../../../docs/07-audit/decision-log.md#d-189)): al armado lo deja
+/// hecho una pila de huesos, sin quitarle vida. A la pila ya desarmada no le hace nada (la cabeza
+/// que rueda con la patada cargada espera a [Q-188](../../../docs/07-audit/open-questions.md#q-188)).
+pub(crate) fn disarm_on_kick(
+    mut kicks: MessageReader<crate::kick::Kicked>,
+    mut skeletons: Query<&mut Skeleton>,
+) {
+    for kick in kicks.read() {
+        let Ok(mut s) = skeletons.get_mut(kick.target) else {
+            continue;
+        };
+        if !matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_)) {
+            s.pose = Pose::Crumbled(CRUMBLE_START);
+        }
+    }
+}
+
 /// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
 /// medio ([D-188](../../../docs/07-audit/decision-log.md#d-188)). El agua no lo corta de golpe: lo
 /// frena fuerte y lo hunde (ver `fly_bones`).
@@ -492,6 +520,8 @@ pub(crate) struct SkeletonSheets {
     pile: Clip,
     wakeup: Clip,
     standing: Clip,
+    /// En el aire: los saltitos al cavar en la arena, el salto de un escalón y las caídas.
+    jumping: Clip,
     bone: Clip,
 }
 
@@ -511,6 +541,7 @@ pub(crate) fn load_sheets(
         pile: clip(include_bytes!("../assets/skeleton/bone_pile.png"), 32, 1),
         wakeup: clip(include_bytes!("../assets/skeleton/wakeup.png"), 32, 7),
         standing: clip(include_bytes!("../assets/skeleton/standing.png"), 32, 1),
+        jumping: clip(include_bytes!("../assets/skeleton/jumping.png"), 32, 1),
         bone: clip(include_bytes!("../assets/skeleton/bone.png"), 16, 4),
     });
 }
@@ -555,7 +586,17 @@ pub(crate) fn dress(
 pub(crate) fn show(
     time: Res<Time>,
     sheets: Res<SkeletonSheets>,
-    mut skeletons: Query<(&Skeleton, &Facing, &Velocity, &mut Sprite), Without<Bone>>,
+    mut skeletons: Query<
+        (
+            &Skeleton,
+            &Facing,
+            &Velocity,
+            &Grounded,
+            &Footing,
+            &mut Sprite,
+        ),
+        Without<Bone>,
+    >,
     mut bones: Query<&mut Sprite, (With<Bone>, Without<Skeleton>)>,
 ) {
     let t = time.elapsed_secs();
@@ -563,15 +604,11 @@ pub(crate) fn show(
         (((1. - left / total).clamp(0., 1.) * clip.frames as f32) as u32).min(clip.frames - 1)
     };
     let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
-    for (s, facing, velocity, mut sprite) in &mut skeletons {
+    for (s, facing, velocity, grounded, footing, mut sprite) in &mut skeletons {
         let (clip, index) = match s.pose {
-            Pose::Crumbled(left) if left > CRUMBLE_SECS - CRUMBLE_ANIM_SECS => (
+            Pose::Crumbled(left) if left > CRUMBLE_SECS => (
                 &sheets.crumbling,
-                progress(
-                    left - (CRUMBLE_SECS - CRUMBLE_ANIM_SECS),
-                    CRUMBLE_ANIM_SECS,
-                    &sheets.crumbling,
-                ),
+                progress(left - CRUMBLE_SECS, CRUMBLE_ANIM_SECS, &sheets.crumbling),
             ),
             Pose::Crumbled(_) => (&sheets.pile, 0),
             Pose::Rearm(left) => (&sheets.wakeup, progress(left, REARM_SECS, &sheets.wakeup)),
@@ -584,6 +621,8 @@ pub(crate) fn show(
                 ),
             ),
             Pose::Alert(_) => (&sheets.standing, 0),
+            // En el aire (cada impulso al cavar en la arena, un escalón o una caída), fuera del agua.
+            _ if !grounded.0 && footing.water <= 0.2 => (&sheets.jumping, 0),
             _ if velocity.0.x.abs() > 1. => (&sheets.walking, looping(&sheets.walking, 8.)),
             _ => (&sheets.idle, looping(&sheets.idle, 6.)),
         };
@@ -868,8 +907,8 @@ mod tests {
             matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
             "no se desarmó"
         );
-        // 4 s desarmado + 0,7 s rearmándose.
-        run(&mut app, 100);
+        // 0,5 s de caída + 4 s en la pila + 0,7 s rearmándose (cuadros de 50 ms).
+        run(&mut app, 110);
         assert!(
             !matches!(skeleton(&mut app).0, Pose::Crumbled(_) | Pose::Rearm(_)),
             "no se rearmó"
@@ -1056,5 +1095,99 @@ mod tests {
             most = most.max(world.query::<&Bone>().iter(world).count());
         }
         assert!(most >= 2, "solo hubo {most} hueso(s) a la vez");
+    }
+
+    /// D-189: una patada lo desarma, sin quitarle vida; a la pila ya desarmada no le hace nada.
+    #[test]
+    fn a_kick_crumbles_it_without_hurting_it() {
+        let (mut app, player) = with_skeleton(-200.);
+        put_player(&mut app, player, -440.);
+        let e = skeleton_entity(&mut app);
+        let before = quarters(&mut app, e);
+        assert!(matches!(skeleton(&mut app).0, Pose::Idle));
+        app.world_mut().write_message(crate::kick::PlayerKick {
+            from: Vec2::new(-200. - 18. - 20., FLOOR_TOP + 43.5),
+            dir: 1.,
+            charged: false,
+        });
+        run(&mut app, 3);
+        assert!(
+            matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "no se desarmó"
+        );
+        assert_eq!(quarters(&mut app, e), before, "le quitó vida");
+    }
+
+    /// Quedarse parado sobre la pila la deja en la pila (no clavada en el primer cuadro de la caída
+    /// hasta salir de encima), y al salir cuenta el descanso completo antes de rearmarse.
+    #[test]
+    fn standing_on_the_pile_keeps_it_a_pile_not_the_first_falling_frame() {
+        let (mut app, player) = with_skeleton(-200.);
+        drop_player_onto(&mut app, player, -200., 140.);
+        run(&mut app, 40);
+        assert!(matches!(skeleton(&mut app).0, Pose::Crumbled(_)));
+        // Parado sobre la pila, un buen rato.
+        for _ in 0..200 {
+            put_player(&mut app, player, -200.);
+            app.world_mut().get_mut::<Velocity>(player).unwrap().0 = Vec2::ZERO;
+            app.update();
+            match skeleton(&mut app).0 {
+                Pose::Crumbled(left) => assert!(
+                    left <= CRUMBLE_SECS + 1e-3,
+                    "volvió a la caída: le quedan {left}"
+                ),
+                other => panic!("dejó de ser pila: {other:?}"),
+            }
+        }
+        // Al salir de encima rearma después del descanso, no antes.
+        put_player(&mut app, player, -440.);
+        run(&mut app, ((CRUMBLE_SECS - 1.) / 0.05) as usize);
+        assert!(
+            matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "se rearmó antes de tiempo"
+        );
+        run(&mut app, (2. / 0.05) as usize);
+        assert!(
+            !matches!(skeleton(&mut app).0, Pose::Crumbled(_)),
+            "no se rearmó"
+        );
+    }
+
+    /// En el aire (cada impulso al cavar, un escalón, una caída) muestra el dibujo del salto; en el
+    /// piso, no.
+    #[test]
+    fn it_shows_the_jumping_drawing_only_while_airborne() {
+        let mut app = App::new();
+        app.add_plugins(MinimalPlugins)
+            .init_resource::<Assets<Image>>()
+            .init_resource::<Assets<TextureAtlasLayout>>()
+            .add_systems(Startup, load_sheets)
+            .add_systems(Update, show);
+        app.update();
+        let jumping = app
+            .world()
+            .resource::<SkeletonSheets>()
+            .jumping
+            .image
+            .clone();
+        let mut seen: Vec<Entity> = Vec::new();
+        let mut spawn = |grounded: bool| {
+            let mut commands = app.world_mut().commands();
+            spawn_skeleton(&mut commands, 0.);
+            app.world_mut().flush();
+            let world = app.world_mut();
+            let e = world
+                .query_filtered::<Entity, With<Skeleton>>()
+                .iter(world)
+                .find(|e| !seen.contains(e))
+                .expect("un Esqueleto nuevo");
+            seen.push(e);
+            world.entity_mut(e).insert(Grounded(grounded));
+            e
+        };
+        let (in_air, on_floor) = (spawn(false), spawn(true));
+        app.update();
+        assert_eq!(app.world().get::<Sprite>(in_air).unwrap().image, jumping);
+        assert_ne!(app.world().get::<Sprite>(on_floor).unwrap().image, jumping);
     }
 }

@@ -24,6 +24,8 @@ Hoy: parado y ciclo de caminar de 4 cuadros (`player.png`, provisorio, 20×32 px
 
 Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanzar hueso y el hueso en vuelo.
 
+**Ya copiadas del pack original sin conectar** (`Sprite Pack 6/3 - Skeleton`, CC0; en `crates/codex_world/assets/skeleton/`): `preparing_jump` (3 cuadros: se agacha), `jumping` (1: en el aire), `landed` (2: aterriza), `hurt` (2: golpe recibido), `limping` (6: cojea, para cuando esté herido o arrastrándose), `twitching` (4: reposo inquieto), `inactive` (1: dormido en la sala) y `standing_wakeup` (3: despertar parado, no desde la pila). Con las tres del salto alcanza para cuando el Esqueleto salte ([Q-183](../07-audit/open-questions.md#q-183)); el Hada y el Pingüino del pack están copiados en `assets/fairy/` y `assets/penguin/` (9 y 16 hojas), sin conectar: ver [I-54](../07-audit/ideas.md#i-54). Naranjoso: `Blink` y `Roll_Stop` siguen sin conectar ([I-47](../07-audit/ideas.md#i-47)).
+
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|
 | **Golpe de patada** (se desarma) | 2–4 | Desarmarse al patearlo | Usa el desarmarse de pisarlo | [D-189](../07-audit/decision-log.md#d-189) |
@@ -49,7 +51,7 @@ Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y emp
 
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|
-| **Muerte** | 4–8 | Si se lo elimina a patadas; `PROPUESTA`: el mismo humo violeta de [D-190](../07-audit/decision-log.md#d-190), por «vuelve a la nube» | Se desvanece | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
+| **Muerte** | 4–8 | Si se lo elimina a patadas. Resuelta con el pack original (`Sprite Pack 6/4 - Orange`, CC0): «Squished» (2 cuadros) ya está en `assets/naranjoso/` y conectada; «Smacked» sirve al salir despedido por una patada. Quedan copiadas sin usar «Blink» (parpadeo, 2 cuadros) y «Roll_Stop» (frenar al rodar, 3 cuadros) | Su dibujo aplastado medio segundo | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
 | **Rodando, golpeado** (recibe la patada y sigue) | 2–4 | Patearlo mientras rueda | El cuadro de golpe recibido | [D-189](../07-audit/decision-log.md#d-189) |
 | **Aplastado** | 2–4 | Pisotón | — | [I-50](../07-audit/ideas.md#i-50) |
 
