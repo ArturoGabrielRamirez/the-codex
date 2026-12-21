@@ -491,6 +491,30 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::Off);
         }
 
+        /// Pone en la mano del jugador un recipiente lleno de `material`, o la deja vacía con `None`.
+        fn hold(app: &mut App, material: Option<codex_core::PourMaterial>) {
+            use codex_core::{Container, ContainerKind, Fill, Hand, PourMaterial};
+            let world = app.world_mut();
+            let mut hand = world
+                .query_filtered::<&mut Hand, With<codex_core::Player>>()
+                .single_mut(world)
+                .unwrap();
+            *hand = match material {
+                None => Hand::Empty,
+                Some(material) => Hand::Equipped(Container {
+                    kind: if material == PourMaterial::Water {
+                        ContainerKind::Jar
+                    } else {
+                        ContainerKind::Bag
+                    },
+                    fill: Some(Fill {
+                        material,
+                        drops: codex_core::CONTAINER_DROPS,
+                    }),
+                }),
+            };
+        }
+
         /// Celdas de `cell` que hay en la grilla de la simulación.
         fn cells_of(app: &App, cell: codex_sim::Cell) -> usize {
             app.world()
@@ -507,7 +531,10 @@ mod tests {
             let mut app = scene();
             app.update();
             let before = cells_of(&app, codex_sim::Cell::Water);
+            hold(&mut app, Some(codex_core::PourMaterial::Water));
             let shown = write_and_apply(&mut app, "<div data-material=\"water\"></div>");
+            // El frasco se guarda, así no junta lo derramado mientras se mide.
+            hold(&mut app, None);
             assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
             assert!(shown.contains("energy: 7"), "{shown}");
             // Se derramó una caja de 48 px (16 × 16 celdas de la grilla de 320 × 180) menos lo
@@ -535,7 +562,9 @@ mod tests {
             let mut app = scene();
             app.update();
             let before = cells_of(&app, codex_sim::Cell::Sand);
+            hold(&mut app, Some(codex_core::PourMaterial::Sand));
             let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
+            hold(&mut app, None);
             assert!(shown.contains("energy: 7"), "{shown}");
             let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
             assert!((100..=16 * 16).contains(&poured), "{poured}");

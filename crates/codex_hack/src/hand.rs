@@ -10,7 +10,8 @@ use crate::editor::Facing;
 use bevy::prelude::*;
 use codex_core::{
     COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, Container, ContainerKind, DropInWorld,
-    Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, Player, Simulation,
+    Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player,
+    Simulation,
 };
 
 /// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
@@ -29,6 +30,7 @@ impl Plugin for HandPlugin {
         // `add_message` no duplica nada si el mundo ya los registró.
         app.add_message::<CollectMaterial>()
             .add_message::<MaterialCollected>()
+            .add_message::<MaterialPoured>()
             .add_message::<DropInWorld>()
             .add_systems(
                 Update,
@@ -36,6 +38,7 @@ impl Plugin for HandPlugin {
                     (pick_up, ask_for_drops, drop_test_wood, give_test_jar)
                         .run_if(resource_equals(Simulation::Running)),
                     fill_from_world,
+                    pay_poured,
                     show_held,
                 ),
             )
@@ -140,6 +143,26 @@ fn fill_from_world(
     for got in collected.read() {
         if let Hand::Equipped(container) = hand.as_mut() {
             container.add(got.material, got.drops);
+        }
+    }
+}
+
+/// Descuenta del recipiente de la mano lo que el mundo derramó de él (el `div` con material o
+/// volcar). Corre aunque el mundo esté en pausa, como el derrame. Si la mano ya no lleva ese
+/// material, no toca nada.
+fn pay_poured(
+    mut poured: MessageReader<MaterialPoured>,
+    mut player: Query<&mut Hand, With<Player>>,
+) {
+    let Ok(mut hand) = player.single_mut() else {
+        poured.clear();
+        return;
+    };
+    for got in poured.read() {
+        if let Hand::Equipped(container) = hand.as_mut()
+            && container.fill.is_some_and(|f| f.material == got.material)
+        {
+            container.remove(got.drops);
         }
     }
 }
