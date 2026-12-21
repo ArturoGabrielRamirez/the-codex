@@ -31,6 +31,8 @@ const POUR_SIZE: Vec2 = Vec2::new(12., 6.);
 pub(crate) struct HandPourInFlight(pub bool);
 /// La tecla que vuelca el recipiente de la mano mientras se mantiene.
 const POUR_KEY: KeyCode = KeyCode::KeyV;
+/// La tecla que hace juntar a la bolsa mientras se mantiene: los granulares se juntan solo así.
+const GRANULAR_KEY: KeyCode = KeyCode::KeyZ;
 /// Con qué velocidad sale el chorro, en px/s, mirando a la derecha: hacia adelante y un poco hacia
 /// arriba, así dibuja una curva antes de caer.
 const POUR_SPEED: Vec2 = Vec2::new(120., 40.);
@@ -191,6 +193,11 @@ fn ask_for_drops(
         return;
     };
     if keys.pressed(POUR_KEY) {
+        *owed = 0.;
+        return;
+    }
+    // La bolsa junta solo con `Z` mantenida; el frasco junta solo.
+    if container.kind == ContainerKind::Bag && !keys.pressed(GRANULAR_KEY) {
         *owed = 0.;
         return;
     }
@@ -781,6 +788,29 @@ mod tests {
         *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Empty;
         app.update();
         assert_eq!(held_view(&mut app).0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn a_bag_collects_granulars_only_while_z_is_held() {
+        let mut app = app();
+        player(
+            &mut app,
+            Hand::Equipped(Container {
+                kind: ContainerKind::Bag,
+                fill: None,
+            }),
+        );
+        for _ in 0..3 {
+            app.update();
+        }
+        assert!(requests(&mut app).is_empty(), "sin Z no junta");
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::KeyZ);
+        app.update();
+        let asked = requests(&mut app);
+        assert!(!asked.is_empty(), "con Z sí junta");
+        assert_eq!(asked[0].kind, ContainerKind::Bag);
     }
 
     #[test]
