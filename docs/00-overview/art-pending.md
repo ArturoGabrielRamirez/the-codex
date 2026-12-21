@@ -42,7 +42,8 @@ Ya copiada del pack original (`crates/codex_world/assets/fairy/`, CC0): vuelo pa
 |---|---|---|---|
 | **Teletransporte** (desaparece y aparece) | 4–6 cada uno | Descansa y vuelve a otro lado | La estela de chispas |
 | **Caída al cansarse** | 2–3 | Baja a retomar fuerzas | La parada en el suelo |
-| **Liberación** (vuelve a la nube) | 5–8 | Al eliminarla | Se disuelve en su estela de chispas |
+| **Liberación** (vuelve a la nube) | 5–8 | Al eliminarla | Su golpe (`hurt`) **desintegrándose**, que Arturo edita del pack; sirve de golpe y de muerte hasta que se mejore uno aparte |
+| **Estela de chispas común** | 5 | Se reutiliza en lo eléctrico, lo mágico y similares ([D-193](../07-audit/decision-log.md#d-193)) | La del Hada |
 
 ## Naranjoso
 

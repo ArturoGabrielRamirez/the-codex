@@ -1687,6 +1687,15 @@
   - **Sin muerte propia por ahora:** al eliminarla se **disuelve en su estela de chispas** (`Magic_Sparkle_Trail`, 5 cuadros), que además encaja con que vuelve a la nube ([D-191](#d-191)). Al caer cansada usa su parada en el suelo.
   - Otras mecánicas posibles, sin decidir: la **patada rebota su proyectil** hacia ella; un disparo **cargado** cada tres; su estela de chispas como **rastro que marca por dónde pasó**; el hechizo de **desorientación** del folclore (invertir un instante las flechas, riesgoso para el control: revisar contra [game-breaking-risks](game-breaking-risks.md)).
 - **Queda abierto ([Q-193](open-questions.md#q-193)):** qué concepto de código representa y cómo se vence. Se llegó a que **resolver todo con código sería tedioso**: matar monstruos sería con **patada, a veces saltándoles encima y con armas** cuerpo a cuerpo y de proyectiles, y el Hacker Mode serviría más para **hackear el mundo**, combinar elementos y resolver puzzles. Mientras tanto el Hada se vence sin código (patada o pisotón cuando baja cansada). Choca con la columna «Cómo se vence» del bestiario, que liga cada criatura a una solución de código; por eso va a un brainstorm propio y Horacio tiene que verlo.
+- **Ajuste de Arturo (2026-12-21, mismo día):**
+  - **Disparos:** **dos normales y el tercero cargado**; el cargado es el que **la cansa**.
+  - **«Engaña con luces»** es del **folclore** (fuegos fatuos, ilusiones que pierden al viajero), **no** la luz programada por Horacio (`light-btn`, el panel de luz del botón creado). Qué ilusión hace queda sin decidir.
+  - **La patada devuelve el proyectil:** le gusta; falta ver por qué hoy no lo hace con el hueso y si debería ([Q-204](open-questions.md#q-204)).
+  - **Rastro de chispas:** se reutilizará en lo **eléctrico, lo mágico** y similares (un efecto común).
+  - **Desorientación:** a investigar.
+  - **Muerte:** Arturo editará su dibujo de **golpe** (`hurt`) para que se **vaya desintegrando**; sirve de golpe y de muerte hasta que se mejore uno aparte. Se disuelve en su estela de chispas, que encaja con que vuelve a la nube ([D-191](#d-191)).
+  - **Invocable con la tableta** para ayudar, además de enemiga ([I-52](ideas.md#i-52)).
+  - **Hasta que existan las armas y proyectiles del jugador** se la vence con patada o pisotón cuando baja cansada; el reparto entre combatir y hackear va a [Q-199](open-questions.md#q-199) a [Q-203](open-questions.md#q-203).
 - Alternativas descartadas: una hada guía o aliada (Navi, [I-52](ideas.md#i-52) sigue aparte); vencerla pausando una animación (el currículo de CSS no tiene animaciones y obligaba a resolver todo con código).
 - Motivo: abre la primera criatura voladora y prueba el contrato de capacidades ([D-179](#d-179)) sin tocar los demás cerebros; el folclore da sus debilidades sin inventar reglas.
 - Confirma: Arturo (2026-12-21). **Falta que lo vea Horacio**, porque lo del Hacker Mode toca su frente.
