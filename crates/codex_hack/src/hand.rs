@@ -244,7 +244,7 @@ fn pay_poured(
 #[derive(Component)]
 pub(crate) struct HeldView;
 
-fn held_color(kind: ContainerKind) -> Color {
+pub(crate) fn held_color(kind: ContainerKind) -> Color {
     match kind {
         ContainerKind::Jar => Color::srgb_u8(150, 210, 230),
         ContainerKind::Bag => Color::srgb_u8(200, 170, 110),
