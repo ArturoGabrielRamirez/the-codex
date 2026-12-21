@@ -1534,7 +1534,7 @@
 <a id="d-184"></a>
 ## D-184 — Recoger con G, equipar desde el inventario del Codex, el recipiente junta solo
 - Fecha: 2026-12-20
-- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio).
+- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio). La altura de juntar y el nivel del recipiente los ajusta [D-193](#d-193).
 - Decisión:
   - **Recoger unidades sueltas:** `G` en teclado. En joystick, `X`/▢, el mismo botón que agarrar: recoge si lo más cercano al alcance es una unidad suelta; si no, agarra.
   - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Con el Codex abierto, la tecla de la pestaña actual lo cierra, la de la otra cambia de pestaña, y `←`/`→` también cambian; `Esc` cierra. Los ítems se recorren con `↑`/`↓`: primero el recipiente en la mano, después las unidades y los recipientes guardados. Sobre el elegido, `Enter` **equipa** el frasco o la bolsa (el que estaba en la mano vuelve al inventario) o guarda el de la mano, y `G` **tira** una unidad o el recipiente entero. Con algo agarrado, `Enter` no equipa. El Codex pausa el mundo, así que equipar no cuesta tiempo.
@@ -1670,3 +1670,23 @@
 - Motivo: es física, no código; deja la Energy (base 10, solo se recarga en el santuario o con bayas, [D-164](#d-164)) para lo que enseña.
 - Confirma: Arturo (2026-12-20). Falta que lo vea Horacio, porque quita un uso de la Energy.
 - Documentos: [resources](../03-systems/resources.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [player](../03-systems/player.md).
+
+<a id="d-193"></a>
+## D-193 — Volcar con V a media altura, con chorro en curva; el material pagado con la respuesta
+- Fecha: 2026-12-21
+- Responde: [I-54](ideas.md#i-54). Ajusta [D-184](#d-184) (la altura del recipiente) y [D-181](#d-181) (el tope de gotas del `div` y de volcar).
+- Decisión (Horacio, en conversación):
+  - **Volcar:** mantener `V` vuelca el frasco o la bolsa de la mano. Sale un chorro de unas 150 gotas por segundo, provisorio, como juntar. Es gratis y solo corre con el mundo andando. Mientras vuelca, el recipiente no junta.
+  - **Altura:** el recipiente se sostiene a **media altura del cuerpo**, para todo (juntar, volcar y el `div`). No a la altura de los pies.
+  - **Inclinación:** mientras vuelca, el recipiente se inclina unos 20° con la boca hacia adelante y abajo. Al soltar `V`, vuelve a quedar derecho.
+  - **Chorro con curva:** la grilla no tiene velocidad, así que lo volcado sale como gotas en vuelo, con impulso hacia adelante y arriba, y gravedad de 900 px/s² (la del hueso del Esqueleto). Al tocar algo, cada gota se vuelve una celda en el último lugar libre de su camino, o en el primero libre hacia arriba. Ninguna se pierde.
+  - **Tope y pago:** `SpawnMaterial` lleva un tope de gotas. El `div` con material pide hasta 256 (`DIV_DROPS`); volcar pide lo que tiene el recipiente. El mundo responde con `MaterialPoured`, con las gotas que de verdad llenó y el origen del pedido, y el recipiente descuenta solo eso. La Energy y las unidades del `div` se cobran al aplicar.
+  - **Re-ingreso:** lo volcado puede volver a entrar al recipiente si se vuelca parado dentro del agua. Está permitido.
+  - **Lo que deja:** el `div` con material da el material con forma cuadrada; un líquido se derrama igual que del frasco, y el jugador lo aprende solo. Se mantiene así.
+- Alternativas descartadas:
+  - Celdas ya puestas sobre una curva fija: se ven como una cortina que nace en el aire.
+  - Velocidad en las celdas de `codex_sim`: cambia la simulación entera, fuera de la slice.
+- Motivo: volcar es una acción física y el material lo mueve el mundo ([D-004](#d-004)). Usa el mismo tope y la misma respuesta que el `div`, así la conservación queda en un solo lugar.
+- Confirma: Horacio (2026-12-21).
+- Pruebas: teclas `F10` (bolsa vacía) y `F12` (piedra), porque `F11` es pantalla completa.
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md), [slice-plan](../06-production/slice-plan.md).

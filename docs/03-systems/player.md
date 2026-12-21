@@ -17,8 +17,9 @@
 | Moverse / saltar | Plataformeo básico | Reflejos; el mundo no está pausado |
 | Inspeccionar | Abre Scanner / Hacker Mode | Pausa el mundo ([D-007](../07-audit/decision-log.md#d-007)) |
 | Agarrar / soltar | Toma objetos chicos y contenedores | Ej.: un frasco con ácido |
-| Recoger | Junta materiales: las unidades sueltas, con `G`; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa. El recipiente junta solo lo que llega a su altura | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) |
+| Recoger | Junta materiales: las unidades sueltas, con `G`; los líquidos, con el frasco en la mano; arena y ceniza, con la bolsa. El recipiente se sostiene a media altura del cuerpo y junta solo lo que llega ahí | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184), [D-193](../07-audit/decision-log.md#d-193) |
 | Equipar | Pone en la mano el frasco o la bolsa desde la pestaña *Inventario* del Codex | [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) |
+| Volcar | Mientras se mantiene `V`, vuelca el frasco o la bolsa de la mano: sale un chorro de unas 150 gotas por segundo que cae donde está el jugador. Es gratis y solo funciona con el mundo andando; mientras vuelca, el recipiente no junta | [D-193](../07-audit/decision-log.md#d-193). A diferencia del `div` con material, no le da forma al material ni lo pone a distancia |
 | Cargar | Lleva un objeto mientras se mueve | ¿Penaliza el salto si es pesado? → propuesta: sí, según `weight` |
 | Empujar | Desplaza objetos `Movable`: lo liviano fácil, lo pesado cuesta y algunos no se mueven; sobre arena más lento, en agua flota ([D-189](../07-audit/decision-log.md#d-189)) | Cajas, bloques, carritos |
 | **Patadita** | Ataque mínimo | Ver abajo |

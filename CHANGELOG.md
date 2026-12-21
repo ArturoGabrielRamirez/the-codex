@@ -8,8 +8,17 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Añadido
 - **Al morir se pierde el contenido de los recipientes** ([D-187](docs/07-audit/decision-log.md#d-187)): el frasco o la bolsa en la mano y los del inventario quedan vacíos, y los que dejaste tirados en el mundo vuelven vacíos al inventario. Los recipientes se conservan; lo agarrado se suelta. Las unidades del inventario no se tocan.
+- **Volcar con `V`** ([D-193](docs/07-audit/decision-log.md#d-193)): mantener `V` vuelca el frasco o la bolsa de la mano, unas 150 gotas por segundo. El recipiente se inclina hacia el suelo y el chorro sale con impulso y curva: cada gota se vuelve material al tocar algo.
+- **Costos con material en el editor** ([D-181](docs/07-audit/decision-log.md#d-181), [D-183](docs/07-audit/decision-log.md#d-183)): el `div` descuenta la unidad de madera o piedra del inventario, o las gotas del recipiente en la mano, además de la Energy. Sin material, lo rechaza y dice qué le falta. Falta la ceniza.
+- **`div` de piedra** ([D-183](docs/07-audit/decision-log.md#d-183)): `data-material="stone"` crea un sólido que se hunde en el agua.
+- **Nivel del recipiente en el HUD** ([D-181](docs/07-audit/decision-log.md#d-181), [D-184](docs/07-audit/decision-log.md#d-184)): la Energy se ve como barra debajo de los corazones, con el ícono del recipiente y su nivel al costado.
+- **Teclas de prueba** ([D-193](docs/07-audit/decision-log.md#d-193)): `F10` guarda una bolsa vacía en el inventario y `F12` tira una piedra adelante del jugador.
+
+### Cambiado
+- El frasco y la bolsa se sostienen a media altura del cuerpo, no a la altura de los pies: juntan lo que llega ahí ([D-193](docs/07-audit/decision-log.md#d-193)).
 
 ### Documentación
+- **Contrato de la mano** ([D-193](docs/07-audit/decision-log.md#d-193), [hand-contract](docs/05-technical/hand-contract.md)): `SpawnMaterial` lleva tope de gotas, origen y velocidad; `MaterialPoured` responde con lo que de verdad se derramó; `Container::remove` y `DIV_DROPS = 256`.
 - **Patada, empujar y agarrar ([D-189](docs/07-audit/decision-log.md#d-189)):** alcance del primer paso (patada contra enemigos y empujar; romper queda para A-DROP). La patada desarma al Esqueleto y **se quita la regla de que no se puede eliminar a Naranjoso a patadas**: patearlo mientras rueda lo daña y lo desvía. Preguntas nuevas Q-187 a Q-190 (¿Energy o aguante?, la cabeza del Esqueleto, pesos, qué pasa con Naranjoso), idea I-51 (física con giro y arrojar), y [arte pendiente](docs/00-overview/art-pending.md) para ir dibujando. **D-190:** la cabeza del Esqueleto rueda y, si no se recoge a tiempo, se pierde en humo violeta. Ideas I-52 (invocar criaturas liberadas como aliadas) e I-53 (dos finales), y una propuesta de historia en el bestiario: las criaturas son datos que vuelven a la nube. **D-191:** esa idea queda como historia firme: el mundo digital es la web caída y las criaturas son datos e IAs cautivas de NULL que se liberan al vencerlas. **D-192:** la patada cargada gasta aguante, no Energy (reemplaza el uso E2 de D-032); aguante en Q-191 y tarea A-STAM.
 
 ## [0.23.0] - 2026-12-20
