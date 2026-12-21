@@ -1534,7 +1534,7 @@
 <a id="d-184"></a>
 ## D-184 — Recoger con G, equipar desde el inventario del Codex, el recipiente junta solo
 - Fecha: 2026-12-20
-- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio). La altura de juntar y el nivel del recipiente los ajusta [D-193](#d-193).
+- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio). La altura de juntar y el nivel del recipiente los ajusta [D-193](#d-193). Los granulares dejan de juntarse sin tecla: los junta la bolsa solo con `Z` mantenida ([D-194](#d-194)).
 - Decisión:
   - **Recoger unidades sueltas:** `G` en teclado. En joystick, `X`/▢, el mismo botón que agarrar: recoge si lo más cercano al alcance es una unidad suelta; si no, agarra.
   - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Con el Codex abierto, la tecla de la pestaña actual lo cierra, la de la otra cambia de pestaña, y `←`/`→` también cambian; `Esc` cierra. Los ítems se recorren con `↑`/`↓`: primero el recipiente en la mano, después las unidades y los recipientes guardados. Sobre el elegido, `Enter` **equipa** el frasco o la bolsa (el que estaba en la mano vuelve al inventario) o guarda el de la mano, y `G` **tira** una unidad o el recipiente entero. Con algo agarrado, `Enter` no equipa. El Codex pausa el mundo, así que equipar no cuesta tiempo.
@@ -1690,3 +1690,19 @@
 - Confirma: Horacio (2026-12-21).
 - Pruebas: teclas `F10` (bolsa vacía) y `F12` (piedra), porque `F11` es pantalla completa.
 - Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-194"></a>
+## D-194 — Los granulares se juntan con la bolsa solo mientras se mantiene Z
+- Fecha: 2026-12-21
+- Responde: pedido de Horacio al probar la bolsa: estar parado en la arena no la llenaba. Ajusta [D-184](#d-184) (juntar sin tecla), solo para los granulares.
+- Decisión (Horacio, en conversación):
+  - **Granulares:** la bolsa junta arena (y ceniza, cuando exista) **solo mientras se mantiene `Z`**, como `V` para volcar. Sin `Z`, no junta.
+  - **Dónde junta:** la bolsa no toma de la caja de la mano. Toma de una **franja bajo los pies**: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. Así junta la arena en la que estás parado o que tocás, aunque esté más abajo que la mano.
+  - **Agua:** el frasco sigue juntando solo, sin tecla, como dice [D-184](#d-184).
+- Causa del problema: la caja de la mano está a media altura del cuerpo. La arena que está en el piso, a la altura de los pies, no entra en esa caja, así que parado encima no se junta nada. Por eso la bolsa toma de la franja de los pies.
+- Alternativas descartadas:
+  - **Juntar siempre que haya arena en la caja (lo de D-184):** el jugador no decide cuándo junta, y la bolsa se llena sin querer al pasar cerca de un montículo.
+  - **Pedir `Z` también para el agua:** no se pidió, y el frasco ya funciona sin tecla.
+- Tensión que queda: la franja de los pies toma arena de costado que el jugador quizá no esperaba. Se ve en el playtest.
+- Confirma: Horacio (2026-12-21).
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).

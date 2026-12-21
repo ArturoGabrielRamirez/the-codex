@@ -37,6 +37,7 @@ PC primero ([D-014](../07-audit/decision-log.md#d-014)): teclado + mouse y joyst
 | Patadita (mantener = patada cargada, gasta aguante, [D-192](../07-audit/decision-log.md#d-192)) | `F` | `B` / ◯ |
 | Recoger unidades sueltas ([D-184](../07-audit/decision-log.md#d-184)) | `G` | `X` / ▢, si lo más cercano es una unidad suelta |
 | Volcar el recipiente de la mano, mientras se mantiene ([D-193](../07-audit/decision-log.md#d-193)) | `V` | Sin asignar ([B-CTRL](slice-plan.md)) |
+| Juntar granulares con la bolsa, mientras se mantiene ([D-194](../07-audit/decision-log.md#d-194)) | `Z` | Sin asignar ([B-CTRL](slice-plan.md)) |
 | **Hacker Mode** (pausa el mundo, [D-007](../07-audit/decision-log.md#d-007)); se abre aunque no haya objeto cerca, para escribir ([D-141](../07-audit/decision-log.md#d-141)) | `Tab` | `Y` / △ |
 | Seleccionar objeto en Hacker Mode | Cercanía automática, `↓`/`↑` para cambiar ([D-137](../07-audit/decision-log.md#d-137), teclas por [D-142](../07-audit/decision-log.md#d-142), firmes por [D-144](../07-audit/decision-log.md#d-144)) | Stick + `A` |
 | Abrir editor sobre lo seleccionado | `Enter` (el prototipo S3 aplica con `Ctrl+Enter` y crea un elemento nuevo cada vez; [D-138](../07-audit/decision-log.md#d-138), [D-139](../07-audit/decision-log.md#d-139)) | `A` |
@@ -135,7 +136,7 @@ Cada material es su propia unidad. En la slice se juntan, se derraman, se fabric
 | Arena | Bolsa (tres `div`) | Los montones de arena | `div` que se derrama |
 | Ceniza | Bolsa (tres `div`) | La madera que arde | `div` que se derrama y flota en el agua |
 
-- El frasco y la bolsa se usan en la mano, a media altura del cuerpo: juntan solos lo que llega ahí, unas 150 gotas por segundo (provisorio). Mantener `V` los vuelca al mismo ritmo: el chorro sale hacia adelante, cae en curva y cada gota se vuelve material al tocar algo ([D-193](../07-audit/decision-log.md#d-193)). Los sólidos caen al suelo como unidades sueltas y se recogen con `G` ([D-184](../07-audit/decision-log.md#d-184)).
+- El frasco se usa en la mano, a media altura del cuerpo: junta solo lo que llega ahí, unas 150 gotas por segundo (provisorio). La bolsa junta arena mientras se mantiene `Z`, de lo que toca los pies ([D-194](../07-audit/decision-log.md#d-194)). Mantener `V` los vuelca al mismo ritmo: el chorro sale hacia adelante, cae en curva y cada gota se vuelve material al tocar algo ([D-193](../07-audit/decision-log.md#d-193)). Los sólidos caen al suelo como unidades sueltas y se recogen con `G` ([D-184](../07-audit/decision-log.md#d-184)).
 - Fabricar cuesta 3 de Energy y una unidad o un tercio del recipiente. Lo derramado se puede volver a juntar; lo fabricado se recupera rompiéndolo (el `div` de madera, con una o dos patadas cargadas, [Q-180](../07-audit/open-questions.md#q-180)).
 - Lo que arde se consume en humo y ceniza, nunca suelta madera. Fuego, humo y vapor no se recogen.
 

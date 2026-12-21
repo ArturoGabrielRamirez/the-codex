@@ -19,7 +19,8 @@
 
 - Recoger unidades sueltas con `G` ([D-184](../07-audit/decision-log.md#d-184)).
 - Equipar y tirar desde la pestaña *Inventario* del Codex.
-- El frasco o la bolsa en la mano juntan solos lo que llega a su caja, a media altura del cuerpo, unas 150 gotas por segundo, hasta 768 ([D-181](../07-audit/decision-log.md#d-181), [D-193](../07-audit/decision-log.md#d-193)).
+- El frasco en la mano junta solo lo que llega a su caja, a media altura del cuerpo, unas 150 gotas por segundo, hasta 768 ([D-181](../07-audit/decision-log.md#d-181), [D-193](../07-audit/decision-log.md#d-193)).
+- La bolsa en la mano junta arena mientras se mantiene `Z`, de una franja bajo los pies: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. No usa la caja de media altura ([D-194](../07-audit/decision-log.md#d-194)).
 - Mantener `V` vuelca el recipiente de la mano, unas 150 gotas por segundo ([D-193](../07-audit/decision-log.md#d-193)).
 - Agarrar un frasco vacío del mundo también lo pone en la mano y junta igual (A-PUSH, de Arturo).
 - El nivel del recipiente se ve junto a la Energy.
@@ -117,7 +118,7 @@ pub struct Inventory {
 |---|---|---|
 | Módulo `hand` y sus mensajes, el tope de `SpawnMaterial` y `MaterialPoured` | Juntos: lo escribe Horacio, lo revisa Arturo | `codex_core` |
 | `Grid::take_in` (sacar celdas de una zona), el derrame con tope y respuesta, y los sistemas que atienden `CollectMaterial` y `DropInWorld`, en versión mínima | Horacio, en el cambio común; lo revisa Arturo | `codex_sim`, `codex_world` |
-| `G`, juntar, volcar con `V`, pestaña *Inventario* con Equipar y Tirar, nivel en el HUD, tecla de prueba | Horacio (B-REC) | `codex_hack`, `codex_book` |
+| `G`, juntar, volcar con `V`, juntar granulares con `Z`, pestaña *Inventario* con Equipar y Tirar, nivel en el HUD, tecla de prueba | Horacio (B-REC) | `codex_hack`, `codex_book` |
 | Slots por categoría | Arturo (A-INV) | Sobre `Inventory` |
 | Romper y dejar unidades sueltas | Arturo (A-DROP) | Emite `DropInWorld` |
 | Agarrar y soltar objetos con `E` | Arturo (A-PUSH) | Escribe `Hand::Grabbed` y `Hand::Empty` |
