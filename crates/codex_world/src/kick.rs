@@ -162,7 +162,9 @@ fn kick_input(
         kicker.held = 0.;
         return;
     }
-    if keys.pressed(KICK_KEY) && kicker.cooldown <= 0. {
+    // Un toque más corto que un cuadro entra y sale entre dos lecturas: `pressed` ya no está, pero
+    // `just_pressed` sí.
+    if (keys.pressed(KICK_KEY) || keys.just_pressed(KICK_KEY)) && kicker.cooldown <= 0. {
         kicker.held += dt;
     }
     if keys.just_released(KICK_KEY) {
@@ -698,5 +700,64 @@ mod tests {
         };
         assert!(run(true) < 8, "el rebote no lastimó");
         assert_eq!(run(false), 8, "lastimó sin que lo patearan");
+    }
+
+    /// Un toque tan corto que entra y sale en el mismo cuadro también patea.
+    #[test]
+    fn a_tap_shorter_than_a_frame_still_kicks() {
+        let mut app = app();
+        put_player(&mut app, -300.);
+        let d = dummy(&mut app, -300. + 18. + 20., false);
+        app.update();
+        {
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.press(KICK_KEY);
+            keys.release(KICK_KEY);
+        }
+        app.update();
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .clear();
+        app.update();
+        assert_eq!(quarters(&app, d), 8 - SIMPLE.quarters);
+    }
+
+    /// Con muchas patadas Naranjoso llega a 0 de vida y se elimina (no queda caminando sin poder
+    /// ser pateado): D-189.
+    #[test]
+    fn enough_kicks_eliminate_naranjoso() {
+        let mut app = app();
+        let p = put_player(&mut app, -300.);
+        add_naranjoso(&mut app, -300. + 18. + 24.);
+        let n = {
+            let world = app.world_mut();
+            world
+                .query_filtered::<Entity, With<Naranjoso>>()
+                .single(world)
+                .unwrap()
+        };
+        app.update();
+        for _ in 0..10 {
+            if app.world().get_entity(n).is_err() {
+                break;
+            }
+            {
+                let world = app.world_mut();
+                world.get_mut::<Transform>(n).unwrap().translation.x = -300. + 18. + 24.;
+                world.get_mut::<Transform>(p).unwrap().translation.x = -300.;
+            }
+            app.update();
+            kick(&mut app, 2);
+            for _ in 0..60 {
+                app.update();
+            }
+        }
+        assert!(app.world().get_entity(n).is_err(), "sigue en pie");
+        let world = app.world_mut();
+        let puffs = world
+            .query::<&crate::enemies::DeathPuff>()
+            .iter(world)
+            .count();
+        assert!(puffs <= 1, "el humo se queda");
     }
 }

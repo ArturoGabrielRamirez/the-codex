@@ -173,6 +173,46 @@ pub struct Naranjoso {
     seed: u32,
 }
 
+/// Humo violeta oscuro provisorio de un enemigo que se elimina: «vuelve a la nube»
+/// ([D-190](../../../docs/07-audit/decision-log.md#d-190), [D-191](../../../docs/07-audit/decision-log.md#d-191)).
+/// Lleva los segundos que le quedan.
+#[derive(Component, Debug)]
+pub(crate) struct DeathPuff(f32);
+
+/// Cuánto dura el humo.
+const PUFF_SECS: f32 = 0.6;
+
+/// Un enemigo que se queda sin vida se elimina en un humo violeta oscuro, y la sala lo trae de vuelta
+/// al reiniciarse ([D-189](../../../docs/07-audit/decision-log.md#d-189)). Antes no morían: quedaban en
+/// pie con 0 de vida.
+fn enemies_die(
+    mut commands: Commands,
+    mut died: MessageReader<codex_core::Died>,
+    enemies: Query<(&Transform, &Body)>,
+) {
+    for d in died.read() {
+        let Ok((transform, body)) = enemies.get(d.entity) else {
+            continue;
+        };
+        commands.entity(d.entity).despawn();
+        commands.spawn((
+            DeathPuff(PUFF_SECS),
+            Sprite::from_color(Color::srgb_u8(60, 20, 90), body.half * 2. * 1.2),
+            Transform::from_translation(transform.translation.truncate().extend(3.)),
+        ));
+    }
+}
+
+/// El humo se apaga solo.
+fn fade_puffs(time: Res<Time>, mut commands: Commands, mut puffs: Query<(Entity, &mut DeathPuff)>) {
+    for (entity, mut puff) in &mut puffs {
+        puff.0 -= time.delta_secs();
+        if puff.0 <= 0. {
+            commands.entity(entity).despawn();
+        }
+    }
+}
+
 /// Caja de Naranjoso. No es un `Collider` a propósito: ese marca un cuerpo que la simulación toma
 /// por pared y desplaza el agua y la arena. Naranjoso camina por el material, no lo aparta.
 #[derive(Component, Debug, Clone, Copy)]
@@ -329,6 +369,7 @@ impl Plugin for EnemiesPlugin {
                         .run_if(resource_equals(Simulation::Running)),
                     enemy_physics.run_if(resource_equals(Simulation::Running)),
                     mimic_bite.run_if(resource_equals(Simulation::Running)),
+                    (enemies_die, fade_puffs),
                     show_enemies,
                 )
                     .chain(),
