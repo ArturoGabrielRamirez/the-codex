@@ -31,6 +31,8 @@ const POUR_SIZE: Vec2 = Vec2::new(12., 6.);
 pub(crate) struct HandPourInFlight(pub bool);
 /// La tecla que vuelca el recipiente de la mano mientras se mantiene.
 const POUR_KEY: KeyCode = KeyCode::KeyV;
+/// Cuánto se inclina el recipiente hacia el suelo mientras vuelca, en radianes (unos 20°).
+pub(crate) const POUR_TILT: f32 = 0.35;
 /// A qué distancia del costado del jugador aparece la madera de prueba de `F7`.
 const TEST_DROP_GAP: f32 = 20.;
 
@@ -52,7 +54,9 @@ impl Plugin for HandPlugin {
                         pick_up,
                         (pour_from_hand, ask_for_drops).chain().after(pay_poured),
                         drop_test_wood,
+                        drop_test_stone,
                         give_test_jar,
+                        give_test_bag,
                     )
                         .run_if(resource_equals(Simulation::Running)),
                     fill_from_world,
@@ -274,6 +278,8 @@ type PlayerHand = (&'static Transform, &'static Hand, Option<&'static Collider>)
 /// Pone el rectángulo en la caja de la mano, con el color del recipiente, o lo oculta.
 fn show_held(
     facing: Res<Facing>,
+    keys: Res<ButtonInput<KeyCode>>,
+    simulation: Res<Simulation>,
     player: Query<PlayerHand, (With<Player>, Without<HeldView>)>,
     mut view: Query<(&mut Transform, &mut Sprite, &mut Visibility), With<HeldView>>,
 ) {
@@ -284,17 +290,22 @@ fn show_held(
         .single()
         .ok()
         .and_then(|(t, hand, collider)| match hand {
-            Hand::Equipped(container) => Some((t, container.kind, collider)),
+            Hand::Equipped(container) => Some((t, *container, collider)),
             _ => None,
         });
-    let Some((player_transform, kind, collider)) = held else {
+    let Some((player_transform, container, collider)) = held else {
         visibility.set_if_neq(Visibility::Hidden);
         return;
     };
     let half = collider.map_or(Vec2::ZERO, |c| c.half);
     let (center, _) = hand_box(player_transform.translation.truncate(), half, facing.0);
     transform.translation = center.extend(transform.translation.z);
-    sprite.color = held_color(kind);
+    // Mientras vuelca, la boca baja hacia adelante; al soltar `V` vuelve a quedar derecho.
+    let pouring =
+        keys.pressed(POUR_KEY) && container.fill.is_some() && *simulation == Simulation::Running;
+    let tilt = if pouring { -facing.0 * POUR_TILT } else { 0. };
+    transform.rotation = Quat::from_rotation_z(tilt);
+    sprite.color = held_color(container.kind);
     visibility.set_if_neq(Visibility::Inherited);
 }
 
@@ -304,33 +315,62 @@ fn drop_test_wood(
     keys: Res<ButtonInput<KeyCode>>,
     facing: Res<Facing>,
     player: Query<(&Transform, Option<&Collider>), With<Player>>,
+    drops: MessageWriter<DropInWorld>,
+) {
+    if keys.just_pressed(KeyCode::F7) {
+        drop_in_front(Material::Wood, &facing, &player, drops);
+    }
+}
+
+/// Tecla de prueba: `F12` tira una piedra delante del jugador, para probar el `div` de piedra sin
+/// esperar a que algo la suelte. `F11` ya es pantalla completa.
+fn drop_test_stone(
+    keys: Res<ButtonInput<KeyCode>>,
+    facing: Res<Facing>,
+    player: Query<(&Transform, Option<&Collider>), With<Player>>,
+    drops: MessageWriter<DropInWorld>,
+) {
+    if keys.just_pressed(KeyCode::F12) {
+        drop_in_front(Material::Stone, &facing, &player, drops);
+    }
+}
+
+/// Tira una unidad de `material` delante del jugador.
+fn drop_in_front(
+    material: Material,
+    facing: &Facing,
+    player: &Query<(&Transform, Option<&Collider>), With<Player>>,
     mut drops: MessageWriter<DropInWorld>,
 ) {
-    if !keys.just_pressed(KeyCode::F7) {
-        return;
-    }
     let Ok((transform, collider)) = player.single() else {
         return;
     };
     let half = collider.map_or(Vec2::ZERO, |c| c.half);
     let at = transform.translation.truncate() + Vec2::X * facing.0 * (half.x + TEST_DROP_GAP);
     drops.write(DropInWorld {
-        item: Dropped::Unit(Material::Wood),
+        item: Dropped::Unit(material),
         at,
     });
 }
 
 /// Tecla de prueba: `F9` guarda un frasco vacío en el inventario, para probar equipar y juntar sin
 /// esperar al cofre de W0.
-fn give_test_jar(keys: Res<ButtonInput<KeyCode>>, mut player: Query<&mut Inventory, With<Player>>) {
-    if !keys.just_pressed(KeyCode::F9) {
-        return;
+fn give_test_jar(keys: Res<ButtonInput<KeyCode>>, player: Query<&mut Inventory, With<Player>>) {
+    if keys.just_pressed(KeyCode::F9) {
+        store_empty(ContainerKind::Jar, player);
     }
+}
+
+/// Tecla de prueba: `F10` guarda una bolsa vacía en el inventario, para probar la arena.
+fn give_test_bag(keys: Res<ButtonInput<KeyCode>>, player: Query<&mut Inventory, With<Player>>) {
+    if keys.just_pressed(KeyCode::F10) {
+        store_empty(ContainerKind::Bag, player);
+    }
+}
+
+fn store_empty(kind: ContainerKind, mut player: Query<&mut Inventory, With<Player>>) {
     if let Ok(mut inventory) = player.single_mut() {
-        inventory.store_container(Container {
-            kind: ContainerKind::Jar,
-            fill: None,
-        });
+        inventory.store_container(Container { kind, fill: None });
     }
 }
 
@@ -737,6 +777,73 @@ mod tests {
         *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Empty;
         app.update();
         assert_eq!(held_view(&mut app).0, Visibility::Hidden);
+    }
+
+    #[test]
+    fn f10_puts_an_empty_test_bag_in_the_inventory() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Empty);
+        tap(&mut app, KeyCode::F10);
+        assert_eq!(
+            app.world().get::<Inventory>(p).unwrap().containers,
+            vec![Container {
+                kind: ContainerKind::Bag,
+                fill: None,
+            }]
+        );
+    }
+
+    #[test]
+    fn f12_drops_a_test_stone_unit_in_front_of_the_player() {
+        let mut app = app();
+        player(&mut app, Hand::Empty);
+        tap(&mut app, KeyCode::F12);
+        let dropped: Vec<DropInWorld> = app
+            .world_mut()
+            .resource_mut::<Messages<DropInWorld>>()
+            .drain()
+            .collect();
+        assert_eq!(dropped.len(), 1);
+        assert_eq!(dropped[0].item, Dropped::Unit(Material::Stone));
+        assert!(dropped[0].at.x > 0.);
+    }
+
+    fn held_angle(app: &mut App) -> f32 {
+        let w = app.world_mut();
+        let transform = w
+            .query_filtered::<&Transform, With<HeldView>>()
+            .single(w)
+            .unwrap();
+        transform.rotation.to_euler(EulerRot::XYZ).2
+    }
+
+    #[test]
+    fn the_held_container_tilts_toward_the_floor_while_pouring_and_straightens_after() {
+        let mut app = with_world(app());
+        player(&mut app, water_jar(768));
+        app.update();
+        assert_eq!(held_angle(&mut app), 0.);
+        hold_v(&mut app, 1);
+        // Mirando a la derecha, la boca baja hacia adelante: giro horario.
+        assert!(
+            (held_angle(&mut app) + POUR_TILT).abs() < 1e-4,
+            "{}",
+            held_angle(&mut app)
+        );
+        app.update();
+        assert_eq!(held_angle(&mut app), 0.);
+        // Mirando a la izquierda, el giro es al revés.
+        app.world_mut().resource_mut::<crate::editor::Facing>().0 = -1.;
+        hold_v(&mut app, 1);
+        assert!((held_angle(&mut app) - POUR_TILT).abs() < 1e-4);
+    }
+
+    #[test]
+    fn an_empty_container_does_not_tilt() {
+        let mut app = app();
+        player(&mut app, Hand::Equipped(jar()));
+        hold_v(&mut app, 2);
+        assert_eq!(held_angle(&mut app), 0.);
     }
 
     #[test]
