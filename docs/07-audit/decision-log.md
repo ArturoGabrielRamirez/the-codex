@@ -1671,6 +1671,36 @@
 - Confirma: Arturo (2026-12-20). Falta que lo vea Horacio, porque quita un uso de la Energy.
 - Documentos: [resources](../03-systems/resources.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [player](../03-systems/player.md).
 
+## D-193 — El Hada: enemiga voladora a distancia, con debilidades del folclore
+- Fecha: 2026-12-21
+- Responde: [Q-192](open-questions.md#q-192), [Q-194](open-questions.md#q-194) a [Q-198](open-questions.md#q-198). [Q-193](open-questions.md#q-193) queda **parcial**: se discute en un brainstorm propio ([I-55](ideas.md#i-55)).
+- Decisión (Arturo):
+  - **Es una enemiga**, no una guía: un hada que acompaña se parecería demasiado a la Navi de Zelda (regla de arquetipo genérico del [bestiario](../01-narrative/bestiary.md)); además ya tenemos a NAVI.
+  - **Vuela** y **no entra en la arena ni en el agua**. Su ataque es el de [Q-195](open-questions.md#q-195): proyectil lento de ¼ de corazón, con aviso (la carga); la arena lo frena y el agua lo apaga. Tocarla no lastima ([D-188](#d-188)).
+  - **Se cansa:** dispara **dos o tres veces** y después **baja a retomar fuerzas** y puede volver a atacar.
+  - **Historia:** una hada que engaña con luces, dato cautivo de NULL como las demás ([D-191](#d-191)).
+  - **Sin muerte dibujada:** el pack no trae una hoja de muerte para el Hada (9 hojas: vuelo parado y avanzando, carga, disparo, proyectil normal y cargado, estela de chispas, golpe de 1 cuadro y parada en el suelo).
+  - **Debilidades:** Arturo pasó las del folclore europeo (hierro frío, campanas, sal, agua corriente, hierbas, ropa al revés, decir su verdadero nombre, no darle las gracias). **Regla:** se usan las que **ya existen en el mundo** y el resto se **obvia**. Hoy existe solo el **agua** (ya no la cruza). Quedan guardadas, sin decidir: la **sal** (un grano nuevo, un círculo de sal que no puede cruzar), el **hierro** (un objeto o material metálico, hoy no hay) y el **verdadero nombre** (un atributo legible con el inspector, encaja con [D-004](#d-004)).
+- `PROPUESTA` (sin confirmar):
+  - **Entra después de la slice**, primero con una tecla de depuración (como el Esqueleto).
+  - **Mantiene distancia** y dispara; si te acercás, se aleja. Cuando se cansa **se teletransporta** a descansar y, ya recuperada, vuelve a su puesto o, a veces, a un punto al azar (con semilla fija, y solo puntos válidos: nunca dentro de un sólido ni encima del jugador, [Q-186](open-questions.md#q-186)). Sirve la capacidad de vuelo nueva `fly` y otra de teletransporte en `Locomotion` ([D-179](#d-179)).
+  - **Sin muerte propia por ahora:** al eliminarla se **disuelve en su estela de chispas** (`Magic_Sparkle_Trail`, 5 cuadros), que además encaja con que vuelve a la nube ([D-191](#d-191)). Al caer cansada usa su parada en el suelo.
+  - Otras mecánicas posibles, sin decidir: la **patada rebota su proyectil** hacia ella; un disparo **cargado** cada tres; su estela de chispas como **rastro que marca por dónde pasó**; el hechizo de **desorientación** del folclore (invertir un instante las flechas, riesgoso para el control: revisar contra [game-breaking-risks](game-breaking-risks.md)).
+- **Queda abierto ([Q-193](open-questions.md#q-193)):** qué concepto de código representa y cómo se vence. Se llegó a que **resolver todo con código sería tedioso**: matar monstruos sería con **patada, a veces saltándoles encima y con armas** cuerpo a cuerpo y de proyectiles, y el Hacker Mode serviría más para **hackear el mundo**, combinar elementos y resolver puzzles. Mientras tanto el Hada se vence sin código (patada o pisotón cuando baja cansada). Choca con la columna «Cómo se vence» del bestiario, que liga cada criatura a una solución de código; por eso va a un brainstorm propio y Horacio tiene que verlo.
+- **Ajuste de Arturo (2026-12-21, mismo día):**
+  - **Disparos:** **dos normales y el tercero cargado**; el cargado es el que **la cansa**.
+  - **«Engaña con luces»** es del **folclore** (fuegos fatuos, ilusiones que pierden al viajero), **no** la luz programada por Horacio (`light-btn`, el panel de luz del botón creado). Qué ilusión hace queda sin decidir.
+  - **La patada devuelve el proyectil:** le gusta; falta ver por qué hoy no lo hace con el hueso y si debería ([Q-204](open-questions.md#q-204)).
+  - **Rastro de chispas:** se reutilizará en lo **eléctrico, lo mágico** y similares (un efecto común).
+  - **Desorientación:** a investigar.
+  - **Muerte:** Arturo editará su dibujo de **golpe** (`hurt`) para que se **vaya desintegrando**; sirve de golpe y de muerte hasta que se mejore uno aparte. Se disuelve en su estela de chispas, que encaja con que vuelve a la nube ([D-191](#d-191)).
+  - **Invocable con la tableta** para ayudar, además de enemiga ([I-52](ideas.md#i-52)).
+  - **Hasta que existan las armas y proyectiles del jugador** se la vence con patada o pisotón cuando baja cansada; el reparto entre combatir y hackear va a [Q-199](open-questions.md#q-199) a [Q-203](open-questions.md#q-203).
+- Alternativas descartadas: una hada guía o aliada (Navi, [I-52](ideas.md#i-52) sigue aparte); vencerla pausando una animación (el currículo de CSS no tiene animaciones y obligaba a resolver todo con código).
+- Motivo: abre la primera criatura voladora y prueba el contrato de capacidades ([D-179](#d-179)) sin tocar los demás cerebros; el folclore da sus debilidades sin inventar reglas.
+- Confirma: Arturo (2026-12-21). **Falta que lo vea Horacio**, porque lo del Hacker Mode toca su frente.
+- Documentos: [bestiary](../01-narrative/bestiary.md), [art-pending](../00-overview/art-pending.md), [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md).
+
 <a id="d-194"></a>
 ## D-194 — Volcar con V a media altura, con chorro en curva; el material pagado con la respuesta
 - Fecha: 2026-12-21
