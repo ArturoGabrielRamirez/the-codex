@@ -32,6 +32,16 @@ Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanza
 | **Humo violeta oscuro** | 6–8 | La cabeza (o el Esqueleto) pierde el «hechizo» y se disipa | Un destello violeta | [D-190](../07-audit/decision-log.md#d-190) |
 | **Manotazo** (golpe de cerca) | 4–8 | Solo si se decide un golpe cuerpo a cuerpo | — | [I-48](../07-audit/ideas.md#i-48) |
 
+## Hada
+
+Ya copiada del pack original (`crates/codex_world/assets/fairy/`, CC0): vuelo parada y avanzando, carga de magia, disparo, proyectil normal y cargado, estela de chispas, golpe recibido (1 cuadro) y parada en el suelo. **No trae muerte** ([D-193](../07-audit/decision-log.md#d-193)).
+
+| Falta | Cuadros sugeridos | Para qué | Mientras tanto |
+|---|---|---|---|
+| **Teletransporte** (desaparece y aparece) | 4–6 cada uno | Descansa y vuelve a otro lado | La estela de chispas |
+| **Caída al cansarse** | 2–3 | Baja a retomar fuerzas | La parada en el suelo |
+| **Liberación** (vuelve a la nube) | 5–8 | Al eliminarla | Se disuelve en su estela de chispas |
+
 ## Naranjoso
 
 Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y empezar a rodar. Falta lo de [D-178](../07-audit/decision-log.md#d-178) más:
