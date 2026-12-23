@@ -161,6 +161,7 @@ mod tests {
             .init_resource::<Assets<Image>>()
             .init_resource::<Assets<TextureAtlasLayout>>()
             .init_resource::<ButtonInput<KeyCode>>()
+            .init_resource::<ButtonInput<MouseButton>>()
             .insert_resource(TimeUpdateStrategy::ManualDuration(Duration::from_millis(
                 50,
             )));
@@ -491,6 +492,30 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::Off);
         }
 
+        /// Pone en la mano del jugador un recipiente lleno de `material`, o la deja vacía con `None`.
+        fn hold(app: &mut App, material: Option<codex_core::PourMaterial>) {
+            use codex_core::{Container, ContainerKind, Fill, Hand, PourMaterial};
+            let world = app.world_mut();
+            let mut hand = world
+                .query_filtered::<&mut Hand, With<codex_core::Player>>()
+                .single_mut(world)
+                .unwrap();
+            *hand = match material {
+                None => Hand::Empty,
+                Some(material) => Hand::Equipped(Container {
+                    kind: if material == PourMaterial::Water {
+                        ContainerKind::Jar
+                    } else {
+                        ContainerKind::Bag
+                    },
+                    fill: Some(Fill {
+                        material,
+                        drops: codex_core::CONTAINER_DROPS,
+                    }),
+                }),
+            };
+        }
+
         /// Celdas de `cell` que hay en la grilla de la simulación.
         fn cells_of(app: &App, cell: codex_sim::Cell) -> usize {
             app.world()
@@ -507,7 +532,10 @@ mod tests {
             let mut app = scene();
             app.update();
             let before = cells_of(&app, codex_sim::Cell::Water);
+            hold(&mut app, Some(codex_core::PourMaterial::Water));
             let shown = write_and_apply(&mut app, "<div data-material=\"water\"></div>");
+            // El frasco se guarda, así no junta lo derramado mientras se mide.
+            hold(&mut app, None);
             assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
             assert!(shown.contains("energy: 7"), "{shown}");
             // Se derramó una caja de 48 px (16 × 16 celdas de la grilla de 320 × 180) menos lo
@@ -535,7 +563,9 @@ mod tests {
             let mut app = scene();
             app.update();
             let before = cells_of(&app, codex_sim::Cell::Sand);
+            hold(&mut app, Some(codex_core::PourMaterial::Sand));
             let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
+            hold(&mut app, None);
             assert!(shown.contains("energy: 7"), "{shown}");
             let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
             assert!((100..=16 * 16).contains(&poured), "{poured}");
@@ -1777,6 +1807,11 @@ mod tests {
             grid.cells().iter().filter(|c| **c == Cell::Water).count()
         }
 
+        fn sand(app: &App) -> usize {
+            let grid = &app.world().resource::<SimGrid>().0;
+            grid.cells().iter().filter(|c| **c == Cell::Sand).count()
+        }
+
         #[test]
         fn f7_drops_a_wood_that_g_picks_up() {
             let mut app = scene();
@@ -1798,6 +1833,95 @@ mod tests {
         }
 
         #[test]
+        fn holding_v_pours_the_jar_into_the_world_at_about_the_set_rate() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            let p = player(&mut app);
+            app.update();
+            let before = water(&app);
+            *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
+                kind: ContainerKind::Jar,
+                fill: Some(codex_core::Fill {
+                    material: codex_core::PourMaterial::Water,
+                    drops: codex_core::CONTAINER_DROPS,
+                }),
+            });
+            // 1 s de `V` (20 cuadros de 50 ms) y 2 s más para que las gotas en vuelo aterricen.
+            app.world_mut()
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .press(MouseButton::Left);
+            for _ in 0..20 {
+                app.update();
+            }
+            app.world_mut()
+                .resource_mut::<ButtonInput<MouseButton>>()
+                .reset(MouseButton::Left);
+            for _ in 0..80 {
+                app.update();
+            }
+            let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
+                panic!("el frasco sigue en la mano");
+            };
+            let left = jar.fill.map_or(0, |f| usize::from(f.drops));
+            let out = usize::from(codex_core::CONTAINER_DROPS) - left;
+            assert_eq!(water(&app) - before, out, "el agua no se crea ni se pierde");
+            assert!((110..=150).contains(&out), "unas 150 gotas en 1 s: {out}");
+        }
+
+        #[test]
+        fn standing_in_sand_with_z_held_fills_the_bag_without_creating_or_losing_any() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            let p = player(&mut app);
+            let feet = {
+                let t = app.world().get::<Transform>(p).unwrap().translation;
+                Vec2::new(t.x, t.y - 43.5)
+            };
+            // Arena en el piso, a la altura de los pies: más abajo que la mano, y aun así se junta.
+            {
+                let grid = &mut app.world_mut().resource_mut::<SimGrid>().0;
+                let (w, h) = (grid.width() as f32, grid.height() as f32);
+                let col = |x: f32| ((x + 480.) / 960. * w) as usize;
+                let row = |y: f32| ((270. - y) / 540. * h) as usize;
+                for y in row(feet.y)..row(feet.y - 6.) {
+                    for x in col(feet.x - 30.)..col(feet.x + 30.) {
+                        if grid.get(x, y) == Cell::Empty {
+                            grid.set(x, y, Cell::Sand);
+                        }
+                    }
+                }
+            }
+            app.update();
+            let before = sand(&app);
+            *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
+                kind: ContainerKind::Bag,
+                fill: None,
+            });
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyE);
+            for _ in 0..20 {
+                app.update();
+            }
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset(KeyCode::KeyE);
+            for _ in 0..40 {
+                app.update();
+            }
+            let Some(Hand::Equipped(bag)) = app.world().get::<Hand>(p).copied() else {
+                panic!("la bolsa sigue en la mano");
+            };
+            let held = bag.fill.map_or(0, |f| usize::from(f.drops));
+            assert!(held > 0, "parado en la arena con Z, la bolsa junta");
+            assert_eq!(
+                before - sand(&app),
+                held,
+                "la arena no se crea ni se pierde"
+            );
+        }
+
+        #[test]
         fn an_equipped_jar_takes_water_from_the_world_without_creating_or_losing_any() {
             let mut app = scene();
             without_naranjoso(&mut app);
@@ -1806,13 +1930,14 @@ mod tests {
                 let t = app.world().get::<Transform>(p).unwrap().translation;
                 Vec2::new(t.x, t.y - 43.5)
             };
-            // Un charco hondo alrededor de los pies del jugador.
+            // Agua hasta la cintura: el frasco se sostiene a media altura (de 34,5 a 52,5 px sobre
+            // los pies) y junta lo que le llega ahí.
             {
                 let grid = &mut app.world_mut().resource_mut::<SimGrid>().0;
                 let (w, h) = (grid.width() as f32, grid.height() as f32);
                 let col = |x: f32| ((x + 480.) / 960. * w) as usize;
                 let row = |y: f32| ((270. - y) / 540. * h) as usize;
-                for y in row(feet.y + 40.)..row(feet.y) {
+                for y in row(feet.y + 70.)..row(feet.y) {
                     for x in col(feet.x - 80.)..col(feet.x + 80.) {
                         if grid.get(x, y) == Cell::Empty {
                             grid.set(x, y, Cell::Water);

@@ -1534,7 +1534,7 @@
 <a id="d-184"></a>
 ## D-184 — Recoger con G, equipar desde el inventario del Codex, el recipiente junta solo
 - Fecha: 2026-12-20
-- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio).
+- Responde: [Q-179](open-questions.md#q-179). Ajusta [D-155](#d-155) (el Codex suma una pestaña) y el inventario de [D-181](#d-181) (deja de ser un panel propio). La altura de juntar y el nivel del recipiente los ajusta [D-194](#d-194). Los granulares dejan de juntarse sin tecla: los junta la bolsa solo con `Z` mantenida ([D-195](#d-195)).
 - Decisión:
   - **Recoger unidades sueltas:** `G` en teclado. En joystick, `X`/▢, el mismo botón que agarrar: recoge si lo más cercano al alcance es una unidad suelta; si no, agarra.
   - **El inventario vive en el Codex:** el Codex tiene dos pestañas, *Entradas* e *Inventario*. `C` abre en *Entradas*; `I` abre directo en *Inventario*. Con el Codex abierto, la tecla de la pestaña actual lo cierra, la de la otra cambia de pestaña, y `←`/`→` también cambian; `Esc` cierra. Los ítems se recorren con `↑`/`↓`: primero el recipiente en la mano, después las unidades y los recipientes guardados. Sobre el elegido, `Enter` **equipa** el frasco o la bolsa (el que estaba en la mano vuelve al inventario) o guarda el de la mano, y `G` **tira** una unidad o el recipiente entero. Con algo agarrado, `Enter` no equipa. El Codex pausa el mundo, así que equipar no cuesta tiempo.
@@ -1701,3 +1701,57 @@
 - Motivo: abre la primera criatura voladora y prueba el contrato de capacidades ([D-179](#d-179)) sin tocar los demás cerebros; el folclore da sus debilidades sin inventar reglas.
 - Confirma: Arturo (2026-12-21). **Falta que lo vea Horacio**, porque lo del Hacker Mode toca su frente.
 - Documentos: [bestiary](../01-narrative/bestiary.md), [art-pending](../00-overview/art-pending.md), [enemy-ai-architecture](../05-technical/enemy-ai-architecture.md).
+
+<a id="d-194"></a>
+## D-194 — Volcar con V a media altura, con chorro en curva; el material pagado con la respuesta
+- Fecha: 2026-12-21
+- Responde: [I-56](ideas.md#i-56). Ajusta [D-184](#d-184) (la altura del recipiente) y [D-181](#d-181) (el tope de gotas del `div` y de volcar). La tecla de volcar, `V`, la reemplaza el click de [D-196](#d-196).
+- Decisión (Horacio, en conversación):
+  - **Volcar:** mantener `V` vuelca el frasco o la bolsa de la mano. Sale un chorro de unas 150 gotas por segundo, provisorio, como juntar. Es gratis y solo corre con el mundo andando. Mientras vuelca, el recipiente no junta.
+  - **Altura:** el recipiente se sostiene a **media altura del cuerpo**, para todo (juntar, volcar y el `div`). No a la altura de los pies.
+  - **Inclinación:** mientras vuelca, el recipiente se inclina unos 20° con la boca hacia adelante y abajo. Al soltar `V`, vuelve a quedar derecho.
+  - **Chorro con curva:** la grilla no tiene velocidad, así que lo volcado sale como gotas en vuelo, con impulso hacia adelante y arriba, y gravedad de 900 px/s² (la del hueso del Esqueleto). Al tocar algo, cada gota se vuelve una celda en el último lugar libre de su camino, o en el primero libre hacia arriba. Ninguna se pierde.
+  - **Tope y pago:** `SpawnMaterial` lleva un tope de gotas. El `div` con material pide hasta 256 (`DIV_DROPS`); volcar pide lo que tiene el recipiente. El mundo responde con `MaterialPoured`, con las gotas que de verdad llenó y el origen del pedido, y el recipiente descuenta solo eso. La Energy y las unidades del `div` se cobran al aplicar.
+  - **Re-ingreso:** lo volcado puede volver a entrar al recipiente si se vuelca parado dentro del agua. Está permitido.
+  - **Lo que deja:** el `div` con material da el material con forma cuadrada; un líquido se derrama igual que del frasco, y el jugador lo aprende solo. Se mantiene así.
+- Alternativas descartadas:
+  - Celdas ya puestas sobre una curva fija: se ven como una cortina que nace en el aire.
+  - Velocidad en las celdas de `codex_sim`: cambia la simulación entera, fuera de la slice.
+- Motivo: volcar es una acción física y el material lo mueve el mundo ([D-004](#d-004)). Usa el mismo tope y la misma respuesta que el `div`, así la conservación queda en un solo lugar.
+- Confirma: Horacio (2026-12-21).
+- Pruebas: teclas `F10` (bolsa vacía) y `F12` (piedra), porque `F11` es pantalla completa.
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [editor-grammar](../05-technical/editor-grammar.md), [slice-plan](../06-production/slice-plan.md).
+
+<a id="d-195"></a>
+## D-195 — Los granulares se juntan con la bolsa solo mientras se mantiene Z
+- Fecha: 2026-12-21
+- Responde: pedido de Horacio al probar la bolsa: estar parado en la arena no la llenaba. Ajusta [D-184](#d-184) (juntar sin tecla), solo para los granulares. La tecla `Z` la reemplaza `E` ([D-196](#d-196)).
+- Decisión (Horacio, en conversación):
+  - **Granulares:** la bolsa junta arena (y ceniza, cuando exista) **solo mientras se mantiene `Z`**, como `V` para volcar. Sin `Z`, no junta.
+  - **Dónde junta:** la bolsa no toma de la caja de la mano. Toma de una **franja bajo los pies**: 6 px de alto, con el ancho del cuerpo y 3 px a cada lado. Así junta la arena en la que estás parado o que tocás, aunque esté más abajo que la mano.
+  - **Agua:** el frasco sigue juntando solo, sin tecla, como dice [D-184](#d-184).
+- Causa del problema: la caja de la mano está a media altura del cuerpo. La arena que está en el piso, a la altura de los pies, no entra en esa caja, así que parado encima no se junta nada. Por eso la bolsa toma de la franja de los pies.
+- Alternativas descartadas:
+  - **Juntar siempre que haya arena en la caja (lo de D-184):** el jugador no decide cuándo junta, y la bolsa se llena sin querer al pasar cerca de un montículo.
+  - **Pedir `Z` también para el agua:** no se pidió, y el frasco ya funciona sin tecla.
+- Tensión que queda: la franja de los pies toma arena de costado que el jugador quizá no esperaba. Se ve en el playtest.
+- Confirma: Horacio (2026-12-21).
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-196"></a>
+## D-196 — Volcar con el click izquierdo hacia el cursor; granulares con E
+- Fecha: 2026-12-21
+- Responde: pedido de Horacio al probar el volcado: que el click apunte el chorro. Reemplaza las teclas `V` ([D-194](#d-194)) y `Z` ([D-195](#d-195)).
+- Decisión (Horacio, en conversación):
+  - **Volcar:** mantener el **click izquierdo** vuelca el frasco o la bolsa de la mano. El chorro apunta **hacia el cursor** desde la boca del recipiente, con la misma velocidad de antes (la magnitud de `(120, 40)` px/s). La gravedad sigue igual.
+  - **Sin cursor:** si el cursor está fuera de la ventana, o encima del recipiente, el chorro sale hacia adelante, como antes.
+  - **Granulares:** mantener `E` hace juntar a la bolsa arena de la franja bajo los pies ([D-195](#d-195)). El frasco sigue juntando agua sola.
+  - **Herramienta de prueba S1:** el click izquierdo ya no pinta agua y el derecho ya no pinta arena, porque el izquierdo ahora vuelca. Queda el botón del medio, que pone fuego.
+- Alternativas descartadas:
+  - **Dejar las teclas y sumar el click como alternativa:** dos formas de hacer lo mismo, y el teclado no apunta.
+  - **Juntar granulares con el click:** el mismo botón no puede volcar y juntar a la vez.
+- Tensiones que quedan:
+  - `E` ya abre cosas (botones, revelar, agarrar). Apretarla para juntar, al lado de un botón, también lo activa. Mantenerla no lo vuelve a disparar.
+  - Sin mouse no hay apuntado: el joystick vuelca hacia adelante hasta que exista un stick de apuntado ([B-CTRL](../06-production/slice-plan.md)).
+- Confirma: Horacio (2026-12-21).
+- Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).

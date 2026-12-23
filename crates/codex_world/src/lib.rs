@@ -32,6 +32,7 @@ mod respawn;
 mod sanctuary;
 mod sim_view;
 mod skeleton;
+mod stream;
 
 pub use asphyxia::{AIR_SECS, Air};
 pub use burning::{Burning, Heat, Wet};

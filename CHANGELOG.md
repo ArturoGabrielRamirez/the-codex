@@ -6,8 +6,21 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **Volcar con el click izquierdo** ([D-194](docs/07-audit/decision-log.md#d-194), [D-196](docs/07-audit/decision-log.md#d-196)): mantener el click vuelca el frasco o la bolsa de la mano, unas 150 gotas por segundo, hacia donde está el cursor. El recipiente se inclina hacia el suelo y el chorro sale con impulso y curva: cada gota se vuelve material al tocar algo.
+- **Juntar granulares con `E`** ([D-195](docs/07-audit/decision-log.md#d-195), [D-196](docs/07-audit/decision-log.md#d-196)): la bolsa junta arena mientras se mantiene `E`, de lo que toca los pies. El frasco sigue juntando agua sola, a media altura.
+- **Costos con material en el editor** ([D-181](docs/07-audit/decision-log.md#d-181), [D-183](docs/07-audit/decision-log.md#d-183)): el `div` descuenta la unidad de madera o piedra del inventario, o las gotas del recipiente en la mano, además de la Energy. Sin material, lo rechaza y dice qué le falta. Falta la ceniza.
+- **`div` de piedra** ([D-183](docs/07-audit/decision-log.md#d-183)): `data-material="stone"` crea un sólido que se hunde en el agua.
+- **Nivel del recipiente en el HUD** ([D-181](docs/07-audit/decision-log.md#d-181), [D-184](docs/07-audit/decision-log.md#d-184)): la Energy se ve como barra debajo de los corazones, con el ícono del recipiente y su nivel al costado.
+- **Teclas de prueba** ([D-194](docs/07-audit/decision-log.md#d-194)): `F10` guarda una bolsa vacía en el inventario y `F12` tira una piedra adelante del jugador.
+
 ### Cambiado
+- El frasco se sostiene a media altura del cuerpo, no a la altura de los pies: junta lo que llega ahí ([D-194](docs/07-audit/decision-log.md#d-194)).
+- La herramienta de prueba S1 ya no pinta agua con el botón izquierdo ni arena con el derecho, porque el izquierdo vuelca. Queda el fuego con el botón del medio ([D-196](docs/07-audit/decision-log.md#d-196)).
 - **La tecla de prueba de los objetos pasa de `F10` a `F4`** (la caja liviana, el bloque pesado y el brasero de [D-189](docs/07-audit/decision-log.md#d-189)): `F10` queda libre para la bolsa vacía de prueba del volcado, y no hacían las dos cosas con una pulsación.
+
+### Documentación
+- **Contrato de la mano** ([D-194](docs/07-audit/decision-log.md#d-194), [hand-contract](docs/05-technical/hand-contract.md)): `SpawnMaterial` lleva tope de gotas, origen y velocidad; `MaterialPoured` responde con las celdas llenadas (`div`) o las gotas lanzadas (volcar); `Container::remove` y `DIV_DROPS = 256`.
 
 ## [0.24.0] - 2026-12-21
 

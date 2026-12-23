@@ -12,7 +12,9 @@ use bevy::{
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
     window::PrimaryWindow,
 };
-use codex_core::{CollectMaterial, DropInWorld, MaterialCollected, Simulation, SpawnMaterial};
+use codex_core::{
+    CollectMaterial, DropInWorld, MaterialCollected, MaterialPoured, Simulation, SpawnMaterial,
+};
 use codex_sim::{Cell, Grid};
 
 /// Tamaño de la escena en píxeles de pantalla; la grilla se estira para cubrirlo.
@@ -66,6 +68,7 @@ impl Plugin for SimViewPlugin {
         app.add_message::<SpawnMaterial>()
             .add_message::<CollectMaterial>()
             .add_message::<MaterialCollected>()
+            .add_message::<MaterialPoured>()
             .add_message::<DropInWorld>()
             .insert_resource(SimGrid(demo_grid(self.width, self.height)))
             .insert_resource(RedrawEveryFrame(self.redraw_every_frame))
@@ -82,6 +85,7 @@ impl Plugin for SimViewPlugin {
                 (
                     pour_with_mouse.run_if(resource_equals(Simulation::Running)),
                     pour_requests,
+                    crate::stream::fly_drops.run_if(resource_equals(Simulation::Running)),
                     collect_requests,
                     crate::drops::spawn_drops,
                     upload_grid,
@@ -219,8 +223,8 @@ fn step_grid(mut grid: ResMut<SimGrid>) {
     }
 }
 
-/// Herramienta de prueba de S1: botón izquierdo del mouse vierte agua, el derecho arena y el del
-/// medio, fuego.
+/// Herramienta de prueba de S1: el botón del medio pone fuego. El izquierdo vuelca el recipiente
+/// de la mano ([D-196]), así que no pinta agua ni arena.
 fn pour_with_mouse(
     buttons: Option<Res<ButtonInput<MouseButton>>>,
     windows: Query<&Window, With<PrimaryWindow>>,
@@ -228,11 +232,7 @@ fn pour_with_mouse(
     mut grid: ResMut<SimGrid>,
 ) {
     let Some(buttons) = buttons else { return };
-    let cell = if buttons.pressed(MouseButton::Left) {
-        Cell::Water
-    } else if buttons.pressed(MouseButton::Right) {
-        Cell::Sand
-    } else if buttons.pressed(MouseButton::Middle) {
+    let cell = if buttons.pressed(MouseButton::Middle) {
         Cell::Fire
     } else {
         return;

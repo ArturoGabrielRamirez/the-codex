@@ -11,8 +11,8 @@ use crate::{
 };
 use bevy::prelude::*;
 use codex_core::{
-    Collider, HtmlReveal, HtmlSource, Inspectable, Inspected, Material, PhysicalBody, Player,
-    PourMaterial, Solid, SpawnMaterial,
+    Collider, DIV_DROPS, Fill, Hand, HtmlReveal, HtmlSource, Inspectable, Inspected, Inventory,
+    Material, PhysicalBody, Player, PourMaterial, Solid, SpawnMaterial,
 };
 use codex_html::{CodeError, parse};
 
@@ -200,14 +200,75 @@ pub(crate) struct NewElement {
     /// El material que el `div` derrama (`data-material`). Con material no queda ningún
     /// elemento en el mundo: el `div` se disuelve en la simulación (I-23).
     pub material: Option<PourMaterial>,
+    /// Cuántas gotas pedirle al mundo que derrame: lo que tiene el recipiente de la mano, como
+    /// mucho `DIV_DROPS` ([D-181]). 0 si no derrama.
+    ///
+    /// [D-181]: ../../../docs/07-audit/decision-log.md
+    pub pour_drops: u16,
     // Todavía no se dibuja en el mundo; queda para cuando el botón muestre su texto.
     #[allow(dead_code)]
     pub text: String,
 }
 
+/// Lo que el jugador tiene para fabricar, sin componentes de Bevy, así `decide` sigue siendo pura.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(crate) struct Stock {
+    /// Las unidades del inventario (madera, piedra).
+    pub units: Vec<(Material, u16)>,
+    /// Lo que lleva el recipiente equipado en la mano (`Hand::Equipped`); `None` con cualquier
+    /// otra mano o con el recipiente vacío. Las gotas salen solo de ahí ([D-181]).
+    ///
+    /// [D-181]: ../../../docs/07-audit/decision-log.md
+    pub hand: Option<Fill>,
+}
+
+impl Stock {
+    /// Arma el `Stock` desde la mano y el inventario del jugador.
+    pub(crate) fn of(hand: &Hand, inventory: &Inventory) -> Stock {
+        Stock {
+            units: inventory.units.clone(),
+            hand: match hand {
+                Hand::Equipped(container) => container.fill,
+                _ => None,
+            },
+        }
+    }
+
+    fn has_unit(&self, material: Material) -> bool {
+        self.units.iter().any(|(m, n)| *m == material && *n > 0)
+    }
+}
+
+/// Por qué no se puede fabricar `body` o derramar `material` con lo que hay, si falta algo.
+fn missing_material(
+    body: Option<Material>,
+    material: Option<PourMaterial>,
+    stock: &Stock,
+) -> Option<String> {
+    if let Some(body) = body
+        && !stock.has_unit(body)
+    {
+        return Some(format!("No tenés {}.", body.props().name.to_lowercase()));
+    }
+    if let Some(material) = material
+        && !stock
+            .hand
+            .is_some_and(|f| f.material == material && f.drops > 0)
+    {
+        return Some(
+            match material {
+                PourMaterial::Water => "Necesitás agua en el frasco.",
+                PourMaterial::Sand => "Necesitás arena en la bolsa.",
+            }
+            .to_string(),
+        );
+    }
+    None
+}
+
 /// Valida `source`, después calcula el costo y por último qué crear. No entra en pánico
 /// con ninguna entrada: todo lo que no es un `button` o un `div` válido termina en un resultado.
-pub(crate) fn decide(source: &str, energy: u32) -> Decision {
+pub(crate) fn decide(source: &str, energy: u32, stock: &Stock) -> Decision {
     let refuse = |result, message: Option<String>| Decision {
         result: Some(result),
         element: None,
@@ -257,7 +318,7 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
                 return refuse(
                     CodeResult::Unsupported,
                     Some(format!(
-                        "el material \"{value}\" no está habilitado: por ahora water, sand o wood"
+                        "el material \"{value}\" no está habilitado: por ahora water, sand, wood o stone"
                     )),
                 );
             }
@@ -280,6 +341,13 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
             Some(format!("No alcanza la Energy para crear {what}.")),
         );
     }
+    if let Some(message) = missing_material(body, material, stock) {
+        return refuse(CodeResult::Denied, Some(message));
+    }
+    let pour_drops = match (material, stock.hand) {
+        (Some(_), Some(fill)) => fill.drops.min(DIV_DROPS),
+        _ => 0,
+    };
     Decision {
         result: Some(CodeResult::Applied),
         element: Some(NewElement {
@@ -288,6 +356,7 @@ pub(crate) fn decide(source: &str, energy: u32) -> Decision {
             html: element.to_html(),
             body,
             material,
+            pour_drops,
             text: element.text.clone(),
         }),
         cost,
@@ -311,6 +380,7 @@ fn pour_material(value: &str) -> Option<PourMaterial> {
 fn solid_material(value: &str) -> Option<Material> {
     match value {
         "wood" => Some(Material::Wood),
+        "stone" => Some(Material::Stone),
         _ => None,
     }
 }
@@ -319,6 +389,23 @@ fn solid_material(value: &str) -> Option<Material> {
 ///
 /// [D-175]: ../../../docs/07-audit/decision-log.md
 pub(crate) const WOOD_COLOR: Color = Color::srgb(0.55, 0.36, 0.2);
+
+/// Color liso de la piedra creada, hasta que haya tile ([D-183]); el mismo gris de la unidad suelta.
+///
+/// [D-183]: ../../../docs/07-audit/decision-log.md
+pub(crate) const STONE_COLOR: Color = Color::srgb_u8(130, 130, 140);
+
+/// Densidad respecto del agua de lo creado con un material sin densidad de objeto hueco (la piedra):
+/// mayor que la del agua, así se hunde. Provisoria.
+pub(crate) const SINKING_DENSITY: f32 = 2.5;
+
+/// Color liso del objeto rígido creado de `body`.
+fn body_color(body: Material) -> Color {
+    match body {
+        Material::Stone => STONE_COLOR,
+        _ => WOOD_COLOR,
+    }
+}
 
 /// El `id` tal como se muestra al jugador: uno vacío se ve como `(sin id)`.
 pub(crate) fn shown_id(id: &str) -> &str {
@@ -582,7 +669,7 @@ pub(crate) fn apply_code(
     mut next_serial: ResMut<NextSerial>,
     mut pour: MessageWriter<SpawnMaterial>,
     mut discovered: MessageWriter<codex_core::Discovered>,
-    player: Query<(&Transform, &Sprite), With<Player>>,
+    mut player: Query<(&Transform, &Sprite, &Hand, &mut Inventory), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
     existing: Query<(&Transform, &Created), Without<Player>>,
 ) {
@@ -594,15 +681,18 @@ pub(crate) fn apply_code(
     if crate::scan_command::is_command(&line.0) {
         return;
     }
-    let Ok((transform, sprite)) = player.single() else {
+    let Ok((transform, sprite, hand, mut inventory)) = player.single_mut() else {
         return;
     };
-    let decision = decide(&line.0, energy.0);
+    let decision = decide(&line.0, energy.0, &Stock::of(hand, &inventory));
     let Some(result) = decision.result else {
         return;
     };
-    // Cobrar.
+    // Cobrar: la Energy y la unidad ahora; las gotas, cuando el mundo responda cuántas derramó.
     energy.0 = energy.0.saturating_sub(decision.cost);
+    if let Some(body) = decision.element.as_ref().and_then(|e| e.body) {
+        inventory.take_unit(body);
+    }
     last.0 = Some(result);
     last_cost.0 = decision.cost;
     message.0 = decision.message;
@@ -650,6 +740,9 @@ pub(crate) fn apply_code(
             center: position,
             size: kind.size(),
             material,
+            max_drops: new.pour_drops,
+            origin: codex_core::PourOrigin::Div,
+            velocity: Vec2::ZERO,
         });
         return;
     }
@@ -665,14 +758,7 @@ pub(crate) fn apply_code(
             hardness: new.body.map_or(0, |m| m.props().hardness),
         },
         HtmlSource(Cow::Owned(new.html)),
-        Sprite::from_color(
-            if new.body.is_some() {
-                WOOD_COLOR
-            } else {
-                kind.color()
-            },
-            kind.size(),
-        ),
+        Sprite::from_color(new.body.map_or(kind.color(), body_color), kind.size()),
         // Se crea un poco más arriba y la física del mundo lo asienta ([D-157]).
         Transform::from_translation((position + Vec2::new(0., CREATED_DROP)).extend(CREATED_Z)),
         // Un cuerpo físico y sólido ([D-156]): cae, se apoya, flota y el material no lo atraviesa.
@@ -682,7 +768,7 @@ pub(crate) fn apply_code(
         PhysicalBody {
             density: new
                 .body
-                .and_then(|m| m.props().hollow_density)
+                .map(|m| m.props().hollow_density.unwrap_or(SINKING_DENSITY))
                 .unwrap_or_else(|| kind.density()),
         },
     ));
@@ -715,7 +801,10 @@ mod tests {
         ButtonState,
         keyboard::{Key, KeyboardInput},
     };
-    use codex_core::{Collider, Inspectable, Player, Simulation, Solid};
+    use codex_core::{
+        Collider, Container, ContainerKind, Fill, Hand, Inspectable, Inventory, MaterialPoured,
+        Player, PourOrigin, Simulation, Solid,
+    };
     use std::{any::TypeId, collections::HashSet};
 
     const SPEC_EXAMPLE: &str = "<button id=\"light-btn\">Luz</button>";
@@ -725,7 +814,7 @@ mod tests {
     #[test]
     fn decide_button_costs_one_every_time() {
         for _ in 0..2 {
-            let decision = decide(SPEC_EXAMPLE, 10);
+            let decision = decide(SPEC_EXAMPLE, 10, &rich());
             assert_eq!(decision.result, Some(CodeResult::Applied));
             assert_eq!(decision.cost, 1);
             let element = decision.element.unwrap();
@@ -738,7 +827,7 @@ mod tests {
     #[test]
     fn decide_div_is_free() {
         for energy in [10, 0] {
-            let decision = decide("<div></div>", energy);
+            let decision = decide("<div></div>", energy, &rich());
             assert_eq!(decision.result, Some(CodeResult::Applied));
             assert_eq!(decision.cost, 0);
             assert_eq!(decision.element.unwrap().kind, Kind::Div);
@@ -749,7 +838,7 @@ mod tests {
     fn decide_div_with_a_material_costs_energy_and_carries_the_material() {
         for (value, material) in [("water", PourMaterial::Water), ("sand", PourMaterial::Sand)] {
             let source = format!("<div data-material=\"{value}\"></div>");
-            let decision = decide(&source, 10);
+            let decision = decide(&source, 10, &holding(material, 768));
             assert_eq!(decision.result, Some(CodeResult::Applied), "{value}");
             assert_eq!(decision.cost, MATERIAL_COST, "{value}");
             let element = decision.element.unwrap();
@@ -760,7 +849,11 @@ mod tests {
 
     #[test]
     fn decide_div_with_a_material_without_energy_is_denied() {
-        let decision = decide("<div data-material=\"water\"></div>", MATERIAL_COST - 1);
+        let decision = decide(
+            "<div data-material=\"water\"></div>",
+            MATERIAL_COST - 1,
+            &rich(),
+        );
         assert_eq!(decision.result, Some(CodeResult::Denied));
         assert_eq!(decision.cost, 0);
         assert!(decision.element.is_none());
@@ -769,30 +862,27 @@ mod tests {
 
     #[test]
     fn decide_an_unknown_material_is_unsupported_and_free() {
-        for value in ["lava", "", "WATER", "stone"] {
+        for value in ["lava", "", "WATER", "ash"] {
             let source = format!("<div data-material=\"{value}\"></div>");
-            let decision = decide(&source, 10);
+            let decision = decide(&source, 10, &rich());
             assert_eq!(decision.result, Some(CodeResult::Unsupported), "{value:?}");
             assert_eq!(decision.cost, 0, "{value:?}");
             assert!(decision.element.is_none(), "{value:?}");
             let message = decision.message.unwrap();
-            assert!(
-                message.contains("water") && message.contains("sand") && message.contains("wood"),
-                "{message}"
-            );
+            assert!(message.contains("water, sand, wood o stone"), "{message}");
         }
     }
 
     #[test]
     fn decide_a_button_ignores_data_material() {
-        let decision = decide("<button data-material=\"lava\">x</button>", 10);
+        let decision = decide("<button data-material=\"lava\">x</button>", 10, &rich());
         assert_eq!(decision.result, Some(CodeResult::Applied));
         assert_eq!(decision.element.unwrap().material, None);
     }
 
     #[test]
     fn decide_button_without_energy_is_denied() {
-        let decision = decide(SPEC_EXAMPLE, 0);
+        let decision = decide(SPEC_EXAMPLE, 0, &rich());
         assert_eq!(decision.result, Some(CodeResult::Denied));
         assert_eq!(decision.cost, 0);
         assert!(decision.element.is_none());
@@ -805,7 +895,7 @@ mod tests {
             ("<button id=\"a\"", CodeResult::SyntaxError),
             ("<div>", CodeResult::SyntaxError),
         ] {
-            let decision = decide(source, 10);
+            let decision = decide(source, 10, &rich());
             assert_eq!(decision.result, Some(expected), "{source}");
             assert_eq!(decision.cost, 0, "{source}");
             assert!(decision.element.is_none(), "{source}");
@@ -827,7 +917,7 @@ mod tests {
     #[test]
     fn decide_blank_is_a_no_op() {
         for source in ["", "   "] {
-            let decision = decide(source, 10);
+            let decision = decide(source, 10, &rich());
             assert_eq!(decision.result, None);
             assert_eq!(decision.cost, 0);
             assert!(decision.element.is_none());
@@ -836,7 +926,7 @@ mod tests {
 
     #[test]
     fn decide_two_elements_is_unsupported() {
-        let decision = decide("<button>a</button><button>b</button>", 10);
+        let decision = decide("<button>a</button><button>b</button>", 10, &rich());
         assert_eq!(decision.result, Some(CodeResult::Unsupported));
         assert_eq!(decision.cost, 0);
         assert!(decision.element.is_none());
@@ -853,7 +943,7 @@ mod tests {
             "ñ<button>á</button>",
             "<!-- x -->",
         ] {
-            let _ = decide(source, 10);
+            let _ = decide(source, 10, &rich());
         }
     }
 
@@ -968,6 +1058,205 @@ mod tests {
         app.world().resource::<Energy>().0
     }
 
+    /// Lo que tiene el jugador para `decide`: unidades sueltas y el `fill` de la mano.
+    fn stock(units: &[(Material, u16)], hand: Option<Fill>) -> Stock {
+        Stock {
+            units: units.to_vec(),
+            hand,
+        }
+    }
+
+    /// Madera y piedra de sobra, mano vacía: alcanza para todo lo que no derrama.
+    fn rich() -> Stock {
+        stock(&[(Material::Wood, 9), (Material::Stone, 9)], None)
+    }
+
+    /// Mano con un recipiente con `drops` gotas de `material`.
+    fn holding(material: PourMaterial, drops: u16) -> Stock {
+        stock(&[], Some(Fill { material, drops }))
+    }
+
+    /// Le da al jugador del `app` estas unidades y esta mano.
+    fn give(app: &mut App, units: &[(Material, u16)], hand: Hand) {
+        let world = app.world_mut();
+        let player = world
+            .query_filtered::<Entity, With<Player>>()
+            .single(world)
+            .unwrap();
+        let mut inventory = world.get_mut::<Inventory>(player).unwrap();
+        inventory.units = units.to_vec();
+        *world.get_mut::<Hand>(player).unwrap() = hand;
+    }
+
+    fn jar(material: PourMaterial, drops: u16) -> Hand {
+        Hand::Equipped(Container {
+            kind: if material == PourMaterial::Water {
+                ContainerKind::Jar
+            } else {
+                ContainerKind::Bag
+            },
+            fill: Some(Fill { material, drops }),
+        })
+    }
+
+    fn hand_of(app: &mut App) -> Hand {
+        let world = app.world_mut();
+        *world
+            .query_filtered::<&Hand, With<Player>>()
+            .single(world)
+            .unwrap()
+    }
+
+    fn units_of(app: &mut App) -> Vec<(Material, u16)> {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Inventory, With<Player>>()
+            .single(world)
+            .unwrap()
+            .units
+            .clone()
+    }
+
+    #[test]
+    fn decide_wood_and_stone_need_a_unit() {
+        let none = Stock::default();
+        let d = decide("<div data-material=\"wood\"></div>", 10, &none);
+        assert_eq!(d.result, Some(CodeResult::Denied));
+        assert_eq!(d.cost, 0);
+        assert!(d.element.is_none());
+        assert_eq!(d.message.as_deref(), Some("No tenés madera."));
+        let d = decide("<div data-material=\"stone\"></div>", 10, &none);
+        assert_eq!(d.message.as_deref(), Some("No tenés piedra."));
+        let some = stock(&[(Material::Stone, 1)], None);
+        let d = decide("<div data-material=\"stone\"></div>", 10, &some);
+        assert_eq!(d.result, Some(CodeResult::Applied));
+        assert_eq!(d.cost, MATERIAL_COST);
+        let element = d.element.unwrap();
+        assert_eq!(element.body, Some(Material::Stone));
+        assert_eq!(element.pour_drops, 0);
+    }
+
+    #[test]
+    fn decide_a_pour_needs_that_material_in_the_hand() {
+        let water = "<div data-material=\"water\"></div>";
+        let sand = "<div data-material=\"sand\"></div>";
+        for (source, have) in [
+            (water, Stock::default()),
+            (water, holding(PourMaterial::Sand, 300)),
+            (sand, holding(PourMaterial::Water, 300)),
+            (sand, rich()),
+        ] {
+            let d = decide(source, 10, &have);
+            assert_eq!(d.result, Some(CodeResult::Denied), "{source} {have:?}");
+            assert_eq!(d.cost, 0);
+            assert!(d.element.is_none());
+        }
+        assert_eq!(
+            decide(water, 10, &Stock::default()).message.as_deref(),
+            Some("Necesitás agua en el frasco.")
+        );
+        assert_eq!(
+            decide(sand, 10, &holding(PourMaterial::Water, 300))
+                .message
+                .as_deref(),
+            Some("Necesitás arena en la bolsa.")
+        );
+    }
+
+    #[test]
+    fn decide_a_pour_asks_for_up_to_256_drops() {
+        let water = "<div data-material=\"water\"></div>";
+        for (drops, asked) in [(768, 256), (100, 100)] {
+            let d = decide(water, 10, &holding(PourMaterial::Water, drops));
+            assert_eq!(d.result, Some(CodeResult::Applied));
+            assert_eq!(d.cost, MATERIAL_COST);
+            assert_eq!(d.element.unwrap().pour_drops, asked);
+        }
+    }
+
+    #[test]
+    fn decide_without_energy_says_energy_even_without_material() {
+        let d = decide("<div data-material=\"wood\"></div>", 0, &Stock::default());
+        assert_eq!(d.result, Some(CodeResult::Denied));
+        assert_eq!(
+            d.message.as_deref(),
+            Some("No alcanza la Energy para crear el material.")
+        );
+    }
+
+    #[test]
+    fn applying_wood_takes_one_unit_and_denied_takes_nothing() {
+        let mut app = app();
+        give(&mut app, &[(Material::Wood, 1)], Hand::Empty);
+        apply(&mut app, "<div data-material=\"wood\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(units_of(&mut app), []);
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        apply(&mut app, "<div data-material=\"wood\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Denied));
+        assert_eq!(energy(&app), 10 - MATERIAL_COST);
+        assert_eq!(
+            app.world().resource::<InputLine>().0,
+            "<div data-material=\"wood\"></div>"
+        );
+    }
+
+    #[test]
+    fn a_div_of_stone_sinks_and_is_solid() {
+        let mut app = app();
+        give(&mut app, &[(Material::Stone, 1)], Hand::Empty);
+        apply(&mut app, "<div data-material=\"stone\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        let (entity, _, _) = divs(&mut app)[0].clone();
+        let world = app.world();
+        assert_eq!(world.get::<Material>(entity), Some(&Material::Stone));
+        assert!(world.get::<Solid>(entity).is_some());
+        assert_eq!(
+            world.get::<PhysicalBody>(entity).unwrap().density,
+            SINKING_DENSITY
+        );
+        assert_eq!(world.get::<Sprite>(entity).unwrap().color, STONE_COLOR);
+        assert_eq!(world.get::<Inspectable>(entity).unwrap().material, "Piedra");
+    }
+
+    #[test]
+    fn a_pour_asks_the_world_for_the_hand_drops_and_pays_what_it_answers() {
+        let mut app = app();
+        give(&mut app, &[], jar(PourMaterial::Water, 300));
+        apply(&mut app, "<div data-material=\"water\"></div>");
+        assert_eq!(poured(&mut app)[0].max_drops, 256);
+        // Pedir no descuenta nada: descuenta la respuesta del mundo.
+        assert_eq!(hand_of(&mut app), jar(PourMaterial::Water, 300));
+        app.world_mut().write_message(MaterialPoured {
+            material: PourMaterial::Water,
+            drops: 156,
+            origin: PourOrigin::Div,
+        });
+        app.update();
+        assert_eq!(hand_of(&mut app), jar(PourMaterial::Water, 144));
+    }
+
+    #[test]
+    fn a_poured_answer_for_another_material_changes_nothing() {
+        let mut app = app();
+        give(&mut app, &[], jar(PourMaterial::Water, 300));
+        app.world_mut().write_message(MaterialPoured {
+            material: PourMaterial::Sand,
+            drops: 50,
+            origin: PourOrigin::Div,
+        });
+        app.update();
+        assert_eq!(hand_of(&mut app), jar(PourMaterial::Water, 300));
+        give(&mut app, &[], Hand::Empty);
+        app.world_mut().write_message(MaterialPoured {
+            material: PourMaterial::Water,
+            drops: 50,
+            origin: PourOrigin::Div,
+        });
+        app.update();
+        assert_eq!(hand_of(&mut app), Hand::Empty);
+    }
+
     fn last(app: &App) -> Option<CodeResult> {
         app.world().resource::<LastResult>().0
     }
@@ -998,6 +1287,7 @@ mod tests {
         crate::seen::watch(&mut app);
         apply(&mut app, "<div></div>");
         assert_eq!(crate::seen::ids(&app), ["html.div"]);
+        give(&mut app, &[], jar(PourMaterial::Sand, 768));
         apply(&mut app, "<div data-material=\"sand\"></div>");
         let ids = crate::seen::ids(&app);
         assert_eq!(ids.iter().filter(|i| *i == "html.div").count(), 2);
@@ -1234,6 +1524,7 @@ mod tests {
     #[test]
     fn a_div_with_material_pours_it_in_front_of_the_player_and_leaves_no_element() {
         let mut app = app();
+        give(&mut app, &[], jar(PourMaterial::Water, 768));
         apply(&mut app, "<div data-material=\"water\"></div>");
         assert_eq!(last(&app), Some(CodeResult::Applied));
         assert_eq!(energy(&app), 10 - MATERIAL_COST);
@@ -1252,13 +1543,21 @@ mod tests {
 
     #[test]
     fn decide_a_div_of_wood_costs_energy_and_is_a_body_not_a_pour() {
-        let decision = decide("<div id=\"plank\" data-material=\"wood\"></div>", 10);
+        let decision = decide(
+            "<div id=\"plank\" data-material=\"wood\"></div>",
+            10,
+            &rich(),
+        );
         assert_eq!(decision.result, Some(CodeResult::Applied));
         assert_eq!(decision.cost, MATERIAL_COST);
         let element = decision.element.unwrap();
         assert_eq!(element.body, Some(Material::Wood));
         assert_eq!(element.material, None);
-        let denied = decide("<div data-material=\"wood\"></div>", MATERIAL_COST - 1);
+        let denied = decide(
+            "<div data-material=\"wood\"></div>",
+            MATERIAL_COST - 1,
+            &rich(),
+        );
         assert_eq!(denied.result, Some(CodeResult::Denied));
         assert_eq!(denied.cost, 0);
     }
@@ -1268,6 +1567,7 @@ mod tests {
     #[test]
     fn a_div_of_wood_stays_in_the_world_as_a_solid_wooden_body() {
         let mut app = app();
+        give(&mut app, &[(Material::Wood, 1)], Hand::Empty);
         apply(&mut app, "<div id=\"plank\" data-material=\"wood\"></div>");
         assert_eq!(last(&app), Some(CodeResult::Applied));
         assert_eq!(energy(&app), 10 - MATERIAL_COST);
@@ -1291,6 +1591,7 @@ mod tests {
     #[test]
     fn sand_and_a_failed_pour_do_not_confuse_each_other() {
         let mut app = app();
+        give(&mut app, &[], jar(PourMaterial::Sand, 768));
         apply(&mut app, "<div data-material=\"sand\"></div>");
         assert_eq!(poured(&mut app)[0].material, PourMaterial::Sand);
         // Un material desconocido no derrama nada ni cobra, y conserva la línea.
@@ -1651,15 +1952,15 @@ mod tests {
 
     #[test]
     fn decide_keeps_the_parser_message_in_spanish() {
-        let broken = decide("<button id=\"a\"", 10);
+        let broken = decide("<button id=\"a\"", 10, &rich());
         assert_eq!(broken.result, Some(CodeResult::SyntaxError));
         assert!(broken.message.as_deref().is_some_and(|m| !m.is_empty()));
-        let div = decide("<p></p>", 10);
+        let div = decide("<p></p>", 10, &rich());
         assert_eq!(div.result, Some(CodeResult::Unsupported));
         assert!(div.message.as_deref().is_some_and(|m| !m.is_empty()));
-        let two = decide("<button>a</button><button>b</button>", 10);
+        let two = decide("<button>a</button><button>b</button>", 10, &rich());
         assert!(two.message.is_some());
-        assert_eq!(decide(SPEC_EXAMPLE, 10).message, None);
+        assert_eq!(decide(SPEC_EXAMPLE, 10, &rich()).message, None);
     }
 
     #[test]
