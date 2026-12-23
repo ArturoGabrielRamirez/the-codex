@@ -9,7 +9,7 @@
 //!   Sobre la arena o con agua encima ya camina más lento, y el objeto va con él.
 //! - **Deslizarse:** un objeto con velocidad lateral (una patada se la da) avanza y se frena solo, y
 //!   se detiene contra lo que tenga delante.
-//! - **Tecla de prueba `F10`:** pone delante del jugador una caja liviana, un bloque pesado y un
+//! - **Tecla de prueba `F4`:** pone delante del jugador una caja liviana, un bloque pesado y un
 //!   brasero que no se mueve, para probar patear, empujar y agarrar.
 //!
 //! Los pesos son valores de prueba ([Q-189](../../../docs/07-audit/open-questions.md)) y se ajustan
@@ -191,7 +191,7 @@ fn slide(
     }
 }
 
-/// `F10`: pone delante del jugador una caja liviana (se agarra y se empuja fácil), un bloque pesado
+/// `F4`: pone delante del jugador una caja liviana (se agarra y se empuja fácil), un bloque pesado
 /// (se empuja, cuesta) y un brasero que no se mueve. Placeholders de colores ([art-pending]).
 ///
 /// [art-pending]: ../../../docs/00-overview/art-pending.md
@@ -200,7 +200,7 @@ fn spawn_test_objects(
     mut commands: Commands,
     player: Query<&Transform, With<Player>>,
 ) {
-    if !keys.just_pressed(KeyCode::F10) {
+    if !keys.just_pressed(KeyCode::F4) {
         return;
     }
     let Ok(at) = player.single() else { return };
@@ -449,7 +449,7 @@ mod tests {
         assert!(x > -260. && x < -108., "x = {x}");
     }
 
-    /// `F10` pone los tres objetos de prueba delante del jugador.
+    /// `F4` pone los tres objetos de prueba delante del jugador.
     #[test]
     fn the_test_key_spawns_three_objects() {
         let mut app = app();
@@ -461,7 +461,7 @@ mod tests {
         let before = count(&mut app);
         app.world_mut()
             .resource_mut::<ButtonInput<KeyCode>>()
-            .press(KeyCode::F10);
+            .press(KeyCode::F4);
         app.update();
         assert_eq!(count(&mut app), before + 3);
     }

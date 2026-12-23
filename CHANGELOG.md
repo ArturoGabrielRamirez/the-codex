@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Cambiado
+- **La tecla de prueba de los objetos pasa de `F10` a `F4`** (la caja liviana, el bloque pesado y el brasero de [D-189](docs/07-audit/decision-log.md#d-189)): `F10` queda libre para la bolsa vacía de prueba del volcado, y no hacían las dos cosas con una pulsación.
+
 ## [0.24.0] - 2026-12-21
 
 ### Añadido
