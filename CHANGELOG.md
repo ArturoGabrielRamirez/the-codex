@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.25.0] - 2026-12-23
+
 ### Añadido
 - **Volcar con el click izquierdo** ([D-194](docs/07-audit/decision-log.md#d-194), [D-196](docs/07-audit/decision-log.md#d-196)): mantener el click vuelca el frasco o la bolsa de la mano, unas 150 gotas por segundo, hacia donde está el cursor. El recipiente se inclina hacia el suelo y el chorro sale con impulso y curva: cada gota se vuelve material al tocar algo.
 - **Juntar granulares con `E`** ([D-195](docs/07-audit/decision-log.md#d-195), [D-196](docs/07-audit/decision-log.md#d-196)): la bolsa junta arena mientras se mantiene `E`, de lo que toca los pies. El frasco sigue juntando agua sola, a media altura.
@@ -443,7 +445,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.24.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.25.0...dev
+[0.25.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.22.0...v0.23.0
 [0.22.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.21.2...v0.22.0
