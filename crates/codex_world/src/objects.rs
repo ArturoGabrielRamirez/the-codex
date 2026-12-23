@@ -80,14 +80,17 @@ type Box2 = (Entity, Vec2, Vec2);
 fn settle(
     time: Res<Time>,
     grid: Option<Res<SimGrid>>,
-    mut bodies: Query<(
-        Entity,
-        &mut Transform,
-        &Collider,
-        &PhysicalBody,
-        &mut Velocity,
-        Has<Solid>,
-    )>,
+    mut bodies: Query<
+        (
+            Entity,
+            &mut Transform,
+            &Collider,
+            &PhysicalBody,
+            &mut Velocity,
+            Has<Solid>,
+        ),
+        Without<crate::grab::Held>,
+    >,
     statics: Query<(Entity, &Transform, &Collider), (With<Solid>, Without<PhysicalBody>)>,
 ) {
     let dt = time.delta_secs().min(MAX_STEP);

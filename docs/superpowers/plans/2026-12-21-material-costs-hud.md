@@ -294,7 +294,7 @@ Expected: todo en verde.
 
 - [ ] **Step 6: Commit**
 
-`git commit -m "Volcar el recipiente con V y sostenerlo a media altura (I-54)"`
+`git commit -m "Volcar el recipiente con V y sostenerlo a media altura (I-56)"`
 
 ---
 
@@ -370,8 +370,8 @@ Expected: todo en verde.
 - Modify: `docs/05-technical/hand-contract.md` (sección 1: nivel en el HUD hecho; sección 3: `SpawnMaterial.max_drops` y `MaterialPoured` en la tabla de mensajes, `Container::remove`, volcar con `V` y la caja a media altura)
 - Modify: `docs/03-systems/player.md` (volcar con `V`; el recipiente a media altura)
 - Modify: `docs/06-production/slice-plan.md` (B-REC Hecho; B-ED8 Parcial: falta `ash`; S3-WOOD: piedra hecha)
-- Modify: `docs/07-audit/decision-log.md` (D-194 nueva: volcar con `V` y el recipiente a media altura; ajusta D-184 y cierra I-54. Antes de numerar, `git fetch upstream` y confirmar que el último sigue siendo D-192)
-- Modify: `docs/07-audit/ideas.md` (I-54: «Cerrada → D-194»)
+- Modify: `docs/07-audit/decision-log.md` (D-194 nueva: volcar con `V` y el recipiente a media altura; ajusta D-184 y cierra I-56. Antes de numerar, `git fetch upstream` y confirmar que el último sigue siendo D-192)
+- Modify: `docs/07-audit/ideas.md` (I-56: «Cerrada → D-194»)
 - Modify: `CHANGELOG.md` (`[Sin publicar]` → Añadido)
 - Modify: `docs/superpowers/specs/2026-12-21-material-costs-hud-design.md` (Estado: ejecutado en `feat/material-costs-hud`)
 

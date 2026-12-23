@@ -1704,7 +1704,7 @@
 <a id="d-194"></a>
 ## D-194 — Volcar con V a media altura, con chorro en curva; el material pagado con la respuesta
 - Fecha: 2026-12-21
-- Responde: [I-54](ideas.md#i-54). Ajusta [D-184](#d-184) (la altura del recipiente) y [D-181](#d-181) (el tope de gotas del `div` y de volcar). La tecla de volcar, `V`, la reemplaza el click de [D-196](#d-196).
+- Responde: [I-56](ideas.md#i-56). Ajusta [D-184](#d-184) (la altura del recipiente) y [D-181](#d-181) (el tope de gotas del `div` y de volcar). La tecla de volcar, `V`, la reemplaza el click de [D-196](#d-196).
 - Decisión (Horacio, en conversación):
   - **Volcar:** mantener `V` vuelca el frasco o la bolsa de la mano. Sale un chorro de unas 150 gotas por segundo, provisorio, como juntar. Es gratis y solo corre con el mundo andando. Mientras vuelca, el recipiente no junta.
   - **Altura:** el recipiente se sostiene a **media altura del cuerpo**, para todo (juntar, volcar y el `div`). No a la altura de los pies.

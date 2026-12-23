@@ -1,6 +1,6 @@
 //! Recoger, juntar y volcar (B-REC, [D-184]): `G` recoge la unidad suelta más cercana al alcance,
-//! el frasco o la bolsa en la mano juntan solos lo que llega a su caja, y mantener `V` los vuelca
-//! (I-54). La grilla es del mundo: este frente pide con `CollectMaterial` y `SpawnMaterial`, y
+//! el frasco o la bolsa en la mano juntan solos lo que llega a su caja, y mantener el click izquierdo los vuelca
+//! (I-56). La grilla es del mundo: este frente pide con `CollectMaterial` y `SpawnMaterial`, y
 //! suma o descuenta lo que vuelve en `MaterialCollected` y `MaterialPoured` ([D-185]).
 //!
 //! [D-184]: ../../../docs/07-audit/decision-log.md
@@ -19,7 +19,7 @@ use codex_core::{
 /// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
 /// mundo. Provisorio.
 const HAND_SIZE: Vec2 = Vec2::new(12., 18.);
-/// Gotas por segundo que salen al volcar el recipiente con `V` (I-54). Provisorio, igual que juntar.
+/// Gotas por segundo que salen al volcar el recipiente con el click (I-56). Provisorio, igual que juntar.
 pub(crate) const POUR_DROPS_PER_SEC: f32 = 150.;
 /// Tamaño de la caja donde cae lo volcado, pegada bajo la base del recipiente: el ancho del
 /// recipiente y dos filas de celdas (4×2), para que el chorro no se ahogue en su propia caja.
@@ -246,7 +246,7 @@ fn ask_for_drops(
     mut owed: Local<f32>,
     mut requests: MessageWriter<CollectMaterial>,
 ) {
-    // Volcado no junta: se anularía con lo que sale (I-54).
+    // Volcado no junta: se anularía con lo que sale (I-56).
     let Ok((transform, Hand::Equipped(container), collider)) = player.single() else {
         *owed = 0.;
         return;
