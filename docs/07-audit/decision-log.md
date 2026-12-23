@@ -1671,6 +1671,7 @@
 - Confirma: Arturo (2026-12-20). Falta que lo vea Horacio, porque quita un uso de la Energy.
 - Documentos: [resources](../03-systems/resources.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [player](../03-systems/player.md).
 
+<a id="d-193"></a>
 ## D-193 — El Hada: enemiga voladora a distancia, con debilidades del folclore
 - Fecha: 2026-12-21
 - Responde: [Q-192](open-questions.md#q-192), [Q-194](open-questions.md#q-194) a [Q-198](open-questions.md#q-198). [Q-193](open-questions.md#q-193) queda **parcial**: se discute en un brainstorm propio ([I-55](ideas.md#i-55)).
