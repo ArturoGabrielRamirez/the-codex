@@ -2,6 +2,8 @@
 
 > **Estado:** `FIRME` desde [D-185](../07-audit/decision-log.md#d-185), que lo acuerdan Horacio y Arturo. Las reglas de juego vienen de [D-181](../07-audit/decision-log.md#d-181), [D-184](../07-audit/decision-log.md#d-184) y [D-194](../07-audit/decision-log.md#d-194): qué se recoge, con qué tecla, cuánto lleva un recipiente y a qué velocidad junta.
 >
+> **Revisión de Arturo (2026-12-23):** acepta la ampliación del contrato que trae el PR #86: `SpawnMaterial` con `max_drops`, `origin` y `velocity`, `MaterialPoured`, `PourOrigin`, `Container::remove` y `DIV_DROPS`. Las tres observaciones que hizo quedaron así: el comentario de `MaterialPoured` se corrigió y las otras dos están en la [deuda](#6-deuda).
+>
 > **Resumen:** un módulo `hand` en `codex_core` con los tipos que comparten los dos frentes (la mano, el recipiente, la unidad suelta y el inventario mínimo) y los mensajes para juntar gotas, derramarlas con confirmación y dejar cosas en el mundo. La grilla de la simulación sigue siendo del mundo: el frente de código pide y el mundo responde, igual que derramar con `SpawnMaterial` ([D-004](../07-audit/decision-log.md#d-004)).
 
 ## 1. Dónde estamos
