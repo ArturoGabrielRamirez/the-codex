@@ -17,9 +17,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Cambiado
 - El frasco se sostiene a media altura del cuerpo, no a la altura de los pies: junta lo que llega ahí ([D-194](docs/07-audit/decision-log.md#d-194)).
 - La herramienta de prueba S1 ya no pinta agua con el botón izquierdo ni arena con el derecho, porque el izquierdo vuelca. Queda el fuego con el botón del medio ([D-196](docs/07-audit/decision-log.md#d-196)).
+- **La tecla de prueba de los objetos pasa de `F10` a `F4`** (la caja liviana, el bloque pesado y el brasero de [D-189](docs/07-audit/decision-log.md#d-189)): `F10` queda libre para la bolsa vacía de prueba del volcado, y no hacían las dos cosas con una pulsación.
 
 ### Documentación
-- **Contrato de la mano** ([D-194](docs/07-audit/decision-log.md#d-194), [hand-contract](docs/05-technical/hand-contract.md)): `SpawnMaterial` lleva tope de gotas, origen y velocidad; `MaterialPoured` responde con lo que de verdad se derramó; `Container::remove` y `DIV_DROPS = 256`.
+- **Contrato de la mano** ([D-194](docs/07-audit/decision-log.md#d-194), [hand-contract](docs/05-technical/hand-contract.md)): `SpawnMaterial` lleva tope de gotas, origen y velocidad; `MaterialPoured` responde con las celdas llenadas (`div`) o las gotas lanzadas (volcar); `Container::remove` y `DIV_DROPS = 256`.
 
 ## [0.24.0] - 2026-12-21
 
