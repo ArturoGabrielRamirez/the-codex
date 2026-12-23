@@ -127,9 +127,10 @@ pub struct CollectMaterial {
     pub max_drops: u16,
 }
 
-/// Lo que el mundo derramó para un `SpawnMaterial`: las celdas que de verdad llenó, una respuesta
-/// por pedido aunque sea 0. El frente de código descuenta solo eso del recipiente en la mano, así
-/// el material no se pierde ([D-181]).
+/// La respuesta del mundo a un `SpawnMaterial`, una por pedido aunque sea 0. Sin velocidad (el
+/// `div`), `drops` son las celdas que de verdad llenó, y el frente de código descuenta solo eso del
+/// recipiente en la mano ([D-181]). Con velocidad (volcar), son las gotas lanzadas, antes de que
+/// caigan: ya se descontaron al enviar el pedido.
 ///
 /// [D-181]: ../../../docs/07-audit/decision-log.md
 #[derive(Message, Clone, Copy, Debug, PartialEq, Eq)]
@@ -140,8 +141,8 @@ pub struct MaterialPoured {
     pub origin: PourOrigin,
 }
 
-/// Quién pidió un derrame: el `div` con material o volcar el recipiente de la mano. El descuento no
-/// depende de esto; sirve para que volcar reconozca la respuesta a su propio pedido.
+/// Quién pidió un derrame: el `div` con material o volcar el recipiente de la mano. El `div` se
+/// descuenta al llegar la respuesta; volcar descuenta al enviar, y la respuesta solo libera su pedido.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PourOrigin {
     Div,

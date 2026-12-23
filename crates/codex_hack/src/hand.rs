@@ -27,7 +27,7 @@ const POUR_SIZE: Vec2 = Vec2::new(12., 6.);
 
 /// Si hay un pedido de volcar sin responder. Lo pone `pour_from_hand` al pedir y lo saca
 /// `pay_poured` al llegar la respuesta de ese pedido, que corre también con el mundo en pausa:
-/// así abrir el Hacker Mode con `V` apretada no deja la respuesta sin leer.
+/// así abrir el Hacker Mode con el click apretado no deja la respuesta sin leer.
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub(crate) struct HandPourInFlight(pub bool);
 /// La tecla que hace juntar a la bolsa mientras se mantiene: los granulares se juntan solo así.
@@ -151,12 +151,11 @@ pub(crate) fn pour_box(hand_center: Vec2, hand_size: Vec2) -> (Vec2, Vec2) {
     (Vec2::new(hand_center.x, y), POUR_SIZE)
 }
 
-/// Mantener `V` vuelca el recipiente de la mano: pide al mundo que derrame bajo él unas 150 gotas
-/// por segundo, sin pasar lo que tiene. Lo descuenta `pay_poured` al llegar la respuesta.
+/// Mantener el click izquierdo vuelca el recipiente de la mano: pide al mundo un chorro de unas 150
+/// gotas por segundo, sin pasar lo que tiene, y las descuenta al enviar.
 ///
-/// Hay un solo pedido en vuelo: hasta que el mundo responde, el nivel del recipiente no bajó, y
-/// pedir otra vez sobre ese nivel derramaría más de lo que tiene. Mientras espera, las gotas del
-/// chorro se acumulan, así la velocidad no cambia.
+/// Hay un solo pedido en vuelo: no vuelve a pedir hasta que `pay_poured` lee la respuesta. Mientras
+/// espera, las gotas del chorro se acumulan, así la velocidad no cambia.
 #[allow(clippy::too_many_arguments)]
 fn pour_from_hand(
     time: Res<Time>,
@@ -255,7 +254,7 @@ fn ask_for_drops(
         *owed = 0.;
         return;
     }
-    // La bolsa junta solo con `Z` mantenida; el frasco junta solo.
+    // La bolsa junta solo con `E` mantenida; el frasco junta solo.
     if container.kind == ContainerKind::Bag && !keys.pressed(GRANULAR_KEY) {
         *owed = 0.;
         return;
@@ -303,9 +302,9 @@ fn fill_from_world(
     }
 }
 
-/// Descuenta del recipiente de la mano lo que el mundo derramó de él (el `div` con material o
-/// volcar). Corre aunque el mundo esté en pausa, como el derrame. Si la mano ya no lleva ese
-/// material, no toca nada.
+/// Descuenta del recipiente de la mano lo que el mundo derramó para un `div` con material. Volcar ya
+/// descontó al enviar: su respuesta solo libera el pedido. Corre aunque el mundo esté en pausa,
+/// como el derrame. Si la mano ya no lleva ese material, no toca nada.
 fn pay_poured(
     mut poured: MessageReader<MaterialPoured>,
     mut in_flight: ResMut<HandPourInFlight>,
@@ -377,7 +376,7 @@ fn show_held(
     let half = collider.map_or(Vec2::ZERO, |c| c.half);
     let (center, _) = hand_box(player_transform.translation.truncate(), half, facing.0);
     transform.translation = center.extend(transform.translation.z);
-    // Mientras vuelca, la boca baja hacia adelante; al soltar `V` vuelve a quedar derecho.
+    // Mientras vuelca, la boca baja hacia adelante; al soltar el click vuelve a quedar derecho.
     let pouring =
         pour_held(&mouse) && container.fill.is_some() && *simulation == Simulation::Running;
     let tilt = if pouring { -facing.0 * POUR_TILT } else { 0. };
