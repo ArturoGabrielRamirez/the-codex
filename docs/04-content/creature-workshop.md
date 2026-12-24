@@ -1,46 +1,75 @@
-# Taller de criaturas: cómo se vence cada una
+# Taller de criaturas: cómo se estudia, se vence y se desbloquea cada una
 
-> Estado: `PROPUESTA` para decidir entre Arturo y Horacio, leyéndolo juntos · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [I-55](../07-audit/ideas.md#i-55)
+> Estado: `PROPUESTA` para decidir entre Arturo y Horacio, leyéndolo juntos · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57)
 
 ## Cómo usar este documento
 
-1. Leer la **Parte 0** (reglas comunes) y decidir `G-1` a `G-7`: son las que dan sentido a todo lo demás.
-2. Recorrer las **fichas** por mundo. Cada una trae lo que dice hoy el bestiario, una propuesta de cómo se resolvería, las preguntas con sus opciones y un renglón **Decisión** para anotar lo acordado.
+1. Leer la **Parte 0** (reglas comunes) y decidir `G-1` a `G-12`: son las que dan sentido a todo lo demás.
+2. Recorrer las **fichas** por mundo. Cada una trae lo que dice hoy el bestiario, su **rango** y papel propuestos, **qué se aprende al estudiarla**, qué desbloquea, cómo se resolvería, las preguntas con opciones y un renglón **Decisión** para anotar lo acordado.
 3. **★** marca la opción que recomienda Claude. Todo es `PROPUESTA` hasta que se anote como decisión `D-xx`.
 4. Al terminar: una decisión que reúna lo acordado, y reescribir la columna «Cómo se vence» del bestiario solo de las criaturas decididas.
 
-> **Idea de partida (Arturo, 2026-12-23):** muchas criaturas serían **mixtas**, y otras **trabas o compuertas** que se abren al resolver el puzzle. Resolverlo sería **cortar el poder que NULL tiene sobre ella**. Encaja con [D-191](../07-audit/decision-log.md#d-191): las criaturas son datos que NULL tiene cautivos, y vencerlas las **libera**. Ya hay un antecedente: [viruses](../03-systems/viruses.md) separa una familia «Físico» (patadas, caídas, materiales) de una «Red» (código).
+## Las ideas de partida (Arturo, 2026-12-23)
 
-## Los tres papeles
+1. **Mixtas y compuertas.** Muchas criaturas serían **mixtas**, y otras **trabas o compuertas** que se abren al resolver el puzzle. Resolverlo sería **cortar el poder que NULL tiene sobre ella**. Encaja con [D-191](../07-audit/decision-log.md#d-191): las criaturas son datos que NULL tiene cautivos, y vencerlas las **libera**.
+2. **Estudiar y desbloquear.** Al **analizar** a una criatura y soltar su bloqueo, queda **desbloqueada**: en el nivel siguiente vive esa especie, junto con las que ya se desbloquearon. Así el jugador **aprende del bicho** y puede usarlo, saber cosas de él o saber cómo vencerlo.
+3. **Los guardianes son los jefes o las IAs.** Si el mundo es procedural, tiene que haber **enemigos comunes** para investigar y juntar cosas. Las **compuertas grandes** tienen más sentido en las especies de **jefes o IAs**, que serían los **guardianes**.
+4. **Hay que pulir** la mecánica y **cómo se estudia cada enemigo**.
 
-| Papel | Qué es | Cómo se vence | Ejemplo hoy |
-|---|---|---|---|
-| **Combate** | Una pelea de destreza. Lo que se aprende es moverse, esquivar y usar el mundo | Patada, pisotón y, más adelante, armas. El código es un atajo opcional | Naranjoso, Esqueleto |
-| **Compuerta** | La criatura **tapa un paso** o un recurso hasta que se resuelve su puzzle. El camino físico no le alcanza | Con código: se **corta el control de NULL** sobre ella y se libera. Al liberarse, el paso se abre | Gólem |
-| **Mixto** | Se pelea, pero **para terminarla** hay que resolver algo | La patada la frena o la daña, y el código (o un objeto de la sala) la termina | Zombie |
+Antecedente en el repo: [viruses](../03-systems/viruses.md) ya separa una familia «Físico» (patadas, caídas, materiales) de otra «Red» (código).
+
+## Rango y papeles
+
+Cada criatura tiene un **rango** y, según el rango, un **papel**.
+
+| Rango | Dónde vive | Papel | Cómo se vence | Ejemplo |
+|---|---|---|---|---|
+| **Común** | En las salas, en cantidad. Se **investiga**, se junta lo que suelta y se **estudia** | **Combate** | Pelea de destreza: patada, pisotón y, más adelante, armas. El código es un atajo opcional | Naranjoso, Esqueleto |
+| **Común** | Ídem | **Mixto** | Se pelea, pero para terminarla hay que resolver algo | Zombie |
+| **Común** | Ídem | **Puzzle de sala** | No es una pelea: una compuerta **chica** de la sala que se abre con código | Poltergeist, Enjambre |
+| **Guardián** | Uno por tramo o mundo. Es un **jefe o una IA** que tapa el paso | **Compuerta grande** | Se **corta su control de NULL** con lo que el jugador estudió de las comunes | Gólem, Hidra |
+
+## El ciclo: explorar, estudiar, liberar, desbloquear
+
+`PROPUESTA` para pulir entre los dos:
+
+1. **Explorar.** Las salas traen criaturas comunes. El jugador las evita, las enfrenta o las investiga.
+2. **Estudiar** (G-8). Cada criatura se estudia en **cuatro capas** que se completan **jugando**: su **aspecto** (verla), su **conducta** (observarla), su **debilidad** (probarla) y su **atadura** (cortarla). Cada capa completa suma una parte de su entrada en el Codex.
+3. **Liberar.** Cortar la atadura (o vencerla, [G-1](#g-1-qué-significa-cortar-el-control-de-null-en-pantalla)) la deja en _standby_ y la web la recupera ([D-191](../07-audit/decision-log.md#d-191)).
+4. **Desbloquear** (G-9). La especie queda **desbloqueada**: el generador puede ponerla en niveles siguientes ([level-design](level-design.md) N-1: cada plantilla declara qué requiere), el Codex ya trae lo que se aprendió, y la criatura liberada puede ser una **ayuda** ([I-52](../07-audit/ideas.md#i-52)).
+5. **Guardián** (G-10). Los jefes se vencen con **lo que se estudió** de las comunes: lo aprendido es la llave.
+
+> **Por qué conviene.** (a) El **combate puede ser físico** y el juego igual enseña, porque la entrada del Codex de cada criatura **enseña su concepto** (cómo el Gólem enseña texto y atributos). Eso responde a [Q-200](../07-audit/open-questions.md#q-200). (b) El jugador siente que **crece su conocimiento**, no solo su fuerza. (c) El generador tiene un criterio claro para elegir qué especies mostrar.
+
+**Tensiones que hay que pulir** (se vuelven preguntas en G-8 a G-12):
+- La **slice no tiene generación procedural** ([vertical-slice-spec](../06-production/vertical-slice-spec.md)): las salas son a mano. El ciclo completo es para la versión con generador; en la slice sirve como **estructura de las entradas del Codex**.
+- **«Liberada» contra «reaparece»:** [D-191](../07-audit/decision-log.md#d-191) la devuelve a la web. ¿Reaparece el *individuo*, otro individuo de la *especie*, o solo como aliada? (G-9).
+- **NULL se adapta** ([D-071](../07-audit/decision-log.md#d-071)): elige variantes de sala para contrarrestar al jugador. Si conoce las especies desbloqueadas, podría usarlas **en contra**: coherente, pero hay que ponerle tope.
+- **Farmeo** ([R-44](../07-audit/game-breaking-risks.md#r-44)): estudiar se hace **una vez por especie**, no repetible.
+- **El Codex no tiene hoy una sección de bestiario** (tiene Skills, Knowledge, Discoveries, Quests y References).
 
 ## Resumen para completar juntos
 
-| Criatura | Mundo | Papel propuesto | Papel acordado |
-|---|---|---|---|
-| Naranjoso | W1+ (ya está) | Combate, con atajo de código en W2 | |
-| Mímico | W0+ (ya está) | Mixto (inspeccionar y elegir) | |
-| Esqueleto | W1+ (ya está) | Combate con giro (el cráneo) | |
-| Hada | después de la slice | Combate | |
-| Zombie | W1+ | Mixto | |
-| Gólem | W1–W3 | Compuerta | |
-| Momia | W1 | Mixto | |
-| Minotauro / laberinto | W1 | Compuerta (de sala) | |
-| Doppelgänger | W1–W4 | Compuerta | |
-| Fantasma | W2 | Mixto (revelarlo y luego vencerlo) | |
-| Poltergeist | W3 | Compuerta (de sala) | |
-| Vampiro | W3 | Mixto | |
-| Hidra | W3 | Compuerta | |
-| Medusa | W3 | Compuerta (paso con línea de visión) | |
-| Licántropo | W3 | Mixto | |
-| Sombra | W3 | Compuerta física (trampa), con código opcional | |
-| Enjambre | W3 | Compuerta | |
-| Kraken | W3 | Combate de agua, con código opcional | |
+| Criatura | Mundo | Rango propuesto | Papel propuesto | Acordado |
+|---|---|---|---|---|
+| Naranjoso | W1+ (ya está) | Común | Combate, con atajo de código en W2 | |
+| Mímico | W0+ (ya está) | Común | Mixto | |
+| Esqueleto | W1+ (ya está) | Común | Combate con giro (el cráneo) | |
+| Hada | después de la slice | Común | Combate | |
+| Zombie | W1+ | Común | Mixto | |
+| Gólem | W1–W3 | **Guardián** (versión chica común) | Compuerta grande | |
+| Momia | W1 | Común | Mixto | |
+| Minotauro / laberinto | W1 | **Guardián** de laberinto, o sala | Compuerta | |
+| Doppelgänger | W1–W4 | Común | Puzzle de sala | |
+| Fantasma | W2 | Común | Mixto | |
+| Poltergeist | W3 | Común | Puzzle de sala | |
+| Vampiro | W3 | Común | Mixto | |
+| Hidra | W3 | **Guardián** | Compuerta grande | |
+| Medusa | W3 | **Guardián** | Compuerta grande | |
+| Licántropo | W3 | Común | Mixto | |
+| Sombra | W3 | Común | Puzzle de sala (físico) | |
+| Enjambre | W3 | Común | Puzzle de sala | |
+| Kraken | W3 | **Guardián** de agua | Combate con código opcional | |
 
 ---
 
@@ -55,7 +84,7 @@ Hoy [D-191](../07-audit/decision-log.md#d-191) dice que vencerlas las libera, pe
 ★ **a)**: la atadura es lo que se **lee con el Scanner** (W0) y da pistas. Lo común a todas ayuda a aprender: «si algo está atado a NULL, hay que cortar la atadura».
 **Decisión:** ☐ ______________
 
-### G-2. ¿Qué le hace la patada a una criatura de compuerta?
+### G-2. ¿Qué le hace la patada a una criatura de compuerta (guardián o puzzle)?
 - **a)** **Nada** (inmune), con una señal clara de «protegida». 
 - **b) ★** La **empuja o frena** un instante, sin daño.
 - **c)** La daña, pero **se regenera** ([D-064](../07-audit/decision-log.md#d-064)).
@@ -100,13 +129,61 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 **Decisión:** ☐ ______________
 
+### G-8. ¿Cómo se estudia una criatura?
+Hoy el Scanner (W0) muestra ID, tipo, propiedades y estado ([hacker-mode](../03-systems/hacker-mode.md)). Estudiar sería **más que escanear**.
+- **a) ★** **Cuatro capas** que se completan **jugando**, cada una con su entrada en el Codex: **aspecto** (verla), **conducta** (observarla: ver su ataque y esquivarlo), **debilidad** (probarla: usarla bien una vez) y **atadura** (cortarla). La entrada completa **enseña su concepto** de HTML, CSS o JS.
+- **b)** Un solo escaneo largo mirándola un tiempo.
+- **c)** Se completa solo al liberarla.
+
+*Motivo:* **a)** es lo que hace Noita con sus descubrimientos y encaja con la sección **Discoveries** del [Codex](../02-pedagogy/codex.md). Tiene un efecto bueno: quien evita pelear aprende menos de la criatura, y quien la enfrenta aprende más.
+**Decisión:** ☐ ______________
+
+### G-9. ¿Qué significa «desbloqueada»? ¿Reaparece?
+[D-191](../07-audit/decision-log.md#d-191): al liberarla, la criatura vuelve a la web. Arturo quiere que en el nivel siguiente **viva esa especie**.
+- **a) ★** Se desbloquea la **especie**: otros individuos (NULL tiene muchas copias de datos) aparecen en niveles siguientes, ya **conocidos** (el Codex trae sus pistas). El individuo liberado queda en _standby_ y se puede **invocar** como aliado ([I-52](../07-audit/ideas.md#i-52)).
+- **b)** Reaparece **el mismo individuo**: NULL lo recaptura al empezar el nivel.
+- **c)** Solo como aliada: no vuelve como enemiga.
+
+*Motivo:* **a)** respeta D-191 y da las dos cosas que pidió Arturo: ver la especie otra vez y poder **usarla**. **b)** choca con «se libera».
+**Decisión:** ☐ ______________
+
+### G-10. ¿Quiénes son los guardianes?
+Los jefes son IAs ([D-191](../07-audit/decision-log.md#d-191)), pero no hay lista.
+- **a) ★** **Especies del bestiario en versión grande** (el Gólem guardián, la Hidra guardiana): reaprovecha arte y conceptos, y el guardián **se vence con lo estudiado de las versiones chicas**.
+- **b)** **IAs propias con nombre y personalidad**, que no son criaturas del bestiario.
+- **c)** Mezcla: algunos de cada tipo.
+
+Y además: **¿cuántos por mundo?** **a) ★** Uno por mundo, que cierra el tramo. **b)** Varios, uno por cada camino.
+*Motivo:* **a)** deja claro qué se estudió para qué.
+**Decisión:** ☐ ______________
+
+### G-11. ¿Dónde vive el bestiario dentro del Codex?
+El Codex tiene Skills, Knowledge, Discoveries, Quests y References ([codex](../02-pedagogy/codex.md)).
+- **a) ★** Una **sección nueva «Bestiario»**, con una entrada por criatura y sus cuatro capas. Lo no estudiado se ve como **`???`** ([D-090](../07-audit/decision-log.md#d-090)).
+- **b)** Dentro de **Discoveries** (sin sección nueva).
+- **c)** Dentro de **Knowledge**, como un concepto más.
+
+*Motivo:* una sección propia deja ver «cuánto me falta» de un vistazo. Es el frente de Horacio (Codex y Hacker Mode): conviene que lo opine.
+**Decisión:** ☐ ______________
+
+### G-12. El generador y el conocimiento
+[Level-design](level-design.md) N-1 dice que una plantilla de sala solo se usa si el jugador ya tiene los conceptos que requiere. Las criaturas son un caso más.
+- **a) ★** Cada plantilla declara **qué especies pueden aparecer**, y el generador solo usa las **desbloqueadas** (más las de ese mundo). **NULL** ([D-071](../07-audit/decision-log.md#d-071)) elige entre ellas, con tope.
+- **b)** Las especies aparecen por mundo, sin importar lo estudiado, y el desbloqueo solo da **ventajas** (pistas, aliados).
+- **c)** Mezcla: las del mundo siempre, y las desbloqueadas de mundos anteriores aparecen de visita.
+
+*Motivo:* **a)** hace que estudiar tenga consecuencia. Cuidado con [N-3](level-design.md): siempre hay que garantizar un camino de salida.
+**Decisión:** ☐ ______________
+
 ---
 
 ## Fichas: lo que ya está en el juego o en la slice
 
 ### Naranjoso (W1+, implementado)
 **Hoy:** si te ve, te sigue y te muerde; rueda; se lo elimina a patadas ([D-189](../07-audit/decision-log.md#d-189)). Concepto: presentación vs. comportamiento ([D-004](../07-audit/decision-log.md#d-004)). El bestiario dice que se vence rompiendo su línea de visión o inspeccionándolo (`class="friendly"` pero `data-behavior="kick"`).
-**Papel propuesto:** **Combate**, con un atajo de código cuando haya CSS.
+**Rango y papel propuesto:** **Común** · **Combate**, con atajo de código en W2.
+**Estudiarla:** *Aspecto:* naranjita tierna. *Conducta:* te sigue al verte, muerde y rueda. *Debilidad:* su vista lee presentación ([D-011](../07-audit/decision-log.md#d-011)). *Atadura:* `class="friendly"` contra `data-behavior="kick"`. El Codex enseña **presentación contra comportamiento** ([D-004](../07-audit/decision-log.md#d-004)).
+**Al desbloquearla:** es la primera especie que conoce el jugador. Sigue siendo enemigo común, pero ya se la sabe leer. Liberada, podría volver a su viejo oficio de **guiar a quien se pierde** ([bestiario](../01-narrative/bestiary.md), «Antes de la corrupción») como aliada ([I-52](../07-audit/ideas.md#i-52)).
 **Cómo se resolvería:**
 - Físico: patada, pisotón, esquivarlo saltando ([D-178](../07-audit/decision-log.md#d-178)).
 - Código: en W0 y W1 solo **leer** su `data-behavior`; en W2 (CSS Override) **cambiar su apariencia** para que no te reconozca.
@@ -121,7 +198,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Mímico (W0+, implementado)
 **Hoy:** parece un cofre y muerde al abrirlo; con varias formas ([D-154](../07-audit/decision-log.md#d-154)); vencido suelta madera y su premio ([D-181](../07-audit/decision-log.md#d-181)). Enseña: **inspeccioná antes de tocar**.
-**Papel propuesto:** **Mixto**: una trampa que se resuelve **mirando**.
+**Rango y papel propuesto:** **Común** · **Mixto** (una trampa que se resuelve mirando).
+**Estudiarla:** *Aspecto:* un cofre. *Conducta:* muerde al abrirlo. *Debilidad:* inspeccionar antes de tocar; se patea o se quema. *Atadura:* `data-type="mimic"`. El Codex enseña a **leer atributos antes de actuar**.
+**Al desbloquearla:** conocido, el Scanner **lo marca de entrada** en los cofres de niveles siguientes: el susto deja de servir, la lección no. Sus formas nuevas ([D-154](../07-audit/decision-log.md#d-154)) se estudian aparte.
 **Cómo se resolvería:**
 - El Scanner muestra `data-type="mimic"`; con eso el jugador decide: abrirlo (muerde), patearlo o quemarlo.
 
@@ -134,7 +213,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Esqueleto (W1+, implementado)
 **Hoy:** lanza un hueso, se desarma al golpearlo y se rearma; no lastima al tocarlo ([D-180](../07-audit/decision-log.md#d-180), [D-188](../07-audit/decision-log.md#d-188)); la patada cargada saca el cráneo de la pila y, si no lo recupera a tiempo, se pierde en humo violeta ([D-190](../07-audit/decision-log.md#d-190)). Concepto: objeto reconstruido desde sus partes.
-**Papel propuesto:** **Combate con giro**: llevarse el cráneo es la forma de terminarlo.
+**Rango y papel propuesto:** **Común** · **Combate** con giro (el cráneo).
+**Estudiarla:** *Aspecto:* huesos. *Conducta:* lanza un hueso con aviso y se rearma. *Debilidad:* el cráneo. *Atadura:* el arreglo de huesos. El Codex enseña **objetos y arreglos**.
+**Al desbloquearla:** reaparece en niveles siguientes y quien conoce el truco del cráneo va directo a él. Liberado, un **aliado que lanza huesos** (I-52).
 **Cómo se resolvería:**
 - Físico: pisotón o patada lo desarma; la cargada rueda el cráneo.
 - Código: ninguno por ahora.
@@ -149,7 +230,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Hada (después de la slice)
 **Hoy:** enemiga voladora a distancia que se cansa ([D-193](../07-audit/decision-log.md#d-193)). Concepto: **por decidir**, y se prueba hasta que se defina el papel del código ([Q-193](../07-audit/open-questions.md#q-193)).
-**Papel propuesto:** **Combate**, con una debilidad de folclore como atajo.
+**Rango y papel propuesto:** **Común** (después de la slice) · **Combate**.
+**Estudiarla:** *Aspecto:* vuela y brilla. *Conducta:* dos disparos y uno cargado; se cansa y se teletransporta. *Debilidad:* el cansancio, el agua y su verdadero nombre. *Atadura:* su `id`. El Codex enseña **identificadores**.
+**Al desbloquearla:** es el caso más claro de **usarla**: liberada, se invoca con la tableta para ayudar ([D-193](../07-audit/decision-log.md#d-193)).
 **Cómo se resolvería:**
 - Físico: se la derriba cuando baja a descansar (patada o pisotón); se devuelve su proyectil con la patada ([Q-204](../07-audit/open-questions.md#q-204)).
 - Código: decir su **verdadero nombre** (leer su `id`) le quita poder; la **sal** (un material nuevo) le corta el paso.
@@ -168,7 +251,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Zombie (W1+, de la primera versión jugable, sin implementar)
 **Hoy:** te persigue, se levanta de nuevo e **infecta** ([D-063](../07-audit/decision-log.md#d-063)); se rearma 0 a 3 veces al azar y se termina «terminando el proceso» ([D-064](../07-audit/decision-log.md#d-064)). Concepto: código muerto / procesos zombie.
-**Papel propuesto:** **Mixto**: se pelea y se levanta; el código lo termina.
+**Rango y papel propuesto:** **Común** · **Mixto**.
+**Estudiarla:** *Aspecto:* un muerto. *Conducta:* persigue, infecta y se levanta. *Debilidad:* terminar su proceso. *Atadura:* su identificador de proceso (`pid`). El Codex enseña **procesos y código muerto**.
+**Al desbloquearla:** conocido, se lo termina de un paso; en niveles siguientes viene **en grupos o con variantes** que exigen lo aprendido. Como aliado: sin decidir (infecta).
 **Cómo se resolvería:**
 - Físico: la patada lo derriba, pero se vuelve a levantar.
 - Código: un **identificador de proceso** visible (un número que se lee con el Scanner) que se borra para terminarlo.
@@ -183,7 +268,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Gólem (W1–W3)
 **Hoy:** bloque gigante que avanza, con una palabra en la frente (`"alive"`); quitar una letra lo desactiva.
-**Papel propuesto:** **Compuerta**.
+**Rango y papel propuesto:** **Guardián** (W1) · **Compuerta grande**; una versión chica puede ser común.
+**Estudiarla:** *Aspecto:* un bloque con una palabra. *Conducta:* avanza y empuja. *Debilidad:* la patada no lo daña. *Atadura:* la palabra de la frente. El Codex enseña **texto y atributos**.
+**Al desbloquearla:** aparecen **gólems chicos** como enemigos comunes cuyo puzzle ya se sabe resolver, y el desactivado queda como **bloque pesado** reutilizable ([D-189](../07-audit/decision-log.md#d-189)).
 **Cómo se resolvería:**
 - Físico: la patada lo **empuja**, no lo daña; el Gólem avanza hacia el jugador y empuja cosas (se cruza con empujar y agarrar, [D-189](../07-audit/decision-log.md#d-189)).
 - Código: leer la palabra de la frente y **cambiar un carácter** (`alive` → `alie`). Se corta la atadura y queda como **bloque inerte**.
@@ -198,7 +285,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Momia (W1)
 **Hoy:** envuelta en capas (`div` dentro de `div`); se desenvuelve hasta el núcleo. Concepto: código legado.
-**Papel propuesto:** **Mixto**: las capas de afuera caen a golpes; el núcleo pide código.
+**Rango y papel propuesto:** **Común** · **Mixto**.
+**Estudiarla:** *Aspecto:* envuelta en capas. *Conducta:* lenta, protegida. *Debilidad:* las capas de afuera caen a golpes. *Atadura:* el anidado. El Codex enseña **anidar elementos**.
+**Al desbloquearla:** reaparece con **más capas**: la misma criatura sube de dificultad sin criatura nueva.
 **Cómo se resolvería:**
 - Físico: cada patada saca una capa de afuera.
 - Código: el núcleo queda protegido por un nivel de anidado que se **desenvuelve con HTML** (borrar un `div` envolvente).
@@ -213,7 +302,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Minotauro / laberinto (W1)
 **Hoy:** pasillos que vuelven al mismo lugar; se corta el ciclo leyendo los `href`.
-**Papel propuesto:** **Compuerta de sala** (más un fenómeno que una criatura).
+**Rango y papel propuesto:** **Guardián** de laberinto · **Compuerta**; o puzzle de sala si no tiene cuerpo.
+**Estudiarla:** *Aspecto:* pasillos iguales. *Conducta:* te devuelve al principio. *Debilidad:* ninguna física. *Atadura:* los `href` en ciclo. El Codex enseña **enlaces**.
+**Al desbloquearla:** el generador usa **ciclos más largos** en laberintos de niveles siguientes.
 **Cómo se resolvería:**
 - Físico: no sirve; el camino físico da vueltas.
 - Código: las puertas llevan un `href` visible; hay que **romper el ciclo** cambiando el destino de una.
@@ -227,7 +318,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Doppelgänger (W1–W4)
 **Hoy:** una copia exacta de un objeto o de vos que hace lo contrario; se distinguen por el `id`.
-**Papel propuesto:** **Compuerta**.
+**Rango y papel propuesto:** **Común** · **Puzzle de sala**.
+**Estudiarla:** *Aspecto:* igual al original. *Conducta:* hace lo contrario. *Debilidad:* ninguna física. *Atadura:* el `id`. El Codex enseña **identificadores únicos**.
+**Al desbloquearla:** aparece como **copias de objetos reales** en salas futuras; en W4, como copia del jugador.
 **Cómo se resolvería:**
 - Físico: no sirve; se ven iguales.
 - Código: inspeccionar el `id` de los dos y quedarse con el real.
@@ -246,7 +339,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Fantasma (W2)
 **Hoy:** invisible pero sólido o dañino; se ve solo en Hacker Mode; se revela con CSS (`visibility`/`opacity`).
-**Papel propuesto:** **Mixto**: se revela con CSS y después se puede vencer físicamente.
+**Rango y papel propuesto:** **Común** · **Mixto**.
+**Estudiarla:** *Aspecto:* invisible (se ve en Hacker Mode). *Conducta:* sólido o dañino. *Debilidad:* una vez revelado, la patada. *Atadura:* `opacity` y `visibility`. El Codex enseña **presentación y visibilidad**.
+**Al desbloquearla:** el Scanner ya **lo delata** en niveles siguientes: una pista desbloqueada.
 **Cómo se resolvería:**
 - Físico: invisible, la patada lo atraviesa; revelado, se lo golpea.
 - Código: **revelarlo** poniendo `opacity: 1` y `visibility: visible`; de ahí en más es un combate.
@@ -265,7 +360,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Poltergeist (W3)
 **Hoy:** puertas que se cierran y plataformas que se mueven solas; se quita el listener que nadie registró.
-**Papel propuesto:** **Compuerta de sala** (un fenómeno más que una criatura con cuerpo).
+**Rango y papel propuesto:** **Común** · **Puzzle de sala** (un fenómeno).
+**Estudiarla:** *Aspecto:* una chispa. *Conducta:* mueve objetos solo. *Debilidad:* ninguna física. *Atadura:* un `listener` huérfano. El Codex enseña **eventos**.
+**Al desbloquearla:** su foco ya aparece **marcado** en salas futuras.
 **Cómo se resolvería:**
 - Físico: no hay a quién patear.
 - Código: encontrar el `listener` fantasma con JS y quitarlo.
@@ -279,7 +376,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Vampiro (W3)
 **Hoy:** drena **Energy o Memory** mientras está cerca; se libera cerrando lo que dejó abierto.
-**Papel propuesto:** **Mixto**.
+**Rango y papel propuesto:** **Común** · **Mixto**.
+**Estudiarla:** *Aspecto:* pálido. *Conducta:* drena cerca. *Debilidad:* la patada lo aleja. *Atadura:* las referencias abiertas. El Codex enseña **memoria**.
+**Al desbloquearla:** reaparece como amenaza para quien deja scripts abiertos.
 **Cómo se resolvería:**
 - Físico: la patada lo **aleja**, pero vuelve.
 - Código: «fuga de memoria»: cerrar las referencias abiertas (objetos de la sala) para que no tenga de qué drenar.
@@ -294,7 +393,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Hidra (W3)
 **Hoy:** cada golpe la duplica; hay que agregar el **caso base**.
-**Papel propuesto:** **Compuerta** (golpear empeora).
+**Rango y papel propuesto:** **Guardián** (W3) · **Compuerta grande**.
+**Estudiarla:** *Aspecto:* varias cabezas. *Conducta:* cada golpe la duplica. *Debilidad:* ninguna física (empeora). *Atadura:* la recursión sin caso base. El Codex enseña **recursión**.
+**Al desbloquearla:** como guardiana, al liberarla abre el paso; sus **cabezas sueltas** quedan como enemigo común conocido.
 **Cómo se resolvería:**
 - Físico: cada patada crea una cabeza más (hay que ponerle **tope**).
 - Código: leer la «función» que la repite y **agregar la condición de corte**.
@@ -309,7 +410,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Medusa (W3)
 **Hoy:** si te mira, congela objetos o te inmoviliza un instante.
-**Papel propuesto:** **Compuerta** de un paso con línea de visión.
+**Rango y papel propuesto:** **Guardián** (W3) · **Compuerta grande**.
+**Estudiarla:** *Aspecto:* ojos. *Conducta:* congela lo que mira. *Debilidad:* romper la línea de visión. *Atadura:* un estado congelado. El Codex enseña **estado e inmutabilidad**.
+**Al desbloquearla:** liberada, su mirada puede **congelar enemigos** como aliada (I-52).
 **Cómo se resolvería:**
 - Físico: **romper la línea de visión** con un muro, arena o agua.
 - Código: trabajar con una **copia** del objeto congelado (`Object.freeze` sobre el original, no sobre la copia) para pasar.
@@ -323,7 +426,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Licántropo (W3)
 **Hoy:** inofensivo hasta que se cumple una condición (`if (luz < 10)`) y entonces se transforma.
-**Papel propuesto:** **Mixto**.
+**Rango y papel propuesto:** **Común** · **Mixto**.
+**Estudiarla:** *Aspecto:* normal. *Conducta:* se transforma si se cumple algo. *Debilidad:* evitar la condición. *Atadura:* el `if`. El Codex enseña **condicionales**.
+**Al desbloquearla:** conocido, el jugador **provoca** la transformación a propósito, por ejemplo para que rompa una pared.
 **Cómo se resolvería:**
 - Físico: si se transforma, es un combate duro.
 - Código: **leer la condición** y evitar que se cumpla (mantener la luz).
@@ -338,7 +443,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Sombra (W3)
 **Hoy:** repite tus movimientos de hace unos segundos; se la lleva a una trampa usando su retraso.
-**Papel propuesto:** **Compuerta física** (se resuelve moviéndote), con código opcional.
+**Rango y papel propuesto:** **Común** · **Puzzle de sala** (físico).
+**Estudiarla:** *Aspecto:* tu silueta. *Conducta:* repite tus pasos con retraso. *Debilidad:* una trampa. *Atadura:* el historial. El Codex enseña **arreglos e historial**.
+**Al desbloquearla:** reaparece como **mecanismo de puzzle**: se la usa para pisar placas lejanas.
 **Cómo se resolvería:**
 - Físico: la guiás con tu propio recorrido hasta una **placa** o una trampa.
 - Código: **cambiar el retraso** del historial (`delay`).
@@ -352,7 +459,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Enjambre (W3)
 **Hoy:** cientos de bichitos que salen de un nodo sin parar; se corta el loop que los genera.
-**Papel propuesto:** **Compuerta**.
+**Rango y papel propuesto:** **Común** · **Puzzle de sala**.
+**Estudiarla:** *Aspecto:* bichitos. *Conducta:* salen sin parar de un nodo. *Debilidad:* ninguna física (son infinitos). *Atadura:* el bucle. El Codex enseña **bucles**.
+**Al desbloquearla:** su nodo generador **ya se marca** en salas futuras.
 **Cómo se resolvería:**
 - Físico: cada bicho cae de un golpe, pero **el nodo sigue emitiendo**: es inútil.
 - Código: leer el `loop` del generador y **cortarlo**.
@@ -367,7 +476,9 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ### Kraken (W3)
 **Hoy:** tentáculos que aparecen con retraso desde el agua; se predice el `setTimeout`.
-**Papel propuesto:** **Combate de agua**, con código opcional.
+**Rango y papel propuesto:** **Guardián** de agua (W3) · **Combate** con código opcional.
+**Estudiarla:** *Aspecto:* tentáculos. *Conducta:* aparecen con retraso. *Debilidad:* el patrón. *Atadura:* un temporizador. El Codex enseña **tiempos y eventos asíncronos**.
+**Al desbloquearla:** como guardián de un tramo con agua; liberado, el agua queda **navegable**.
 **Cómo se resolvería:**
 - Físico: aprender el patrón y esquivarlo; pisar o patear un tentáculo.
 - Código: ver el temporizador (un contador al inspeccionar) y **adelantarse** al ritmo; o editarlo para frenarlo.
@@ -384,13 +495,13 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 
 ## Cosas que quedan afuera de este taller
 
-- **Jefes.** D-191 dice que son IAs, pero no hay lista; se habla aparte.
+- **La lista de jefes e IAs.** D-191 dice que los jefes son IAs. G-10 decide **qué son** (especies grandes o IAs propias), pero **quiénes y cómo son** se habla aparte.
 - **Criaturas de «la familia»** (el conejito, la nube, la mascota, la flor del [bestiario](../01-narrative/bestiary.md)): son ideas y no tienen mundo asignado.
 - **Virus** ([viruses](../03-systems/viruses.md)): tienen sus propias familias.
 
 ## Después de la sesión
 
-1. Anotar lo decidido en una `D-xx` que **cierre Q-199** (y, según lo que salga, [Q-200](../07-audit/open-questions.md#q-200)).
+1. Anotar lo decidido en una `D-xx` que **cierre Q-199** y, según lo que salga, [Q-200](../07-audit/open-questions.md#q-200) (qué enseña cada encuentro: las entradas del Codex) y [Q-203](../07-audit/open-questions.md#q-203) (invocar y recursos).
 2. Reescribir la columna «Cómo se vence» del [bestiario](../01-narrative/bestiary.md) de las criaturas decididas.
 3. Registrar como `Q-xx` lo que haya quedado abierto, y como `I-xx` lo que sea una idea nueva.
 4. Revisar contra [game-breaking-risks](../07-audit/game-breaking-risks.md): sobre todo R-15 (modo dios) y que ninguna compuerta deje a nadie trabado.
