@@ -1,6 +1,6 @@
 # Taller de criaturas: cómo se estudia, se vence y se desbloquea cada una
 
-> Estado: **Parte 0 respondida por Arturo (2026-12-23) → [D-197](../07-audit/decision-log.md#d-197); falta que la vea Horacio (G-7, G-11, G-14) y decidir cada ficha** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
+> Estado: **Parte 0 respondida y confirmada por Arturo y Horacio (2026-12-23) → [D-197](../07-audit/decision-log.md#d-197); falta decidir cada ficha** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
 
 ## Cómo usar este documento
 
@@ -107,7 +107,7 @@ Sin una pista, una compuerta puede dejar a alguien trabado ([game-breaking-risks
 - **b)** Se reinicia con la sala, como todo lo demás ([Q-190](../07-audit/open-questions.md#q-190)).
 - **c)** Depende: abierta si cuesta mucho, reiniciable si es corta.
 
-**Decisión:** **Respondida, con un matiz:** sí. Al perder y volver al santuario, el **puzzle del guardián queda resuelto** y solo se repite la **pelea**; las criaturas comunes reaparecen como siempre. Arturo lo dijo con un «quizás»: **confirmar** al leerlo con Horacio, porque es una excepción a [D-024](../07-audit/decision-log.md#d-024). [D-197](../07-audit/decision-log.md#d-197), [Q-208](../07-audit/open-questions.md#q-208).
+**Decisión:** **Confirmada (Arturo y Horacio):** sí. Al perder y volver al santuario, el **puzzle del guardián queda resuelto** y solo se repite la **pelea**; las criaturas comunes reaparecen como siempre (excepción a [D-024](../07-audit/decision-log.md#d-024)). [D-197](../07-audit/decision-log.md#d-197), [Q-208](../07-audit/open-questions.md#q-208).
 
 ### G-5. Mundos y niveles de acceso
 El código se desbloquea por mundo: Scanner W0, HTML W1, CSS W2, JS W3 ([hacker-mode](../03-systems/hacker-mode.md)). Una compuerta nunca debe pedir una herramienta que el jugador todavía no tiene. ¿Se acepta esto como **regla de diseño** (con una prueba que lo verifique cuando existan las salas)?
@@ -129,7 +129,7 @@ Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo
 - **a) ★** Se trabaja **de a una criatura** de punta a punta (como pasó con el Esqueleto).
 - **b)** Primero las compuertas con código y después los cuerpos.
 
-**Decisión:** **Pendiente: con Horacio.** Arturo propuso **dividir** para no frenar ninguno. Propuesta a confirmar: **Horacio** = compuertas, terminales y la lógica de código; **Arturo** = cuerpos, arte, animaciones y entradas del bestiario. **Falta decidir** a quién tocan los **materiales y objetos** (dónde y cuándo quedan).
+**Decisión:** **Confirmada (Arturo y Horacio):** **Horacio** = compuertas, terminales y lógica de código; **Arturo** = cuerpos, arte, animaciones y entradas del bestiario. Los **materiales y objetos** se reparten más adelante.
 
 ### G-8. ¿Cómo se estudia una criatura?
 Hoy el Scanner (W0) muestra ID, tipo, propiedades y estado ([hacker-mode](../03-systems/hacker-mode.md)). Estudiar sería **más que escanear**.
@@ -166,7 +166,7 @@ El Codex tiene Skills, Knowledge, Discoveries, Quests y References ([codex](../0
 - **c)** Dentro de **Knowledge**, como un concepto más.
 
 *Motivo:* una sección propia deja ver «cuánto me falta» de un vistazo. Es el frente de Horacio (Codex y Hacker Mode): conviene que lo opine.
-**Decisión:** **Respondida:** a) sección nueva «Bestiario» con `???`. Toca a Horacio: **que lo confirme**. [D-197](../07-audit/decision-log.md#d-197)
+**Decisión:** **Respondida:** a) sección nueva «Bestiario» con `???`. Confirmada por Horacio. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-12. El generador y el conocimiento
 [Level-design](level-design.md) N-1 dice que una plantilla de sala solo se usa si el jugador ya tiene los conceptos que requiere. Las criaturas son un caso más.

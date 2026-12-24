@@ -1766,10 +1766,11 @@
   - **Si se pierde, el puzzle queda resuelto** y solo se repite la pelea con el jefe. Es una **excepción** a la regeneración del tramo y a [D-024](#d-024): las criaturas comunes reaparecen, el puzzle del guardián no ([runs-and-death](../03-systems/runs-and-death.md)). Dónde reaparece y qué más se conserva: [Q-208](open-questions.md#q-208).
   - **G-1.** La atadura es **visible sobre la criatura y también una terminal en la sala** (mezcla de las dos); al entrar NULL, la atadura pasa de la terminal al jefe y el **color de ojos de NULL** marca a quien controla.
   - **G-2.** La **patada aparta** al guardián: si lo empuja hacia atrás, **vuelve a su puesto**, o **ataca** al jugador y **vuelve a su puesto**; no lo daña ni lo libera: lo aparta para que no moleste hasta resolver el puzzle.
+  - **G-4.** Confirmada la **excepción**: al perder, el **puzzle del guardián queda resuelto** y solo se repite la pelea; las criaturas comunes reaparecen como siempre ([D-024](#d-024)).
   - **G-3.** **Pistas en dos niveles**: el Scanner siempre y **NAVI después de más intentos** (no tan pocos), con consejos modulares: ayuda para quien no sabe programar, **tips de desarrollo web** de la materia y **curiosidades**. **No se fija hasta hacer un análisis previo** ([Q-205](open-questions.md#q-205)).
   - **G-5.** **Se permiten compuertas «prematuras»** que prometen algo para volver más tarde (con el `???` de [D-090](#d-090)).
   - **G-6.** **La primera liberación da Energy y un dato del Codex.** El balance de Energy se resuelve cuando se mida lo que necesita el jugador al reiniciar el nivel y si se consigue de otras formas.
-  - **G-7.** El trabajo se **divide con Horacio** para no frenar ninguno de los dos frentes: ver la propuesta en el taller (sin decidir).
+  - **G-7.** El trabajo se **divide con Horacio** para no frenar ninguno de los dos frentes: **Horacio** = compuertas, terminales y lógica de código; **Arturo** = cuerpos, arte, animaciones y entradas del bestiario. **Los materiales y objetos se reparten más adelante**, cuando toque.
   - **G-8.** Se estudia **jugando** (cuatro capas: aspecto, conducta, debilidad, atadura) **y con un escaneo largo** que mira a la criatura un rato.
   - **G-9.** Se desbloquea la **especie**: aparecen **otros individuos** y los monstruos de niveles anteriores **siguen apareciendo** (las especies se acumulan). El individuo liberado queda para invocar.
   - **G-11.** El Codex suma una **sección «Bestiario»**, con `???` en lo no estudiado. **G-12.** Cada plantilla de sala declara qué especies admite y el generador usa las desbloqueadas más las del mundo.
@@ -1777,5 +1778,5 @@
   - **G-15.** **No se puede ser un jefe**: NULL potencia y agranda a un monstruo común, así que se puede ser la **versión chica de cualquier monstruo común**; si no, liberarlos no tendría sentido. Entrar quizá requiera que **te infecte un virus como NULL** (o algo parecido), solo en casos específicos y controlados, **o no**: [Q-207](open-questions.md#q-207).
 - Alternativas descartadas: que resolver el puzzle libere al guardián del todo y abra el paso sin pelea; guardianes que son una especie genérica en grande, sin nombre; poder ser un jefe.
 - Motivo: la pelea de jefe es lo que espera quien juega un juego; el puzzle es la llave que la desbloquea. Separar lo que cuida el paso de lo que se estudia en salas deja al jugador aprendiendo en las criaturas comunes y usando eso contra los jefes.
-- Confirma: Arturo (2026-12-23). **Falta que lo vea Horacio**, sobre todo `G-7` (reparto), `G-11` (el Codex) y `G-14` (la moneda).
+- Confirma: Arturo y Horacio (2026-12-23), leyendo el cuestionario juntos.
 - Documentos: [creature-workshop](../04-content/creature-workshop.md), [bestiary](../01-narrative/bestiary.md), [runs-and-death](../03-systems/runs-and-death.md).
