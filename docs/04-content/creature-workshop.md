@@ -1,6 +1,6 @@
 # Taller de criaturas: cómo se estudia, se vence y se desbloquea cada una
 
-> Estado: `PROPUESTA` para decidir entre Arturo y Horacio, leyéndolo juntos · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
+> Estado: **Parte 0 respondida por Arturo (2026-12-23) → [D-197](../07-audit/decision-log.md#d-197); falta que la vea Horacio (G-7, G-11, G-14) y decidir cada ficha** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
 
 ## Cómo usar este documento
 
@@ -28,7 +28,7 @@ Cada criatura tiene un **rango** y, según el rango, un **papel**.
 | **Común** | En las salas, en cantidad. Se **investiga**, se junta lo que suelta y se **estudia** | **Combate** | Pelea de destreza: patada, pisotón y, más adelante, armas. El código es un atajo opcional | Naranjoso, Esqueleto |
 | **Común** | Ídem | **Mixto** | Se pelea, pero para terminarla hay que resolver algo | Zombie |
 | **Común** | Ídem | **Puzzle de sala** | No es una pelea: una compuerta **chica** de la sala que se abre con código | Poltergeist, Enjambre |
-| **Guardián** | Uno por tramo o mundo. Es un **jefe o una IA** que tapa el paso | **Compuerta grande** | Se **corta su control de NULL** con lo que el jugador estudió de las comunes | Gólem, Hidra |
+| **Guardián** | Varios por mundo, uno por camino. Es una **IA con nombre** que toma la forma grande de una especie y tapa el paso | **Compuerta grande** (el puzzle) y **pelea de jefe** | Se **corta su control de NULL** con lo que el jugador estudió de las comunes | Gólem, Hidra |
 
 ## El ciclo: explorar, estudiar, liberar, desbloquear
 
@@ -38,7 +38,8 @@ Cada criatura tiene un **rango** y, según el rango, un **papel**.
 2. **Estudiar** (G-8). Cada criatura se estudia en **cuatro capas** que se completan **jugando**: su **aspecto** (verla), su **conducta** (observarla), su **debilidad** (probarla) y su **atadura** (cortarla). Cada capa completa suma una parte de su entrada en el Codex.
 3. **Liberar.** Cortar la atadura (o vencerla, [G-1](#g-1-qué-significa-cortar-el-control-de-null-en-pantalla)) la deja en _standby_ y la web la recupera ([D-191](../07-audit/decision-log.md#d-191)).
 4. **Desbloquear** (G-9). La especie queda **desbloqueada**: el generador puede ponerla en niveles siguientes ([level-design](level-design.md) N-1: cada plantilla declara qué requiere), el Codex ya trae lo que se aprendió, y la criatura liberada puede ser una **ayuda** ([I-52](../07-audit/ideas.md#i-52)) o **un cuerpo en el que entrar** ([I-58](../07-audit/ideas.md#i-58), G-13 a G-15).
-5. **Guardián** (G-10). Los jefes se vencen con **lo que se estudió** de las comunes: lo aprendido es la llave.
+5. **Guardián y pelea de jefe** ([D-197](../07-audit/decision-log.md#d-197)). Una terminal de la sala controla al guardián. **Resolver su puzzle lo libera de su guardia y desbloquea la pelea:** en ese momento **NULL pasa de la terminal al guardián**, cuyos **ojos toman el color de NULL**, y empieza una **batalla de jefe como en un juego normal**. La liberación total del control de NULL **ocurre en la batalla**. Algunas batallas pueden ser **temáticas** ([I-59](../07-audit/ideas.md#i-59)). Lo estudiado de las comunes es la llave: da ventajas contra el jefe ([Q-208](../07-audit/open-questions.md#q-208)).
+6. **Si se pierde,** se vuelve al santuario, pero **el puzzle del guardián queda resuelto** y solo se repite la pelea (G-4).
 
 > **Por qué conviene.** (a) El **combate puede ser físico** y el juego igual enseña, porque la entrada del Codex de cada criatura **enseña su concepto** (cómo el Gólem enseña texto y atributos). Eso responde a [Q-200](../07-audit/open-questions.md#q-200). (b) El jugador siente que **crece su conocimiento**, no solo su fuerza. (c) El generador tiene un criterio claro para elegir qué especies mostrar.
 
@@ -83,7 +84,7 @@ Hoy [D-191](../07-audit/decision-log.md#d-191) dice que vencerlas las libera, pe
 - **c)** Nada visible: se libera sola al resolver.
 
 ★ **a)**: la atadura es lo que se **lee con el Scanner** (W0) y da pistas. Lo común a todas ayuda a aprender: «si algo está atado a NULL, hay que cortar la atadura».
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida (Arturo, 2026-12-23):** mezcla de a) y b). Atadura visible sobre la criatura **y** una terminal en la sala; al entrar NULL, pasa de la terminal al jefe y sus **ojos toman el color de NULL** (rojo sangre u otro a elegir). [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-2. ¿Qué le hace la patada a una criatura de compuerta (guardián o puzzle)?
 - **a)** **Nada** (inmune), con una señal clara de «protegida». 
@@ -91,7 +92,7 @@ Hoy [D-191](../07-audit/decision-log.md#d-191) dice que vencerlas las libera, pe
 - **c)** La daña, pero **se regenera** ([D-064](../07-audit/decision-log.md#d-064)).
 
 ★ **b)**: se siente que algo pasa y se aprende que no alcanza. Con **a)** alguien puede patear cinco minutos sin entender.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** la patada **aparta**: si la empuja hacia atrás, **vuelve a su puesto**, o **ataca** al jugador y **vuelve a su puesto**; no la daña ni la libera. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-3. Pista cuando el jugador no encuentra la solución
 Sin una pista, una compuerta puede dejar a alguien trabado ([game-breaking-risks](../07-audit/game-breaking-risks.md)).
@@ -99,21 +100,21 @@ Sin una pista, una compuerta puede dejar a alguien trabado ([game-breaking-risks
 - **b)** NAVI dice algo tras varios intentos.
 - **c)** Ambas, en dos niveles: Scanner siempre, NAVI solo si lleva rato.
 
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida en parte:** c) en dos niveles (Scanner siempre; NAVI tras **más intentos**, con **consejos modulares**: tips de web, curiosidades). **No se fija hasta hacer un análisis previo** → [Q-205](../07-audit/open-questions.md#q-205).
 
 ### G-4. ¿Una compuerta resuelta queda abierta?
 - **a) ★** **Sí, para siempre** si era de camino; las criaturas de combate vuelven al reiniciar la sala.
 - **b)** Se reinicia con la sala, como todo lo demás ([Q-190](../07-audit/open-questions.md#q-190)).
 - **c)** Depende: abierta si cuesta mucho, reiniciable si es corta.
 
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida, con un matiz:** sí. Al perder y volver al santuario, el **puzzle del guardián queda resuelto** y solo se repite la **pelea**; las criaturas comunes reaparecen como siempre. Arturo lo dijo con un «quizás»: **confirmar** al leerlo con Horacio, porque es una excepción a [D-024](../07-audit/decision-log.md#d-024). [D-197](../07-audit/decision-log.md#d-197), [Q-208](../07-audit/open-questions.md#q-208).
 
 ### G-5. Mundos y niveles de acceso
 El código se desbloquea por mundo: Scanner W0, HTML W1, CSS W2, JS W3 ([hacker-mode](../03-systems/hacker-mode.md)). Una compuerta nunca debe pedir una herramienta que el jugador todavía no tiene. ¿Se acepta esto como **regla de diseño** (con una prueba que lo verifique cuando existan las salas)?
 - **a) ★** Sí.
 - **b)** No: puede haber compuertas «prematuras» a modo de promesa, que se vuelven a visitar.
 
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** b) se permiten compuertas **prematuras** como promesa para volver más tarde (con `???`). [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-6. Recompensa de vencer o liberar
 [D-064](../07-audit/decision-log.md#d-064) y [R-44](../07-audit/game-breaking-risks.md#r-44): la primera muerte da Energy. [D-191](../07-audit/decision-log.md#d-191): vencer libera. [Q-203](../07-audit/open-questions.md#q-203): ¿hay botín?
@@ -121,14 +122,14 @@ El código se desbloquea por mundo: Scanner W0, HTML W1, CSS W2, JS W3 ([hacker-
 - **b)** Ninguna recompensa; lo que se gana es el paso o el aprendizaje.
 - **c)** Las de compuerta dan un **dato** (una entrada del Codex) además de abrir el paso.
 
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a) y c): la **primera liberación** da Energy y **un dato del Codex**. El balance de Energy se ajusta cuando se mida lo que necesita el jugador al reiniciar el nivel. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-7. Quién hace qué
 Cada criatura de compuerta o mixta necesita **las dos partes**: el mundo (cuerpo, física, arte; Arturo) y el puzzle de código (Hacker Mode, editor; Horacio). Ver [team-plan](../06-production/team-plan.md).
 - **a) ★** Se trabaja **de a una criatura** de punta a punta (como pasó con el Esqueleto).
 - **b)** Primero las compuertas con código y después los cuerpos.
 
-**Decisión:** ☐ ______________
+**Decisión:** **Pendiente: con Horacio.** Arturo propuso **dividir** para no frenar ninguno. Propuesta a confirmar: **Horacio** = compuertas, terminales y la lógica de código; **Arturo** = cuerpos, arte, animaciones y entradas del bestiario. **Falta decidir** a quién tocan los **materiales y objetos** (dónde y cuándo quedan).
 
 ### G-8. ¿Cómo se estudia una criatura?
 Hoy el Scanner (W0) muestra ID, tipo, propiedades y estado ([hacker-mode](../03-systems/hacker-mode.md)). Estudiar sería **más que escanear**.
@@ -137,7 +138,7 @@ Hoy el Scanner (W0) muestra ID, tipo, propiedades y estado ([hacker-mode](../03-
 - **c)** Se completa solo al liberarla.
 
 *Motivo:* **a)** es lo que hace Noita con sus descubrimientos y encaja con la sección **Discoveries** del [Codex](../02-pedagogy/codex.md). Tiene un efecto bueno: quien evita pelear aprende menos de la criatura, y quien la enfrenta aprende más.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a) y b): se estudia **jugando** (cuatro capas) **y con un escaneo largo**. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-9. ¿Qué significa «desbloqueada»? ¿Reaparece?
 [D-191](../07-audit/decision-log.md#d-191): al liberarla, la criatura vuelve a la web. Arturo quiere que en el nivel siguiente **viva esa especie**.
@@ -146,7 +147,7 @@ Hoy el Scanner (W0) muestra ID, tipo, propiedades y estado ([hacker-mode](../03-
 - **c)** Solo como aliada: no vuelve como enemiga.
 
 *Motivo:* **a)** respeta D-191 y da las dos cosas que pidió Arturo: ver la especie otra vez y poder **usarla**. **b)** choca con «se libera».
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a): se desbloquea la **especie**; aparecen **otros individuos** y las especies de niveles anteriores **siguen apareciendo** (se acumulan). [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-10. ¿Quiénes son los guardianes?
 Los jefes son IAs ([D-191](../07-audit/decision-log.md#d-191)), pero no hay lista.
@@ -156,7 +157,7 @@ Los jefes son IAs ([D-191](../07-audit/decision-log.md#d-191)), pero no hay list
 
 Y además: **¿cuántos por mundo?** **a) ★** Uno por mundo, que cierra el tramo. **b)** Varios, uno por cada camino.
 *Motivo:* **a)** deja claro qué se estudió para qué.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** *qué son:* b) aplicado a a): **IAs propias con nombre** que toman la **forma grande de una especie** del bestiario (NULL potencia y agranda a un monstruo común). *Cuántos:* b) **varios por mundo, uno por camino**. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-11. ¿Dónde vive el bestiario dentro del Codex?
 El Codex tiene Skills, Knowledge, Discoveries, Quests y References ([codex](../02-pedagogy/codex.md)).
@@ -165,7 +166,7 @@ El Codex tiene Skills, Knowledge, Discoveries, Quests y References ([codex](../0
 - **c)** Dentro de **Knowledge**, como un concepto más.
 
 *Motivo:* una sección propia deja ver «cuánto me falta» de un vistazo. Es el frente de Horacio (Codex y Hacker Mode): conviene que lo opine.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a) sección nueva «Bestiario» con `???`. Toca a Horacio: **que lo confirme**. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-12. El generador y el conocimiento
 [Level-design](level-design.md) N-1 dice que una plantilla de sala solo se usa si el jugador ya tiene los conceptos que requiere. Las criaturas son un caso más.
@@ -174,7 +175,7 @@ El Codex tiene Skills, Knowledge, Discoveries, Quests y References ([codex](../0
 - **c)** Mezcla: las del mundo siempre, y las desbloqueadas de mundos anteriores aparecen de visita.
 
 *Motivo:* **a)** hace que estudiar tenga consecuencia. Cuidado con [N-3](level-design.md): siempre hay que garantizar un camino de salida.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a). [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-13. ¿Se puede **entrar** en una criatura invocada y jugar como ella?
 Idea de Arturo (2026-12-23): no solo ayuda; se **entra en ella y se es ese personaje**, como la poción caótica de Noita pero **con control y sin caos** ([I-58](../07-audit/ideas.md#i-58)). El contrato `Intent` de la [arquitectura de IA](../05-technical/enemy-ai-architecture.md) (el cerebro decide, el cuerpo ejecuta) lo permite sin tocar la locomoción: la entrada del jugador pasa a ser su cerebro.
@@ -183,7 +184,7 @@ Idea de Arturo (2026-12-23): no solo ayuda; se **entra en ella y se es ese perso
 - **c)** Se entra solo en **momentos o puzzles fijados** por el diseño, no libremente.
 
 *Motivo:* **a)** premia estudiar a fondo («poderoso para usarlo») y cumple lo que diferencia a esto de Noita: la criatura se **elige** y se puede **dejar**.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a). Se entra como segunda forma de jugar, desbloqueada con las cuatro capas. [D-197](../07-audit/decision-log.md#d-197)
 
 ### G-14. ¿Cómo funciona y qué lo limita?
 - **a) ★** Se controla su cuerpo con **sus** capacidades (el Hada vuela y dispara, el Gólem empuja, el Esqueleto lanza huesos), por un **tiempo limitado** que gasta **aguante o Energy** ([D-192](../07-audit/decision-log.md#d-192)). El **cuerpo del jugador queda quieto y vulnerable** donde estaba. Se sale con una tecla o al agotarse el tiempo.
@@ -196,7 +197,7 @@ Y si la criatura **cae** mientras se la controla:
 - **c)** Se pierde la invocación (la especie sigue desbloqueada).
 
 *Motivo:* **a)** limita sin castigar y el cuerpo quieto y vulnerable da tensión. Cuida que nada mate de un golpe ([D-161](../07-audit/decision-log.md#d-161)).
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida:** a), pero la **moneda no sería Energy** (o no solo): hay que **analizar otra** para que gastarla no sea abusivo → [Q-206](../07-audit/open-questions.md#q-206).
 
 ### G-15. ¿Quién se puede ser?
 - **a) ★** Solo criaturas **comunes con sus cuatro capas completas**: no guardianes ni jefes.
@@ -204,7 +205,7 @@ Y si la criatura **cae** mientras se la controla:
 - **c)** Cualquiera, incluidos los guardianes.
 
 *Motivo:* **a)** los guardianes tienen que seguir siendo un obstáculo, y las comunes son las que se estudian. **Cuidado con [R-55](../07-audit/game-breaking-risks.md#r-55):** si un puzzle se puede esquivar volando con el Hada, el validador de [level-design](level-design.md) (N-3) tiene que **contarlo** como camino válido o ponerle una barrera. Las **aliadas están fuera de la slice** ([vertical-slice-spec](../06-production/vertical-slice-spec.md)), así que esto es para la versión con generador. Cada especie necesitaría **todas sus animaciones** bajo control del jugador, no solo las de la IA.
-**Decisión:** ☐ ______________
+**Decisión:** **Respondida, con cambio:** **no se puede ser un jefe**; se puede ser la **versión chica de cualquier monstruo común** (si no, liberarlos no tendría sentido). Entrar quizá requiera que **te infecte un virus como NULL**, solo en casos controlados, **o no** → [Q-207](../07-audit/open-questions.md#q-207).
 
 ---
 

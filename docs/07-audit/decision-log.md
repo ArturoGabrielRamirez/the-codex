@@ -1755,3 +1755,27 @@
   - Sin mouse no hay apuntado: el joystick vuelca hacia adelante hasta que exista un stick de apuntado ([B-CTRL](../06-production/slice-plan.md)).
 - Confirma: Horacio (2026-12-21).
 - Documentos: [hand-contract](../05-technical/hand-contract.md), [player](../03-systems/player.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-197"></a>
+## D-197 — Criaturas: rango, estudio, guardianes con pelea de jefe, y entrar en una criatura
+- Fecha: 2026-12-23
+- Responde: [Q-199](open-questions.md#q-199), [Q-200](open-questions.md#q-200) y [Q-203](open-questions.md#q-203), **en parte** (falta decidir cada criatura en las fichas del [taller de criaturas](../04-content/creature-workshop.md)). Abre [Q-205](open-questions.md#q-205) a [Q-208](open-questions.md#q-208) e [I-59](ideas.md#i-59).
+- Decisión (Arturo), tras recorrer las reglas `G-1` a `G-15` del taller:
+  - **Rango.** Las criaturas son **comunes** (viven en las salas, se investigan y se estudian; su papel es combate, mixto o puzzle de sala) o **guardianes** (jefes o IAs que cuidan un paso).
+  - **El guardián y su pelea.** Una terminal de la sala controla al guardián. **Resolver su puzzle lo libera de su guardia y desbloquea la pelea.** En ese momento **NULL pasa de la terminal al guardián**, cuyos **ojos toman el color de NULL** (rojo sangre o el color que se elija para representarlo), y empieza una **batalla de jefe, como en un juego normal**. La **liberación total del control de NULL ocurre en la batalla.** Algunas batallas pueden ser **temáticas** ([I-59](ideas.md#i-59)). NULL **potencia y agranda a un monstruo común**: el guardián es una **IA con nombre propio** (no una especie genérica) que toma la forma grande de una especie del bestiario, y hay **varios por mundo, uno por cada camino**.
+  - **Si se pierde, el puzzle queda resuelto** y solo se repite la pelea con el jefe. Es una **excepción** a la regeneración del tramo y a [D-024](#d-024): las criaturas comunes reaparecen, el puzzle del guardián no ([runs-and-death](../03-systems/runs-and-death.md)). Dónde reaparece y qué más se conserva: [Q-208](open-questions.md#q-208).
+  - **G-1.** La atadura es **visible sobre la criatura y también una terminal en la sala** (mezcla de las dos); al entrar NULL, la atadura pasa de la terminal al jefe y el **color de ojos de NULL** marca a quien controla.
+  - **G-2.** La **patada aparta** al guardián: si lo empuja hacia atrás, **vuelve a su puesto**, o **ataca** al jugador y **vuelve a su puesto**; no lo daña ni lo libera: lo aparta para que no moleste hasta resolver el puzzle.
+  - **G-3.** **Pistas en dos niveles**: el Scanner siempre y **NAVI después de más intentos** (no tan pocos), con consejos modulares: ayuda para quien no sabe programar, **tips de desarrollo web** de la materia y **curiosidades**. **No se fija hasta hacer un análisis previo** ([Q-205](open-questions.md#q-205)).
+  - **G-5.** **Se permiten compuertas «prematuras»** que prometen algo para volver más tarde (con el `???` de [D-090](#d-090)).
+  - **G-6.** **La primera liberación da Energy y un dato del Codex.** El balance de Energy se resuelve cuando se mida lo que necesita el jugador al reiniciar el nivel y si se consigue de otras formas.
+  - **G-7.** El trabajo se **divide con Horacio** para no frenar ninguno de los dos frentes: ver la propuesta en el taller (sin decidir).
+  - **G-8.** Se estudia **jugando** (cuatro capas: aspecto, conducta, debilidad, atadura) **y con un escaneo largo** que mira a la criatura un rato.
+  - **G-9.** Se desbloquea la **especie**: aparecen **otros individuos** y los monstruos de niveles anteriores **siguen apareciendo** (las especies se acumulan). El individuo liberado queda para invocar.
+  - **G-11.** El Codex suma una **sección «Bestiario»**, con `???` en lo no estudiado. **G-12.** Cada plantilla de sala declara qué especies admite y el generador usa las desbloqueadas más las del mundo.
+  - **G-13.** Se puede **entrar en una criatura invocada** y jugar como ella, como una **segunda forma de jugar** que se desbloquea con sus cuatro capas ([I-58](ideas.md#i-58)). **G-14.** Con **sus** capacidades, por **tiempo limitado**, con el **cuerpo del jugador quieto y vulnerable**; si la criatura cae, se vuelve sin daño y queda en _standby_ un rato. **La moneda no sería Energy**, o no solo, para que gastarla no sea abusivo: se analiza en [Q-206](open-questions.md#q-206).
+  - **G-15.** **No se puede ser un jefe**: NULL potencia y agranda a un monstruo común, así que se puede ser la **versión chica de cualquier monstruo común**; si no, liberarlos no tendría sentido. Entrar quizá requiera que **te infecte un virus como NULL** (o algo parecido), solo en casos específicos y controlados, **o no**: [Q-207](open-questions.md#q-207).
+- Alternativas descartadas: que resolver el puzzle libere al guardián del todo y abra el paso sin pelea; guardianes que son una especie genérica en grande, sin nombre; poder ser un jefe.
+- Motivo: la pelea de jefe es lo que espera quien juega un juego; el puzzle es la llave que la desbloquea. Separar lo que cuida el paso de lo que se estudia en salas deja al jugador aprendiendo en las criaturas comunes y usando eso contra los jefes.
+- Confirma: Arturo (2026-12-23). **Falta que lo vea Horacio**, sobre todo `G-7` (reparto), `G-11` (el Codex) y `G-14` (la moneda).
+- Documentos: [creature-workshop](../04-content/creature-workshop.md), [bestiary](../01-narrative/bestiary.md), [runs-and-death](../03-systems/runs-and-death.md).
