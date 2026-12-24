@@ -1,10 +1,10 @@
 # Taller de criaturas: cómo se estudia, se vence y se desbloquea cada una
 
-> Estado: `PROPUESTA` para decidir entre Arturo y Horacio, leyéndolo juntos · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57)
+> Estado: `PROPUESTA` para decidir entre Arturo y Horacio, leyéndolo juntos · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
 
 ## Cómo usar este documento
 
-1. Leer la **Parte 0** (reglas comunes) y decidir `G-1` a `G-12`: son las que dan sentido a todo lo demás.
+1. Leer la **Parte 0** (reglas comunes) y decidir `G-1` a `G-15`: son las que dan sentido a todo lo demás.
 2. Recorrer las **fichas** por mundo. Cada una trae lo que dice hoy el bestiario, su **rango** y papel propuestos, **qué se aprende al estudiarla**, qué desbloquea, cómo se resolvería, las preguntas con opciones y un renglón **Decisión** para anotar lo acordado.
 3. **★** marca la opción que recomienda Claude. Todo es `PROPUESTA` hasta que se anote como decisión `D-xx`.
 4. Al terminar: una decisión que reúna lo acordado, y reescribir la columna «Cómo se vence» del bestiario solo de las criaturas decididas.
@@ -15,6 +15,7 @@
 2. **Estudiar y desbloquear.** Al **analizar** a una criatura y soltar su bloqueo, queda **desbloqueada**: en el nivel siguiente vive esa especie, junto con las que ya se desbloquearon. Así el jugador **aprende del bicho** y puede usarlo, saber cosas de él o saber cómo vencerlo.
 3. **Los guardianes son los jefes o las IAs.** Si el mundo es procedural, tiene que haber **enemigos comunes** para investigar y juntar cosas. Las **compuertas grandes** tienen más sentido en las especies de **jefes o IAs**, que serían los **guardianes**.
 4. **Hay que pulir** la mecánica y **cómo se estudia cada enemigo**.
+5. **Entrar en la criatura.** Invocada, no solo ayuda: se puede **entrar en ella y jugar como ese personaje**, como la poción caótica de Noita pero **con control y sin caos** ([I-58](../07-audit/ideas.md#i-58)).
 
 Antecedente en el repo: [viruses](../03-systems/viruses.md) ya separa una familia «Físico» (patadas, caídas, materiales) de otra «Red» (código).
 
@@ -36,7 +37,7 @@ Cada criatura tiene un **rango** y, según el rango, un **papel**.
 1. **Explorar.** Las salas traen criaturas comunes. El jugador las evita, las enfrenta o las investiga.
 2. **Estudiar** (G-8). Cada criatura se estudia en **cuatro capas** que se completan **jugando**: su **aspecto** (verla), su **conducta** (observarla), su **debilidad** (probarla) y su **atadura** (cortarla). Cada capa completa suma una parte de su entrada en el Codex.
 3. **Liberar.** Cortar la atadura (o vencerla, [G-1](#g-1-qué-significa-cortar-el-control-de-null-en-pantalla)) la deja en _standby_ y la web la recupera ([D-191](../07-audit/decision-log.md#d-191)).
-4. **Desbloquear** (G-9). La especie queda **desbloqueada**: el generador puede ponerla en niveles siguientes ([level-design](level-design.md) N-1: cada plantilla declara qué requiere), el Codex ya trae lo que se aprendió, y la criatura liberada puede ser una **ayuda** ([I-52](../07-audit/ideas.md#i-52)).
+4. **Desbloquear** (G-9). La especie queda **desbloqueada**: el generador puede ponerla en niveles siguientes ([level-design](level-design.md) N-1: cada plantilla declara qué requiere), el Codex ya trae lo que se aprendió, y la criatura liberada puede ser una **ayuda** ([I-52](../07-audit/ideas.md#i-52)) o **un cuerpo en el que entrar** ([I-58](../07-audit/ideas.md#i-58), G-13 a G-15).
 5. **Guardián** (G-10). Los jefes se vencen con **lo que se estudió** de las comunes: lo aprendido es la llave.
 
 > **Por qué conviene.** (a) El **combate puede ser físico** y el juego igual enseña, porque la entrada del Codex de cada criatura **enseña su concepto** (cómo el Gólem enseña texto y atributos). Eso responde a [Q-200](../07-audit/open-questions.md#q-200). (b) El jugador siente que **crece su conocimiento**, no solo su fuerza. (c) El generador tiene un criterio claro para elegir qué especies mostrar.
@@ -173,6 +174,36 @@ El Codex tiene Skills, Knowledge, Discoveries, Quests y References ([codex](../0
 - **c)** Mezcla: las del mundo siempre, y las desbloqueadas de mundos anteriores aparecen de visita.
 
 *Motivo:* **a)** hace que estudiar tenga consecuencia. Cuidado con [N-3](level-design.md): siempre hay que garantizar un camino de salida.
+**Decisión:** ☐ ______________
+
+### G-13. ¿Se puede **entrar** en una criatura invocada y jugar como ella?
+Idea de Arturo (2026-12-23): no solo ayuda; se **entra en ella y se es ese personaje**, como la poción caótica de Noita pero **con control y sin caos** ([I-58](../07-audit/ideas.md#i-58)). El contrato `Intent` de la [arquitectura de IA](../05-technical/enemy-ai-architecture.md) (el cerebro decide, el cuerpo ejecuta) lo permite sin tocar la locomoción: la entrada del jugador pasa a ser su cerebro.
+- **a) ★** Sí, como una **segunda forma de jugar**, que se desbloquea al completar sus cuatro capas de estudio (G-8).
+- **b)** Solo ayuda ([I-52](../07-audit/ideas.md#i-52)): no se entra.
+- **c)** Se entra solo en **momentos o puzzles fijados** por el diseño, no libremente.
+
+*Motivo:* **a)** premia estudiar a fondo («poderoso para usarlo») y cumple lo que diferencia a esto de Noita: la criatura se **elige** y se puede **dejar**.
+**Decisión:** ☐ ______________
+
+### G-14. ¿Cómo funciona y qué lo limita?
+- **a) ★** Se controla su cuerpo con **sus** capacidades (el Hada vuela y dispara, el Gólem empuja, el Esqueleto lanza huesos), por un **tiempo limitado** que gasta **aguante o Energy** ([D-192](../07-audit/decision-log.md#d-192)). El **cuerpo del jugador queda quieto y vulnerable** donde estaba. Se sale con una tecla o al agotarse el tiempo.
+- **b)** Sin tiempo ni costo: es un modo permanente. Riesgo de **modo dios** ([R-15](../07-audit/game-breaking-risks.md#r-15)) y de saltar pruebas ([R-55](../07-audit/game-breaking-risks.md#r-55)).
+- **c)** Solo se le dan **órdenes** a la criatura (no se entra): es la idea original de [I-52](../07-audit/ideas.md#i-52).
+
+Y si la criatura **cae** mientras se la controla:
+- **a) ★** Se vuelve al propio cuerpo **sin daño**, y la criatura queda en _standby_ un rato antes de poder invocarla otra vez.
+- **b)** Se vuelve con **daño leve**.
+- **c)** Se pierde la invocación (la especie sigue desbloqueada).
+
+*Motivo:* **a)** limita sin castigar y el cuerpo quieto y vulnerable da tensión. Cuida que nada mate de un golpe ([D-161](../07-audit/decision-log.md#d-161)).
+**Decisión:** ☐ ______________
+
+### G-15. ¿Quién se puede ser?
+- **a) ★** Solo criaturas **comunes con sus cuatro capas completas**: no guardianes ni jefes.
+- **b)** Cualquiera menos los jefes.
+- **c)** Cualquiera, incluidos los guardianes.
+
+*Motivo:* **a)** los guardianes tienen que seguir siendo un obstáculo, y las comunes son las que se estudian. **Cuidado con [R-55](../07-audit/game-breaking-risks.md#r-55):** si un puzzle se puede esquivar volando con el Hada, el validador de [level-design](level-design.md) (N-3) tiene que **contarlo** como camino válido o ponerle una barrera. Las **aliadas están fuera de la slice** ([vertical-slice-spec](../06-production/vertical-slice-spec.md)), así que esto es para la versión con generador. Cada especie necesitaría **todas sus animaciones** bajo control del jugador, no solo las de la IA.
 **Decisión:** ☐ ______________
 
 ---
