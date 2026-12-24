@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- **Taller de criaturas** ([creature-workshop](docs/04-content/creature-workshop.md), [Q-199](docs/07-audit/open-questions.md#q-199)): 18 fichas con papel propuesto (combate, compuerta o mixto), preguntas y opciones para decidir juntos, más siete reglas comunes (qué es cortar el control de NULL, qué hace la patada con una compuerta, pistas, progreso).
+
 ## [0.25.0] - 2026-12-23
 
 ### Añadido
