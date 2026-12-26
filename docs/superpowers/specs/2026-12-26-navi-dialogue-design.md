@@ -1,6 +1,6 @@
 # NAVI: el globo y sus primeras líneas (diseño)
 
-> Estado: `PROPUESTA`, sin aprobar · Frente B, Horacio · Fuentes: [vertical-slice-spec](../../06-production/vertical-slice-spec.md) («Diálogos de NAVI», «Interfaz en pantalla»), [navi](../../01-narrative/navi.md), [D-006](../../07-audit/decision-log.md#d-006), [D-084](../../07-audit/decision-log.md#d-084), [D-108](../../07-audit/decision-log.md#d-108), [D-128](../../07-audit/decision-log.md#d-128), [D-159](../../07-audit/decision-log.md#d-159), [Q-146](../../07-audit/open-questions.md#q-146)
+> Estado: aprobado por Horacio · Frente B, Horacio · Fuentes: [vertical-slice-spec](../../06-production/vertical-slice-spec.md) («Diálogos de NAVI», «Interfaz en pantalla»), [navi](../../01-narrative/navi.md), [D-006](../../07-audit/decision-log.md#d-006), [D-084](../../07-audit/decision-log.md#d-084), [D-108](../../07-audit/decision-log.md#d-108), [D-128](../../07-audit/decision-log.md#d-128), [D-159](../../07-audit/decision-log.md#d-159), [Q-146](../../07-audit/open-questions.md#q-146)
 
 ## Intención
 
@@ -13,7 +13,7 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): se construye y se prueba
 ### Entra
 
 - El globo, con el nombre `_ _ _ _` que pasa a `N _ _ _`.
-- La señal entrecortada en el saludo.
+- La señal entrecortada del saludo, escrita en el texto (sin efecto visual).
 - Los textos largos cortados en páginas, y una tecla para avanzar y cerrar.
 - Las líneas de la tabla de abajo, cada una una sola vez.
 - Los comentarios ante los intentos fallidos con la compuerta.
@@ -90,11 +90,11 @@ Las duraciones son provisorias y se ajustan jugando.
 | B. Dentro del Hacker Mode | Ya sabe qué escribe y marca el jugador | NAVI habla también fuera del Hacker Mode; el editor crece con algo ajeno |
 | C. Dentro del Codex | Los dos muestran texto aprendido | El Codex es un menú que pausa; NAVI es una voz que no pausa |
 
-**Recomendado: A.** Pendiente de la aprobación de Horacio.
+**Elegido: A.**
 
 ## Cómo se entera NAVI
 
-El mundo y el Hacker Mode avisan qué pasó con un mensaje común en `codex_core`; NAVI solo escucha y no depende de ninguno de los dos.
+El mundo y el Hacker Mode avisan qué pasó con un mensaje común en `codex_core`; NAVI solo escucha y no depende del mundo (frente A). Del Hacker Mode y del Codex toma la fuente y si están abiertos, como el Codex toma la fuente del Hacker Mode.
 
 | Momento | Quién avisa | ¿Ya existe el aviso? |
 |---|---|---|
@@ -133,7 +133,7 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 
 ## Decisiones tomadas al redactar
 
-Para que Horacio las confirme o cambie:
+Aprobadas con el diseño:
 
 1. El saludo sale al arrancar la sala, aunque la escena de la pantalla que se enciende no existe.
 2. La tecla es `Q`, la misma que después pide pistas cuando no hay globo abierto; en joystick, `LB`. El mando se conecta con los controles reasignables.
