@@ -192,6 +192,9 @@ fn label(text: &str, size: f32, color: Color, font: &Handle<Font>) -> impl Bundl
     )
 }
 
+/// Aire entre el panel y los bordes de arriba y de la derecha.
+const PANEL_MARGIN: f32 = 16.;
+
 fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
     let font = &font.0;
     commands.spawn((
@@ -209,15 +212,18 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
         BorderColor::all(BORDER),
     ));
     commands
-        .spawn(Node {
-            position_type: PositionType::Absolute,
-            top: Val::Px(0.),
-            right: Val::Px(16.),
-            height: Val::Percent(100.),
-            flex_direction: FlexDirection::Column,
-            justify_content: JustifyContent::Center,
-            ..default()
-        })
+        // Arriba a la derecha, así abajo queda lugar para el globo de NAVI, y por encima de él.
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                top: Val::Px(PANEL_MARGIN),
+                right: Val::Px(PANEL_MARGIN),
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::FlexStart,
+                ..default()
+            },
+            GlobalZIndex(8),
+        ))
         .with_children(|root| {
             root.spawn((
                 Panel,
@@ -1827,6 +1833,24 @@ mod tests {
         keys.release(KeyCode::ControlLeft);
         keys.release(KeyCode::Enter);
         keys.clear();
+    }
+
+    /// Arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo de
+    /// NAVI (que está en 7).
+    #[test]
+    fn panel_sits_at_the_top_right_above_navi() {
+        let mut app = app();
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<&ChildOf, With<Panel>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        let node = world.get::<Node>(panel).unwrap();
+        assert_eq!(node.top, Val::Px(16.));
+        assert_eq!(node.right, Val::Px(16.));
+        assert_eq!(node.justify_content, JustifyContent::FlexStart);
+        assert_eq!(world.get::<GlobalZIndex>(panel), Some(&GlobalZIndex(8)));
     }
 
     #[test]

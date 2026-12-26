@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Cambiado
+- **El panel del Hacker Mode va arriba a la derecha** (antes, centrado en vertical), con el mismo aire arriba que al costado y por encima del globo de NAVI ([D-198](docs/07-audit/decision-log.md#d-198)).
+
 ### Añadido
 - **NAVI, primer recorte** ([D-198](docs/07-audit/decision-log.md#d-198)): un globo abajo de la pantalla con las líneas de la sala de pruebas (saludo, primer salto, Mímico, santuario, compuerta, botones, Naranjoso e inscripción), el nombre que pasa a `N _ _ _` y comentarios encadenados ante los botones equivocados en la compuerta. El globo no se va solo: `Q` avanza y cierra (`Ctrl+Q` en Hacker Mode) y el globo lo indica. Tecla de prueba `F3`: olvida lo dicho.
 

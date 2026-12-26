@@ -91,7 +91,7 @@ pub(crate) fn spawn_bubble(mut commands: Commands, font: Res<HackFont>) {
                 justify_content: JustifyContent::Center,
                 ..default()
             },
-            GlobalZIndex(8),
+            GlobalZIndex(7),
         ))
         .with_children(|root| {
             root.spawn((
@@ -284,6 +284,18 @@ mod tests {
         *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
         app.update();
         assert_eq!(root(&mut app).justify_content, JustifyContent::FlexStart);
+    }
+
+    /// El panel del Hacker Mode (en 8) lo tapa si hace falta.
+    #[test]
+    fn it_stays_under_the_hacker_panel() {
+        let mut app = app();
+        let world = app.world_mut();
+        let z = world
+            .query_filtered::<&GlobalZIndex, With<BubbleRoot>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(*z, GlobalZIndex(7));
     }
 
     fn root(app: &mut App) -> Node {
