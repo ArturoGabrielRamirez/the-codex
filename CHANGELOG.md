@@ -7,7 +7,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Añadido
-- **NAVI, primer recorte** ([D-198](docs/07-audit/decision-log.md#d-198)): un globo abajo de la pantalla con las líneas de la sala de pruebas (saludo, primer salto, Mímico, santuario, compuerta, botones, Naranjoso e inscripción), el nombre que pasa a `N _ _ _` y comentarios encadenados ante los botones equivocados en la compuerta. `Q` avanza y cierra (`Ctrl+Q` en Hacker Mode). Tecla de prueba `F3`: olvida lo dicho.
+- **NAVI, primer recorte** ([D-198](docs/07-audit/decision-log.md#d-198)): un globo abajo de la pantalla con las líneas de la sala de pruebas (saludo, primer salto, Mímico, santuario, compuerta, botones, Naranjoso e inscripción), el nombre que pasa a `N _ _ _` y comentarios encadenados ante los botones equivocados en la compuerta. El globo no se va solo: `Q` avanza y cierra (`Ctrl+Q` en Hacker Mode) y el globo lo indica. Tecla de prueba `F3`: olvida lo dicho.
 
 ### Documentación
 - **Diseño y plan de NAVI** ([diseño](docs/superpowers/specs/2026-12-26-navi-dialogue-design.md), [D-198](docs/07-audit/decision-log.md#d-198)).

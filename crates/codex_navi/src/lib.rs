@@ -8,7 +8,7 @@ mod script;
 
 pub use bubble::{Bubble, advance_pressed};
 pub use lines::LineId;
-pub use pages::{page_secs, paginate};
+pub use pages::paginate;
 pub use script::{Script, Trigger};
 
 use std::time::{SystemTime, UNIX_EPOCH};

@@ -71,10 +71,10 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 | Aspecto | Regla |
 |---|---|
 | Lugar | Abajo y centrado, por encima de la pista de `Tab` y del aviso del Codex; con el Hacker Mode abierto se corre a la izquierda para no tapar el panel |
-| Páginas | Cada página tiene como mucho dos renglones y corta entre palabras. Si sigue, muestra `▸` |
-| Duración | Cada página dura 2 s más 0,05 s por carácter; después pasa sola a la siguiente o se cierra |
+| Páginas | Cada página tiene como mucho dos renglones y corta entre palabras. Abajo muestra la tecla, con `▸` delante si el texto sigue |
+| Duración | Se queda hasta que el jugador toca la tecla: no pasa de página ni se cierra solo |
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
-| Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve y su tiempo corre. Con el Codex abierto se oculta y su tiempo se detiene |
+| Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve. Con el Codex abierto se oculta y no atiende la tecla |
 | Fila | Si hay un globo en pantalla, la línea siguiente espera su turno, en orden de llegada |
 | Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)); las sueltas de la compuerta pueden volver, nunca dos veces seguidas |
 | Muerte | Vacía la fila; lo ya dicho y la N se conservan |
@@ -127,7 +127,7 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 | `Ctrl+Q` con el Hacker Mode abierto | Cierra el globo sin escribir en la línea |
 | `F3` | El recorrido se puede repetir |
 
-**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; la muerte vacía la fila y conserva la N; los intentos cuentan una vez por botón, ignoran `light` y paran al abrir la compuerta; las líneas al azar no se repiten seguidas; `F3` olvida todo; con el Codex abierto el tiempo no corre.
+**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; la muerte vacía la fila y conserva la N; los intentos cuentan una vez por botón, ignoran `light` y paran al abrir la compuerta; las líneas al azar no se repiten seguidas; `F3` olvida todo; el globo no avanza sin la tecla; con el Codex abierto la tecla no hace nada.
 
 **A ojo, jugando:** que se llegue a leer, que no estorbe en una persecución, que no tape el panel y que Naranjoso y la compuerta, que están cerca, no se amontonen.
 

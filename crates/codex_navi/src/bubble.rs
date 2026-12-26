@@ -1,11 +1,11 @@
-//! El globo de NAVI: abajo y al centro, con el nombre arriba. Pasa de página solo o con `Q`
-//! (`Ctrl+Q` con el Hacker Mode abierto) y se oculta mientras el Codex está abierto.
+//! El globo de NAVI: abajo y al centro, con el nombre arriba. Solo pasa de página o se cierra con
+//! `Q` (`Ctrl+Q` con el Hacker Mode abierto) y se oculta mientras el Codex está abierto.
 
 use bevy::prelude::*;
 use codex_book::BookMode;
 use codex_hack::{HackFont, HackMode};
 
-use crate::{Script, page_secs, paginate};
+use crate::{Script, paginate};
 
 /// Entra a la izquierda del panel del Hacker Mode.
 const WIDTH: f32 = 400.;
@@ -15,12 +15,11 @@ const TEXT: Color = Color::srgb_u8(215, 235, 225);
 const NAME: Color = Color::srgb_u8(125, 225, 190);
 const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 230);
 
-/// Lo que se está diciendo: las páginas, cuál se ve y cuánto le queda.
+/// Lo que se está diciendo: las páginas y cuál se ve.
 #[derive(Resource, Default)]
 pub struct Bubble {
     pages: Vec<String>,
     page: usize,
-    left: f32,
 }
 
 impl Bubble {
@@ -35,29 +34,18 @@ impl Bubble {
     fn say(&mut self, text: &str) {
         self.pages = paginate(text);
         self.page = 0;
-        self.left = self.page().map_or(0., page_secs);
     }
 
     /// Pasa de página; después de la última queda libre.
     fn advance(&mut self) {
         self.page += 1;
-        match self.page() {
-            Some(page) => self.left = page_secs(page),
-            None => self.close(),
+        if self.page().is_none() {
+            self.close();
         }
     }
 
     pub(crate) fn close(&mut self) {
         *self = Self::default();
-    }
-
-    fn tick(&mut self, secs: f32) {
-        if self.page().is_some() {
-            self.left -= secs;
-            if self.left <= 0. {
-                self.advance();
-            }
-        }
     }
 }
 
@@ -132,9 +120,8 @@ pub(crate) fn spawn_bubble(mut commands: Commands, font: Res<HackFont>) {
         });
 }
 
-/// Hace correr el tiempo, atiende `Q` y, cuando el globo queda libre, toma la línea siguiente.
+/// Atiende `Q` y, cuando el globo queda libre, toma la línea siguiente.
 pub(crate) fn drive_bubble(
-    time: Res<Time<Real>>,
     keys: Res<ButtonInput<KeyCode>>,
     hack: Res<HackMode>,
     book: Res<BookMode>,
@@ -152,8 +139,6 @@ pub(crate) fn drive_bubble(
     );
     if pressed {
         bubble.advance();
-    } else {
-        bubble.tick(time.delta_secs());
     }
     if bubble.page().is_none()
         && let Some(line) = script.next_line()
@@ -193,10 +178,19 @@ pub(crate) fn show_bubble(
     let Some(page) = page else {
         return;
     };
-    let arrow = if bubble.has_more() { "▸" } else { "" };
+    // Como no se va solo, el globo dice con qué se sigue.
+    let key = match *hack {
+        HackMode::Closed => "[Q]",
+        HackMode::Open => "[Ctrl+Q]",
+    };
+    let footer = if bubble.has_more() {
+        format!("▸ {key}")
+    } else {
+        key.to_string()
+    };
     write(&mut name, script.name());
     write(&mut body, page);
-    write(&mut more, arrow);
+    write(&mut more, &footer);
 }
 
 fn write(text: &mut Mut<Text>, value: &str) {
@@ -232,18 +226,41 @@ mod tests {
     }
 
     #[test]
-    fn a_page_moves_on_by_itself() {
+    fn a_page_stays_until_the_key() {
         let mut app = app();
-        let first = page(&app).unwrap();
-        // Ninguna página de dos renglones pasa de 6,5 s.
-        for _ in 0..14 {
+        let first = page(&app);
+        // 200 s sin tocar nada.
+        for _ in 0..400 {
             app.update();
         }
-        assert_ne!(page(&app), Some(first));
+        assert_eq!(page(&app), first);
     }
 
     #[test]
-    fn the_open_codex_hides_it_and_stops_the_clock() {
+    fn the_bubble_says_which_key_moves_it() {
+        let mut app = app();
+        assert_eq!(footer(&mut app), "▸ [Q]");
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
+        app.update();
+        assert_eq!(footer(&mut app), "▸ [Ctrl+Q]");
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Closed;
+        tap(&mut app, KeyCode::KeyQ);
+        app.update();
+        assert_eq!(footer(&mut app), "[Q]", "en la última no hay flecha");
+    }
+
+    fn footer(app: &mut App) -> String {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<MoreText>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
+    }
+
+    #[test]
+    fn the_open_codex_hides_it_and_ignores_the_key() {
         let mut app = app();
         let first = page(&app);
         *app.world_mut().resource_mut::<BookMode>() = BookMode::Open;

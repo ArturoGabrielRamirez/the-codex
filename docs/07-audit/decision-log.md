@@ -1786,12 +1786,12 @@
 
 - Contexto: NAVI es el frente B como sistema; hay líneas en borrador en la [spec de la slice](../06-production/vertical-slice-spec.md) y hacía falta saber cómo se ven y cuándo salen en la sala de pruebas ([D-159](#d-159)).
 - Decisión (Horacio):
-  - **El globo.** Abajo de la pantalla (a la izquierda con el panel del Hacker Mode abierto, para no taparlo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. No pausa el juego, se va solo y los textos largos se cortan en páginas de dos renglones.
+  - **El globo.** Abajo de la pantalla (a la izquierda con el panel del Hacker Mode abierto, para no taparlo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. No pausa el juego, los textos largos se cortan en páginas de dos renglones y no pasa ni se cierra solo: muestra la tecla con la que se sigue.
   - **`Q` avanza y cierra** el globo; con el Hacker Mode abierto es `Ctrl+Q`. `AltGr+Q` sigue escribiendo `@`. En el mando corresponde a `LB`, con los controles reasignables.
   - **Cada línea sale una vez** ([D-128](#d-128)).
   - **Intentos con la compuerta.** Marcada la compuerta, cualquier botón equivocado cuenta una vez (los `id` con `light` no). Los tres primeros tienen líneas que se encadenan; después NAVI habla una de cada tres veces, sin repetir la última frase.
   - **NAVI es una pieza propia** (`codex_navi`): el mundo y el Hacker Mode avisan lo que pasa con `codex_core::Happened` y NAVI no depende del mundo.
-- Alternativas descartadas: NAVI dentro del Hacker Mode o del Codex; una sola línea para el `id` `gatebtn`; globo sin tecla.
+- Alternativas descartadas: NAVI dentro del Hacker Mode o del Codex; una sola línea para el `id` `gatebtn`; globo sin tecla; globo que pasa y se cierra solo.
 - Quedan para después: pistas, Tokens, frases por cada resultado del editor y ayuda automática ([Q-205](open-questions.md#q-205)).
 - Confirma: Horacio (2026-12-26).
 - Documentos: [diseño](../superpowers/specs/2026-12-26-navi-dialogue-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
