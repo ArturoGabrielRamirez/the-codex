@@ -152,6 +152,26 @@ pub struct ControlHandled {
     pub id: String,
 }
 
+/// Algo que pasó en la sala y a lo que alguien puede querer reaccionar (hoy, NAVI). Quien lo
+/// emite no sabe quién escucha. El santuario ya avisa con [`Rested`].
+#[derive(Message, Clone, Debug, PartialEq, Eq)]
+pub enum Happened {
+    /// El jugador saltó desde el suelo.
+    PlayerJumped,
+    /// El Mímico mordió al jugador y le hizo daño.
+    MimicBit,
+    /// Naranjoso vio al jugador y se puso en alerta.
+    NaranjosoSpotted,
+    /// La patada de Naranjoso le hizo daño al jugador.
+    NaranjosoKicked,
+    /// El jugador creó un `button`.
+    ButtonCreated,
+    /// El jugador creó un `div` sin material.
+    BareDivCreated,
+    /// Se pulsó un botón creado y nada del mundo respondió.
+    ButtonWithoutEffect { button: Entity, id: String },
+}
+
 /// Algo del juego le enseñó al jugador un concepto o un hallazgo. El Codex lo escucha y
 /// desbloquea la entrada con ese `id`. Quien lo emite no sabe nada del Codex (D-155).
 #[derive(Message, Clone, Debug, PartialEq, Eq)]

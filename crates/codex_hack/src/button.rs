@@ -10,7 +10,9 @@ use crate::{
     pulse::{spawn_pulse, surface_path},
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
-use codex_core::{Collider, ControlHandled, ControlPressed, Inspectable, Listens, Player, Solid};
+use codex_core::{
+    Collider, ControlHandled, ControlPressed, Happened, Inspectable, Listens, Player, Solid,
+};
 
 /// Distancia máxima, en píxeles de mundo, del jugador al botón para pulsarlo. Valor provisional.
 pub(crate) const PRESS_RADIUS: f32 = 80.;
@@ -59,6 +61,7 @@ impl Plugin for ButtonPlugin {
         // `add_message` no duplica nada si el mundo ya los registró.
         app.add_message::<ControlPressed>()
             .add_message::<ControlHandled>()
+            .add_message::<Happened>()
             .init_resource::<Pending>()
             .init_resource::<Notice>()
             .add_systems(
@@ -164,6 +167,7 @@ fn resolve_press(
     mut last: ResMut<LastResult>,
     mut message: ResMut<LastMessage>,
     mut notice: ResMut<Notice>,
+    mut happened: MessageWriter<Happened>,
     mut button: Query<(&mut Sprite, &Transform), With<Created>>,
     world: PulseWorld,
 ) {
@@ -194,6 +198,10 @@ fn resolve_press(
             format!("{}: NoEffect", shown_id(&press.id)),
             Timer::from_seconds(NOTICE_SECS, TimerMode::Once),
         ));
+        happened.write(Happened::ButtonWithoutEffect {
+            button: press.entity,
+            id: press.id.clone(),
+        });
         FAILURE_COLOR
     };
     // Si el botón desapareció mientras esperaba, el resultado vale igual, sin parpadeo ni pulso.
@@ -540,6 +548,40 @@ mod tests {
         press_and_resolve(&mut app);
         assert_eq!(color_of(&app, right), SUCCESS_COLOR);
         assert_eq!(color_of(&app, other), BUTTON_COLOR);
+    }
+
+    #[derive(Resource, Default)]
+    struct Told(Vec<Happened>);
+
+    fn tell(mut happened: MessageReader<Happened>, mut told: ResMut<Told>) {
+        told.0.extend(happened.read().cloned());
+    }
+
+    #[test]
+    fn an_unanswered_press_reports_the_button_and_its_id() {
+        let mut app = base_app();
+        app.init_resource::<Told>().add_systems(Last, tell);
+        let button = spawn_created(&mut app, Kind::Button, "lightbtn", Vec2::new(30., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(
+            app.world().resource::<Told>().0,
+            [Happened::ButtonWithoutEffect {
+                button,
+                id: "lightbtn".into()
+            }]
+        );
+    }
+
+    #[test]
+    fn a_handled_press_reports_nothing() {
+        let mut app = base_app();
+        app.add_systems(Update, listen.after(collect_handled).before(press_button));
+        app.init_resource::<Told>().add_systems(Last, tell);
+        spawn_created(&mut app, Kind::Button, "light-btn", Vec2::new(30., 0.));
+        app.update();
+        press_and_resolve(&mut app);
+        assert_eq!(app.world().resource::<Told>().0, []);
     }
 
     #[test]
