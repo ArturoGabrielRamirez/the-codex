@@ -14,12 +14,13 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): se construye y se prueba
 
 - El globo, con el nombre `_ _ _ _` que pasa a `N _ _ _`.
 - La señal entrecortada en el saludo.
+- Los textos largos cortados en páginas, y una tecla para avanzar y cerrar.
 - Las líneas de la tabla de abajo, cada una una sola vez.
 - Una tecla de prueba, `F3`, que olvida lo dicho y vuelve el nombre a `_ _ _ _`.
 
 ### No entra
 
-Pedir pistas (`Q`), Tokens, frases por cada resultado del editor, ayuda automática tras varios intentos ([Q-205](../../07-audit/open-questions.md#q-205)), las líneas del Scanner, de los cofres y de la salida (no hay escena que las dispare), retrato, voz y sonido.
+Pedir pistas (con `Q`, sin globo abierto), Tokens, frases por cada resultado del editor, ayuda automática tras varios intentos ([Q-205](../../07-audit/open-questions.md#q-205)), las líneas del Scanner, de los cofres y de la salida (no hay escena que las dispare), retrato, voz y sonido.
 
 ## Las líneas
 
@@ -46,7 +47,9 @@ El santuario de la sala es provisorio: la línea y la letra se mudan al santuari
 | Aspecto | Regla |
 |---|---|
 | Lugar | Abajo y centrado, sin tapar la pista de `Tab`, el aviso del Codex ni el panel del Hacker Mode |
-| Duración | 2 s más 0,05 s por carácter; se va solo, sin tecla para cerrarlo |
+| Páginas | Cada página tiene como mucho dos renglones y corta entre palabras. Si sigue, muestra `▸` |
+| Duración | Cada página dura 2 s más 0,05 s por carácter; después pasa sola a la siguiente o se cierra |
+| Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
 | Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve y su tiempo corre. Con el Codex abierto se oculta y su tiempo se detiene |
 | Fila | Si hay un globo en pantalla, la línea siguiente espera su turno, en orden de llegada |
 | Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)) |
@@ -95,9 +98,11 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 | Marcar la compuerta | Invitación a leer |
 | Crear `id="gatebtn"` y pulsarlo | Línea del botón que no hace nada |
 | Marcar la inscripción (antes, encender la luz) | Línea para volver |
+| `Q` durante el saludo | Avanza de página y, en la última, cierra |
+| `Ctrl+Q` con el Hacker Mode abierto | Cierra el globo sin escribir en la línea |
 | `F3` | El recorrido se puede repetir |
 
-**Pruebas automáticas:** cada línea sale una vez; la fila respeta el orden; la muerte vacía la fila y conserva la N; `F3` olvida todo; con el Codex abierto el tiempo no corre.
+**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; la muerte vacía la fila y conserva la N; `F3` olvida todo; con el Codex abierto el tiempo no corre.
 
 **A ojo, jugando:** que se llegue a leer, que no estorbe en una persecución, que no tape el panel y que Naranjoso y la compuerta, que están cerca, no se amontonen.
 
@@ -106,6 +111,6 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 Para que Horacio las confirme o cambie:
 
 1. El saludo sale al arrancar la sala, aunque la escena de la pantalla que se enciende no existe.
-2. El globo no tiene tecla para cerrarse.
+2. La tecla es `Q`, la misma que después pide pistas cuando no hay globo abierto; en joystick, `LB`. El mando se conecta con los controles reasignables.
 3. La línea del botón que no hace nada vale para cualquier id equivocado, no solo `gatebtn`, una vez marcada la compuerta.
 4. Los textos quedan como están; quién los revisa sigue en [Q-146](../../07-audit/open-questions.md#q-146).
