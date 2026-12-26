@@ -47,7 +47,7 @@ PC primero ([D-014](../07-audit/decision-log.md#d-014)): teclado + mouse y joyst
 | Cambiar de pestaña en el Codex | `←`/`→`, o `C` e `I` | Sin asignar ([B-CTRL](slice-plan.md)) |
 | Equipar o guardar el recipiente elegido en el inventario | `Enter` | Sin asignar ([B-CTRL](slice-plan.md)) |
 | Tirar el ítem elegido en el inventario ([D-185](../07-audit/decision-log.md#d-185)) | `G` | Sin asignar ([B-CTRL](slice-plan.md)) |
-| Hablar con NAVI (pedir pista) | `Q` | `LB` |
+| Hablar con NAVI: avanzar y cerrar el globo; sin globo, pedir pista | `Q` (`Ctrl+Q` con el Hacker Mode abierto, [D-198](../07-audit/decision-log.md#d-198)) | `LB` |
 | Restaurar backup de sala ([D-016](../07-audit/decision-log.md#d-016)) | Mantener `R` 1 segundo (dentro de Hacker Mode; choca con escribir en la línea, ver [Q-125](../07-audit/open-questions.md#q-125)) | Mantener `RB` |
 | The Codex | `C` | `Start` → Codex |
 
@@ -149,7 +149,7 @@ Cada material es su propia unidad. En la slice se juntan, se derraman, se fabric
 | R-S3 | **Física: patadas** | Descubrir en la base el bloque débil, romperlo con varias patadas o una cargada y cruzar por un paso bajo junto al agua. La piedra sigue intacta. | Inspección + patada | 0–1 Energy |
 | R-S4 | **HTML + material: escalera** | Dentro del andamio, escribir `<div data-material="wood">` varias veces para apilar escalones con la madera disponible (o mezclando con piedra, [D-183](../07-audit/decision-log.md#d-183)) y saltar la pared desde una cornisa elevada | `div`, anidar, material | 3 de Energy y 1 madera o piedra por escalón ([D-181](../07-audit/decision-log.md#d-181)) |
 
-Error didáctico (V-5): si el jugador escribe `<button id="gatebtn">`, el botón **aparece** (`Applied`), pero al apretarlo no pasa nada (`NoEffect`). NAVI: *"Lindo botón. La compuerta igual está esperando a alguien que se llame distinto. ¿Leíste lo que espera?"*.
+Error didáctico (V-5): si el jugador escribe `<button id="gatebtn">`, el botón **aparece** (`Applied`), pero al apretarlo no pasa nada (`NoEffect`). NAVI lo comenta ([D-198](../07-audit/decision-log.md#d-198)): tres líneas que se encadenan en los tres primeros intentos (*«Me parece que la compuerta está esperando que la llamen… y ese no fue.»*, *«Mmm. Capaz el problema no es el botón, sino cómo se llama.»*, *«Nop, así tampoco. A ver… ¿qué nombre decía que esperaba?»*) y, después, una frase suelta de vez en cuando.
 
 Lección estructural (V-6): un `<div>` escrito **fuera** del andamio aparece como un contorno sin cuerpo: el jugador lo atraviesa. NAVI: *"Eso es estructura. Para pararte arriba necesita estar hecho de algo… o apoyado en algo."*
 
