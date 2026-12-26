@@ -70,7 +70,7 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 
 | Aspecto | Regla |
 |---|---|
-| Lugar | Abajo y centrado, sin tapar la pista de `Tab`, el aviso del Codex ni el panel del Hacker Mode |
+| Lugar | Abajo y centrado, por encima de la pista de `Tab` y del aviso del Codex; con el Hacker Mode abierto se corre a la izquierda para no tapar el panel |
 | Páginas | Cada página tiene como mucho dos renglones y corta entre palabras. Si sigue, muestra `▸` |
 | Duración | Cada página dura 2 s más 0,05 s por carácter; después pasa sola a la siguiente o se cierra |
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |

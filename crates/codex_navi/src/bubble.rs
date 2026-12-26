@@ -7,7 +7,10 @@ use codex_hack::{HackFont, HackMode};
 
 use crate::{Script, page_secs, paginate};
 
-const WIDTH: f32 = 420.;
+/// Entra a la izquierda del panel del Hacker Mode.
+const WIDTH: f32 = 400.;
+/// Deja libres la pista de `Tab` y el aviso del Codex, que van pegados abajo.
+const BOTTOM: f32 = 64.;
 const TEXT: Color = Color::srgb_u8(215, 235, 225);
 const NAME: Color = Color::srgb_u8(125, 225, 190);
 const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 230);
@@ -94,7 +97,8 @@ pub(crate) fn spawn_bubble(mut commands: Commands, font: Res<HackFont>) {
             Node {
                 display: Display::None,
                 position_type: PositionType::Absolute,
-                bottom: Val::Px(16.),
+                bottom: Val::Px(BOTTOM),
+                padding: UiRect::horizontal(Val::Px(16.)),
                 width: Val::Percent(100.),
                 justify_content: JustifyContent::Center,
                 ..default()
@@ -163,6 +167,7 @@ pub(crate) fn show_bubble(
     bubble: Res<Bubble>,
     book: Res<BookMode>,
     script: Res<Script>,
+    hack: Res<HackMode>,
     mut root: Single<&mut Node, With<BubbleRoot>>,
     mut name: Single<&mut Text, (With<NameText>, Without<BodyText>, Without<MoreText>)>,
     mut body: Single<&mut Text, (With<BodyText>, Without<NameText>, Without<MoreText>)>,
@@ -176,6 +181,14 @@ pub(crate) fn show_bubble(
     };
     if root.display != display {
         root.display = display;
+    }
+    // Con el panel abierto, a la derecha no hay lugar.
+    let side = match *hack {
+        HackMode::Closed => JustifyContent::Center,
+        HackMode::Open => JustifyContent::FlexStart,
+    };
+    if root.justify_content != side {
+        root.justify_content = side;
     }
     let Some(page) = page else {
         return;
@@ -243,6 +256,26 @@ mod tests {
         *app.world_mut().resource_mut::<BookMode>() = BookMode::Closed;
         app.update();
         assert_eq!(shown(&mut app), Display::Flex);
+    }
+
+    /// Visto en pantalla: centrado abajo tapaba la pista de `Tab` y el panel.
+    #[test]
+    fn it_sits_above_the_hint_and_moves_left_of_the_panel() {
+        let mut app = app();
+        assert_eq!(root(&mut app).bottom, Val::Px(64.));
+        assert_eq!(root(&mut app).justify_content, JustifyContent::Center);
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
+        app.update();
+        assert_eq!(root(&mut app).justify_content, JustifyContent::FlexStart);
+    }
+
+    fn root(app: &mut App) -> Node {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Node, With<BubbleRoot>>()
+            .single(world)
+            .unwrap()
+            .clone()
     }
 
     fn shown(app: &mut App) -> Display {
