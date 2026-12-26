@@ -4,6 +4,7 @@
 mod bubble;
 mod lines;
 mod pages;
+mod portrait;
 mod script;
 
 pub use bubble::{Bubble, advance_pressed};

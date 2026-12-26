@@ -74,6 +74,7 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 | Páginas | Cada página tiene como mucho dos renglones y corta entre palabras. Abajo muestra la tecla, con `▸` delante si el texto sigue |
 | Duración | Se queda hasta que el jugador toca la tecla: no pasa de página ni se cierra solo |
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
+| Retrato | A la izquierda del texto, una cara de píxeles incompleta (arte provisional) que gana pedazos con cada letra del nombre. NAVI no aparece en la sala |
 | Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve. Con el Codex abierto se oculta y no atiende la tecla |
 | Fila | Si hay un globo en pantalla, la línea siguiente espera su turno, en orden de llegada |
 | Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)); las sueltas de la compuerta pueden volver, nunca dos veces seguidas |

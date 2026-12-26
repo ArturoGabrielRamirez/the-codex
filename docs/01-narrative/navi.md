@@ -60,7 +60,7 @@ Costos y UX: ver [tokens-and-assistance.md](../03-systems/tokens-and-assistance.
 
 ## Cómo habla en la slice
 
-Un globo abajo de la pantalla, que no pausa el juego y se queda hasta que el jugador lo pasa: `Q` avanza y cierra (`Ctrl+Q` con el Hacker Mode abierto). Cada línea sale una vez, salvo las frases sueltas ante los botones equivocados en la compuerta ([D-198](../07-audit/decision-log.md#d-198), [diseño](../superpowers/specs/2026-12-26-navi-dialogue-design.md)).
+Un globo abajo de la pantalla, con su retrato (una cara de píxeles incompleta que se completa con las letras), que no pausa el juego y se queda hasta que el jugador lo pasa: `Q` avanza y cierra (`Ctrl+Q` con el Hacker Mode abierto). Cada línea sale una vez, salvo las frases sueltas ante los botones equivocados en la compuerta ([D-198](../07-audit/decision-log.md#d-198), [diseño](../superpowers/specs/2026-12-26-navi-dialogue-design.md)).
 
 ## Reglas de diseño
 

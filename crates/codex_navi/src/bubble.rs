@@ -5,10 +5,11 @@ use bevy::prelude::*;
 use codex_book::BookMode;
 use codex_hack::{HackFont, HackMode};
 
+use crate::portrait::{FacePixel, letters, show_pixels, spawn_portrait};
 use crate::{Script, paginate};
 
-/// Entra a la izquierda del panel del Hacker Mode.
-const WIDTH: f32 = 400.;
+/// El retrato y al lado dos renglones de 44 caracteres.
+const WIDTH: f32 = 450.;
 /// Deja libres la pista de `Tab` y el aviso del Codex, que van pegados abajo.
 const BOTTOM: f32 = 64.;
 const TEXT: Color = Color::srgb_u8(215, 235, 225);
@@ -97,7 +98,8 @@ pub(crate) fn spawn_bubble(mut commands: Commands, font: Res<HackFont>) {
             root.spawn((
                 Node {
                     width: Val::Px(WIDTH),
-                    flex_direction: FlexDirection::Column,
+                    column_gap: Val::Px(10.),
+                    align_items: AlignItems::Center,
                     padding: UiRect::axes(Val::Px(10.), Val::Px(6.)),
                     border: UiRect::all(Val::Px(1.)),
                     ..default()
@@ -106,16 +108,25 @@ pub(crate) fn spawn_bubble(mut commands: Commands, font: Res<HackFont>) {
                 BorderColor::all(NAME),
             ))
             .with_children(|bubble| {
-                bubble.spawn((NameText, text(NAME)));
-                bubble.spawn((BodyText, text(TEXT)));
-                bubble.spawn((
-                    MoreText,
-                    text(NAME),
-                    Node {
-                        align_self: AlignSelf::FlexEnd,
+                spawn_portrait(bubble, NAME);
+                bubble
+                    .spawn(Node {
+                        flex_direction: FlexDirection::Column,
+                        flex_grow: 1.,
                         ..default()
-                    },
-                ));
+                    })
+                    .with_children(|column| {
+                        column.spawn((NameText, text(NAME)));
+                        column.spawn((BodyText, text(TEXT)));
+                        column.spawn((
+                            MoreText,
+                            text(NAME),
+                            Node {
+                                align_self: AlignSelf::FlexEnd,
+                                ..default()
+                            },
+                        ));
+                    });
             });
         });
 }
@@ -154,6 +165,7 @@ pub(crate) fn show_bubble(
     script: Res<Script>,
     hack: Res<HackMode>,
     mut root: Single<&mut Node, With<BubbleRoot>>,
+    mut pixels: Query<(&FacePixel, &mut Visibility)>,
     mut name: Single<&mut Text, (With<NameText>, Without<BodyText>, Without<MoreText>)>,
     mut body: Single<&mut Text, (With<BodyText>, Without<NameText>, Without<MoreText>)>,
     mut more: Single<&mut Text, (With<MoreText>, Without<NameText>, Without<BodyText>)>,
@@ -180,6 +192,7 @@ pub(crate) fn show_bubble(
     } else {
         key.to_string()
     };
+    show_pixels(letters(script.name()), &mut pixels);
     write(&mut name, script.name());
     write(&mut body, page);
     write(&mut more, &footer);
