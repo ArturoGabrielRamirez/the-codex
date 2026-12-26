@@ -16,6 +16,7 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): se construye y se prueba
 - La señal entrecortada en el saludo.
 - Los textos largos cortados en páginas, y una tecla para avanzar y cerrar.
 - Las líneas de la tabla de abajo, cada una una sola vez.
+- Los comentarios ante los intentos fallidos con la compuerta.
 - Una tecla de prueba, `F3`, que olvida lo dicho y vuelve el nombre a `_ _ _ _`.
 
 ### No entra
@@ -24,7 +25,7 @@ Pedir pistas (con `Q`, sin globo abierto), Tokens, frases por cada resultado del
 
 ## Las líneas
 
-Los textos son los borradores de la spec, sin cambios.
+Los textos son los borradores de la spec, salvo los de los [intentos con la compuerta](#intentos-con-la-compuerta).
 
 | Momento | Cuándo se dispara | Línea |
 |---|---|---|
@@ -34,13 +35,36 @@ Los textos son los borradores de la spec, sin cambios.
 | Santuario | Primer descanso en el santuario | «N… Me acuerdo de una N. Y de que antes había un equilibrio. Ahora puedo darte acceso a la estructura.» |
 | Compuerta | Se la marca con el Hacker Mode | «Alguien escribió lo que esta compuerta necesita. Está ahí, a la vista. ¿Lo leemos?» |
 | Primer botón | Se crea un `button` | «Eso no estaba ahí hasta que vos lo escribiste.» |
-| Botón que no hace nada | Se pulsa un botón que da `NoEffect`, habiendo marcado antes la compuerta | «Lindo botón. La compuerta igual está esperando a alguien que se llame distinto. ¿Leíste lo que espera?» |
+| Botón equivocado | Ver [Intentos con la compuerta](#intentos-con-la-compuerta) | Varias |
 | Bloque sin material | Se crea un `div` sin material | «Eso es estructura. Para pararte arriba necesita estar hecho de algo… o apoyado en algo.» |
 | Naranjoso te ve | Primera vez que se pone en alerta | «Creo que le caíste bien.» |
 | Naranjoso patea | Su primera patada que acierta, después de la anterior | «Retiro lo dicho.» |
 | Inscripción | Se marca `SIGN_01` con el Hacker Mode | «Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.» |
 
 El santuario de la sala es provisorio: la línea y la letra se mudan al santuario con cristales cuando exista.
+
+## Intentos con la compuerta
+
+Habla cuando el jugador ya marcó la compuerta, pulsa un botón equivocado y la compuerta sigue cerrada. Los tres primeros intentos tienen una línea fija que continúa la anterior:
+
+| Intento | Línea |
+|---|---|
+| 1 | «Me parece que la compuerta está esperando que la llamen… y ese no fue.» |
+| 2 | «Mmm. Capaz el problema no es el botón, sino cómo se llama.» |
+| 3 | «Nop, así tampoco. A ver… ¿qué nombre decía que esperaba?» |
+
+Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin repetir la última que salió:
+
+- «La compuerta ni se inmutó.»
+- «Sigue sin darse por aludida.»
+- «Yo que vos le volvería a preguntar a ella qué espera.»
+
+| Regla | Detalle |
+|---|---|
+| Qué cuenta | Cada botón equivocado, la primera vez que se pulsa. Volver a pulsarlo no cuenta |
+| La luz | Un id que contiene `light` no cuenta: es un intento con el panel de luz |
+| Al acertar | Con la compuerta abierta no vuelve a comentar |
+| Muerte y `F3` | La muerte conserva la cuenta; `F3` la borra |
 
 ## Comportamiento
 
@@ -52,7 +76,7 @@ El santuario de la sala es provisorio: la línea y la letra se mudan al santuari
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
 | Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve y su tiempo corre. Con el Codex abierto se oculta y su tiempo se detiene |
 | Fila | Si hay un globo en pantalla, la línea siguiente espera su turno, en orden de llegada |
-| Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)) |
+| Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)); las sueltas de la compuerta pueden volver, nunca dos veces seguidas |
 | Muerte | Vacía la fila; lo ya dicho y la N se conservan |
 | Guardado | No hay: al cerrar el juego se olvida todo |
 
@@ -96,13 +120,14 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 | Acercarse al Mímico | Línea tras la mordida |
 | Dejarse ver y patear por Naranjoso | Las dos líneas, en orden |
 | Marcar la compuerta | Invitación a leer |
-| Crear `id="gatebtn"` y pulsarlo | Línea del botón que no hace nada |
+| Crear y pulsar tres botones equivocados | Las tres líneas, en orden |
+| Seguir probando con otros | A veces una línea suelta, a veces nada |
 | Marcar la inscripción (antes, encender la luz) | Línea para volver |
 | `Q` durante el saludo | Avanza de página y, en la última, cierra |
 | `Ctrl+Q` con el Hacker Mode abierto | Cierra el globo sin escribir en la línea |
 | `F3` | El recorrido se puede repetir |
 
-**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; la muerte vacía la fila y conserva la N; `F3` olvida todo; con el Codex abierto el tiempo no corre.
+**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; la muerte vacía la fila y conserva la N; los intentos cuentan una vez por botón, ignoran `light` y paran al abrir la compuerta; las líneas al azar no se repiten seguidas; `F3` olvida todo; con el Codex abierto el tiempo no corre.
 
 **A ojo, jugando:** que se llegue a leer, que no estorbe en una persecución, que no tape el panel y que Naranjoso y la compuerta, que están cerca, no se amontonen.
 
@@ -112,5 +137,5 @@ Para que Horacio las confirme o cambie:
 
 1. El saludo sale al arrancar la sala, aunque la escena de la pantalla que se enciende no existe.
 2. La tecla es `Q`, la misma que después pide pistas cuando no hay globo abierto; en joystick, `LB`. El mando se conecta con los controles reasignables.
-3. La línea del botón que no hace nada vale para cualquier id equivocado, no solo `gatebtn`, una vez marcada la compuerta.
+3. Las líneas de la compuerta las reescribió Claude a partir de la intención de Horacio; `gatebtn` de la spec queda cubierto por ellas.
 4. Los textos quedan como están; quién los revisa sigue en [Q-146](../../07-audit/open-questions.md#q-146).
