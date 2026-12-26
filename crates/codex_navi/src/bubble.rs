@@ -151,10 +151,11 @@ pub(crate) fn drive_bubble(
     if pressed {
         bubble.advance();
     }
-    if bubble.page().is_none()
-        && let Some(line) = script.next_line()
-    {
-        bubble.say(line.text());
+    if bubble.page().is_none() {
+        script.screen_free();
+        if let Some(line) = script.next_line() {
+            bubble.say(line.text());
+        }
     }
 }
 

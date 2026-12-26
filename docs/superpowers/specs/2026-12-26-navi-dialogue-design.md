@@ -76,7 +76,8 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
 | Retrato | A la izquierda del texto, una cara de píxeles incompleta (arte provisional) que gana pedazos con cada letra del nombre. NAVI no aparece en la sala |
 | Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve. Con el Codex abierto se oculta y no atiende la tecla |
-| Fila | Si hay un globo en pantalla, la línea siguiente espera su turno, en orden de llegada |
+| Comentarios del momento | Salto, Naranjoso, Mímico, primer botón e intentos con la compuerta: solo salen si el globo está libre cuando pasa la cosa. Si no, se descartan sin darse por dichos y vuelven en la próxima ocasión. «Retiro lo dicho» sí puede seguir a «le caíste bien» en pantalla |
+| Fila | El saludo, la N del santuario, la invitación a leer la compuerta, la inscripción y la pista del `div` esperan su turno, en orden de llegada |
 | Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)); las sueltas de la compuerta pueden volver, nunca dos veces seguidas |
 | Muerte | Vacía la fila; lo ya dicho y la N se conservan |
 | Guardado | No hay: al cerrar el juego se olvida todo |
@@ -128,7 +129,7 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 | `Ctrl+Q` con el Hacker Mode abierto | Cierra el globo sin escribir en la línea |
 | `F3` | El recorrido se puede repetir |
 
-**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; la muerte vacía la fila y conserva la N; los intentos cuentan una vez por botón, ignoran `light` y paran al abrir la compuerta; las líneas al azar no se repiten seguidas; `F3` olvida todo; el globo no avanza sin la tecla; con el Codex abierto la tecla no hace nada.
+**Pruebas automáticas:** cada línea sale una vez; un texto largo se corta entre palabras y no pierde ninguna; la fila respeta el orden; un comentario del momento no queda para después; la muerte vacía la fila y conserva la N; los intentos cuentan una vez por botón, ignoran `light` y paran al abrir la compuerta; las líneas al azar no se repiten seguidas; `F3` olvida todo; el globo no avanza sin la tecla; con el Codex abierto la tecla no hace nada.
 
 **A ojo, jugando:** que se llegue a leer, que no estorbe en una persecución, que no tape el panel y que Naranjoso y la compuerta, que están cerca, no se amontonen.
 

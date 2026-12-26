@@ -203,6 +203,48 @@ pub(crate) mod tests {
     }
 
     #[test]
+    fn a_jump_while_reading_is_not_said_later() {
+        let mut app = app();
+        let jump = codex_core::Happened::PlayerJumped;
+        app.world_mut().write_message(jump.clone());
+        app.update();
+        silence(&mut app);
+        assert_eq!(page(&app), None, "el salto quedó viejo");
+        // En la próxima ocasión, con el globo libre, sí.
+        app.world_mut().write_message(jump);
+        app.update();
+        assert!(page(&app).unwrap().contains("Tenés piernas"));
+    }
+
+    #[test]
+    fn a_line_that_matters_waits_its_turn() {
+        let mut app = app();
+        app.world_mut().write_message(codex_core::Rested);
+        app.update();
+        assert!(page(&app).unwrap().contains("¿H-hola?"));
+        while page(&app).is_some_and(|p| !p.starts_with("N…")) {
+            tap(&mut app, KeyCode::KeyQ);
+            app.update();
+        }
+        assert!(page(&app).unwrap().starts_with("N…"));
+    }
+
+    #[test]
+    fn the_kick_can_answer_the_line_on_screen() {
+        let mut app = app();
+        silence(&mut app);
+        app.world_mut()
+            .write_message(codex_core::Happened::NaranjosoSpotted);
+        app.update();
+        app.world_mut()
+            .write_message(codex_core::Happened::NaranjosoKicked);
+        app.update();
+        tap(&mut app, KeyCode::KeyQ);
+        app.update();
+        assert!(page(&app).unwrap().contains("Retiro lo dicho"));
+    }
+
+    #[test]
     fn f3_greets_again() {
         let mut app = app();
         silence(&mut app);

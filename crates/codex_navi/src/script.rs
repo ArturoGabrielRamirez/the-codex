@@ -1,6 +1,7 @@
 //! Cuándo habla NAVI. Lógica sin pantalla: recibe lo que pasó ([`Trigger`]) y deja las líneas en
 //! una fila, en orden de llegada. Cada línea sale una sola vez (D-128); las sueltas de la
-//! compuerta pueden volver, nunca dos veces seguidas.
+//! compuerta pueden volver, nunca dos veces seguidas. Los comentarios del momento no esperan: si
+//! el globo está ocupado se descartan sin darse por dichos.
 
 use std::collections::{HashSet, VecDeque};
 
@@ -33,6 +34,8 @@ pub enum Trigger {
 pub struct Script {
     said: HashSet<LineId>,
     queue: VecDeque<LineId>,
+    /// La línea que está en el globo.
+    showing: Option<LineId>,
     gate_marked: bool,
     gate_open: bool,
     /// Botones equivocados ya contados.
@@ -46,6 +49,7 @@ impl Script {
         Self {
             said: HashSet::new(),
             queue: VecDeque::new(),
+            showing: None,
             gate_marked: false,
             gate_open: false,
             tried: HashSet::new(),
@@ -92,10 +96,16 @@ impl Script {
     pub fn next_line(&mut self) -> Option<LineId> {
         let line = self.queue.pop_front()?;
         self.said.insert(line);
+        self.showing = Some(line);
         if let LineId::Loose(pick) = line {
             self.last_loose = Some(pick);
         }
         Some(line)
+    }
+
+    /// El globo se cerró.
+    pub fn screen_free(&mut self) {
+        self.showing = None;
     }
 
     /// Vacía la fila: lo que no llegó a verse puede volver a salir.
@@ -129,7 +139,16 @@ impl Script {
         if self.queue.contains(&line) || (!repeatable && self.said.contains(&line)) {
             return;
         }
+        if of_the_moment(line) && !self.fits_now(line) {
+            return;
+        }
         self.queue.push_back(line);
+    }
+
+    /// Con el globo libre, o la patada justo detrás de «le caíste bien», que es su respuesta.
+    fn fits_now(&self, line: LineId) -> bool {
+        let previous = self.queue.back().copied().or(self.showing);
+        previous.is_none() || (line == LineId::Kicked && previous == Some(LineId::Spotted))
     }
 
     /// Un botón que no hizo nada: cuenta una vez, si es un intento con la compuerta cerrada.
@@ -146,11 +165,9 @@ impl Script {
         let pending = (1..=FIXED_ATTEMPTS)
             .map(LineId::Attempt)
             .find(|line| !self.heard_or_queued(*line));
-        // Con una suelta esperando no se suma otra: así nunca salen dos iguales seguidas.
-        let waiting = self.queue.iter().any(|l| matches!(l, LineId::Loose(_)));
         if let Some(line) = pending {
             self.push(line);
-        } else if !waiting && self.roll(3) == 0 {
+        } else if self.roll(3) == 0 {
             let pick = match self.last_loose {
                 Some(last) => {
                     (last + 1 + self.roll(u32::from(LOOSE_LINES) - 1) as u8) % LOOSE_LINES
@@ -172,6 +189,20 @@ impl Script {
     }
 }
 
+/// Reacciona a algo que acaba de pasar: dicha más tarde ya no tiene sentido.
+fn of_the_moment(line: LineId) -> bool {
+    matches!(
+        line,
+        LineId::FirstJump
+            | LineId::Spotted
+            | LineId::Kicked
+            | LineId::Mimic
+            | LineId::FirstButton
+            | LineId::Attempt(_)
+            | LineId::Loose(_)
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,7 +211,9 @@ mod tests {
     use codex_core::Happened;
 
     fn said(script: &mut Script) -> Vec<LineId> {
-        std::iter::from_fn(|| script.next_line()).collect()
+        let lines = std::iter::from_fn(|| script.next_line()).collect();
+        script.screen_free();
+        lines
     }
 
     fn wrong(n: u32, id: &str) -> Trigger {
@@ -210,29 +243,45 @@ mod tests {
     #[test]
     fn lines_come_out_in_order() {
         let mut script = Script::new(7);
-        script.react(Trigger::Happened(Happened::MimicBit));
-        script.react(Trigger::Happened(Happened::ButtonCreated));
-        assert_eq!(said(&mut script), [LineId::Mimic, LineId::FirstButton]);
+        script.react(Trigger::Rested);
+        script.react(Trigger::SignMarked);
+        assert_eq!(said(&mut script), [LineId::Sanctuary, LineId::Sign]);
     }
 
     #[test]
     fn every_trigger_has_its_line() {
         let mut script = Script::new(7);
-        script.react(Trigger::Start);
-        script.react(Trigger::Happened(Happened::BareDivCreated));
-        script.react(Trigger::SignMarked);
-        script.react(Trigger::Happened(Happened::NaranjosoSpotted));
-        script.react(Trigger::Happened(Happened::NaranjosoKicked));
-        assert_eq!(
-            said(&mut script),
-            [
-                LineId::Greeting,
-                LineId::BareDiv,
-                LineId::Sign,
+        let cases = [
+            (Trigger::Start, LineId::Greeting),
+            (Trigger::Happened(Happened::BareDivCreated), LineId::BareDiv),
+            (Trigger::SignMarked, LineId::Sign),
+            (
+                Trigger::Happened(Happened::ButtonCreated),
+                LineId::FirstButton,
+            ),
+            (Trigger::Happened(Happened::MimicBit), LineId::Mimic),
+            (
+                Trigger::Happened(Happened::NaranjosoSpotted),
                 LineId::Spotted,
-                LineId::Kicked
-            ]
-        );
+            ),
+            (Trigger::Happened(Happened::NaranjosoKicked), LineId::Kicked),
+        ];
+        for (trigger, line) in cases {
+            script.react(trigger);
+            assert_eq!(said(&mut script), [line]);
+        }
+    }
+
+    #[test]
+    fn a_comment_of_the_moment_is_dropped_while_busy_and_comes_back() {
+        let mut script = Script::new(7);
+        script.react(Trigger::Start);
+        assert_eq!(script.next_line(), Some(LineId::Greeting));
+        script.react(Trigger::Happened(Happened::PlayerJumped));
+        script.screen_free();
+        assert_eq!(script.next_line(), None);
+        script.react(Trigger::Happened(Happened::PlayerJumped));
+        assert_eq!(said(&mut script), [LineId::FirstJump]);
     }
 
     #[test]
@@ -256,11 +305,8 @@ mod tests {
         let mut script = marked();
         for n in 1..=3 {
             script.react(wrong(n, "gatebtn"));
+            assert_eq!(said(&mut script), [LineId::Attempt(n as u8)]);
         }
-        assert_eq!(
-            said(&mut script),
-            [LineId::Attempt(1), LineId::Attempt(2), LineId::Attempt(3)]
-        );
     }
 
     #[test]
@@ -286,8 +332,9 @@ mod tests {
         script.react(wrong(1, "gatebtn"));
         assert_eq!(script.next_line(), None);
         script.react(Trigger::GateMarked);
+        assert_eq!(said(&mut script), [LineId::Gate]);
         script.react(wrong(1, "gatebtn"));
-        assert_eq!(said(&mut script), [LineId::Gate, LineId::Attempt(1)]);
+        assert_eq!(said(&mut script), [LineId::Attempt(1)]);
     }
 
     #[test]
@@ -337,11 +384,8 @@ mod tests {
         script.drop_queue();
         for n in 2..=4 {
             script.react(wrong(n, "gatebtn"));
+            assert_eq!(said(&mut script), [LineId::Attempt(n as u8 - 1)]);
         }
-        assert_eq!(
-            said(&mut script),
-            [LineId::Attempt(1), LineId::Attempt(2), LineId::Attempt(3)]
-        );
     }
 
     /// Con la fila atrasada y muertes de por medio, lo que se oye tampoco repite.
@@ -354,7 +398,7 @@ mod tests {
             for n in 1..=80 {
                 script.react(wrong(n, "nope"));
                 if n % 3 == 0 {
-                    heard.extend(script.next_line());
+                    heard.extend(said(&mut script));
                 }
                 if n % 17 == 0 {
                     script.drop_queue();
