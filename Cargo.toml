@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/codex_core", "crates/codex_html", "crates/codex_world", "crates/codex_hack", "crates/codex_book", "crates/codex_sim", "crates/codex_game"]
+members = ["crates/codex_core", "crates/codex_html", "crates/codex_world", "crates/codex_hack", "crates/codex_book", "crates/codex_navi", "crates/codex_sim", "crates/codex_game"]
 resolver = "3"
 
 [workspace.package]
@@ -21,6 +21,7 @@ codex_world = { path = "crates/codex_world" }
 codex_hack = { path = "crates/codex_hack" }
 codex_sim = { path = "crates/codex_sim" }
 codex_book = { path = "crates/codex_book" }
+codex_navi = { path = "crates/codex_navi" }
 
 [profile.dev]
 debug = 0
