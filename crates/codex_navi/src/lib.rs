@@ -41,8 +41,7 @@ impl Plugin for NaviPlugin {
             .init_resource::<Bubble>()
             .add_systems(Startup, greet)
             .add_systems(PostStartup, bubble::spawn_bubble)
-            // En `PostUpdate`, antes de acomodar la interfaz: lee lo que pasó en el cuadro sin
-            // sumar sistemas a `Update`, donde el ritmo del volcado depende del orden de ejecución.
+            // En `PostUpdate`, antes de acomodar la interfaz: así lee todo lo que pasó en el cuadro.
             .add_systems(
                 PostUpdate,
                 (
