@@ -1,0 +1,111 @@
+# NAVI: el globo y sus primeras líneas (diseño)
+
+> Estado: `PROPUESTA`, sin aprobar · Frente B, Horacio · Fuentes: [vertical-slice-spec](../../06-production/vertical-slice-spec.md) («Diálogos de NAVI», «Interfaz en pantalla»), [navi](../../01-narrative/navi.md), [D-006](../../07-audit/decision-log.md#d-006), [D-084](../../07-audit/decision-log.md#d-084), [D-108](../../07-audit/decision-log.md#d-108), [D-128](../../07-audit/decision-log.md#d-128), [D-159](../../07-audit/decision-log.md#d-159), [Q-146](../../07-audit/open-questions.md#q-146)
+
+## Intención
+
+NAVI acompaña sin tapar el descubrimiento (V-7). Este primer recorte le da voz: un globo abajo en la pantalla y las líneas que ya tienen un momento que las dispare en la sala de pruebas. Sirve para validar cómo se lee, cuándo interrumpe y si el tono funciona, antes de sumar pistas y Tokens.
+
+## Alcance
+
+Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): se construye y se prueba solo en la sala de pruebas.
+
+### Entra
+
+- El globo, con el nombre `_ _ _ _` que pasa a `N _ _ _`.
+- La señal entrecortada en el saludo.
+- Las líneas de la tabla de abajo, cada una una sola vez.
+- Una tecla de prueba, `F3`, que olvida lo dicho y vuelve el nombre a `_ _ _ _`.
+
+### No entra
+
+Pedir pistas (`Q`), Tokens, frases por cada resultado del editor, ayuda automática tras varios intentos ([Q-205](../../07-audit/open-questions.md#q-205)), las líneas del Scanner, de los cofres y de la salida (no hay escena que las dispare), retrato, voz y sonido.
+
+## Las líneas
+
+Los textos son los borradores de la spec, sin cambios.
+
+| Momento | Cuándo se dispara | Línea |
+|---|---|---|
+| Saludo | Al arrancar la sala | «¿H-hola? ¿Hay alguien… del otro lado? No sé bien quién soy. Sé que esto se está rompiendo. Y sé que vos podés arreglarlo.» |
+| Primer salto | El jugador salta desde el suelo | «Bien. Tenés piernas. Es un comienzo.» |
+| Mímico | Primera mordida del Mímico que hace daño | «Ok. Lección aprendida: mirar antes de tocar. La aprendimos los dos.» |
+| Santuario | Primer descanso en el santuario | «N… Me acuerdo de una N. Y de que antes había un equilibrio. Ahora puedo darte acceso a la estructura.» |
+| Compuerta | Se la marca con el Hacker Mode | «Alguien escribió lo que esta compuerta necesita. Está ahí, a la vista. ¿Lo leemos?» |
+| Primer botón | Se crea un `button` | «Eso no estaba ahí hasta que vos lo escribiste.» |
+| Botón que no hace nada | Se pulsa un botón que da `NoEffect`, habiendo marcado antes la compuerta | «Lindo botón. La compuerta igual está esperando a alguien que se llame distinto. ¿Leíste lo que espera?» |
+| Bloque sin material | Se crea un `div` sin material | «Eso es estructura. Para pararte arriba necesita estar hecho de algo… o apoyado en algo.» |
+| Naranjoso te ve | Primera vez que se pone en alerta | «Creo que le caíste bien.» |
+| Naranjoso patea | Su primera patada que acierta, después de la anterior | «Retiro lo dicho.» |
+| Inscripción | Se marca `SIGN_01` con el Hacker Mode | «Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.» |
+
+El santuario de la sala es provisorio: la línea y la letra se mudan al santuario con cristales cuando exista.
+
+## Comportamiento
+
+| Aspecto | Regla |
+|---|---|
+| Lugar | Abajo y centrado, sin tapar la pista de `Tab`, el aviso del Codex ni el panel del Hacker Mode |
+| Duración | 2 s más 0,05 s por carácter; se va solo, sin tecla para cerrarlo |
+| Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve y su tiempo corre. Con el Codex abierto se oculta y su tiempo se detiene |
+| Fila | Si hay un globo en pantalla, la línea siguiente espera su turno, en orden de llegada |
+| Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)) |
+| Muerte | Vacía la fila; lo ya dicho y la N se conservan |
+| Guardado | No hay: al cerrar el juego se olvida todo |
+
+Las duraciones son provisorias y se ajustan jugando.
+
+## Enfoques considerados
+
+| Enfoque | A favor | En contra |
+|---|---|---|
+| **A. NAVI en una pieza propia** (`codex_navi`), como el Codex | Separada del editor y del mundo; los textos viven en un solo archivo, fácil de revisar para Arturo | Una pieza más en el proyecto |
+| B. Dentro del Hacker Mode | Ya sabe qué escribe y marca el jugador | NAVI habla también fuera del Hacker Mode; el editor crece con algo ajeno |
+| C. Dentro del Codex | Los dos muestran texto aprendido | El Codex es un menú que pausa; NAVI es una voz que no pausa |
+
+**Recomendado: A.** Pendiente de la aprobación de Horacio.
+
+## Cómo se entera NAVI
+
+El mundo y el Hacker Mode avisan qué pasó con un mensaje común en `codex_core`; NAVI solo escucha y no depende de ninguno de los dos.
+
+| Momento | Quién avisa | ¿Ya existe el aviso? |
+|---|---|---|
+| Santuario | Mundo | Sí (`Rested`) |
+| Compuerta e inscripción marcadas | Hacker Mode | Sí (la marca `Inspected`) |
+| Botón sin efecto | Hacker Mode | El resultado existe; falta avisarlo |
+| Primer botón y bloque sin material | Hacker Mode | No |
+| Primer salto, mordida del Mímico, Naranjoso alerta y patada | Mundo | No |
+
+**Para acordar con Arturo:** sumar el mensaje a `codex_core` y avisar desde el movimiento y los enemigos toca el frente A. Según el [team-plan](../../06-production/team-plan.md), ese cambio común va primero y es chico.
+
+## Cómo se prueba
+
+Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
+
+| Acción | Resultado esperado |
+|---|---|
+| Arrancar | Saludo entrecortado, con `_ _ _ _` |
+| Saltar, y volver a saltar | La línea sale solo la primera vez |
+| `E` en el santuario | Línea de la N; el nombre pasa a `N _ _ _` |
+| Crear un botón | Línea del primer botón |
+| Crear un `div` sin material | Línea de estructura |
+| Acercarse al Mímico | Línea tras la mordida |
+| Dejarse ver y patear por Naranjoso | Las dos líneas, en orden |
+| Marcar la compuerta | Invitación a leer |
+| Crear `id="gatebtn"` y pulsarlo | Línea del botón que no hace nada |
+| Marcar la inscripción (antes, encender la luz) | Línea para volver |
+| `F3` | El recorrido se puede repetir |
+
+**Pruebas automáticas:** cada línea sale una vez; la fila respeta el orden; la muerte vacía la fila y conserva la N; `F3` olvida todo; con el Codex abierto el tiempo no corre.
+
+**A ojo, jugando:** que se llegue a leer, que no estorbe en una persecución, que no tape el panel y que Naranjoso y la compuerta, que están cerca, no se amontonen.
+
+## Decisiones tomadas al redactar
+
+Para que Horacio las confirme o cambie:
+
+1. El saludo sale al arrancar la sala, aunque la escena de la pantalla que se enciende no existe.
+2. El globo no tiene tecla para cerrarse.
+3. La línea del botón que no hace nada vale para cualquier id equivocado, no solo `gatebtn`, una vez marcada la compuerta.
+4. Los textos quedan como están; quién los revisa sigue en [Q-146](../../07-audit/open-questions.md#q-146).
