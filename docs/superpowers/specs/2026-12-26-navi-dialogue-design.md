@@ -75,7 +75,7 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 | Duración | Se queda hasta que el jugador toca la tecla: no pasa de página ni se cierra solo |
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
 | Retrato | A la izquierda del texto, una cara de píxeles incompleta (arte provisional) que gana pedazos con cada letra del nombre. NAVI no aparece en la sala |
-| Pausa | NAVI no pausa el juego. Con el Hacker Mode abierto el globo se ve. Con el Codex abierto se oculta y no atiende la tecla |
+| Pausa | Solo la bienvenida y la N frenan la sala: el mundo queda en pausa, se oscurece y solo responde `Q` (y `F3`, `F11`) hasta cerrarlas. En la última página la bienvenida dice `[Q] Comenzar`. Las demás líneas no pausan. Con el Hacker Mode abierto el mundo ya está en pausa: no se bloquea nada y, si el diálogo sigue al cerrarlo, ahí frena. El globo se ve. Con el Codex abierto se oculta y no atiende la tecla |
 | Comentarios del momento | Salto, Naranjoso, Mímico, primer botón e intentos con la compuerta: solo salen si el globo está libre cuando pasa la cosa. Si no, se descartan sin darse por dichos y vuelven en la próxima ocasión. «Retiro lo dicho» sí puede seguir a «le caíste bien» en pantalla |
 | Fila | El saludo, la N del santuario, la invitación a leer la compuerta, la inscripción y la pista del `div` esperan su turno, en orden de llegada |
 | Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)); las sueltas de la compuerta pueden volver, nunca dos veces seguidas |

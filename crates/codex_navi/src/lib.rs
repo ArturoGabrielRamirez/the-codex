@@ -2,6 +2,7 @@
 //! depende del mundo. Los textos están en `lines.rs` y las reglas de cuándo hablar en `script.rs`.
 
 mod bubble;
+mod hold;
 mod lines;
 mod pages;
 mod portrait;
@@ -14,6 +15,7 @@ pub use script::{Script, Trigger};
 
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use bevy::input::InputSystems;
 use bevy::{prelude::*, ui::UiSystems};
 use codex_core::{
     ControlHandled, GATE_BUTTON_ID, Happened, Inspectable, Inspected, Rested, RoomReset,
@@ -40,8 +42,10 @@ impl Plugin for NaviPlugin {
             .add_message::<RoomReset>()
             .insert_resource(Script::new(session_seed()))
             .init_resource::<Bubble>()
+            .init_resource::<codex_core::Simulation>()
             .add_systems(Startup, greet)
-            .add_systems(PostStartup, bubble::spawn_bubble)
+            .add_systems(PostStartup, (bubble::spawn_bubble, hold::spawn_veil))
+            .add_systems(PreUpdate, hold::mute_input.after(InputSystems))
             // En `PostUpdate`, antes de acomodar la interfaz: así lee todo lo que pasó en el cuadro.
             .add_systems(
                 PostUpdate,
@@ -51,6 +55,7 @@ impl Plugin for NaviPlugin {
                     forget_on_key,
                     bubble::drive_bubble,
                     bubble::show_bubble,
+                    hold::pause_for_dialogue,
                 )
                     .chain()
                     .before(UiSystems::Prepare),
@@ -242,6 +247,62 @@ pub(crate) mod tests {
         tap(&mut app, KeyCode::KeyQ);
         app.update();
         assert!(page(&app).unwrap().contains("Retiro lo dicho"));
+    }
+
+    fn simulation(app: &App) -> &codex_core::Simulation {
+        app.world().resource::<codex_core::Simulation>()
+    }
+
+    fn press_and_update(app: &mut App, key: KeyCode) -> bool {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(key);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        let survived = keys.pressed(key);
+        keys.release(key);
+        keys.clear();
+        survived
+    }
+
+    #[test]
+    fn the_greeting_holds_the_room_until_it_is_closed() {
+        let mut app = app();
+        assert_eq!(*simulation(&app), codex_core::Simulation::Paused);
+        for key in [KeyCode::Tab, KeyCode::KeyC, KeyCode::KeyD, KeyCode::Space] {
+            assert!(!press_and_update(&mut app, key), "{key:?}");
+        }
+        silence(&mut app);
+        app.update();
+        assert_eq!(*simulation(&app), codex_core::Simulation::Running);
+        assert!(press_and_update(&mut app, KeyCode::KeyD));
+    }
+
+    #[test]
+    fn the_n_holds_too_but_a_passing_comment_does_not() {
+        let mut app = app();
+        silence(&mut app);
+        app.world_mut()
+            .write_message(codex_core::Happened::PlayerJumped);
+        app.update();
+        assert_eq!(*simulation(&app), codex_core::Simulation::Running);
+        assert!(press_and_update(&mut app, KeyCode::KeyD));
+        silence(&mut app);
+        app.world_mut().write_message(codex_core::Rested);
+        app.update();
+        assert_eq!(*simulation(&app), codex_core::Simulation::Paused);
+    }
+
+    #[test]
+    fn with_the_hacker_mode_open_it_holds_only_after_closing_it() {
+        let mut app = app();
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
+        app.update();
+        assert!(press_and_update(&mut app, KeyCode::Escape));
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Closed;
+        app.update();
+        assert_eq!(*simulation(&app), codex_core::Simulation::Paused);
+        assert!(!press_and_update(&mut app, KeyCode::Tab));
     }
 
     #[test]

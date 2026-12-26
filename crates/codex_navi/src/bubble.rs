@@ -6,7 +6,7 @@ use codex_book::BookMode;
 use codex_hack::{HackFont, HackMode};
 
 use crate::portrait::{FacePixel, letters, show_pixels, spawn_portrait};
-use crate::{Script, paginate};
+use crate::{LineId, Script, paginate};
 
 /// El retrato y al lado dos renglones de 44 caracteres.
 const WIDTH: f32 = 450.;
@@ -21,6 +21,10 @@ const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 230);
 pub struct Bubble {
     pages: Vec<String>,
     page: usize,
+    /// Frena la sala hasta que se cierre.
+    must_read: bool,
+    /// Es la bienvenida: su última página invita a empezar.
+    greeting: bool,
 }
 
 impl Bubble {
@@ -32,9 +36,15 @@ impl Bubble {
         self.page + 1 < self.pages.len()
     }
 
-    fn say(&mut self, text: &str) {
-        self.pages = paginate(text);
+    pub(crate) fn must_read(&self) -> bool {
+        self.must_read && self.page().is_some()
+    }
+
+    fn say(&mut self, line: LineId) {
+        self.pages = paginate(line.text());
         self.page = 0;
+        self.greeting = line == LineId::Greeting;
+        self.must_read = self.greeting || line == LineId::Sanctuary;
     }
 
     /// Pasa de página; después de la última queda libre.
@@ -154,7 +164,7 @@ pub(crate) fn drive_bubble(
     if bubble.page().is_none() {
         script.screen_free();
         if let Some(line) = script.next_line() {
-            bubble.say(line.text());
+            bubble.say(line);
         }
     }
 }
@@ -190,6 +200,8 @@ pub(crate) fn show_bubble(
     };
     let footer = if bubble.has_more() {
         format!("▸ {key}")
+    } else if bubble.greeting {
+        format!("{key} Comenzar")
     } else {
         key.to_string()
     };
@@ -252,7 +264,11 @@ mod tests {
         *app.world_mut().resource_mut::<HackMode>() = HackMode::Closed;
         tap(&mut app, KeyCode::KeyQ);
         app.update();
-        assert_eq!(footer(&mut app), "[Q]", "en la última no hay flecha");
+        assert_eq!(
+            footer(&mut app),
+            "[Q] Comenzar",
+            "en la última no hay flecha"
+        );
     }
 
     fn footer(app: &mut App) -> String {

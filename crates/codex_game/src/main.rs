@@ -157,7 +157,28 @@ mod tests {
     use codex_core::{Inspectable, Inspected};
     use std::time::Duration;
 
+    /// La sala ya empezada: con la bienvenida cerrada, que hasta entonces frena el teclado.
     fn scene() -> App {
+        let mut app = new_room();
+        while app
+            .world()
+            .resource::<codex_navi::Bubble>()
+            .page()
+            .is_some()
+        {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyQ);
+            app.update();
+            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+            keys.release(KeyCode::KeyQ);
+            keys.clear();
+        }
+        app
+    }
+
+    /// La sala recién arrancada.
+    fn new_room() -> App {
         let mut app = App::new();
         app.add_plugins(MinimalPlugins)
             .init_resource::<Assets<Image>>()
@@ -174,10 +195,11 @@ mod tests {
 
     #[test]
     fn navi_greets_when_the_room_starts() {
-        let mut app = scene();
+        let mut app = new_room();
         app.update();
         let bubble = app.world().resource::<codex_navi::Bubble>();
         assert!(bubble.page().unwrap().contains("¿H-hola?"));
+        assert_eq!(*app.world().resource::<Simulation>(), Simulation::Paused);
     }
 
     /// Saca a Naranjoso de la escena: si el jugador pasa cerca la persigue y le baja la vida, y estas
