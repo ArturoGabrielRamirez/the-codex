@@ -162,7 +162,7 @@ pub(crate) fn drive_bubble(
     }
 }
 
-#[allow(clippy::type_complexity)]
+#[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn show_bubble(
     bubble: Res<Bubble>,
     book: Res<BookMode>,
