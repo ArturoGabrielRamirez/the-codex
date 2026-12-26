@@ -90,7 +90,7 @@ Las duraciones son provisorias y se ajustan jugando.
 |---|---|---|
 | **A. NAVI en una pieza propia** (`codex_navi`), como el Codex | Separada del editor y del mundo; los textos viven en un solo archivo, fácil de revisar para Arturo | Una pieza más en el proyecto |
 | B. Dentro del Hacker Mode | Ya sabe qué escribe y marca el jugador | NAVI habla también fuera del Hacker Mode; el editor crece con algo ajeno |
-| C. Dentro del Codex | Los dos muestran texto aprendido | El Codex es un menú que pausa; NAVI es una voz que no pausa |
+| C. Dentro del Codex | Los dos muestran texto aprendido | El Codex es un menú que pausa; NAVI es una voz que casi nunca pausa |
 
 **Elegido: A.**
 
