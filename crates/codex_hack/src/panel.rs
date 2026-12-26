@@ -422,6 +422,7 @@ fn section(bg: Color, border: Color) -> impl Bundle {
 /// así el `Tab` que abre no escribe.
 fn capture_input(
     mode: Res<HackMode>,
+    keys: Res<ButtonInput<KeyCode>>,
     mut events: MessageReader<KeyboardInput>,
     mut line: ResMut<InputLine>,
     mut caret: ResMut<Caret>,
@@ -459,6 +460,11 @@ fn capture_input(
             KeyCode::ArrowRight => caret.0 = from_end.saturating_sub(1),
             KeyCode::Home => caret.0 = len,
             KeyCode::End => caret.0 = 0,
+            // `Ctrl+Q` pasa el globo de NAVI: no se escribe. Con `AltRight` es `AltGr+Q`, que
+            // en teclado latinoamericano es `@`.
+            KeyCode::KeyQ
+                if keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
+                    && !keys.pressed(KeyCode::AltRight) => {}
             _ => {
                 let Some(text) = &event.text else { continue };
                 let mut inserted = 0;
@@ -1059,6 +1065,37 @@ mod tests {
         tap(&mut app, KeyCode::Tab);
         type_text(&mut app, text);
         app
+    }
+
+    /// Pulsa la `Q` con `held` apretadas, como llega del teclado: con `text`.
+    fn q_with(app: &mut App, held: &[KeyCode], text: &str) {
+        for key in held {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(*key);
+        }
+        app.world_mut().write_message(key_event(
+            KeyCode::KeyQ,
+            Key::Character(text.into()),
+            Some(text),
+            ButtonState::Pressed,
+        ));
+        app.update();
+    }
+
+    #[test]
+    fn ctrl_q_types_nothing() {
+        let mut app = open_with("");
+        q_with(&mut app, &[KeyCode::ControlLeft], "q");
+        assert_eq!(line(&app), "");
+    }
+
+    /// En teclado latinoamericano `AltGr+Q` es `@`, y Windows lo manda como `Ctrl` + `AltRight`.
+    #[test]
+    fn altgr_q_still_types() {
+        let mut app = open_with("");
+        q_with(&mut app, &[KeyCode::ControlLeft, KeyCode::AltRight], "@");
+        assert_eq!(line(&app), "@");
     }
 
     #[test]
