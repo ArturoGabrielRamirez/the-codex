@@ -32,7 +32,9 @@ use bevy::{
     prelude::*,
     sprite::Anchor,
 };
-use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
+use codex_core::{
+    Collider, Damage, Grace, Happened, Health, HtmlSource, Inspectable, Player, Simulation, Solid,
+};
 
 /// Lo que percibe Naranjoso: un cono de 300 px y 40° de media apertura (la vista lee presentación,
 /// [D-011](../../../docs/07-audit/decision-log.md#d-011)) y, cerca, a quien tiene pegado.
@@ -402,7 +404,8 @@ pub struct EnemiesPlugin;
 
 impl Plugin for EnemiesPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, (load_naranjoso_sheets, spawn_enemies))
+        app.add_message::<Happened>()
+            .add_systems(Startup, (load_naranjoso_sheets, spawn_enemies))
             .add_systems(
                 Update,
                 (
@@ -515,7 +518,8 @@ fn naranjoso_ai(
     time: Res<Time>,
     mut damage: MessageWriter<Damage>,
     mut knock: MessageWriter<Knock>,
-    player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
+    mut happened: MessageWriter<Happened>,
+    player: Query<(Entity, &Transform, &Collider, Has<Dead>, Has<Grace>), With<Player>>,
     mut enemies: Query<
         (
             &mut Naranjoso,
@@ -530,7 +534,7 @@ fn naranjoso_ai(
         Without<Player>,
     >,
 ) {
-    let Ok((player_entity, player_at, player_box, dead)) = player.single() else {
+    let Ok((player_entity, player_at, player_box, dead, graced)) = player.single() else {
         return;
     };
     let dt = time.delta_secs();
@@ -573,6 +577,7 @@ fn naranjoso_ai(
                 if spots {
                     facing.0 = (target.x - at.x).signum();
                     n.mood = Mood::Alert(ALERT_SECS);
+                    happened.write(Happened::NaranjosoSpotted);
                 } else if n.mood == Mood::Return {
                     if (at.x - n.home).abs() < 2. {
                         n.mood = Mood::Idle;
@@ -632,6 +637,9 @@ fn naranjoso_ai(
                         n.bite_cooldown = k.cooldown;
                         if reach {
                             hit(&mut damage, &mut knock, player_entity, k.quarters, None);
+                            if !graced {
+                                happened.write(Happened::NaranjosoKicked);
+                            }
                         }
                     }
                 }
@@ -752,15 +760,17 @@ pub(crate) fn enemy_physics(
 
 /// El Mímico muerde cuando lo quieren abrir (`E` cerca de él): 3 cuartos. Ya despierto, también
 /// muerde a quien lo toque. Tocarlo dormido no hace nada: es un cofre.
+#[allow(clippy::type_complexity)]
 fn mimic_bite(
     time: Res<Time>,
     keys: Res<ButtonInput<KeyCode>>,
     mut damage: MessageWriter<Damage>,
     mut knock: MessageWriter<Knock>,
-    player: Query<(Entity, &Transform, &Collider, Has<Dead>), With<Player>>,
+    mut happened: MessageWriter<Happened>,
+    player: Query<(Entity, &Transform, &Collider, Has<Dead>, Has<Grace>), With<Player>>,
     mut mimics: Query<(&mut Mimic, &Transform, &Collider, &Attacks), Without<Player>>,
 ) {
-    let Ok((entity, player_at, player_box, dead)) = player.single() else {
+    let Ok((entity, player_at, player_box, dead, graced)) = player.single() else {
         return;
     };
     let opening = keys.just_pressed(KeyCode::KeyE);
@@ -786,6 +796,9 @@ fn mimic_bite(
             mimic.revealed = true;
             mimic.bite_cooldown = bite.cooldown;
             hit(&mut damage, &mut knock, entity, bite.quarters, None);
+            if !graced {
+                happened.write(Happened::MimicBit);
+            }
         }
     }
 }
@@ -912,7 +925,7 @@ pub(crate) mod tests {
     use super::*;
     use crate::{Knockback, SimViewPlugin, Velocity, WorldPlugin};
     use bevy::time::TimeUpdateStrategy;
-    use codex_core::Health;
+    use codex_core::{Grace, Happened, Health};
     use codex_sim::Cell;
     use std::time::Duration;
 
@@ -985,6 +998,134 @@ pub(crate) mod tests {
             .unwrap()
             .translation
             .x
+    }
+
+    #[derive(Resource, Default)]
+    struct Told(Vec<Happened>);
+
+    fn tell(mut happened: MessageReader<Happened>, mut told: ResMut<Told>) {
+        told.0.extend(happened.read().cloned());
+    }
+
+    fn listening() -> (App, Entity) {
+        let (mut app, e) = app();
+        app.init_resource::<Told>().add_systems(Last, tell);
+        (app, e)
+    }
+
+    fn told(app: &App) -> &[Happened] {
+        &app.world().resource::<Told>().0
+    }
+
+    fn count(app: &App, what: Happened) -> usize {
+        told(app).iter().filter(|h| **h == what).count()
+    }
+
+    fn set_mood(app: &mut App, mood: Mood) {
+        let world = app.world_mut();
+        world
+            .query::<&mut Naranjoso>()
+            .single_mut(world)
+            .unwrap()
+            .mood = mood;
+    }
+
+    fn tap_space(app: &mut App) {
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::Space);
+        app.update();
+        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
+        keys.release(KeyCode::Space);
+        keys.clear();
+    }
+
+    #[test]
+    fn a_jump_from_the_ground_is_reported() {
+        let (mut app, _) = listening();
+        remove_naranjoso(&mut app);
+        run(&mut app, 30);
+        tap_space(&mut app);
+        assert_eq!(told(&app), [Happened::PlayerJumped]);
+    }
+
+    #[test]
+    fn a_stroke_in_water_is_not_a_jump() {
+        let (mut app, e) = listening();
+        remove_naranjoso(&mut app);
+        run(&mut app, 30);
+        app.world_mut().get_mut::<crate::Footing>(e).unwrap().water = 1.;
+        tap_space(&mut app);
+        assert_eq!(told(&app), []);
+    }
+
+    #[test]
+    fn naranjoso_reports_when_she_spots_the_player() {
+        let (mut app, e) = listening();
+        put_player(&mut app, e, 235.);
+        run(&mut app, 3);
+        assert_eq!(told(&app), [Happened::NaranjosoSpotted]);
+    }
+
+    #[test]
+    fn a_landed_kick_is_reported() {
+        let (mut app, e) = listening();
+        put_player(&mut app, e, 235.);
+        for _ in 0..80 {
+            app.update();
+            if quarters(&app, e) < 12 {
+                break;
+            }
+        }
+        run(&mut app, 1);
+        assert_eq!(count(&app, Happened::NaranjosoKicked), 1);
+    }
+
+    #[test]
+    fn a_missed_kick_is_not_reported() {
+        let (mut app, e) = listening();
+        put_player(&mut app, e, 235.);
+        for _ in 0..80 {
+            app.update();
+            if matches!(mood(&mut app), Mood::Bite(_)) {
+                break;
+            }
+        }
+        assert!(matches!(mood(&mut app), Mood::Bite(_)));
+        put_player(&mut app, e, -300.);
+        run(&mut app, 20);
+        assert_eq!(count(&app, Happened::NaranjosoKicked), 0);
+    }
+
+    #[test]
+    fn a_roll_that_hits_is_not_a_kick() {
+        let (mut app, e) = listening();
+        put_player(&mut app, e, NARANJOSO_HOME - 45.);
+        set_mood(&mut app, Mood::Roll(1.));
+        run(&mut app, 2);
+        assert!(quarters(&app, e) < 12, "la rodada pegó");
+        assert_eq!(count(&app, Happened::NaranjosoKicked), 0);
+    }
+
+    #[test]
+    fn a_bite_that_hurts_is_reported() {
+        let (mut app, e) = listening();
+        remove_naranjoso(&mut app);
+        put_player(&mut app, e, beside_the_mimic());
+        run(&mut app, 2);
+        press_e(&mut app);
+        assert_eq!(count(&app, Happened::MimicBit), 1);
+    }
+
+    #[test]
+    fn a_bite_during_grace_is_not_reported() {
+        let (mut app, e) = listening();
+        remove_naranjoso(&mut app);
+        put_player(&mut app, e, beside_the_mimic());
+        run(&mut app, 2);
+        app.world_mut().entity_mut(e).insert(Grace(5.));
+        press_e(&mut app);
+        assert_eq!(count(&app, Happened::MimicBit), 0);
     }
 
     #[test]
