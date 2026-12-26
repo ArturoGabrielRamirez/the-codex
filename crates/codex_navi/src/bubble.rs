@@ -167,14 +167,6 @@ pub(crate) fn show_bubble(
     if root.display != display {
         root.display = display;
     }
-    // Con el panel abierto, a la derecha no hay lugar.
-    let side = match *hack {
-        HackMode::Closed => JustifyContent::Center,
-        HackMode::Open => JustifyContent::FlexStart,
-    };
-    if root.justify_content != side {
-        root.justify_content = side;
-    }
     let Some(page) = page else {
         return;
     };
@@ -275,15 +267,16 @@ mod tests {
         assert_eq!(shown(&mut app), Display::Flex);
     }
 
-    /// Visto en pantalla: centrado abajo tapaba la pista de `Tab` y el panel.
+    /// Visto en pantalla: pegado abajo tapaba la pista de `Tab`. Se queda centrado aunque se abra el
+    /// Hacker Mode; si el panel llega hasta ahí, lo tapa.
     #[test]
-    fn it_sits_above_the_hint_and_moves_left_of_the_panel() {
+    fn it_stays_centered_above_the_hint() {
         let mut app = app();
         assert_eq!(root(&mut app).bottom, Val::Px(64.));
         assert_eq!(root(&mut app).justify_content, JustifyContent::Center);
         *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
         app.update();
-        assert_eq!(root(&mut app).justify_content, JustifyContent::FlexStart);
+        assert_eq!(root(&mut app).justify_content, JustifyContent::Center);
     }
 
     /// El panel del Hacker Mode (en 8) lo tapa si hace falta.

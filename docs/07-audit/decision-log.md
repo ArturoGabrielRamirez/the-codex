@@ -1786,7 +1786,7 @@
 
 - Contexto: NAVI es el frente B como sistema; hay líneas en borrador en la [spec de la slice](../06-production/vertical-slice-spec.md) y hacía falta saber cómo se ven y cuándo salen en la sala de pruebas ([D-159](#d-159)).
 - Decisión (Horacio):
-  - **El globo.** Abajo de la pantalla (a la izquierda con el Hacker Mode abierto; el panel va arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. No pausa el juego, los textos largos se cortan en páginas de dos renglones y no pasa ni se cierra solo: muestra la tecla con la que se sigue.
+  - **El globo.** Abajo de la pantalla (centrado también con el Hacker Mode abierto; el panel va arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. No pausa el juego, los textos largos se cortan en páginas de dos renglones y no pasa ni se cierra solo: muestra la tecla con la que se sigue.
   - **`Q` avanza y cierra** el globo; con el Hacker Mode abierto es `Ctrl+Q`. `AltGr+Q` sigue escribiendo `@`. En el mando corresponde a `LB`, con los controles reasignables.
   - **Cada línea sale una vez** ([D-128](#d-128)).
   - **Intentos con la compuerta.** Marcada la compuerta, cualquier botón equivocado cuenta una vez (los `id` con `light` no). Los tres primeros tienen líneas que se encadenan; después NAVI habla una de cada tres veces, sin repetir la última frase.
