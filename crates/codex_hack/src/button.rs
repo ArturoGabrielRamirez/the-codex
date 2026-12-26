@@ -161,6 +161,7 @@ fn collect_handled(mut handled: MessageReader<ControlHandled>, mut pending: ResM
 
 /// Cuenta los fotogramas de la pulsación pendiente y, al llegar a `PRESS_RESOLVE_FRAMES`,
 /// aplica el resultado: parpadeo menta si alguien respondió; si no, `NoEffect`.
+#[allow(clippy::too_many_arguments)]
 fn resolve_press(
     mut commands: Commands,
     mut pending: ResMut<Pending>,
