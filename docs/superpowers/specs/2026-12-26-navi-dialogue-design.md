@@ -64,7 +64,7 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 | Qué cuenta | Cada botón equivocado, la primera vez que se pulsa. Volver a pulsarlo no cuenta |
 | La luz | Un id que contiene `light` no cuenta: es un intento con el panel de luz |
 | Al acertar | Con la compuerta abierta no vuelve a comentar |
-| Muerte y `F3` | La muerte conserva la cuenta; `F3` la borra |
+| Muerte y `F3` | La muerte conserva lo contado y lo visto; una línea fija que no llegó a verse sale en el intento siguiente. `F3` lo borra todo |
 
 ## Comportamiento
 

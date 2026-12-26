@@ -11,14 +11,21 @@ pub use lines::LineId;
 pub use pages::{page_secs, paginate};
 pub use script::{Script, Trigger};
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use bevy::{prelude::*, ui::UiSystems};
 use codex_core::{
     ControlHandled, GATE_BUTTON_ID, Happened, Inspectable, Inspected, Rested, RoomReset,
 };
 use codex_hack::HackMode;
 
-/// Semilla de las frases sueltas.
-const SEED: u32 = 2026;
+/// Semilla de las frases sueltas: el reloj, así cada partida comenta distinto.
+fn session_seed() -> u32 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |since| since.as_nanos() as u32)
+}
+
 /// Tecla de prueba: olvida lo dicho para repetir el recorrido.
 const FORGET_KEY: KeyCode = KeyCode::F3;
 
@@ -30,7 +37,7 @@ impl Plugin for NaviPlugin {
             .add_message::<Rested>()
             .add_message::<ControlHandled>()
             .add_message::<RoomReset>()
-            .insert_resource(Script::new(SEED))
+            .insert_resource(Script::new(session_seed()))
             .init_resource::<Bubble>()
             .add_systems(Startup, greet)
             .add_systems(PostStartup, bubble::spawn_bubble)
@@ -152,6 +159,13 @@ pub(crate) mod tests {
         while page(app).is_some() {
             tap(app, KeyCode::KeyQ);
         }
+    }
+
+    #[test]
+    fn each_session_rolls_differently() {
+        let first = session_seed();
+        std::thread::sleep(Duration::from_millis(2));
+        assert_ne!(first, session_seed());
     }
 
     #[test]

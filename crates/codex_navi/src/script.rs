@@ -10,7 +10,7 @@ use codex_core::Happened;
 use crate::LineId;
 
 /// Líneas fijas ante los intentos fallidos con la compuerta.
-const FIXED_ATTEMPTS: u32 = 3;
+const FIXED_ATTEMPTS: u8 = 3;
 /// Cuántas frases sueltas hay.
 const LOOSE_LINES: u8 = 3;
 
@@ -92,6 +92,9 @@ impl Script {
     pub fn next_line(&mut self) -> Option<LineId> {
         let line = self.queue.pop_front()?;
         self.said.insert(line);
+        if let LineId::Loose(pick) = line {
+            self.last_loose = Some(pick);
+        }
         Some(line)
     }
 
@@ -138,17 +141,22 @@ impl Script {
         if !self.tried.insert(button) {
             return;
         }
-        let attempt = self.tried.len() as u32;
-        if attempt <= FIXED_ATTEMPTS {
-            self.push(LineId::Attempt(attempt as u8));
-        } else if self.roll(3) == 0 {
+        // La que sigue es la primera que todavía no se vio: si la muerte se llevó una de la
+        // fila, la cadena no saltea.
+        let pending = (1..=FIXED_ATTEMPTS)
+            .map(LineId::Attempt)
+            .find(|line| !self.heard_or_queued(*line));
+        // Con una suelta esperando no se suma otra: así nunca salen dos iguales seguidas.
+        let waiting = self.queue.iter().any(|l| matches!(l, LineId::Loose(_)));
+        if let Some(line) = pending {
+            self.push(line);
+        } else if !waiting && self.roll(3) == 0 {
             let pick = match self.last_loose {
                 Some(last) => {
                     (last + 1 + self.roll(u32::from(LOOSE_LINES) - 1) as u8) % LOOSE_LINES
                 }
                 None => self.roll(u32::from(LOOSE_LINES)) as u8,
             };
-            self.last_loose = Some(pick);
             self.push(LineId::Loose(pick));
         }
     }
@@ -320,6 +328,45 @@ mod tests {
         assert_eq!(script.next_line(), None);
         script.react(Trigger::Happened(Happened::MimicBit));
         assert_eq!(said(&mut script), [LineId::Mimic]);
+    }
+
+    #[test]
+    fn death_does_not_skip_the_chain_of_gate_lines() {
+        let mut script = marked();
+        script.react(wrong(1, "gatebtn"));
+        script.drop_queue();
+        for n in 2..=4 {
+            script.react(wrong(n, "gatebtn"));
+        }
+        assert_eq!(
+            said(&mut script),
+            [LineId::Attempt(1), LineId::Attempt(2), LineId::Attempt(3)]
+        );
+    }
+
+    /// Con la fila atrasada y muertes de por medio, lo que se oye tampoco repite.
+    #[test]
+    fn loose_lines_never_repeat_in_a_row_even_with_a_backlog() {
+        for seed in 0..300 {
+            let mut script = Script::new(seed);
+            script.react(Trigger::GateMarked);
+            let mut heard = Vec::new();
+            for n in 1..=80 {
+                script.react(wrong(n, "nope"));
+                if n % 3 == 0 {
+                    heard.extend(script.next_line());
+                }
+                if n % 17 == 0 {
+                    script.drop_queue();
+                }
+            }
+            heard.extend(said(&mut script));
+            heard.retain(|l| matches!(l, LineId::Loose(_)));
+            assert!(
+                heard.windows(2).all(|w| w[0] != w[1]),
+                "semilla {seed}: {heard:?}"
+            );
+        }
     }
 
     #[test]

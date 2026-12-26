@@ -58,6 +58,10 @@ Curiosa, amistosa, ingeniosa y ocasionalmente sarcástica. [D-128](../07-audit/d
 
 Costos y UX: ver [tokens-and-assistance.md](../03-systems/tokens-and-assistance.md).
 
+## Cómo habla en la slice
+
+Un globo abajo de la pantalla, que no pausa el juego. `Q` avanza y cierra (`Ctrl+Q` con el Hacker Mode abierto). Cada línea sale una vez, salvo las frases sueltas ante los botones equivocados en la compuerta ([D-198](../07-audit/decision-log.md#d-198), [diseño](../superpowers/specs/2026-12-26-navi-dialogue-design.md)).
+
 ## Reglas de diseño
 
 - **NAVI debe ayudar sin eliminar la necesidad de aprender.**
