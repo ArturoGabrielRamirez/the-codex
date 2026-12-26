@@ -8,3 +8,5 @@ publish.workspace = true
 [dependencies]
 bevy.workspace = true
 codex_core.workspace = true
+codex_hack.workspace = true
+codex_book.workspace = true

@@ -1395,6 +1395,7 @@ dependencies = [
  "codex_book",
  "codex_core",
  "codex_hack",
+ "codex_navi",
  "codex_sim",
  "codex_world",
 ]
@@ -1421,7 +1422,9 @@ name = "codex_navi"
 version = "0.25.0"
 dependencies = [
  "bevy",
+ "codex_book",
  "codex_core",
+ "codex_hack",
 ]
 
 [[package]]

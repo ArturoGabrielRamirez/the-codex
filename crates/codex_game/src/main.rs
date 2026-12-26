@@ -6,6 +6,7 @@ use bevy::{
 use codex_book::BookPlugin;
 use codex_core::Simulation;
 use codex_hack::HackPlugin;
+use codex_navi::NaviPlugin;
 use codex_world::{SimViewPlugin, WorldPlugin};
 
 mod measure;
@@ -52,6 +53,7 @@ fn mount_scene(app: &mut App, grid: (usize, usize), redraw_every_frame: bool) {
             },
             HackPlugin,
             BookPlugin,
+            NaviPlugin,
         ))
         .insert_resource(ClearColor(Color::BLACK))
         .add_systems(Startup, |mut commands: Commands| {
@@ -168,6 +170,14 @@ mod tests {
         mount_scene(&mut app, measure::DEFAULT_GRID, false);
         app.update();
         app
+    }
+
+    #[test]
+    fn navi_greets_when_the_room_starts() {
+        let mut app = scene();
+        app.update();
+        let bubble = app.world().resource::<codex_navi::Bubble>();
+        assert!(bubble.page().unwrap().contains("¿H-hola?"));
     }
 
     /// Saca a Naranjoso de la escena: si el jugador pasa cerca la persigue y le baja la vida, y estas
