@@ -15,13 +15,15 @@ Fase 2 ([D-159](../../07-audit/decision-log.md#d-159)): se construye y se prueba
 - El globo, con el nombre `_ _ _ _` que pasa a `N _ _ _`.
 - La señal entrecortada del saludo, escrita en el texto (sin efecto visual).
 - Los textos largos cortados en páginas, y una tecla para avanzar y cerrar.
+- Un retrato provisional dentro del globo.
+- La pausa en la bienvenida y en la N.
 - Las líneas de la tabla de abajo, cada una una sola vez.
 - Los comentarios ante los intentos fallidos con la compuerta.
 - Una tecla de prueba, `F3`, que olvida lo dicho y vuelve el nombre a `_ _ _ _`.
 
 ### No entra
 
-Pedir pistas (con `Q`, sin globo abierto), Tokens, frases por cada resultado del editor, ayuda automática tras varios intentos ([Q-205](../../07-audit/open-questions.md#q-205)), las líneas del Scanner, de los cofres y de la salida (no hay escena que las dispare), retrato, voz y sonido.
+Pedir pistas (con `Q`, sin globo abierto), Tokens, frases por cada resultado del editor, ayuda automática tras varios intentos ([Q-205](../../07-audit/open-questions.md#q-205)), las líneas del Scanner, de los cofres y de la salida (no hay escena que las dispare), el dibujo definitivo del retrato, NAVI como personaje en la sala, voz y sonido.
 
 ## Las líneas
 
@@ -75,14 +77,12 @@ Desde el cuarto, habla una de cada tres veces en promedio, con una de estas, sin
 | Duración | Se queda hasta que el jugador toca la tecla: no pasa de página ni se cierra solo |
 | Tecla | `Q` avanza a la página siguiente y, en la última, cierra. Con el Hacker Mode abierto es `Ctrl+Q`, porque `Q` se escribe en la línea |
 | Retrato | A la izquierda del texto, una cara de píxeles incompleta (arte provisional) que gana pedazos con cada letra del nombre. NAVI no aparece en la sala |
-| Pausa | Solo la bienvenida y la N frenan la sala: el mundo queda en pausa, se oscurece y solo responde `Q` (y `F3`, `F11`) hasta cerrarlas. En la última página la bienvenida dice `[Q] Comenzar`. Las demás líneas no pausan. Con el Hacker Mode abierto el mundo ya está en pausa: no se bloquea nada y, si el diálogo sigue al cerrarlo, ahí frena. El globo se ve. Con el Codex abierto se oculta y no atiende la tecla |
+| Pausa | Solo la bienvenida y la N frenan la sala: el mundo queda en pausa, se oscurece y solo responde `Q` (y `F3`, `F11`) hasta cerrarlas. En la última página la bienvenida dice `[Q] Comenzar`. Las demás líneas no pausan. Con el Hacker Mode abierto el mundo ya está en pausa: no se bloquea nada y, si el diálogo sigue al cerrarlo, ahí frena. Con el Codex abierto el globo se oculta y no atiende la tecla |
 | Comentarios del momento | Salto, Naranjoso, Mímico, primer botón e intentos con la compuerta: solo salen si el globo está libre cuando pasa la cosa. Si no, se descartan sin darse por dichos y vuelven en la próxima ocasión. «Retiro lo dicho» sí puede seguir a «le caíste bien» en pantalla |
 | Fila | El saludo, la N del santuario, la invitación a leer la compuerta, la inscripción y la pista del `div` esperan su turno, en orden de llegada |
 | Repetición | Cada línea sale una sola vez ([D-128](../../07-audit/decision-log.md#d-128)); las sueltas de la compuerta pueden volver, nunca dos veces seguidas |
 | Muerte | Vacía la fila; lo ya dicho y la N se conservan |
 | Guardado | No hay: al cerrar el juego se olvida todo |
-
-Las duraciones son provisorias y se ajustan jugando.
 
 ## Enfoques considerados
 
@@ -114,7 +114,7 @@ Recorrido en la sala de pruebas, con `cargo run --locked -p codex_game`:
 
 | Acción | Resultado esperado |
 |---|---|
-| Arrancar | Saludo entrecortado, con `_ _ _ _` |
+| Arrancar | Saludo entrecortado, con `_ _ _ _`; la sala queda frenada y solo responde `Q` hasta `[Q] Comenzar` |
 | Saltar, y volver a saltar | La línea sale solo la primera vez |
 | `E` en el santuario | Línea de la N; el nombre pasa a `N _ _ _` |
 | Crear un botón | Línea del primer botón |

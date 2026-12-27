@@ -1786,12 +1786,12 @@
 
 - Contexto: NAVI es el frente B como sistema; hay líneas en borrador en la [spec de la slice](../06-production/vertical-slice-spec.md) y hacía falta saber cómo se ven y cuándo salen en la sala de pruebas ([D-159](#d-159)).
 - Decisión (Horacio):
-  - **El globo.** Abajo de la pantalla (centrado también con el Hacker Mode abierto; el panel va arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. Los textos largos se cortan en páginas de dos renglones y no pasa ni se cierra solo: muestra la tecla con la que se sigue.
+  - **El globo.** Abajo de la pantalla (centrado también con el Hacker Mode abierto; el panel va arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. Los textos largos se cortan en páginas de dos renglones. El globo no pasa de página ni se cierra solo, y muestra la tecla con la que se sigue.
   - **Diálogos que frenan.** La bienvenida y la N pausan el mundo, lo oscurecen y solo dejan responder a `Q` hasta cerrarlas. Es para lo que no debe pasar de largo: un momento de historia o algo sin lo cual no se puede seguir. Las demás líneas no pausan.
   - **El retrato.** Dentro del globo, una cara de píxeles incompleta que gana pedazos a medida que NAVI recupera las letras ([D-069](#d-069)). NAVI no flota por la sala.
   - **`Q` avanza y cierra** el globo; con el Hacker Mode abierto es `Ctrl+Q`. `AltGr+Q` sigue escribiendo `@`. En el mando corresponde a `LB`, con los controles reasignables.
   - **Cada línea sale una vez** ([D-128](#d-128)).
-  - **Dos grupos.** Los comentarios del momento (salto, Naranjoso, Mímico, primer botón e intentos) solo salen con el globo libre; si no, se descartan sin darse por dichos. El saludo, la N, la compuerta, la inscripción y la pista del `div` esperan en fila.
+  - **Dos grupos.** Los comentarios del momento (salto, Naranjoso, Mímico, primer botón e intentos) solo salen con el globo libre; si no, se descartan sin darse por dichos («Retiro lo dicho» sí puede seguir a «le caíste bien»). El saludo, la N, la compuerta, la inscripción y la pista del `div` esperan en fila.
   - **Intentos con la compuerta.** Marcada la compuerta, cualquier botón equivocado cuenta una vez (los `id` con `light` no). Los tres primeros tienen líneas que se encadenan; después NAVI habla una de cada tres veces, sin repetir la última frase.
   - **NAVI es una pieza propia** (`codex_navi`): el mundo y el Hacker Mode avisan lo que pasa con `codex_core::Happened` y NAVI no depende del mundo.
 - Alternativas descartadas: NAVI dentro del Hacker Mode o del Codex; una sola línea para el `id` `gatebtn`; globo sin tecla; globo que pasa y se cierra solo.

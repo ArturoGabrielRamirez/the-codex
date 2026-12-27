@@ -11,7 +11,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - **El panel del Hacker Mode ocupa menos:** 420 px de ancho (antes 520), letra de 12 a 16 px (antes de 14 a 20) y menos aire entre secciones.
 
 ### Añadido
-- **NAVI, primer recorte** ([D-198](docs/07-audit/decision-log.md#d-198)): un globo abajo de la pantalla, con un retrato de píxeles que se completa con su nombre, con las líneas de la sala de pruebas (saludo, primer salto, Mímico, santuario, compuerta, botones, Naranjoso e inscripción), el nombre que pasa a `N _ _ _` y comentarios encadenados ante los botones equivocados en la compuerta. El globo no se va solo: `Q` avanza y cierra (`Ctrl+Q` en Hacker Mode); la bienvenida y la N frenan la sala hasta cerrarlas y el globo lo indica. Tecla de prueba `F3`: olvida lo dicho.
+- **NAVI, primer recorte** ([D-198](docs/07-audit/decision-log.md#d-198)): un globo abajo de la pantalla, con un retrato de píxeles que se completa con su nombre, con las líneas de la sala de pruebas (saludo, primer salto, Mímico, santuario, compuerta, botones, Naranjoso e inscripción), el nombre que pasa a `N _ _ _` y comentarios encadenados ante los botones equivocados en la compuerta. El globo no se va solo y muestra la tecla: `Q` avanza y cierra (`Ctrl+Q` en Hacker Mode). La bienvenida y la N frenan la sala hasta cerrarlas. Tecla de prueba `F3`: olvida lo dicho.
 
 ### Corregido
 - **El test del volcado ya no falla de a ratos:** mide las gotas que salen mientras se mantiene el click, sin restar las que el frasco vuelve a juntar al soltarlo.
