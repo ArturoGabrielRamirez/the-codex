@@ -226,13 +226,13 @@ Y si la criatura **cae** mientras se la controla:
 - **N-3.** Su destino y su viñeta siguen en [Q-120](../07-audit/open-questions.md#q-120).
 
 **Decisión (Arturo, 2026-12-27; falta Horacio en lo de CSS/HTML):**
-- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial (a pulir).
+- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial (a pulir). **Al pasar su `data-behavior` a `friendly` queda ayudando:** no va obligado a la nube, puede **quedarse en esa forma si quiere**. **Por ahora solo el Naranjoso se queda ayudando**, por ser de cuerpo a cuerpo; en las demás especies se verá **caso por caso** si pueden **quedarse sin ayudar** o irse. Excepción a [D-191](../07-audit/decision-log.md#d-191) (liberar = _standby_ en la nube), a registrar al cerrar.
 - **N-2** b): calmado no vuelve y eliminado sí. **A pulir:** que el nivel no quede vacío al reiniciar tantas veces; se tiende a lo procedural.
 - **N-3** a): cada capa se gana jugando. **Corrección:** el Naranjoso **patea, no muerde**.
-- **N-4** pendiente: se le explicó.
+- **N-4** a): el Codex enseña **presentación contra comportamiento**. Cómo se descubre: un Naranjoso **contaminado** tiene su `data-behavior` en hostil, y al ver después a un **Naranjoso sin contaminar** con `data-behavior="friendly"`, **el jugador saca el concepto por comparación**.
 - **N-5** a): aparece como enemigo conocido y el liberado se invoca. Ideas nuevas de **aliado como llave de metroidvania** → [I-62](../07-audit/ideas.md#i-62).
 - **N-6** a): al entrar se es su **versión chica** y se tienen sus poderes **de defensa**; el giro aparta a todos al rodar. Se sale con una tecla o al acabarse el tiempo.
-- **N-7** pendiente: Arturo pregunta qué se necesita para cerrar [Q-120](../07-audit/open-questions.md#q-120).
+- **N-7** [Q-120](../07-audit/open-questions.md#q-120) **queda abierta**: faltan los mapas diseñados para decidir destinos y huella.
 - **N-8** a): conectar `roll_stop` y `blink` al implementar.
 - **Idea de nivel** (jefe: Naranjoso gigante preso y horda de chicos) → [I-61](../07-audit/ideas.md#i-61).
 **Toca:** Arturo (mundo), Horacio (el atajo con CSS en W2).
