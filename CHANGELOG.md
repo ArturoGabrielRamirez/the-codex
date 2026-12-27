@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.26.0] - 2026-12-27
+
 ### Cambiado
 - **El panel del Hacker Mode va arriba a la derecha** (antes, centrado en vertical), con el mismo aire arriba que al costado y por encima del globo de NAVI ([D-198](docs/07-audit/decision-log.md#d-198)).
 - **El panel del Hacker Mode ocupa menos:** 420 px de ancho (antes 520), letra de 12 a 16 px (antes de 14 a 20) y menos aire entre secciones.
@@ -459,7 +461,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.25.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.26.0...dev
+[0.26.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.24.0...v0.25.0
 [0.24.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.23.0...v0.24.0
 [0.23.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.22.0...v0.23.0
