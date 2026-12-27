@@ -212,9 +212,9 @@ Y si la criatura **cae** mientras se la controla:
 ## Fichas: lo que ya está en el juego o en la slice
 
 ### Naranjoso (W1+, implementado)
-**Hoy:** si te ve, te sigue y te muerde; rueda; se lo elimina a patadas ([D-189](../07-audit/decision-log.md#d-189)). Concepto: presentación vs. comportamiento ([D-004](../07-audit/decision-log.md#d-004)). El bestiario dice que se vence rompiendo su línea de visión o inspeccionándolo (`class="friendly"` pero `data-behavior="kick"`).
+**Hoy:** si te ve, te sigue y te **patea** de cerca (el bestiario y [D-132](../07-audit/decision-log.md#d-132) dicen «muerde» y el código lo llama `BITE`, pero su HTML dice `data-behavior="kick"` y Arturo confirmó que **patea**: hay que corregirlo en la próxima decisión); rueda; se lo elimina a patadas ([D-189](../07-audit/decision-log.md#d-189)). Concepto: presentación vs. comportamiento ([D-004](../07-audit/decision-log.md#d-004)). El bestiario dice que se vence rompiendo su línea de visión o inspeccionándolo (`class="friendly"` pero `data-behavior="kick"`).
 **Rango y papel propuesto:** **Común** · **Combate**, con atajo de código en W2.
-**Estudiarla:** *Aspecto:* naranjita tierna. *Conducta:* te sigue al verte, muerde y rueda. *Debilidad:* su vista lee presentación ([D-011](../07-audit/decision-log.md#d-011)). *Atadura:* `class="friendly"` contra `data-behavior="kick"`. El Codex enseña **presentación contra comportamiento** ([D-004](../07-audit/decision-log.md#d-004)).
+**Estudiarla:** *Aspecto:* naranjita tierna. *Conducta:* te sigue al verte, patea de cerca y rueda. *Debilidad:* su vista lee presentación ([D-011](../07-audit/decision-log.md#d-011)). *Atadura:* `class="friendly"` contra `data-behavior="kick"`. El Codex enseña **presentación contra comportamiento** ([D-004](../07-audit/decision-log.md#d-004)).
 **Al desbloquearla:** es la primera especie que conoce el jugador. Sigue siendo enemigo común, pero ya se la sabe leer. Liberada, podría volver a su viejo oficio de **guiar a quien se pierde** ([bestiario](../01-narrative/bestiary.md), «Antes de la corrupción») como aliada ([I-52](../07-audit/ideas.md#i-52)).
 **Cómo se resolvería:**
 - Físico: patada, pisotón, esquivarlo saltando ([D-178](../07-audit/decision-log.md#d-178)).
@@ -225,7 +225,16 @@ Y si la criatura **cae** mientras se la controla:
 - **N-2.** ¿Calmarlo y eliminarlo son lo mismo? **a)** Iguales: los dos lo liberan. **b) ★** Calmado no vuelve al reiniciar la sala; eliminado sí. *Motivo:* premia entender sin castigar la patada ([I-53](../07-audit/ideas.md#i-53) queda aparte).
 - **N-3.** Su destino y su viñeta siguen en [Q-120](../07-audit/open-questions.md#q-120).
 
-**Decisión:** ☐ ______________
+**Decisión (Arturo, 2026-12-27; falta Horacio en lo de CSS/HTML):**
+- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial (a pulir).
+- **N-2** b): calmado no vuelve y eliminado sí. **A pulir:** que el nivel no quede vacío al reiniciar tantas veces; se tiende a lo procedural.
+- **N-3** a): cada capa se gana jugando. **Corrección:** el Naranjoso **patea, no muerde**.
+- **N-4** pendiente: se le explicó.
+- **N-5** a): aparece como enemigo conocido y el liberado se invoca. Ideas nuevas de **aliado como llave de metroidvania** → [I-62](../07-audit/ideas.md#i-62).
+- **N-6** a): al entrar se es su **versión chica** y se tienen sus poderes **de defensa**; el giro aparta a todos al rodar. Se sale con una tecla o al acabarse el tiempo.
+- **N-7** pendiente: Arturo pregunta qué se necesita para cerrar [Q-120](../07-audit/open-questions.md#q-120).
+- **N-8** a): conectar `roll_stop` y `blink` al implementar.
+- **Idea de nivel** (jefe: Naranjoso gigante preso y horda de chicos) → [I-61](../07-audit/ideas.md#i-61).
 **Toca:** Arturo (mundo), Horacio (el atajo con CSS en W2).
 
 ### Mímico (W0+, implementado)
