@@ -1885,6 +1885,16 @@ mod tests {
             for _ in 0..20 {
                 app.update();
             }
+            // El ritmo se mide antes de soltar: después el frasco vuelve a juntar solo lo que tenga
+            // a su altura, y cuánto depende de dónde caiga cada gota.
+            let Some(Hand::Equipped(jar)) = app.world().get::<Hand>(p).copied() else {
+                panic!("el frasco sigue en la mano");
+            };
+            let poured = codex_core::CONTAINER_DROPS - jar.fill.map_or(0, |f| f.drops);
+            assert!(
+                (110..=150).contains(&poured),
+                "unas 150 gotas en 1 s: {poured}"
+            );
             app.world_mut()
                 .resource_mut::<ButtonInput<MouseButton>>()
                 .reset(MouseButton::Left);
@@ -1897,7 +1907,6 @@ mod tests {
             let left = jar.fill.map_or(0, |f| usize::from(f.drops));
             let out = usize::from(codex_core::CONTAINER_DROPS) - left;
             assert_eq!(water(&app) - before, out, "el agua no se crea ni se pierde");
-            assert!((110..=150).contains(&out), "unas 150 gotas en 1 s: {out}");
         }
 
         #[test]
