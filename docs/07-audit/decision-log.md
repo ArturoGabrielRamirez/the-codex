@@ -1780,3 +1780,21 @@
 - Motivo: la pelea de jefe es lo que espera quien juega un juego; el puzzle es la llave que la desbloquea. Separar lo que cuida el paso de lo que se estudia en salas deja al jugador aprendiendo en las criaturas comunes y usando eso contra los jefes.
 - Confirma: Arturo y Horacio (2026-12-23), leyendo el cuestionario juntos.
 - Documentos: [creature-workshop](../04-content/creature-workshop.md), [bestiary](../01-narrative/bestiary.md), [runs-and-death](../03-systems/runs-and-death.md).
+
+<a id="d-198"></a>
+## D-198 — NAVI: primer recorte, con globo, tecla para avanzar y comentarios ante los intentos fallidos
+
+- Contexto: NAVI es el frente B como sistema; hay líneas en borrador en la [spec de la slice](../06-production/vertical-slice-spec.md) y hacía falta saber cómo se ven y cuándo salen en la sala de pruebas ([D-159](#d-159)).
+- Decisión (Horacio):
+  - **El globo.** Abajo de la pantalla (centrado también con el Hacker Mode abierto; el panel va arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. Los textos largos se cortan en páginas de dos renglones. El globo no pasa de página ni se cierra solo, y muestra la tecla con la que se sigue.
+  - **Diálogos que frenan.** La bienvenida y la N pausan el mundo, lo oscurecen y solo dejan responder a `Q` hasta cerrarlas. Es para lo que no debe pasar de largo: un momento de historia o algo sin lo cual no se puede seguir. Las demás líneas no pausan.
+  - **El retrato.** Dentro del globo, una cara de píxeles incompleta que gana pedazos a medida que NAVI recupera las letras ([D-069](#d-069)). NAVI no flota por la sala.
+  - **`Q` avanza y cierra** el globo; con el Hacker Mode abierto es `Ctrl+Q`. `AltGr+Q` sigue escribiendo `@`. En el mando corresponde a `LB`, con los controles reasignables.
+  - **Cada línea sale una vez** ([D-128](#d-128)).
+  - **Dos grupos.** Los comentarios del momento (salto, Naranjoso, Mímico, primer botón e intentos) solo salen con el globo libre; si no, se descartan sin darse por dichos («Retiro lo dicho» sí puede seguir a «le caíste bien»). El saludo, la N, la compuerta, la inscripción y la pista del `div` esperan en fila.
+  - **Intentos con la compuerta.** Marcada la compuerta, cualquier botón equivocado cuenta una vez (los `id` con `light` no). Los tres primeros tienen líneas que se encadenan; después NAVI habla una de cada tres veces, sin repetir la última frase.
+  - **NAVI es una pieza propia** (`codex_navi`): el mundo y el Hacker Mode avisan lo que pasa con `codex_core::Happened` y NAVI no depende del mundo.
+- Alternativas descartadas: NAVI dentro del Hacker Mode o del Codex; una sola línea para el `id` `gatebtn`; globo sin tecla; globo que pasa y se cierra solo.
+- Quedan para después: pistas, Tokens, frases por cada resultado del editor y ayuda automática ([Q-205](open-questions.md#q-205)).
+- Confirma: Horacio (2026-12-26).
+- Documentos: [diseño](../superpowers/specs/2026-12-26-navi-dialogue-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).

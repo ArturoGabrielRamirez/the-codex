@@ -42,7 +42,7 @@ const ENERGY_BG: Color = Color::srgb_u8(26, 18, 6);
 const ENERGY_BORDER: Color = Color::srgb_u8(200, 140, 40);
 const ENERGY: Color = Color::srgb_u8(255, 200, 90);
 /// Espacio entre secciones del panel.
-const SECTION_GAP: f32 = 14.;
+const SECTION_GAP: f32 = 8.;
 
 /// Fuente de toda la interfaz del Hacker Mode.
 #[derive(Resource)]
@@ -192,6 +192,9 @@ fn label(text: &str, size: f32, color: Color, font: &Handle<Font>) -> impl Bundl
     )
 }
 
+/// Aire entre el panel y los bordes de arriba y de la derecha.
+const PANEL_MARGIN: f32 = 16.;
+
 fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
     let font = &font.0;
     commands.spawn((
@@ -209,21 +212,24 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
         BorderColor::all(BORDER),
     ));
     commands
-        .spawn(Node {
-            position_type: PositionType::Absolute,
-            top: Val::Px(0.),
-            right: Val::Px(16.),
-            height: Val::Percent(100.),
-            flex_direction: FlexDirection::Column,
-            justify_content: JustifyContent::Center,
-            ..default()
-        })
+        // Arriba a la derecha, así abajo queda lugar para el globo de NAVI, y por encima de él.
+        .spawn((
+            Node {
+                position_type: PositionType::Absolute,
+                top: Val::Px(PANEL_MARGIN),
+                right: Val::Px(PANEL_MARGIN),
+                flex_direction: FlexDirection::Column,
+                justify_content: JustifyContent::FlexStart,
+                ..default()
+            },
+            GlobalZIndex(8),
+        ))
         .with_children(|root| {
             root.spawn((
                 Panel,
                 Node {
                     display: Display::None,
-                    width: Val::Px(520.),
+                    width: Val::Px(420.),
                     flex_direction: FlexDirection::Column,
                     border: UiRect::all(Val::Px(1.)),
                     ..default()
@@ -242,19 +248,19 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                         BackgroundColor(BORDER),
                     ))
                     .with_children(|bar| {
-                        bar.spawn(label("HACKER_MODE", 18., ON_BAR, font));
+                        bar.spawn(label("HACKER_MODE", 14., ON_BAR, font));
                     });
                 panel
                     .spawn(Node {
                         flex_direction: FlexDirection::Column,
-                        padding: UiRect::all(Val::Px(12.)),
+                        padding: UiRect::all(Val::Px(8.)),
                         row_gap: Val::Px(SECTION_GAP),
                         ..default()
                     })
                     .with_children(|body| {
                         body.spawn((DataSection, section(DATA_BG, DATA_BORDER)))
                             .with_children(|data| {
-                                data.spawn(label("ELEMENTO", 14., LABEL, font));
+                                data.spawn(label("ELEMENTO", 12., LABEL, font));
                                 for (field, name) in [
                                     (Field::Id, "id:"),
                                     (Field::Material, "material:"),
@@ -266,10 +272,10 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                         ..default()
                                     })
                                     .with_children(|row| {
-                                        row.spawn((RowLabel, label(name, 18., LABEL, font)));
+                                        row.spawn((RowLabel, label(name, 14., LABEL, font)));
                                         row.spawn((
                                             field,
-                                            label("", 18., VALUE, font),
+                                            label("", 14., VALUE, font),
                                             TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
                                             Node {
                                                 max_width: Val::Percent(70.),
@@ -288,10 +294,10 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                     },
                                 ))
                                 .with_children(|row| {
-                                    row.spawn((RowLabel, label("escucha:", 18., LABEL, font)));
+                                    row.spawn((RowLabel, label("escucha:", 14., LABEL, font)));
                                     row.spawn((
                                         ListensText,
-                                        label("", 18., VALUE, font),
+                                        label("", 14., VALUE, font),
                                         TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
                                         Node {
                                             max_width: Val::Percent(70.),
@@ -311,10 +317,10 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                     },
                                 ))
                                 .with_children(|row| {
-                                    row.spawn((RowLabel, label("html:", 18., LABEL, font)));
+                                    row.spawn((RowLabel, label("html:", 14., LABEL, font)));
                                     row.spawn((
                                         HtmlText,
-                                        label("", 18., VALUE, font),
+                                        label("", 14., VALUE, font),
                                         TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
                                         Node {
                                             max_width: Val::Percent(100.),
@@ -325,20 +331,20 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                             });
                         body.spawn((CodeSection, section(CODE_BG, CODE_BORDER)))
                             .with_children(|code| {
-                                code.spawn(label("CÓDIGO", 14., CODE_TAG, font));
+                                code.spawn(label("CÓDIGO", 12., CODE_TAG, font));
                                 code.spawn((
                                     InputText,
-                                    label("> _", 20., INPUT, font),
+                                    label("> _", 16., INPUT, font),
                                     TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
                                     Node {
                                         max_width: Val::Percent(100.),
                                         ..default()
                                     },
                                 ));
-                                code.spawn((ResultText, label("resultado: -", 18., VALUE, font)));
+                                code.spawn((ResultText, label("resultado: -", 14., VALUE, font)));
                                 code.spawn((
                                     ErrorText,
-                                    label("", 16., ERROR, font),
+                                    label("", 13., ERROR, font),
                                     TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
                                     Node {
                                         max_width: Val::Percent(100.),
@@ -349,21 +355,21 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                             });
                         body.spawn((EnergySection, section(ENERGY_BG, ENERGY_BORDER)))
                             .with_children(|energy| {
-                                energy.spawn((EnergyText, label("energy: 10", 18., ENERGY, font)));
+                                energy.spawn((EnergyText, label("energy: 10", 14., ENERGY, font)));
                             });
                         body.spawn((
                             HelpRow,
                             Node {
-                                column_gap: Val::Px(16.),
+                                column_gap: Val::Px(10.),
                                 flex_wrap: FlexWrap::Wrap,
                                 ..default()
                             },
                         ))
                         .with_children(|help| {
-                            help.spawn(label("[CTRL+ENTER] Aplicar", 14., LABEL, font));
-                            help.spawn(label("[/scan] Escanear", 14., LABEL, font));
-                            help.spawn(label("[ESC] Reanudar", 14., LABEL, font));
-                            help.spawn(label("[↑/↓] Objeto", 14., LABEL, font));
+                            help.spawn(label("[CTRL+ENTER] Aplicar", 12., LABEL, font));
+                            help.spawn(label("[/scan] Escanear", 12., LABEL, font));
+                            help.spawn(label("[ESC] Reanudar", 12., LABEL, font));
+                            help.spawn(label("[↑/↓] Objeto", 12., LABEL, font));
                         });
                     });
             });
@@ -390,10 +396,10 @@ fn listener_row(
         },
     ))
     .with_children(|row| {
-        row.spawn((RowLabel, label(name, 18., LABEL, font)));
+        row.spawn((RowLabel, label(name, 14., LABEL, font)));
         row.spawn((
             value,
-            label("", 18., color, font),
+            label("", 14., color, font),
             TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
             Node {
                 max_width: Val::Percent(70.),
@@ -407,8 +413,8 @@ fn section(bg: Color, border: Color) -> impl Bundle {
     (
         Node {
             flex_direction: FlexDirection::Column,
-            padding: UiRect::axes(Val::Px(10.), Val::Px(8.)),
-            row_gap: Val::Px(4.),
+            padding: UiRect::axes(Val::Px(8.), Val::Px(5.)),
+            row_gap: Val::Px(2.),
             border: UiRect::all(Val::Px(1.)),
             ..default()
         },
@@ -422,6 +428,7 @@ fn section(bg: Color, border: Color) -> impl Bundle {
 /// así el `Tab` que abre no escribe.
 fn capture_input(
     mode: Res<HackMode>,
+    keys: Res<ButtonInput<KeyCode>>,
     mut events: MessageReader<KeyboardInput>,
     mut line: ResMut<InputLine>,
     mut caret: ResMut<Caret>,
@@ -459,6 +466,11 @@ fn capture_input(
             KeyCode::ArrowRight => caret.0 = from_end.saturating_sub(1),
             KeyCode::Home => caret.0 = len,
             KeyCode::End => caret.0 = 0,
+            // `Ctrl+Q` pasa el globo de NAVI: no se escribe. Con `AltRight` es `AltGr+Q`, que
+            // en teclado latinoamericano es `@`.
+            KeyCode::KeyQ
+                if keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
+                    && !keys.pressed(KeyCode::AltRight) => {}
             _ => {
                 let Some(text) = &event.text else { continue };
                 let mut inserted = 0;
@@ -924,7 +936,7 @@ mod tests {
             .query_filtered::<(&Node, &ChildOf), With<Panel>>()
             .single(world)
             .unwrap();
-        assert_eq!(node.width, Val::Px(520.));
+        assert_eq!(node.width, Val::Px(420.));
         let container = world.get::<Node>(parent.parent()).unwrap();
         assert_eq!(container.position_type, PositionType::Absolute);
         assert_eq!(container.right, Val::Px(16.));
@@ -1059,6 +1071,37 @@ mod tests {
         tap(&mut app, KeyCode::Tab);
         type_text(&mut app, text);
         app
+    }
+
+    /// Pulsa la `Q` con `held` apretadas, como llega del teclado: con `text`.
+    fn q_with(app: &mut App, held: &[KeyCode], text: &str) {
+        for key in held {
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(*key);
+        }
+        app.world_mut().write_message(key_event(
+            KeyCode::KeyQ,
+            Key::Character(text.into()),
+            Some(text),
+            ButtonState::Pressed,
+        ));
+        app.update();
+    }
+
+    #[test]
+    fn ctrl_q_types_nothing() {
+        let mut app = open_with("");
+        q_with(&mut app, &[KeyCode::ControlLeft], "q");
+        assert_eq!(line(&app), "");
+    }
+
+    /// En teclado latinoamericano `AltGr+Q` es `@`, y Windows lo manda como `Ctrl` + `AltRight`.
+    #[test]
+    fn altgr_q_still_types() {
+        let mut app = open_with("");
+        q_with(&mut app, &[KeyCode::ControlLeft, KeyCode::AltRight], "@");
+        assert_eq!(line(&app), "@");
     }
 
     #[test]
@@ -1331,7 +1374,7 @@ mod tests {
         assert_eq!(world.get::<ChildOf>(code).unwrap().parent(), body);
         assert_eq!(world.get::<ChildOf>(energy).unwrap().parent(), body);
         let gap = world.get::<Node>(body).unwrap().row_gap;
-        assert!(matches!(gap, Val::Px(g) if g >= 12.), "{gap:?}");
+        assert!(matches!(gap, Val::Px(g) if g >= 8.), "{gap:?}");
         let border = |e| world.get::<BorderColor>(e).unwrap().top;
         assert_ne!(border(data), border(code));
         assert_ne!(border(code), border(energy));
@@ -1790,6 +1833,47 @@ mod tests {
         keys.release(KeyCode::ControlLeft);
         keys.release(KeyCode::Enter);
         keys.clear();
+    }
+
+    /// Arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo de
+    /// NAVI (que está en 7).
+    #[test]
+    fn panel_sits_at_the_top_right_above_navi() {
+        let mut app = app();
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<&ChildOf, With<Panel>>()
+            .single(world)
+            .unwrap()
+            .parent();
+        let node = world.get::<Node>(panel).unwrap();
+        assert_eq!(node.top, Val::Px(16.));
+        assert_eq!(node.right, Val::Px(16.));
+        assert_eq!(node.justify_content, JustifyContent::FlexStart);
+        assert_eq!(world.get::<GlobalZIndex>(panel), Some(&GlobalZIndex(8)));
+    }
+
+    /// Achicado porque tapaba demasiada sala: ninguna letra del panel pasa de 16 px.
+    #[test]
+    fn panel_text_is_compact() {
+        let mut app = app();
+        let world = app.world_mut();
+        let panel = world
+            .query_filtered::<Entity, With<Panel>>()
+            .single(world)
+            .unwrap();
+        let mut pending = vec![panel];
+        let mut sizes = Vec::new();
+        while let Some(entity) = pending.pop() {
+            if let Some(font) = world.get::<TextFont>(entity) {
+                sizes.push(font.font_size);
+            }
+            if let Some(children) = world.get::<Children>(entity) {
+                pending.extend(children.iter());
+            }
+        }
+        assert!(sizes.len() > 10, "{sizes:?}");
+        assert!(sizes.iter().all(|s| (12. ..=16.).contains(s)), "{sizes:?}");
     }
 
     #[test]

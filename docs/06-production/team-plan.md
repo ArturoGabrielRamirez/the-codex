@@ -54,6 +54,7 @@ Cada rama corta sale de `dev` actualizado y propone un PR hacia `dev` (ver el fl
 | `codex_hack` | El Hacker Mode: panel, Scanner, editor y Energy. | B |
 | `codex_html` | El parser del HTML que escribe el jugador, sobre `html5ever`. | B |
 | `codex_book` | El Codex: el menú de lo aprendido. | B |
+| `codex_navi` | NAVI: el guion, sus líneas y el globo. Escucha `codex_core::Happened`. | B |
 | `codex_game` | Abre la ventana, monta la escena y registra los plugins. | Juntos |
 
 `Cargo.lock` y `rust-toolchain.toml` fijan las versiones. Los plugins de un frente no dependen de los del otro: se hablan a través de `codex_core`. Si hace falta modificar `codex_core` o el montaje en `codex_game`, se acuerda e integra primero un cambio común pequeño.

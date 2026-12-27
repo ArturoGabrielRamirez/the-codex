@@ -20,6 +20,14 @@ Hoy: parado y ciclo de caminar de 4 cuadros (`player.png`, provisorio, 20×32 px
 | Saltar y caer | 1–3 cada uno | Hoy no hay | El cuadro parado | [art-style-guide](art-style-guide.md) |
 | Golpe recibido, muerte, descansar | 2–4 / 4–8 / 4–6 | Ya previstos | — | [art-style-guide](art-style-guide.md), [D-104](../07-audit/decision-log.md#d-104) |
 
+## NAVI
+
+Hoy: en el globo, una cara de píxeles de 8×8 armada por código (`crates/codex_navi/src/portrait.rs`).
+
+| Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
+|---|---|---|---|---|
+| **Retrato** en cinco estados, de incompleto a completo | 1 por estado | Se completa con cada letra del nombre | La cara armada por código | [D-198](../07-audit/decision-log.md#d-198), [D-069](../07-audit/decision-log.md#d-069) |
+
 ## Esqueleto
 
 Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanzar hueso y el hueso en vuelo.

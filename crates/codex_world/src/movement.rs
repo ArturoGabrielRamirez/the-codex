@@ -13,7 +13,7 @@ use crate::{
     sim_view::{SCENE, SimGrid},
 };
 use bevy::prelude::*;
-use codex_core::{Collider, Health, PLAYER_START_HEARTS, Player, Simulation, Solid};
+use codex_core::{Collider, Happened, Health, PLAYER_START_HEARTS, Player, Simulation, Solid};
 use codex_sim::Grid;
 
 /// Velocidad al caminar, en píxeles por segundo.
@@ -116,6 +116,7 @@ pub struct MovementPlugin;
 impl Plugin for MovementPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<Knock>()
+            .add_message::<Happened>()
             .add_systems(Startup, spawn_player)
             .add_systems(
                 Update,
@@ -183,6 +184,7 @@ pub(crate) fn control(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
+    mut happened: MessageWriter<Happened>,
     player: Single<
         (
             Entity,
@@ -230,6 +232,9 @@ pub(crate) fn control(
         // También desde el fondo de un charco o sobre la superficie del agua (sin piso abajo): es lo
         // que permite salir por la orilla. Saltar repetido dentro del agua también sirve de brazada.
         velocity.0.y = JUMP_SPEED;
+        if !in_water {
+            happened.write(Happened::PlayerJumped);
+        }
     } else if footing.water > 0.2 && keys.any_pressed(jump_keys) {
         // La brazada no depende de cuánto cuerpo esté sumergido: en aguas poco profundas, con medio
         // cuerpo adentro, el empuje es poco y una brazada proporcional no vencería a la gravedad.

@@ -11,8 +11,8 @@ use crate::{
 };
 use bevy::prelude::*;
 use codex_core::{
-    Collider, DIV_DROPS, Fill, Hand, HtmlReveal, HtmlSource, Inspectable, Inspected, Inventory,
-    Material, PhysicalBody, Player, PourMaterial, Solid, SpawnMaterial,
+    Collider, DIV_DROPS, Fill, Hand, Happened, HtmlReveal, HtmlSource, Inspectable, Inspected,
+    Inventory, Material, PhysicalBody, Player, PourMaterial, Solid, SpawnMaterial,
 };
 use codex_html::{CodeError, parse};
 
@@ -540,6 +540,7 @@ impl Plugin for EditorPlugin {
     fn build(&self, app: &mut App) {
         // `add_message` no duplica nada si el mundo ya lo registró.
         app.add_message::<SpawnMaterial>()
+            .add_message::<Happened>()
             .add_message::<codex_core::Discovered>()
             .add_message::<codex_core::RoomReset>()
             .add_message::<codex_core::Rested>()
@@ -669,6 +670,7 @@ pub(crate) fn apply_code(
     mut next_serial: ResMut<NextSerial>,
     mut pour: MessageWriter<SpawnMaterial>,
     mut discovered: MessageWriter<codex_core::Discovered>,
+    mut happened: MessageWriter<Happened>,
     mut player: Query<(&Transform, &Sprite, &Hand, &mut Inventory), With<Player>>,
     solids: Query<(&Transform, &Collider), WorldSolids>,
     existing: Query<(&Transform, &Created), Without<Player>>,
@@ -706,8 +708,18 @@ pub(crate) fn apply_code(
         Kind::Button => "html.button",
         Kind::Div => "html.div",
     }));
-    if new.material.is_some() || new.body.is_some() {
+    let bare = new.material.is_none() && new.body.is_none();
+    if !bare {
         discovered.write(codex_core::Discovered::new("html.data-attribute"));
+    }
+    match kind {
+        Kind::Button => {
+            happened.write(Happened::ButtonCreated);
+        }
+        Kind::Div if bare => {
+            happened.write(Happened::BareDivCreated);
+        }
+        Kind::Div => {}
     }
     // Sin `custom_size` (imagen sin tamaño fijo) los pies quedan a la altura del centro.
     let half_height = sprite
@@ -1271,6 +1283,56 @@ mod tests {
             .filter_map(|info| info.type_id())
             .filter(|id| !scanner.contains(id))
             .collect()
+    }
+
+    fn watch_happened(app: &mut App) {
+        app.init_resource::<Told>().add_systems(Last, tell);
+    }
+
+    #[derive(Resource, Default)]
+    struct Told(Vec<Happened>);
+
+    fn tell(mut happened: MessageReader<Happened>, mut told: ResMut<Told>) {
+        told.0.extend(happened.read().cloned());
+    }
+
+    fn told(app: &App) -> Vec<Happened> {
+        app.world().resource::<Told>().0.clone()
+    }
+
+    #[test]
+    fn creating_a_button_reports_it() {
+        let mut app = app();
+        watch_happened(&mut app);
+        apply(&mut app, SPEC_EXAMPLE);
+        assert_eq!(told(&app), [Happened::ButtonCreated]);
+    }
+
+    #[test]
+    fn a_div_without_material_reports_a_bare_div() {
+        let mut app = app();
+        watch_happened(&mut app);
+        apply(&mut app, "<div></div>");
+        assert_eq!(told(&app), [Happened::BareDivCreated]);
+    }
+
+    #[test]
+    fn a_div_with_material_reports_nothing() {
+        let mut app = app();
+        watch_happened(&mut app);
+        give(&mut app, &[], jar(PourMaterial::Sand, 768));
+        apply(&mut app, "<div data-material=\"sand\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Applied));
+        assert_eq!(told(&app), []);
+    }
+
+    #[test]
+    fn a_denied_line_reports_nothing() {
+        let mut app = app();
+        watch_happened(&mut app);
+        apply(&mut app, "<div data-material=\"sand\"></div>");
+        assert_eq!(last(&app), Some(CodeResult::Denied));
+        assert_eq!(told(&app), []);
     }
 
     #[test]
