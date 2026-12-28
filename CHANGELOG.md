@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.29.0] - 2026-12-28
+
 ### Añadido
 - **El `div` de ceniza** ([D-182](docs/07-audit/decision-log.md#d-182), B-ED8): `<div data-material="ash">` derrama hasta 256 gotas de la bolsa por 3 de Energy, como la arena, y la ceniza flota en el agua. La bolsa acepta ceniza. 
 - **La ceniza sostiene, entierra y ahoga como la arena** ([D-202](docs/07-audit/decision-log.md#d-202)), y la bolsa la junta del piso con `E`. La bolsa vacía toma el material que más toques. La que flota en el agua no sostiene.
@@ -489,7 +491,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...dev
+[0.29.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.25.0...v0.26.0
