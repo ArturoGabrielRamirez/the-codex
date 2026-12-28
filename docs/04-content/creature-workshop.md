@@ -1,6 +1,6 @@
 # Taller de criaturas: cómo se estudia, se vence y se desbloquea cada una
 
-> Estado: **Parte 0 respondida y confirmada por Arturo y Horacio (2026-12-23) → [D-197](../07-audit/decision-log.md#d-197); falta decidir cada ficha** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
+> Estado: **Parte 0 confirmada por Arturo y Horacio → [D-197](../07-audit/decision-log.md#d-197); fichas de Naranjoso, Esqueleto y Hada respondidas por Arturo → [D-199](../07-audit/decision-log.md#d-199); faltan las otras 15** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
 
 ## Cómo usar este documento
 
@@ -54,10 +54,10 @@ Cada criatura tiene un **rango** y, según el rango, un **papel**.
 
 | Criatura | Mundo | Rango propuesto | Papel propuesto | Acordado |
 |---|---|---|---|---|
-| Naranjoso | W1+ (ya está) | Común | Combate, con atajo de código en W2 | |
+| Naranjoso | W1+ (ya está) | Común | Combate, con atajo de código en W2 | **Común · Combate**, atajo por HTML con el atributo desbloqueado ([D-199](../07-audit/decision-log.md#d-199)) |
 | Mímico | W0+ (ya está) | Común | Mixto | |
-| Esqueleto | W1+ (ya está) | Común | Combate con giro (el cráneo) | |
-| Hada | después de la slice | Común | Combate | |
+| Esqueleto | W1+ (ya está) | Común | Combate con giro (el cráneo) | **Común · Combate con giro**; enseña `ul`/`li` ([D-199](../07-audit/decision-log.md#d-199)) |
+| Hada | después de la slice | Común | Combate | **Común · Combate**; enseña `img` y `alt` ([D-199](../07-audit/decision-log.md#d-199)) |
 | Zombie | W1+ | Común | Mixto | |
 | Gólem | W1–W3 | **Guardián** (versión chica común) | Compuerta grande | |
 | Momia | W1 | Común | Mixto | |
@@ -226,7 +226,7 @@ Y si la criatura **cae** mientras se la controla:
 - **N-3.** Su destino y su viñeta siguen en [Q-120](../07-audit/open-questions.md#q-120).
 
 **Decisión (Arturo, 2026-12-27; falta Horacio en lo de CSS/HTML):**
-- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial (a pulir). **Al pasar su `data-behavior` a `friendly` queda ayudando:** no va obligado a la nube, puede **quedarse en esa forma si quiere**. **Por ahora solo el Naranjoso se queda ayudando**, por ser de cuerpo a cuerpo; en las demás especies se verá **caso por caso** si pueden **quedarse sin ayudar** o irse. Excepción a [D-191](../07-audit/decision-log.md#d-191) (liberar = _standby_ en la nube), a registrar al cerrar.
+- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial: **para usar una etiqueta o un atributo hay que desbloquearlo** y queda en el registro ([I-63](../07-audit/ideas.md#i-63)). Escena propuesta: un Naranjoso **que nunca pudo ser corrompido** (gigante o con cicatrices) agradece la liberación y, antes de abrir el obstáculo, **NAVI pide escanearlo** para saber por qué: su `behavior` es `friendly`, y para leerlo ya hay que haber conseguido el atributo. **Al pasar su `data-behavior` a `friendly` queda ayudando:** no va obligado a la nube, puede **quedarse en esa forma si quiere**. **Por ahora solo el Naranjoso se queda ayudando**, por ser de cuerpo a cuerpo; en las demás especies se verá **caso por caso** si pueden **quedarse sin ayudar** o irse. Excepción a [D-191](../07-audit/decision-log.md#d-191) (liberar = _standby_ en la nube), a registrar al cerrar.
 - **N-2** b): calmado no vuelve y eliminado sí. **A pulir:** que el nivel no quede vacío al reiniciar tantas veces; se tiende a lo procedural.
 - **N-3** a): cada capa se gana jugando. **Corrección:** el Naranjoso **patea, no muerde**.
 - **N-4** a): el Codex enseña **presentación contra comportamiento**. Cómo se descubre: un Naranjoso **contaminado** tiene su `data-behavior` en hostil, y al ver después a un **Naranjoso sin contaminar** con `data-behavior="friendly"`, **el jugador saca el concepto por comparación**.
@@ -266,7 +266,16 @@ Y si la criatura **cae** mientras se la controla:
 - **E-2.** ¿Tiene un atajo de código? Concepto «array de huesos». **a) ★** No. **b)** En W1: un `data-bones` editable (menos huesos, menos peligro).
 - **E-3.** [D-064](../07-audit/decision-log.md#d-064) dice que se rearma **0 a 3 veces al azar**. ¿Se mantiene con el cráneo (Q-185)? **a) ★** Sí. **b)** Si hay cráneo en juego, no hace falta el azar. *Motivo:* hasta probarlo.
 
-**Decisión:** ☐ ______________
+**Decisión (Arturo, 2026-12-28; falta Horacio en lo del código):**
+- **E-1** «depende»: con el cráneo **separado de los huesos** se le puede **quitar vida y romperlo**. Si pasa el tiempo y el cuerpo se levanta, **va a buscar el cráneo o toma otro** si hay más de uno. **Sin cráneo no dispara, porque no ve.** El cráneo podría **rodar o dar saltitos hacia su cuerpo** si no lo pateamos lejos ni lo agarramos. **Duda abierta (E-10):** si se le saca un hueso, ¿lo busca sin límite, queda incompleto y se va desarmando, o los huesos vuelven solos?
+- **E-2** a pulir: un `<ul>` con un `<li>` por hueso y uno que sea el cráneo, con **la vida como atributo**, o un atributo editable **«encantado»**; también quitarle varios `<li>`. **Si es muy complejo, basta con vencerlo como en E-1.**
+- **E-3** a). **E-4** a), más lo de E-1.
+- **E-5** abierta → **análisis de HTML y criaturas** más abajo y [Q-209](../07-audit/open-questions.md#q-209): `array` y objetos son más de JS; para HTML tiene sentido `ul`, `ol` y `li`, o se guarda el Esqueleto para JS y se buscan otras criaturas.
+- **E-6** a): **no se queda ayudando** (no se puede pasar a `friendly`); se **invoca** y ayuda, y se puede **ser él**. Ventaja: **no le afecta la falta de oxígeno**, así que pasa mapas de agua. **A resolver:** sin huesos queda sin armas, porque el agua les quita peso.
+- **E-7** a), más lo de E-6: una **inmunidad controlada** para pasar niveles difíciles de proyectiles o de agua ([I-62](../07-audit/ideas.md#i-62)).
+- **E-8** a). **E-9** a): sigue en [Q-188](../07-audit/open-questions.md#q-188) hasta probar el cráneo.
+- **E-10** b): lanzar un hueso **le cuesta un hueso** al Esqueleto, que lo recoge del suelo; si se queda sin huesos, se desarma. **Además**, como todo está encantado, **un hueso suelto puede volver saltando** hacia el cuerpo, aparte de que el Esqueleto vaya a buscarlo.
+- **E-5** y [Q-209](../07-audit/open-questions.md#q-209): el análisis de HTML **le sirve a Arturo**; elige la **C**.
 **Toca:** Arturo (cráneo rodando, pendiente de [Q-188](../07-audit/open-questions.md#q-188)).
 
 ### Hada (después de la slice)
@@ -283,7 +292,15 @@ Y si la criatura **cae** mientras se la controla:
 - **H-2.** ¿Se agrega la **sal** como material? **a)** Sí, un grano nuevo. **b) ★** Todavía no. *Motivo:* hasta que exista el taller de mezclas ([Q-201](../07-audit/open-questions.md#q-201)).
 - **H-3.** ¿Qué ilusión hace con sus luces? **a) ★** Un **señuelo** (un falso objeto o una falsa plataforma). **b)** Una **trampa** que lleva al jugador a un peligro. **c)** Invierte los controles un instante (riesgoso). *Motivo:* es legible y se resuelve con el inspector.
 
-**Decisión:** ☐ ______________
+**Decisión (Arturo, 2026-12-28; falta Horacio en lo del código):**
+- **H-1** a): el atajo existe, pero **hay que encontrar una forma mejor ligada a HTML**: el `img` y su `alt`, o, por ser un ser mágico, **ayudarla a sacarse el atributo que la deja corrupta**. Sujeto a [I-63](../07-audit/ideas.md#i-63) (el atributo hay que desbloquearlo).
+- **H-2** b): sin sal por ahora. **Guardar la idea** de que la sal no la deja salir de un **círculo de sal**, o se queda cansada → [I-65](../07-audit/ideas.md#i-65).
+- **H-3** a): un señuelo. **Quizá también de enemigos o de ella**, como el doble equipo de Pokémon: **solo el original hace daño y se lo puede apuntar** → [I-64](../07-audit/ideas.md#i-64).
+- **H-4** b): enseña **`img` y su `alt`**; sus luces son una imagen falsa.
+- **H-5** a): hay que **estudiarla bien antes de implementarla y durante el testeo**.
+- **H-6** a): **se queda en el mundo, pero hace la suya**. Su ilusión podría servir al jugador: **poner nuestra imagen para distraer enemigos** y pasar obstáculos de hordas ([I-64](../07-audit/ideas.md#i-64)).
+- **H-7** a), con límites: **las espinas la afectan si se cansa**, así que para espinas es mejor el Naranjoso (vive en naranjos con espinas); el Hada sirve para **llegar a lugares altos** y **pasar lagos de ácido**. Los obstáculos pueden tener **dos soluciones** (un monstruo o `div` de cierto material); se la limita con **rotas que achican las espinas**, **enemigos que la cansen si dispara mucho** o un puzzle del Codex ([I-62](../07-audit/ideas.md#i-62)). Se verá al implementar los obstáculos.
+- **H-8** a). **H-9** a): al morir se disuelve en la estela de chispas; **liberada**, se queda en el mundo haciendo lo suyo **o se va a otro lado**.
 **Toca:** Arturo (vuelo y teletransporte), Horacio (el `id`).
 
 ---
@@ -531,6 +548,24 @@ Y si la criatura **cae** mientras se la controla:
 
 **Decisión:** ☐ ______________
 **Toca:** Arturo (agua y tentáculos), Horacio (temporizador visible).
+
+---
+
+## Análisis: qué criaturas enseñan HTML
+
+Lo pidió Arturo al contestar E-5. El [currículo de HTML](../02-pedagogy/curriculum-html.md) tiene diez conceptos y el bestiario cubre solo algunos. **Todo es `PROPUESTA`**; las criaturas nuevas son ideas de nombre, no decisiones. Decide [Q-209](../07-audit/open-questions.md#q-209).
+
+| Concepto de HTML | Quién lo enseña hoy | Propuesta |
+|---|---|---|
+| Atributos (`class`, `id`, `data-*`) | Naranjoso, Mímico, Doppelgänger | Ya cubierto |
+| `a` y `href` | Minotauro / laberinto (W1) | Ya cubierto |
+| `div` y anidado | Momia (W1) | Ya cubierto; `section` puede ir con ella |
+| `h1` y `p` (texto) | Gólem (la palabra de la frente) | Cubierto a medias |
+| `ul`, `ol` y `li` | Nadie | **Esqueleto en W1**: una lista de partes donde un `li` es el cráneo. El `array` queda para JS: la **Sombra** (W3) ya enseña arreglos, o un Esqueleto avanzado |
+| `button`, `img`, `input`, `label`, `form` | Nadie | Criaturas nuevas: ideas de nombre, por ejemplo un **tanque** que se carga y dispara al enviar un `form`, o una criatura **eléctrica** que descarga si el `input` no es del tipo esperado (`type`), o el **gusano** de [I-45](../07-audit/ideas.md#i-45) como `ol` (una secuencia ordenada de segmentos) |
+| `img` y el Hada | Hada: concepto sin decidir ([Q-193](../07-audit/open-questions.md#q-193)) | Si el Hada es «la luz que engaña», puede ser el `img` falso |
+
+*Por qué el Esqueleto como `ul`:* aparece en **W1, el mundo de HTML**, y su concepto actual («una lista de partes») es una lista. Pasarlo a JS lo adelantaría a un mundo que todavía no tiene JS.
 
 ---
 
