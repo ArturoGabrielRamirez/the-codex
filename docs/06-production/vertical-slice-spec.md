@@ -63,7 +63,7 @@ Reglas:
 | Vida | Arriba a la izquierda | Corazones |
 | Energy | Debajo de la vida | Barra con marca del **valor base** |
 | NAVI | Abajo, globo breve | `_ _ _ _` al llegar, `N _ _ _` al reparar el santuario. |
-| Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md#d-084)) |
+| Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md#d-084)). Íconos: tilde, círculo vacío, `!`, candado y cruz ([D-201](../07-audit/decision-log.md#d-201)); el sonido está pendiente ([Q-146](../07-audit/open-questions.md#q-146)) |
 | Recipiente en la mano | Junto a la Energy | Ícono del frasco o la bolsa con su nivel ([D-184](../07-audit/decision-log.md#d-184)) |
 | Inventario | Pestaña *Inventario* del Codex (`I`) | Slots por categoría ([D-020](../07-audit/decision-log.md#d-020)); Equipar y Tirar ([D-184](../07-audit/decision-log.md#d-184), [D-185](../07-audit/decision-log.md#d-185)) |
 
@@ -187,6 +187,15 @@ Tono aprobado ([D-128](../07-audit/decision-log.md#d-128)): curiosa, amistosa, i
 | Pista nivel 2 (1 Token) | *"La madera arde. Salvo cuando está mojada."* |
 | Inspecciona la inscripción | *«Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.»* La marca es automática. |
 | Al salir | Dejar unos segundos de silencio y mostrar la interferencia de NULL. |
+
+Ante un código que falla, NAVI habla la primera vez y al tercer fallo seguido de la misma clase ([D-201](../07-audit/decision-log.md#d-201)):
+
+| Resultado | La primera vez | Al trabarse |
+|---|---|---|
+| `SyntaxError` | «Eso no llegó a ser código. Algo quedó a medio escribir.» | «Miralo de a pares: lo que se abre, se cierra. Las comillas también.» |
+| `Denied` | «Está bien escrito. Lo que falta es con qué hacerlo.» | «Las palabras no alcanzan. Fijate qué te queda y qué llevás encima.» |
+| `Unsupported` | «Eso puede existir, pero acá todavía no lo entienden.» | «Probá con algo que este lugar ya conozca. El Codex tiene anotado qué se puede.» |
+| `NoEffect` | «El botón está. Pero nadie contestó.» | «Los mecanismos contestan a un nombre exacto. Mirá las cosas por dentro.» |
 
 Tokens en la slice (propuesta): el jugador empieza con 3; la pista nivel 1 es gratis y la nivel 2 cuesta 1 ([tokens-and-assistance](../03-systems/tokens-and-assistance.md)).
 

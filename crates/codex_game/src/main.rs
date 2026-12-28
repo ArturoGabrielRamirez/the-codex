@@ -448,6 +448,21 @@ mod tests {
         }
 
         #[test]
+        fn a_wrong_id_teaches_no_effect_in_the_codex() {
+            let mut app = scene();
+            app.update();
+            let knows = |app: &App| {
+                app.world()
+                    .resource::<codex_book::Codex>()
+                    .is_unlocked("result.no-effect")
+            };
+            write_and_apply(&mut app, WRONG_ID);
+            assert!(!knows(&app));
+            press_e(&mut app);
+            assert!(knows(&app));
+        }
+
+        #[test]
         fn correcting_the_id_costs_one_and_the_old_button_stays() {
             let mut app = scene();
             app.update();

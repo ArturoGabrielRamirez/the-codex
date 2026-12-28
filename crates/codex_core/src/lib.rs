@@ -152,6 +152,32 @@ pub struct ControlHandled {
     pub id: String,
 }
 
+/// Resultado de aplicar código o de pulsar un control creado con código ([D-084]).
+///
+/// [D-084]: ../../../docs/07-audit/decision-log.md
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CodeResult {
+    Applied,
+    /// Lo produce la pulsación de un botón cuando nadie la escucha.
+    NoEffect,
+    Unsupported,
+    SyntaxError,
+    Denied,
+}
+
+impl CodeResult {
+    /// Nombre en inglés, tal cual, como se muestra en el panel.
+    pub fn label(self) -> &'static str {
+        match self {
+            CodeResult::Applied => "Applied",
+            CodeResult::NoEffect => "NoEffect",
+            CodeResult::Unsupported => "Unsupported",
+            CodeResult::SyntaxError => "SyntaxError",
+            CodeResult::Denied => "Denied",
+        }
+    }
+}
+
 /// Algo que pasó en la sala y a lo que alguien puede querer reaccionar (hoy, NAVI). Quien lo
 /// emite no sabe quién escucha. El santuario ya avisa con [`Rested`].
 #[derive(Message, Clone, Debug, PartialEq, Eq)]
@@ -170,6 +196,9 @@ pub enum Happened {
     BareDivCreated,
     /// Se pulsó un botón creado y nada del mundo respondió.
     ButtonWithoutEffect { button: Entity, id: String },
+    /// El jugador aplicó una línea de HTML y dio este resultado. Nunca es `NoEffect`, que sale
+    /// de pulsar un botón ([`Happened::ButtonWithoutEffect`]). Los comandos no avisan.
+    CodeRun(CodeResult),
 }
 
 /// Algo del juego le enseñó al jugador un concepto o un hallazgo. El Codex lo escucha y

@@ -1829,3 +1829,18 @@
 - Motivo: cada pieza de código solo necesita un número a ajustar, no el diseño final; los valores salen de [D-181](#d-181), [D-182](#d-182) y [D-192](#d-192) y se corrigen al probar.
 - Confirma: Arturo (2026-12-28). **Falta que lo vea Horacio**, porque toca su HUD junto a la Energy y el `div` de ceniza del editor.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [player](../03-systems/player.md), [slice-plan](../06-production/slice-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-201"></a>
+## D-201 — Feedback del código en tres niveles: ícono, frase de NAVI y entrada del Codex
+
+- Contexto: [D-084](#d-084) fija tres niveles de feedback y [D-198](#d-198) dejó para después las frases por cada resultado del editor. Un error tiene que leerse como una pista y no como un bloqueo (V-5), sin regalar la solución ([R-16](game-breaking-risks.md#r-16)).
+- Decisión (Horacio):
+  - **El ícono.** Una forma propia por resultado, que se distingue sin el color: tilde (`Applied`), círculo vacío (`NoEffect`), `!` (`SyntaxError`), candado (`Denied`) y cruz (`Unsupported`). Aparece 1 segundo sobre lo creado o sobre el botón pulsado, y acompaña al texto del resultado en el panel del Hacker Mode.
+  - **NAVI habla dos veces por clase de fallo:** la primera vez y al tercer fallo seguido de la misma clase, con una ayuda más. Es gratis. La frase espera su turno si el globo está ocupado, y se descarta si el problema ya se resolvió.
+  - **Las cuentas.** Escribir código y pulsar botones se cuentan aparte. Crear algo corta la cuenta de escritura; que un mecanismo responda corta la de botones. Cada botón cuenta una vez. Con la compuerta marcada y cerrada, los botones equivocados usan solo las líneas de [D-198](#d-198), salvo los `id` con `light`, que usan las frases generales. Los comandos no cuentan.
+  - **El Codex.** Una entrada por cada fallo, en el grupo MUNDO, que se desbloquea al chocar con él.
+  - **Un aviso común.** El editor avisa el resultado de cada línea con `codex_core::Happened`, y cada parte reacciona por su cuenta.
+- Alternativas descartadas: que NAVI mire el último resultado del panel (se borra al cerrarlo y no guarda cuántos fallos hubo); un módulo central de feedback (duplica las reglas de NAVI).
+- Quedan para después: el sonido ([Q-146](open-questions.md#q-146)) y el sistema de pistas ([Q-205](open-questions.md#q-205)).
+- Confirma: Horacio (2026-12-28).
+- Documentos: [diseño](../superpowers/specs/2026-12-28-code-feedback-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).

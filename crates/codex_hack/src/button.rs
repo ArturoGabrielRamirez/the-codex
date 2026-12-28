@@ -6,12 +6,13 @@
 
 use crate::{
     HackMode,
-    editor::{BUTTON_COLOR, CodeResult, Created, LastMessage, LastResult, shown_id},
+    editor::{BUTTON_COLOR, Created, LastMessage, LastResult, shown_id},
     pulse::{spawn_pulse, surface_path},
 };
 use bevy::{ecs::system::SystemParam, prelude::*};
 use codex_core::{
-    Collider, ControlHandled, ControlPressed, Happened, Inspectable, Listens, Player, Solid,
+    CodeResult, Collider, ControlHandled, ControlPressed, Happened, Inspectable, Listens, Player,
+    Solid,
 };
 
 /// Distancia máxima, en píxeles de mundo, del jugador al botón para pulsarlo. Valor provisional.
@@ -290,7 +291,7 @@ mod tests {
     use super::*;
     use crate::{
         HackMode, HackPlugin,
-        editor::{BUTTON_COLOR, BUTTON_SIZE, CodeResult, Created, Kind, LastResult},
+        editor::{BUTTON_COLOR, BUTTON_SIZE, Created, Kind, LastResult},
         panel::{Hint, InputLine},
     };
     use bevy::{
@@ -300,7 +301,9 @@ mod tests {
         },
         time::TimeUpdateStrategy,
     };
-    use codex_core::{ControlHandled, ControlPressed, Inspectable, Inspected, Player, Simulation};
+    use codex_core::{
+        CodeResult, ControlHandled, ControlPressed, Inspectable, Inspected, Player, Simulation,
+    };
     use std::time::Duration;
 
     /// Ids que llegaron en `ControlPressed`, en orden.

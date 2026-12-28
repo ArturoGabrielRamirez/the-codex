@@ -1,7 +1,7 @@
 use crate::catalog::Catalog;
 
 #[cfg(test)]
-const ALL_IDS: [&str; 13] = [
+pub(crate) const ALL_IDS: [&str; 17] = [
     "skill.hacker-mode",
     "skill.scanner",
     "skill.write-code",
@@ -15,9 +15,13 @@ const ALL_IDS: [&str; 13] = [
     "finding.sign-01",
     "css.unknown-property",
     "world.waiting-mechanisms",
+    "result.syntax-error",
+    "result.denied",
+    "result.unsupported",
+    "result.no-effect",
 ];
 
-const SOURCES: [(&str, &str); 13] = [
+const SOURCES: [(&str, &str); 17] = [
     (
         "skill-hacker-mode.txt",
         include_str!("../content/skill-hacker-mode.txt"),
@@ -63,6 +67,22 @@ const SOURCES: [(&str, &str); 13] = [
     (
         "world-waiting-mechanisms.txt",
         include_str!("../content/world-waiting-mechanisms.txt"),
+    ),
+    (
+        "result-syntax-error.txt",
+        include_str!("../content/result-syntax-error.txt"),
+    ),
+    (
+        "result-denied.txt",
+        include_str!("../content/result-denied.txt"),
+    ),
+    (
+        "result-unsupported.txt",
+        include_str!("../content/result-unsupported.txt"),
+    ),
+    (
+        "result-no-effect.txt",
+        include_str!("../content/result-no-effect.txt"),
     ),
 ];
 

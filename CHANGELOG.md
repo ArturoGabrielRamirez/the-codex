@@ -9,10 +9,15 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [0.27.0] - 2026-12-28
 
 ### Añadido
+- **Feedback del código en tres niveles** ([D-201](docs/07-audit/decision-log.md#d-201)): un ícono por resultado sobre lo creado o el botón pulsado y en el panel del Hacker Mode; una frase de NAVI la primera vez que algo falla y otra al tercer fallo seguido; y cuatro entradas nuevas del Codex (`SyntaxError`, `Denied`, `Unsupported` y `NoEffect`). Falta el sonido.
 - **La celda de ceniza en la simulación** ([D-182](docs/07-audit/decision-log.md#d-182), [D-200](docs/07-audit/decision-log.md#d-200)): granular como la arena, cae por el aire y el humo, se apila en el suelo, **flota en el agua** y no sofoca el fuego. Todavía no se la puede derramar ni la deja la madera al arder (siguen los pasos de A-ASH). Color provisorio, a la espera del arte.
 
 ### Cambiado
 - **El Naranjoso patea, no muerde, también en el código** ([D-199](docs/07-audit/decision-log.md#d-199)): `NARANJOSO_BITE`, `Mood::Bite` y el resto de sus nombres pasan a `KICK`; el Mímico sigue mordiendo. No cambia ningún comportamiento.
+- **NAVI también comenta los botones sin efecto fuera de la compuerta.**
+
+### Corregido
+- **La lista del Codex mantiene su ancho:** el texto del detalle la angostaba y los títulos se cortaban en varios renglones.
 
 ### Documentación
 - **Taller de criaturas, respuestas de Arturo** ([D-197](docs/07-audit/decision-log.md#d-197), [D-199](docs/07-audit/decision-log.md#d-199), [D-200](docs/07-audit/decision-log.md#d-200)): rango y papeles, guardianes con pelea de jefe, las fichas de Naranjoso, Esqueleto y Hada, valores provisorios de romper, ceniza y aguante, y el [plan de implementación](docs/06-production/creatures-plan.md). Ideas [I-58](docs/07-audit/ideas.md#i-58) a [I-66](docs/07-audit/ideas.md#i-66) y preguntas [Q-205](docs/07-audit/open-questions.md#q-205) a [Q-209](docs/07-audit/open-questions.md#q-209).

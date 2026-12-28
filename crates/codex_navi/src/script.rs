@@ -6,10 +6,12 @@
 use std::collections::{HashSet, VecDeque};
 
 use bevy::prelude::*;
-use codex_core::Happened;
+use codex_core::{CodeResult, Happened};
 
-use crate::LineId;
+use crate::{Failure, LineId};
 
+/// Fallos seguidos de la misma clase para que NAVI dé una ayuda más.
+const STUCK_AT: u8 = 3;
 /// Líneas fijas ante los intentos fallidos con la compuerta.
 const FIXED_ATTEMPTS: u8 = 3;
 /// Cuántas frases sueltas hay.
@@ -28,6 +30,8 @@ pub enum Trigger {
     /// El Hacker Mode muestra la inscripción.
     SignMarked,
     GateOpened,
+    /// Algo del mundo respondió a un botón.
+    ControlAnswered,
 }
 
 #[derive(Resource)]
@@ -40,6 +44,12 @@ pub struct Script {
     gate_open: bool,
     /// Botones equivocados ya contados.
     tried: HashSet<Entity>,
+    /// Los fallos seguidos al escribir: de qué clase y cuántos.
+    writing: Option<(Failure, u8)>,
+    /// Botones sin respuesta ya contados, fuera de los intentos con la compuerta.
+    unanswered: HashSet<Entity>,
+    /// Cuántos van desde la última respuesta.
+    silent: u8,
     seed: u32,
     last_loose: Option<u8>,
 }
@@ -53,6 +63,9 @@ impl Script {
             gate_marked: false,
             gate_open: false,
             tried: HashSet::new(),
+            writing: None,
+            unanswered: HashSet::new(),
+            silent: 0,
             seed,
             last_loose: None,
         }
@@ -75,6 +88,10 @@ impl Script {
                     !matches!(line, LineId::Gate | LineId::Attempt(_) | LineId::Loose(_))
                 });
             }
+            Trigger::ControlAnswered => {
+                self.silent = 0;
+                self.solved(|failure| failure == Failure::NoEffect);
+            }
             Trigger::Happened(happened) => match happened {
                 Happened::PlayerJumped => self.push(LineId::FirstJump),
                 Happened::MimicBit => self.push(LineId::Mimic),
@@ -88,6 +105,7 @@ impl Script {
                 Happened::ButtonCreated => self.push(LineId::FirstButton),
                 Happened::BareDivCreated => self.push(LineId::BareDiv),
                 Happened::ButtonWithoutEffect { button, id } => self.wrong_button(button, &id),
+                Happened::CodeRun(result) => self.code_run(result),
             },
         }
     }
@@ -151,10 +169,48 @@ impl Script {
         previous.is_none() || (line == LineId::Kicked && previous == Some(LineId::Spotted))
     }
 
-    /// Un botón que no hizo nada: cuenta una vez, si es un intento con la compuerta cerrada.
+    /// Una línea aplicada: crear algo corta la cuenta; un fallo de otra clase la empieza de nuevo.
+    fn code_run(&mut self, result: CodeResult) {
+        let Some(failure) = Failure::of(result) else {
+            self.writing = None;
+            self.solved(|failure| failure != Failure::NoEffect);
+            return;
+        };
+        let count = match self.writing {
+            Some((last, count)) if last == failure => count.saturating_add(1),
+            _ => 1,
+        };
+        self.writing = Some((failure, count));
+        // Si ahora falla de otra manera, lo anterior ya se corrigió.
+        self.solved(|other| other != Failure::NoEffect && other != failure);
+        self.comment(failure, count);
+    }
+
+    /// La primera frase de un fallo y, si ya van varios seguidos, la de ayuda. Esperan su turno:
+    /// el primer botón equivocado suele pulsarse con NAVI todavía hablando de haberlo creado.
+    fn comment(&mut self, failure: Failure, count: u8) {
+        self.push(LineId::First(failure));
+        if count >= STUCK_AT {
+            self.push(LineId::Stuck(failure));
+        }
+    }
+
+    /// Lo que ya se resolvió no se comenta más tarde: sale de la fila sin darse por dicho.
+    fn solved(&mut self, which: impl Fn(Failure) -> bool) {
+        self.queue.retain(|line| {
+            !matches!(line, LineId::First(failure) | LineId::Stuck(failure) if which(*failure))
+        });
+    }
+
+    /// Un botón que no hizo nada: cuenta una vez. Con la compuerta marcada y cerrada es un intento
+    /// con ella, que tiene sus propias líneas; si no, va a la cuenta general.
     fn wrong_button(&mut self, button: Entity, id: &str) {
         // `light` es un intento con el panel de luz.
         if !self.gate_marked || self.gate_open || id.to_lowercase().contains("light") {
+            if self.unanswered.insert(button) {
+                self.silent = self.silent.saturating_add(1);
+                self.comment(Failure::NoEffect, self.silent);
+            }
             return;
         }
         if !self.tried.insert(button) {
@@ -208,7 +264,7 @@ mod tests {
     use super::*;
     use crate::LineId;
     use bevy::prelude::Entity;
-    use codex_core::Happened;
+    use codex_core::{CodeResult, Happened};
 
     fn said(script: &mut Script) -> Vec<LineId> {
         let lines = std::iter::from_fn(|| script.next_line()).collect();
@@ -318,19 +374,175 @@ mod tests {
         assert_eq!(said(&mut script), [LineId::Attempt(1)]);
     }
 
-    #[test]
-    fn light_ids_do_not_count() {
-        let mut script = marked();
-        script.react(wrong(1, "lightbtn"));
-        script.react(wrong(2, "Light-Button"));
-        assert_eq!(script.next_line(), None);
+    fn run(result: CodeResult) -> Trigger {
+        Trigger::Happened(Happened::CodeRun(result))
     }
 
     #[test]
-    fn nothing_before_marking_the_gate() {
+    fn the_third_failure_in_a_row_says_the_stuck_line_and_then_nothing() {
+        for (result, failure) in [
+            (CodeResult::SyntaxError, Failure::Syntax),
+            (CodeResult::Denied, Failure::Denied),
+            (CodeResult::Unsupported, Failure::Unsupported),
+        ] {
+            let mut script = Script::new(7);
+            script.react(run(result));
+            assert_eq!(said(&mut script), [LineId::First(failure)]);
+            script.react(run(result));
+            assert_eq!(said(&mut script), []);
+            script.react(run(result));
+            assert_eq!(said(&mut script), [LineId::Stuck(failure)]);
+            script.react(run(result));
+            assert_eq!(said(&mut script), []);
+        }
+    }
+
+    #[test]
+    fn a_success_or_another_failure_restarts_the_writing_count() {
+        for between in [CodeResult::Applied, CodeResult::Denied] {
+            let mut script = Script::new(7);
+            for result in [
+                CodeResult::SyntaxError,
+                CodeResult::SyntaxError,
+                between,
+                CodeResult::SyntaxError,
+                CodeResult::SyntaxError,
+            ] {
+                script.react(run(result));
+            }
+            assert!(!said(&mut script).contains(&LineId::Stuck(Failure::Syntax)));
+            script.react(run(CodeResult::SyntaxError));
+            assert_eq!(said(&mut script), [LineId::Stuck(Failure::Syntax)]);
+        }
+    }
+
+    #[test]
+    fn three_silent_buttons_say_both_lines_even_if_creating_succeeds_between() {
+        let mut script = Script::new(7);
+        script.react(wrong(1, "lightbtn"));
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
+        for n in 2..=3 {
+            script.react(run(CodeResult::Applied));
+            script.react(run(CodeResult::SyntaxError));
+            said(&mut script);
+            script.react(wrong(n, "lightbtn"));
+        }
+        assert_eq!(said(&mut script), [LineId::Stuck(Failure::NoEffect)]);
+    }
+
+    #[test]
+    fn the_same_silent_button_counts_once() {
+        let mut script = Script::new(7);
+        for _ in 0..5 {
+            script.react(wrong(1, "lightbtn"));
+        }
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
+    }
+
+    #[test]
+    fn an_answer_restarts_the_silent_count() {
+        let mut script = Script::new(7);
+        script.react(wrong(1, "a"));
+        script.react(wrong(2, "b"));
+        said(&mut script);
+        script.react(Trigger::ControlAnswered);
+        script.react(wrong(3, "c"));
+        script.react(wrong(4, "d"));
+        assert_eq!(said(&mut script), []);
+        script.react(wrong(5, "e"));
+        assert_eq!(said(&mut script), [LineId::Stuck(Failure::NoEffect)]);
+    }
+
+    #[test]
+    fn a_failure_waits_for_the_bubble_and_is_dropped_if_solved_first() {
+        let mut script = Script::new(7);
+        script.react(Trigger::Start);
+        script.next_line();
+        script.react(run(CodeResult::SyntaxError));
+        script.react(wrong(1, "a"));
+        script.react(run(CodeResult::Applied));
+        script.screen_free();
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
+        script.react(run(CodeResult::SyntaxError));
+        assert_eq!(
+            said(&mut script),
+            [LineId::First(Failure::Syntax)],
+            "no se dio por dicha"
+        );
+    }
+
+    #[test]
+    fn an_answer_drops_the_waiting_silent_line() {
+        let mut script = Script::new(7);
+        script.react(wrong(1, "a"));
+        script.react(Trigger::ControlAnswered);
+        assert_eq!(said(&mut script), []);
+    }
+
+    #[test]
+    fn death_keeps_the_count_and_the_stuck_line_comes_back() {
+        let mut script = Script::new(7);
+        script.react(run(CodeResult::Denied));
+        said(&mut script);
+        script.react(run(CodeResult::Denied));
+        script.react(run(CodeResult::Denied));
+        script.drop_queue();
+        script.react(run(CodeResult::Denied));
+        assert_eq!(said(&mut script), [LineId::Stuck(Failure::Denied)]);
+    }
+
+    #[test]
+    fn forget_restarts_failures() {
+        let mut script = Script::new(7);
+        for _ in 0..3 {
+            script.react(run(CodeResult::Denied));
+        }
+        said(&mut script);
+        script.forget();
+        script.react(run(CodeResult::Denied));
+        assert_eq!(said(&mut script), [LineId::First(Failure::Denied)]);
+    }
+
+    #[test]
+    fn a_new_kind_of_failure_drops_the_waiting_line_of_the_old_one() {
+        let mut script = Script::new(7);
+        for _ in 0..3 {
+            script.react(run(CodeResult::SyntaxError));
+        }
+        script.react(run(CodeResult::Unsupported));
+        assert_eq!(said(&mut script), [LineId::First(Failure::Unsupported)]);
+        // No se dio por dicha: vuelve cuando el error se repite.
+        script.react(run(CodeResult::SyntaxError));
+        assert_eq!(said(&mut script), [LineId::First(Failure::Syntax)]);
+    }
+
+    #[test]
+    fn a_writing_failure_keeps_the_waiting_line_of_a_button() {
+        let mut script = Script::new(7);
+        script.react(wrong(1, "x"));
+        script.react(run(CodeResult::SyntaxError));
+        assert_eq!(
+            said(&mut script),
+            [
+                LineId::First(Failure::NoEffect),
+                LineId::First(Failure::Syntax)
+            ]
+        );
+    }
+
+    #[test]
+    fn light_ids_use_the_general_lines() {
+        let mut script = marked();
+        script.react(wrong(1, "lightbtn"));
+        script.react(wrong(2, "Light-Button"));
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
+    }
+
+    #[test]
+    fn before_marking_the_gate_the_general_line_speaks() {
         let mut script = Script::new(7);
         script.react(wrong(1, "gatebtn"));
-        assert_eq!(script.next_line(), None);
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
         script.react(Trigger::GateMarked);
         assert_eq!(said(&mut script), [LineId::Gate]);
         script.react(wrong(1, "gatebtn"));
@@ -338,17 +550,17 @@ mod tests {
     }
 
     #[test]
-    fn an_open_gate_ends_the_comments() {
+    fn an_open_gate_ends_the_gate_comments() {
         let mut script = marked();
         script.react(wrong(1, "gatebtn"));
         script.react(Trigger::GateOpened);
         assert_eq!(script.next_line(), None, "lo que estaba en la fila se cae");
         script.react(wrong(2, "gate"));
-        assert_eq!(script.next_line(), None);
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
         script.forget();
         script.react(Trigger::GateMarked);
         script.react(wrong(3, "gate"));
-        assert_eq!(script.next_line(), None);
+        assert_eq!(said(&mut script), [LineId::First(Failure::NoEffect)]);
     }
 
     #[test]

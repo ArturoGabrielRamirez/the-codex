@@ -2,13 +2,14 @@
 
 use crate::HackMode;
 use crate::button::Notice;
-use crate::editor::{CodeResult, Energy, LastCost, LastMessage, LastResult, shown_id};
+use crate::editor::{Energy, LastCost, LastMessage, LastResult, shown_id};
+use crate::feedback::ICON_SIZE;
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
 use codex_core::{
-    Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
+    CodeResult, Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
     ListenerScript, Listens,
 };
 
@@ -104,6 +105,10 @@ pub(crate) struct InputText;
 /// Texto de la fila `resultado: ...` (último resultado de aplicar o pulsar).
 #[derive(Component)]
 pub(crate) struct ResultText;
+
+/// Ícono del último resultado, delante de `resultado:`; oculto si no hay ninguno.
+#[derive(Component)]
+pub(crate) struct ResultIcon;
 
 /// Texto con el motivo del último error, en español, debajo de `resultado:`.
 #[derive(Component)]
@@ -341,7 +346,28 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                         ..default()
                                     },
                                 ));
-                                code.spawn((ResultText, label("resultado: -", 14., VALUE, font)));
+                                code.spawn(Node {
+                                    column_gap: Val::Px(6.),
+                                    align_items: AlignItems::Center,
+                                    ..default()
+                                })
+                                .with_children(|row| {
+                                    row.spawn((
+                                        ResultIcon,
+                                        ImageNode::default(),
+                                        Node {
+                                            width: Val::Px(ICON_SIZE),
+                                            height: Val::Px(ICON_SIZE),
+                                            flex_shrink: 0.,
+                                            display: Display::None,
+                                            ..default()
+                                        },
+                                    ));
+                                    row.spawn((
+                                        ResultText,
+                                        label("resultado: -", 14., VALUE, font),
+                                    ));
+                                });
                                 code.spawn((
                                     ErrorText,
                                     label("", 13., ERROR, font),
@@ -1356,7 +1382,7 @@ mod tests {
         assert!(world.get::<CodeSection>(code).is_some());
         assert!(world.get::<EnergySection>(energy).is_some());
         // El resultado y el error van con el código, no con los datos.
-        assert_eq!(up::<ResultText>(&mut app, 1), code);
+        assert_eq!(up::<ResultText>(&mut app, 2), code);
         assert_eq!(up::<ErrorText>(&mut app, 1), code);
         // Las filas opcionales van con los datos.
         assert_eq!(up::<HtmlRow>(&mut app, 1), data);
@@ -1435,7 +1461,8 @@ mod tests {
         assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
     }
 
-    use crate::editor::{CodeResult, Energy, LastResult};
+    use crate::editor::{Energy, LastResult};
+    use crate::feedback::{ResultIcons, icon_color};
 
     /// Aplicar necesita un jugador en la escena.
     fn spawn_player(app: &mut App) {
@@ -1741,6 +1768,37 @@ mod tests {
         ctrl_enter(&mut app);
         app.update();
         assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
+    }
+
+    /// La imagen y el color del ícono de `resultado:`; `None` si está oculto.
+    fn result_icon(app: &mut App) -> Option<(Handle<Image>, Color)> {
+        let world = app.world_mut();
+        let (icon, node) = world
+            .query_filtered::<(&ImageNode, &Node), With<ResultIcon>>()
+            .single(world)
+            .unwrap();
+        (node.display != Display::None).then(|| (icon.image.clone(), icon.color))
+    }
+
+    #[test]
+    fn the_result_icon_follows_the_last_result() {
+        let mut app = app();
+        assert_eq!(result_icon(&mut app), None);
+        for result in [
+            CodeResult::Applied,
+            CodeResult::NoEffect,
+            CodeResult::SyntaxError,
+            CodeResult::Denied,
+            CodeResult::Unsupported,
+        ] {
+            app.world_mut().resource_mut::<LastResult>().0 = Some(result);
+            app.update();
+            let image = app.world().resource::<ResultIcons>().get(result);
+            assert_eq!(result_icon(&mut app), Some((image, icon_color(result))));
+        }
+        app.world_mut().resource_mut::<LastResult>().0 = None;
+        app.update();
+        assert_eq!(result_icon(&mut app), None);
     }
 
     #[test]

@@ -14,4 +14,4 @@ Escribí el elemento y apretá Ctrl+Enter. Si hay un error, la línea se conserv
 Crear cuesta Energy: un botón cuesta 1, un div sin material es gratis y un div con data-material cuesta 3. Hoy se aceptan button y div. Un resultado Applied significa que se creó, NoEffect que no pasó nada y Unsupported que todavía no lo entiende.
 
 ## Relacionado
-Hacker Mode, Botón, Contenedor (div).
+Hacker Mode, Botón, Contenedor (div), SyntaxError, Denied, Unsupported, NoEffect.

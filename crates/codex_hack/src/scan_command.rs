@@ -6,12 +6,12 @@
 
 use crate::{
     HackMode,
-    editor::{CodeResult, LastCost, LastMessage, LastResult, frame_edges},
+    editor::{LastCost, LastMessage, LastResult, frame_edges},
     panel::{Caret, InputLine},
     scanner::{Flash, Located, SCAN_RADIUS},
 };
 use bevy::prelude::*;
-use codex_core::{Player, Unscanned};
+use codex_core::{CodeResult, Player, Unscanned};
 
 /// Lo que dura el anillo del escaneo, en segundos.
 const RING_SECONDS: f32 = 0.6;

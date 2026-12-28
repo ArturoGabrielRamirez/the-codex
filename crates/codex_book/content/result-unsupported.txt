@@ -1,0 +1,16 @@
+id: result.unsupported
+kind: concept
+lang: world
+title: Unsupported: no se entiende
+
+## Qué es
+El código se pudo leer, pero pide algo que el Hacker Mode todavía no acepta. Puede ser HTML válido.
+
+## En el juego
+Se acepta un elemento por vez: button o div. Los atributos son id, class, type y data-*. En data-material, los materiales son water, sand, wood y stone.
+
+## Errores frecuentes
+Escribir texto fuera de una etiqueta, o un elemento dentro de otro.
+
+## Relacionado
+Elemento y etiqueta, Atributo.

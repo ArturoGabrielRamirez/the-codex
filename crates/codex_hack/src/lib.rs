@@ -1,6 +1,7 @@
 use bevy::{input::InputSystems, prelude::*};
 mod button;
 mod editor;
+mod feedback;
 mod hand;
 mod hud;
 mod panel;
@@ -23,6 +24,7 @@ impl Plugin for HackPlugin {
                 scanner::ScannerPlugin,
                 editor::EditorPlugin,
                 button::ButtonPlugin,
+                feedback::FeedbackPlugin,
                 pulse::PulsePlugin,
                 scan_command::ScanCommandPlugin,
                 reveal::RevealPlugin,
