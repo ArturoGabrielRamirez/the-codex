@@ -63,6 +63,7 @@ fn pour_name(material: PourMaterial) -> &'static str {
     match material {
         PourMaterial::Water => "agua",
         PourMaterial::Sand => "arena",
+        PourMaterial::Ash => "ceniza",
     }
 }
 

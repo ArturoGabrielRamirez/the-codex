@@ -9,6 +9,13 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Añadido
 - **La patada cargada rompe lo frágil y suelta sus unidades** (A-DROP, [D-181](docs/07-audit/decision-log.md#d-181), [D-200](docs/07-audit/decision-log.md#d-200)): un `div` de madera aguanta 2 patadas cargadas y suelta 1 madera; la caja grande de la sala, 3 y 4 madera; un bloque débil se rompe con 3 simples y suelta su material. El daño se acumula, no se repara solo y se ve como un oscurecimiento provisorio. La piedra y el metal no se rompen. Con `F4` aparece un bloque débil de piedra para probarlo. El Mímico todavía no (hoy la patada no lo alcanza, [Q-211](docs/07-audit/open-questions.md#q-211)).
 
+## [0.29.0] - 2026-12-28
+
+### Añadido
+- **El `div` de ceniza** ([D-182](docs/07-audit/decision-log.md#d-182), B-ED8): `<div data-material="ash">` derrama hasta 256 gotas de la bolsa por 3 de Energy, como la arena, y la ceniza flota en el agua. La bolsa acepta ceniza. 
+- **La ceniza sostiene, entierra y ahoga como la arena** ([D-202](docs/07-audit/decision-log.md#d-202)), y la bolsa la junta del piso con `E`. La bolsa vacía toma el material que más toques. La que flota en el agua no sostiene.
+- **Tecla de prueba `Shift+F10`:** guarda en el inventario una bolsa llena de ceniza.
+
 ## [0.28.0] - 2026-12-28
 
 ### Añadido
@@ -274,12 +281,12 @@ Los objetos creados tienen cuerpo físico: caen, se apoyan y flotan o se hunden.
 El Codex mínimo, y con él el primer ciclo de vida del jugador: corazones, muerte y reaparición, fuego, asfixia, enemigos con vida y ataques, y santuarios que curan.
 
 ### Agregado
-- Curación y santuarios, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-135](docs/07-audit/open-questions.md)): un santuario en la sala; `E` cerca lo vuelve el santuario activo (ahí se reaparece al morir), devuelve la Energy a su base y cura un corazón, una sola vez hasta que se muera. Mensaje `Rested` en `codex_core`; `codex_hack` lo usa para restaurar la Energy. Números provisorios.
+- Curación y santuarios, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-135](docs/07-audit/open-questions.md#q-135)): un santuario en la sala; `E` cerca lo vuelve el santuario activo (ahí se reaparece al morir), devuelve la Energy a su base y cura un corazón, una sola vez hasta que se muera. Mensaje `Rested` en `codex_core`; `codex_hack` lo usa para restaurar la Energy. Números provisorios.
 - Ataques de Naranjoso y del Mímico ([health-plan](docs/06-production/health-plan.md)): Naranjoso avisa antes de morder (se agranda y tiembla 0,35 s, y se puede esquivar) y, a media distancia, avisa y rueda: si te toca quita un cuarto y te empuja. El Mímico ya no muerde al tocarlo, sino cuando lo quieren abrir con `E` (3 cuartos), y despierto sigue mordiendo. Mensaje `Knock` para empujar al jugador, que pierde el control 0,3 s. Números provisorios.
 - El Codex mínimo ([D-155](docs/07-audit/decision-log.md#d-155)): `C` abre un menú que pausa el mundo, con entradas de tres clases (Habilidad, Concepto y Hallazgo) que se desbloquean al descubrirlas y un aviso «Codex: nueva entrada [C]» de 2 s. Tres habilidades visibles desde el inicio (Hacker Mode, Scanner y Escribir código) y nueve entradas con datos reales de HTML (elemento, atributo, `id`, botón, `div`, `data-*`), dos hallazgos y una de CSS que se ve como `???`. Crate nuevo `codex_book`; mensaje `Discovered` en `codex_core`, que emiten `codex_hack` y `codex_world`. Con el Codex abierto `E` no pulsa botones ni revela objetos.
-- Naranjoso y el Mímico con vida propia, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-132](docs/07-audit/open-questions.md)): Naranjoso está quieta hasta que te ve (cono de visión que tapan los sólidos y el humo), inclina la cabeza, te persigue y muerde medio corazón; si te pierde, va al último punto visto y vuelve. El Mímico es un cofre sólido que muerde 3 cuartos al tocarlo. Ambos tienen `Health`, `Inspectable` y `HtmlSource`, se congelan con el Hacker Mode y vuelven a su lugar al morir. Dibujos y números provisorios.
+- Naranjoso y el Mímico con vida propia, primera versión ([health-plan](docs/06-production/health-plan.md), [Q-132](docs/07-audit/open-questions.md#q-132)): Naranjoso está quieta hasta que te ve (cono de visión que tapan los sólidos y el humo), inclina la cabeza, te persigue y muerde medio corazón; si te pierde, va al último punto visto y vuelve. El Mímico es un cofre sólido que muerde 3 cuartos al tocarlo. Ambos tienen `Health`, `Inspectable` y `HtmlSource`, se congelan con el Hacker Mode y vuelven a su lugar al morir. Dibujos y números provisorios.
 - Asfixia con medidor de aire ([D-152](docs/07-audit/decision-log.md#d-152)): con la cabeza tapada por agua o arena se agotan 8 s de aire; sin aire pierde un cuarto de corazón por segundo hasta volver a respirar. El medidor aparece bajo los corazones solo cuando falta aire y un filtro azul leve cubre la pantalla. Todavía sin humo ni oxígeno en la simulación.
-- H3, el fuego quema al jugador ([health-plan](docs/06-production/health-plan.md), [I-19](docs/07-audit/ideas.md)): tocar el fuego 0,3 s lo prende (un roce no), arde con un golpe por segundo que empeora de 1 a 3 cuartos mientras siga en el fuego, y al salir sigue ardiendo 3 s. El agua lo apaga y lo deja mojado 4 s (mojado no prende), la arena que lo cubre también lo apaga. Se ve naranja al arder y azulado al mojarse. El fuego respeta el período sin daño (D-148). Todavía sin asfixia, y el jugador en llamas no prende lo que lo rodea.
+- H3, el fuego quema al jugador ([health-plan](docs/06-production/health-plan.md), [I-19](docs/07-audit/ideas.md#i-19)): tocar el fuego 0,3 s lo prende (un roce no), arde con un golpe por segundo que empeora de 1 a 3 cuartos mientras siga en el fuego, y al salir sigue ardiendo 3 s. El agua lo apaga y lo deja mojado 4 s (mojado no prende), la arena que lo cubre también lo apaga. Se ve naranja al arder y azulado al mojarse. El fuego respeta el período sin daño (D-148). Todavía sin asfixia, y el jugador en llamas no prende lo que lo rodea.
 - H2, muerte y reaparición ([health-plan](docs/06-production/health-plan.md), [D-149](docs/07-audit/decision-log.md#d-149), [D-151](docs/07-audit/decision-log.md#d-151)): al quedarse sin vida el jugador no se controla, la pantalla se funde a negro y la sala se reinicia: el jugador vuelve al inicio con la vida llena, la grilla vuelve a la demo y la caja de madera se rearma. Mensaje `RoomReset` en `codex_core`; `codex_hack` lo usa para borrar los elementos creados y devolver la Energy a su base. El panel de luz conserva su estado (Q-134).
 
 ### Documentación
@@ -487,7 +494,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...dev
+[0.29.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.25.0...v0.26.0

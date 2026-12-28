@@ -437,7 +437,7 @@ pub(crate) fn disarm_on_kick(
     }
 }
 
-/// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena o pared: lo frenan, como a la caja del
+/// Si el tramo `a`–`b` del vuelo del hueso atraviesa arena, ceniza o pared: lo frenan, como a la caja del
 /// medio ([D-188](../../../docs/07-audit/decision-log.md#d-188)). El agua no lo corta de golpe: lo
 /// frena fuerte y lo hunde (ver `fly_bones`).
 fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
@@ -446,7 +446,7 @@ fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
     (0..=steps).any(|i| {
         matches!(
             cell_at(grid, a.lerp(b, i as f32 / steps as f32)),
-            Some(Cell::Sand | Cell::Wall)
+            Some(Cell::Sand | Cell::Ash | Cell::Wall)
         )
     })
 }
@@ -716,6 +716,21 @@ mod tests {
     }
 
     /// Prueba del contrato (D-179): omite lo que no tiene y usa lo compartido.
+    #[test]
+    fn sand_ash_and_walls_stop_the_bone_but_water_does_not() {
+        for (cell, stops) in [
+            (codex_sim::Cell::Sand, true),
+            (codex_sim::Cell::Ash, true),
+            (codex_sim::Cell::Wall, true),
+            (codex_sim::Cell::Water, false),
+        ] {
+            let mut grid = codex_sim::Grid::new(320, 180);
+            grid.fill_rect(160, 80, 164, 100, cell);
+            let hit = blocked_by_material(&grid, Vec2::new(-60., 0.), Vec2::new(60., 0.));
+            assert_eq!(hit, stops, "{cell:?}");
+        }
+    }
+
     #[test]
     fn it_omits_the_capabilities_a_skeleton_does_not_have() {
         let (mut app, _) = with_skeleton(0.);

@@ -36,7 +36,7 @@
 
 - **Error de sintaxis:** el editor lo señala antes de ejecutar. No cambia el mundo ni genera un bug.
 - **Error de ejecución:** NULL solo puede aprovecharlo en zonas bajo su influencia, nunca durante Experimentation ni en salas de práctica ([D-041](../07-audit/decision-log.md#d-041)).
-- **Intervención válida:** fuera de la práctica segura, el mundo vuelve a moverse al salir del editor. Por ejemplo, el humo puede ocultarte y luego disiparse. Si Naranjoso vuelve a verte, una mordida puede costarte la última unidad de vida. No falló el código.
+- **Intervención válida:** fuera de la práctica segura, el mundo vuelve a moverse al salir del editor. Por ejemplo, el humo puede ocultarte y luego disiparse. Si Naranjoso vuelve a verte, una patada puede costarte la última unidad de vida. No falló el código.
 
 Mientras siga con vida, el jugador puede [restaurar la sala](../03-systems/recovery.md). Tras morir rigen las [reglas de reaparición](../03-systems/runs-and-death.md); el backup anterior queda invalidado.
 

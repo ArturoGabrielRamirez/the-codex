@@ -31,8 +31,8 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Contradicciones | 54 | 5: C-37, C-38, C-41, C-42 y C-45 abiertas; las otras 49, resueltas |
 | Riesgos | 56 | 2 parciales: R-07, R-14 |
 | Huecos | 20 | 9, incluidos borradores y parciales |
-| Preguntas | 211 | Q-118–Q-120, Q-124, Q-125, Q-132, Q-134, Q-135, Q-144, [Q-177](open-questions.md#q-177), [Q-180](open-questions.md#q-180), [Q-181](open-questions.md#q-181), [Q-186](open-questions.md#q-186), [Q-191](open-questions.md#q-191) y [Q-193](open-questions.md#q-193) (parcial) y [Q-199](open-questions.md#q-199) a [Q-210](open-questions.md#q-210) (combate, criaturas, Hacker Mode, proyectiles y primeras etiquetas; Q-199, Q-200 y Q-203 parciales) abiertas; Q-16, Q-28 y Q-146 parciales; Q-65 en ideas |
-| Decisiones | 201 | la última es [D-201](decision-log.md#d-201) |
-| Ideas registradas | 66 | 58 guardadas, con I-35 parcial (B0 a B3 hechos, B4 y B5 pendientes) e I-16 e I-42 parciales; I-02, I-18, I-19, I-22, I-25, I-33, I-49 e I-56 cerradas |
+| Preguntas | 211 | Q-118–Q-120, Q-124, Q-125, Q-132, Q-134, Q-135, Q-144, [Q-177](open-questions.md#q-177), [Q-180](open-questions.md#q-180), [Q-181](open-questions.md#q-181), [Q-186](open-questions.md#q-186), [Q-191](open-questions.md#q-191) y [Q-193](open-questions.md#q-193) (parcial) y [Q-199](open-questions.md#q-199) a [Q-210](open-questions.md#q-210) (combate, criaturas, Hacker Mode, proyectiles y primeras etiquetas; Q-199, Q-200, Q-203 y Q-209 parciales) abiertas; Q-16, Q-28 y Q-146 parciales; Q-65 en ideas |
+| Decisiones | 202 | la última es [D-202](decision-log.md#d-202) |
+| Ideas registradas | 66 | 58 guardadas, con I-35 parcial (B0 a B3 hechos, B4 parcial y B5 pendiente) e I-16 e I-42 parciales; I-02, I-18, I-19, I-22, I-25, I-33, I-49 e I-56 cerradas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).

@@ -25,6 +25,7 @@ const UNLIT: Color = Color::srgba_u8(255, 200, 90, 50);
 const MARK_COLOR: Color = Color::srgb_u8(235, 255, 245);
 const WATER: Color = Color::srgb_u8(70, 130, 220);
 const SAND: Color = Color::srgb_u8(220, 190, 120);
+const ASH: Color = Color::srgb_u8(138, 134, 132);
 
 /// La fila de segmentos de la Energy.
 #[derive(Component)]
@@ -164,6 +165,7 @@ fn material_color(material: PourMaterial) -> Color {
     match material {
         PourMaterial::Water => WATER,
         PourMaterial::Sand => SAND,
+        PourMaterial::Ash => ASH,
     }
 }
 

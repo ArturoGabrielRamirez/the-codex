@@ -235,6 +235,7 @@ fn missing_material(
             match material {
                 PourMaterial::Water => "Necesitás agua en el frasco.",
                 PourMaterial::Sand => "Necesitás arena en la bolsa.",
+                PourMaterial::Ash => "Necesitás ceniza en la bolsa.",
             }
             .to_string(),
         );
@@ -294,7 +295,7 @@ pub(crate) fn decide(source: &str, energy: u32, stock: &Stock) -> Decision {
                 return refuse(
                     CodeResult::Unsupported,
                     Some(format!(
-                        "el material \"{value}\" no está habilitado: por ahora water, sand, wood o stone"
+                        "el material \"{value}\" no está habilitado: por ahora water, sand, ash, wood o stone"
                     )),
                 );
             }
@@ -345,6 +346,7 @@ fn pour_material(value: &str) -> Option<PourMaterial> {
     match value {
         "water" => Some(PourMaterial::Water),
         "sand" => Some(PourMaterial::Sand),
+        "ash" => Some(PourMaterial::Ash),
         _ => None,
     }
 }
@@ -826,7 +828,11 @@ mod tests {
 
     #[test]
     fn decide_div_with_a_material_costs_energy_and_carries_the_material() {
-        for (value, material) in [("water", PourMaterial::Water), ("sand", PourMaterial::Sand)] {
+        for (value, material) in [
+            ("water", PourMaterial::Water),
+            ("sand", PourMaterial::Sand),
+            ("ash", PourMaterial::Ash),
+        ] {
             let source = format!("<div data-material=\"{value}\"></div>");
             let decision = decide(&source, 10, &holding(material, 768));
             assert_eq!(decision.result, Some(CodeResult::Applied), "{value}");
@@ -852,14 +858,17 @@ mod tests {
 
     #[test]
     fn decide_an_unknown_material_is_unsupported_and_free() {
-        for value in ["lava", "", "WATER", "ash"] {
+        for value in ["lava", "", "WATER", "Ash"] {
             let source = format!("<div data-material=\"{value}\"></div>");
             let decision = decide(&source, 10, &rich());
             assert_eq!(decision.result, Some(CodeResult::Unsupported), "{value:?}");
             assert_eq!(decision.cost, 0, "{value:?}");
             assert!(decision.element.is_none(), "{value:?}");
             let message = decision.message.unwrap();
-            assert!(message.contains("water, sand, wood o stone"), "{message}");
+            assert!(
+                message.contains("water, sand, ash, wood o stone"),
+                "{message}"
+            );
         }
     }
 
@@ -1130,11 +1139,14 @@ mod tests {
     fn decide_a_pour_needs_that_material_in_the_hand() {
         let water = "<div data-material=\"water\"></div>";
         let sand = "<div data-material=\"sand\"></div>";
+        let ash = "<div data-material=\"ash\"></div>";
         for (source, have) in [
             (water, Stock::default()),
             (water, holding(PourMaterial::Sand, 300)),
             (sand, holding(PourMaterial::Water, 300)),
             (sand, rich()),
+            (sand, holding(PourMaterial::Ash, 300)),
+            (ash, holding(PourMaterial::Sand, 300)),
         ] {
             let d = decide(source, 10, &have);
             assert_eq!(d.result, Some(CodeResult::Denied), "{source} {have:?}");
@@ -1150,6 +1162,10 @@ mod tests {
                 .message
                 .as_deref(),
             Some("Necesitás arena en la bolsa.")
+        );
+        assert_eq!(
+            decide(ash, 10, &Stock::default()).message.as_deref(),
+            Some("Necesitás ceniza en la bolsa.")
         );
     }
 

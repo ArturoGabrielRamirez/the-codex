@@ -63,6 +63,8 @@ Cada material es su propia unidad, con el mismo nombre que en `data-material`.
 | Granulares (arena, ceniza) | Gotas: una celda | La bolsa, un material por vez (por ahora solo granulares) | Igual que el frasco |
 | Gases y partículas (fuego, humo, vapor) | — | No se guardan | Salen de una fuente o de transformar algo (X3) |
 
+La ceniza apoyada sostiene, entierra y ahoga a los cuerpos como la arena; la que flota en el agua, no ([D-202](../07-audit/decision-log.md#d-202)).
+
 Un `div` de 48×48 px son 16×16 = 256 gotas; un recipiente lleno lleva 768 gotas, tres `div`. Cuánto suelta cada objeto depende de su tamaño o su importancia y el juego no lo muestra. Lo que no se puede romper con lo que hay queda como marca para volver ([D-183](../07-audit/decision-log.md#d-183)).
 
 ## Matriz de interacciones
