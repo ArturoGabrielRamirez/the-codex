@@ -286,9 +286,9 @@ El motor evalúa la posición, no la ruta ni el código ([D-003](../07-audit/dec
 | [Q-144](../07-audit/open-questions.md#q-144) | ¿Es el «escaneo de área» E3? | Horacio | Abierta / bloqueada |
 | [Q-146](../07-audit/open-questions.md#q-146) | Arte y mapas: Arturo ([D-107](../07-audit/decision-log.md#d-107)); quedan sonido y diálogos. | Juntos | Parcial |
 | [Q-16](../07-audit/open-questions.md#q-16) | Resolución 320×180 provisoria hasta medir en el equipo de Horacio. | Juntos | Parcial |
-| [Q-180](../07-audit/open-questions.md#q-180) | Cuántas patadas rompen cada objeto y cuánto suelta. | Juntos | Abierta / bloqueada |
-| [Q-181](../07-audit/open-questions.md#q-181) | Cuánta ceniza y para qué más sirve. | Juntos | Abierta / bloqueada |
-| [Q-191](../07-audit/open-questions.md#q-191) | Cómo es el aguante: qué lo gasta y cómo se recupera. | Juntos | Abierta / bloqueada |
+| [Q-180](../07-audit/open-questions.md#q-180) | Cuántas patadas rompen cada objeto y cuánto suelta. | Juntos | Provisoria ([D-200](../07-audit/decision-log.md#d-200)) |
+| [Q-181](../07-audit/open-questions.md#q-181) | Cuánta ceniza y para qué más sirve. | Juntos | Provisoria ([D-200](../07-audit/decision-log.md#d-200)) |
+| [Q-191](../07-audit/open-questions.md#q-191) | Cómo es el aguante: qué lo gasta y cómo se recupera. | Juntos | Provisoria ([D-200](../07-audit/decision-log.md#d-200)) |
 | [Q-132](../07-audit/open-questions.md#q-132) | Aplicado provisoriamente: 3 cuartos. | Juntos | Abierta / bloqueada |
 | [Q-135](../07-audit/open-questions.md#q-135) | Hoy un corazón, una sola vez. | Juntos | Abierta / bloqueada |
 | [Q-134](../07-audit/open-questions.md#q-134) | Opciones: (a) se oculta, (b) se conserva, (c) se oculta pero queda conocido. | Juntos | Abierta / bloqueada |
