@@ -7,12 +7,12 @@
 //! - **Naranjoso** está quieta y tierna hasta que **te ve**: un cono de visión con alcance, que
 //!   no atraviesa sólidos ni el humo (la vista lee presentación, [D-011]). Al verte se detiene e
 //!   inclina la cabeza, y te persigue. Si te pierde, va hasta donde te vio por última vez y, al
-//!   rato, vuelve a su lugar. Te muerde si te alcanza: medio corazón.
+//!   rato, vuelve a su lugar. Te patea si te alcanza: medio corazón.
 //! - **El Mímico** es un cofre que muerde cuando lo tocás: 3 cuartos, más que Naranjoso porque no
 //!   se ve venir. Enseña a inspeccionar antes de tocar.
 //!
 //! Los dos tienen `Health` (2 y 3 corazones), pero todavía nada les hace daño: la patada y el
-//! empuje llegan después ([D-015], [D-132]). Sin retroceso al morder todavía ([I-24]).
+//! empuje llegan después ([D-015], [D-132]). Sin retroceso al golpear todavía ([I-24]).
 //!
 //! [Q-132]: ../../../docs/07-audit/open-questions.md
 //! [D-011]: ../../../docs/07-audit/decision-log.md
@@ -49,10 +49,10 @@ const NARANJOSO_SENSES: Senses = Senses {
 /// Sus ataques: una patada de cerca, con aviso, y una rodada a media distancia que empuja.
 const NARANJOSO_ATTACKS: Attacks = Attacks {
     strike: Some(Strike {
-        reach: BITE_REACH,
-        windup: BITE_WINDUP,
-        cooldown: BITE_COOLDOWN,
-        quarters: NARANJOSO_BITE,
+        reach: KICK_REACH,
+        windup: KICK_WINDUP,
+        cooldown: MELEE_COOLDOWN,
+        quarters: NARANJOSO_KICK,
     }),
     charge: Some(Charge {
         min_distance: ROLL_MIN_DISTANCE,
@@ -66,12 +66,12 @@ const NARANJOSO_ATTACKS: Attacks = Attacks {
     }),
     throw: None,
 };
-/// La mordida del Mímico: sin aviso (no se ve venir), más fuerte que la de Naranjoso.
+/// La mordida del Mímico: sin aviso (no se ve venir), más fuerte que la patada de Naranjoso.
 const MIMIC_ATTACKS: Attacks = Attacks {
     strike: Some(Strike {
         reach: MIMIC_TOUCH,
         windup: 0.,
-        cooldown: BITE_COOLDOWN,
+        cooldown: MELEE_COOLDOWN,
         quarters: MIMIC_BITE,
     }),
     charge: None,
@@ -88,12 +88,12 @@ const ALERT_SECS: f32 = 0.6;
 const GIVE_UP_SECS: f32 = 3.;
 const CHASE_SPEED: f32 = 130.;
 const RETURN_SPEED: f32 = 60.;
-/// Cuartos de corazón de la mordida de Naranjoso (medio corazón).
-const NARANJOSO_BITE: u8 = 2;
-/// Segundos entre mordidas.
-const BITE_COOLDOWN: f32 = 1.5;
-/// Segundos que se agranda y tiembla antes de morder: lo que da tiempo a esquivar.
-const BITE_WINDUP: f32 = 0.35;
+/// Cuartos de corazón de la patada de Naranjoso (medio corazón).
+const NARANJOSO_KICK: u8 = 2;
+/// Segundos entre golpes de cerca (la patada de Naranjoso y la mordida del Mímico).
+const MELEE_COOLDOWN: f32 = 1.5;
+/// Segundos que se agranda y tiembla antes de patear: lo que da tiempo a esquivar.
+const KICK_WINDUP: f32 = 0.35;
 /// Rodar: se usa a media distancia, con aviso, y empuja.
 const ROLL_MIN_DISTANCE: f32 = 110.;
 const ROLL_MAX_DISTANCE: f32 = 280.;
@@ -105,8 +105,8 @@ const ROLL_COOLDOWN: f32 = 3.;
 const ROLL_DAMAGE: u8 = 1;
 /// Empujón de la rodada: hacia adelante y un poco hacia arriba.
 const ROLL_KNOCK: Vec2 = Vec2::new(420., 260.);
-/// Margen de la mordida más allá de los cuerpos, en píxeles.
-const BITE_REACH: f32 = 10.;
+/// Margen de la patada más allá de los cuerpos, en píxeles.
+const KICK_REACH: f32 = 10.;
 /// Cuánto más empuja el agua a Naranjoso que al jugador: es liviana y flota ([D-177]). Con 2 se
 /// queda con poco más de la mitad del cuerpo sumergido: los ojos sobre el agua, como si nadara.
 ///
@@ -154,8 +154,8 @@ pub enum Mood {
     Lost(f32),
     /// Vuelve a su lugar.
     Return,
-    /// Se agranda y tiembla antes de morder.
-    Bite(f32),
+    /// Se agranda y tiembla antes de patear.
+    Kick(f32),
     /// Se encoge y tiembla antes de rodar.
     Telegraph(f32),
     /// Rueda hacia donde miraba y empuja a quien toque.
@@ -167,7 +167,7 @@ pub struct Naranjoso {
     pub mood: Mood,
     home: f32,
     last_seen: f32,
-    bite_cooldown: f32,
+    kick_cooldown: f32,
     roll_cooldown: f32,
     /// Cuánto falta para que cambie de lado o mire alrededor, quieta.
     idle_left: f32,
@@ -443,7 +443,7 @@ pub(crate) fn spawn_naranjoso(commands: &mut Commands) {
             mood: Mood::Idle,
             home: NARANJOSO_HOME,
             last_seen: NARANJOSO_HOME,
-            bite_cooldown: 0.,
+            kick_cooldown: 0.,
             roll_cooldown: 0.,
             idle_left: IDLE_FIRST_SECS,
             seed: 0x9E37_79B9,
@@ -477,7 +477,7 @@ pub(crate) fn spawn_naranjoso(commands: &mut Commands) {
             material: "Orgánico",
             hardness: 5,
         },
-        // Amable por fuera, comportamiento morder por dentro (bestiary, D-132).
+        // Amable por fuera, comportamiento patear por dentro (bestiary, D-132 y D-199).
         HtmlSource(r#"<div id="NARANJOSO_01" class="friendly" data-behavior="kick"></div>"#.into()),
         // El dibujo se pone en `dress_naranjoso`; hasta entonces, un cuadro liso.
         Sprite::from_color(NARANJOSO_COLOR, NARANJOSO_HALF * 2.),
@@ -559,7 +559,7 @@ fn naranjoso_ai(
                 _ => {}
             }
         }
-        n.bite_cooldown = (n.bite_cooldown - dt).max(0.);
+        n.kick_cooldown = (n.kick_cooldown - dt).max(0.);
         n.roll_cooldown = (n.roll_cooldown - dt).max(0.);
         // Quien tiene pegado lo nota aunque le haya saltado por encima y quede a su espalda.
         let notices = perceived.near && matches!(n.mood, Mood::Chase | Mood::Lost(_));
@@ -609,14 +609,14 @@ fn naranjoso_ai(
             }
             Mood::Chase => {
                 let gap = (target.x - at.x).abs();
-                let ready_strike = strike.filter(|_| reach && n.bite_cooldown <= 0.);
+                let ready_strike = strike.filter(|_| reach && n.kick_cooldown <= 0.);
                 let ready_charge = charge.filter(|c| {
                     spots
                         && n.roll_cooldown <= 0.
                         && (c.min_distance..=c.max_distance).contains(&gap)
                 });
                 if let Some(k) = ready_strike {
-                    n.mood = Mood::Bite(k.windup);
+                    n.mood = Mood::Kick(k.windup);
                 } else if let Some(c) = ready_charge {
                     facing.0 = (target.x - at.x).signum();
                     n.mood = Mood::Telegraph(c.windup);
@@ -627,14 +627,14 @@ fn naranjoso_ai(
                     speed = CHASE_SPEED;
                 }
             }
-            Mood::Bite(left) => {
+            Mood::Kick(left) => {
                 if left - dt > 0. {
-                    n.mood = Mood::Bite(left - dt);
+                    n.mood = Mood::Kick(left - dt);
                 } else {
                     // Si el jugador se corrió en el aviso, pega al aire.
                     n.mood = Mood::Chase;
                     if let Some(k) = strike {
-                        n.bite_cooldown = k.cooldown;
+                        n.kick_cooldown = k.cooldown;
                         if reach {
                             hit(&mut damage, &mut knock, player_entity, k.quarters, None);
                             if !graced {
@@ -842,12 +842,12 @@ fn show_enemies(
                 (&sheets.smacked, 0, 0., Color::WHITE)
             }
             Mood::Alert(_) => (&sheets.standing, 0, -0.2 * facing.0, Color::WHITE),
-            // Se agacha y tiembla: va a morder.
-            Mood::Bite(left) => (
+            // Se agacha y tiembla: va a patear.
+            Mood::Kick(left) => (
                 &sheets.kick,
                 progress(
                     left,
-                    attacks.strike.map_or(BITE_WINDUP, |k| k.windup),
+                    attacks.strike.map_or(KICK_WINDUP, |k| k.windup),
                     &sheets.kick,
                 ),
                 0.04 * shake,
@@ -1087,11 +1087,11 @@ pub(crate) mod tests {
         put_player(&mut app, e, 235.);
         for _ in 0..80 {
             app.update();
-            if matches!(mood(&mut app), Mood::Bite(_)) {
+            if matches!(mood(&mut app), Mood::Kick(_)) {
                 break;
             }
         }
-        assert!(matches!(mood(&mut app), Mood::Bite(_)));
+        assert!(matches!(mood(&mut app), Mood::Kick(_)));
         put_player(&mut app, e, -300.);
         run(&mut app, 20);
         assert_eq!(count(&app, Happened::NaranjosoKicked), 0);
@@ -1138,7 +1138,7 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn naranjoso_stops_and_tilts_its_head_then_chases_and_bites_half_a_heart() {
+    fn naranjoso_stops_and_tilts_its_head_then_chases_and_kicks_half_a_heart() {
         let (mut app, e) = app();
         put_player(&mut app, e, 235.);
         run(&mut app, 3);
@@ -1156,11 +1156,11 @@ pub(crate) mod tests {
         );
         run(&mut app, 60); // 3 s
         assert!(naranjoso_x(&mut app) < NARANJOSO_HOME - 20., "se acercó");
-        assert!(quarters(&app, e) <= 10, "mordió: {}", quarters(&app, e));
+        assert!(quarters(&app, e) <= 10, "pateó: {}", quarters(&app, e));
     }
 
     #[test]
-    fn a_bite_does_not_repeat_during_the_grace_period() {
+    fn a_kick_does_not_repeat_during_the_grace_period() {
         let (mut app, e) = app();
         put_player(&mut app, e, 235.);
         run(&mut app, 80);
@@ -1169,7 +1169,7 @@ pub(crate) mod tests {
             hurt.is_multiple_of(2) && hurt >= 2,
             "de a medio corazón: {hurt}"
         );
-        assert!(hurt <= 4, "no mordió de más en 4 s: {hurt}");
+        assert!(hurt <= 4, "no pateó de más en 4 s: {hurt}");
     }
 
     #[test]
@@ -1316,22 +1316,22 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn the_bite_warns_first_and_a_player_who_steps_away_is_not_hurt() {
+    fn the_kick_warns_first_and_a_player_who_steps_away_is_not_hurt() {
         let (mut app, e) = app();
         put_player(&mut app, e, 235.);
         let mut warned = false;
         for _ in 0..80 {
             app.update();
-            if matches!(mood(&mut app), Mood::Bite(_)) {
+            if matches!(mood(&mut app), Mood::Kick(_)) {
                 warned = true;
                 break;
             }
         }
-        assert!(warned, "se agranda antes de morder");
-        assert_eq!(quarters(&app, e), 12, "todavía no mordió");
+        assert!(warned, "se agranda antes de patear");
+        assert_eq!(quarters(&app, e), 12, "todavía no pateó");
         put_player(&mut app, e, -300.);
         run(&mut app, 10);
-        assert_eq!(quarters(&app, e), 12, "mordió al aire");
+        assert_eq!(quarters(&app, e), 12, "pateó al aire");
     }
 
     const PLAYER_HALF_X: f32 = 18.;
@@ -1353,7 +1353,7 @@ pub(crate) mod tests {
         let (mut app, e) = app();
         put_player(&mut app, e, 235.);
         app.world_mut().get_mut::<Health>(e).unwrap().quarters = 1;
-        run(&mut app, 60); // lo alcanza, muerde y muere
+        run(&mut app, 60); // lo alcanza, patea y muere
         run(&mut app, 40); // fundido y reaparición
         assert_eq!(quarters(&app, e), 12, "reapareció");
         assert_eq!(mood(&mut app), Mood::Idle);
