@@ -1372,11 +1372,13 @@ mod tests {
     }
 
     #[test]
-    fn a_syntax_error_discovers_nothing() {
+    fn a_syntax_error_discovers_only_its_own_entry() {
         let mut app = app();
         crate::seen::watch(&mut app);
         apply(&mut app, "<button id=\"x\"");
-        assert!(crate::seen::ids(&app).is_empty());
+        // El descubrimiento puede llegar en el cuadro siguiente.
+        app.update();
+        assert_eq!(crate::seen::ids(&app), ["result.syntax-error"]);
     }
 
     #[test]
