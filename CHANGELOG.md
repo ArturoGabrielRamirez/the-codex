@@ -6,18 +6,24 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
-## [0.27.0] - 2026-12-28
+## [0.28.0] - 2026-12-28
 
 ### Añadido
 - **Feedback del código en tres niveles** ([D-201](docs/07-audit/decision-log.md#d-201)): un ícono por resultado sobre lo creado o el botón pulsado y en el panel del Hacker Mode; una frase de NAVI la primera vez que algo falla y otra al tercer fallo seguido; y cuatro entradas nuevas del Codex (`SyntaxError`, `Denied`, `Unsupported` y `NoEffect`). Falta el sonido.
-- **La celda de ceniza en la simulación** ([D-182](docs/07-audit/decision-log.md#d-182), [D-200](docs/07-audit/decision-log.md#d-200)): granular como la arena, cae por el aire y el humo, se apila en el suelo, **flota en el agua** y no sofoca el fuego. Todavía no se la puede derramar ni la deja la madera al arder (siguen los pasos de A-ASH). Color provisorio, a la espera del arte.
 
 ### Cambiado
-- **El Naranjoso patea, no muerde, también en el código** ([D-199](docs/07-audit/decision-log.md#d-199)): `NARANJOSO_BITE`, `Mood::Bite` y el resto de sus nombres pasan a `KICK`; el Mímico sigue mordiendo. No cambia ningún comportamiento.
 - **NAVI también comenta los botones sin efecto fuera de la compuerta.**
 
 ### Corregido
 - **La lista del Codex mantiene su ancho:** el texto del detalle la angostaba y los títulos se cortaban en varios renglones.
+
+## [0.27.0] - 2026-12-28
+
+### Añadido
+- **La celda de ceniza en la simulación** ([D-182](docs/07-audit/decision-log.md#d-182), [D-200](docs/07-audit/decision-log.md#d-200)): granular como la arena, cae por el aire y el humo, se apila en el suelo, **flota en el agua** y no sofoca el fuego. Todavía no se la puede derramar ni la deja la madera al arder (siguen los pasos de A-ASH). Color provisorio, a la espera del arte.
+
+### Cambiado
+- **El Naranjoso patea, no muerde, también en el código** ([D-199](docs/07-audit/decision-log.md#d-199)): `NARANJOSO_BITE`, `Mood::Bite` y el resto de sus nombres pasan a `KICK`; el Mímico sigue mordiendo. No cambia ningún comportamiento.
 
 ### Documentación
 - **Taller de criaturas, respuestas de Arturo** ([D-197](docs/07-audit/decision-log.md#d-197), [D-199](docs/07-audit/decision-log.md#d-199), [D-200](docs/07-audit/decision-log.md#d-200)): rango y papeles, guardianes con pelea de jefe, las fichas de Naranjoso, Esqueleto y Hada, valores provisorios de romper, ceniza y aguante, y el [plan de implementación](docs/06-production/creatures-plan.md). Ideas [I-58](docs/07-audit/ideas.md#i-58) a [I-66](docs/07-audit/ideas.md#i-66) y preguntas [Q-205](docs/07-audit/open-questions.md#q-205) a [Q-209](docs/07-audit/open-questions.md#q-209).
@@ -478,7 +484,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.27.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...dev
+[0.28.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.26.0...v0.27.0
 [0.26.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.25.0...v0.26.0
 [0.25.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.24.0...v0.25.0
