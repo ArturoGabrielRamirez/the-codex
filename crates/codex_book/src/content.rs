@@ -1,7 +1,7 @@
 use crate::catalog::Catalog;
 
 #[cfg(test)]
-const ALL_IDS: [&str; 17] = [
+pub(crate) const ALL_IDS: [&str; 17] = [
     "skill.hacker-mode",
     "skill.scanner",
     "skill.write-code",

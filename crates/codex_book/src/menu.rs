@@ -229,6 +229,12 @@ pub(crate) fn navigate(
     }
 }
 
+const PANEL_HEIGHT: f32 = 480.;
+const PANEL_PADDING: f32 = 14.;
+const LIST_WIDTH: f32 = 280.;
+const LIST_GAP: f32 = 3.;
+const LIST_FONT: f32 = 14.;
+
 pub(crate) fn spawn_menu(mut commands: Commands, font: Res<HackFont>) {
     commands
         .spawn((
@@ -248,10 +254,10 @@ pub(crate) fn spawn_menu(mut commands: Commands, font: Res<HackFont>) {
             root.spawn((
                 Node {
                     width: Val::Px(820.),
-                    height: Val::Px(480.),
+                    height: Val::Px(PANEL_HEIGHT),
                     flex_direction: FlexDirection::Row,
                     column_gap: Val::Px(18.),
-                    padding: UiRect::all(Val::Px(14.)),
+                    padding: UiRect::all(Val::Px(PANEL_PADDING)),
                     border: UiRect::all(Val::Px(1.)),
                     ..default()
                 },
@@ -262,9 +268,11 @@ pub(crate) fn spawn_menu(mut commands: Commands, font: Res<HackFont>) {
                 panel.spawn((
                     ListColumn,
                     Node {
-                        width: Val::Px(260.),
+                        width: Val::Px(LIST_WIDTH),
+                        // Sin esto el detalle le quita ancho y los títulos se cortan.
+                        flex_shrink: 0.,
                         flex_direction: FlexDirection::Column,
-                        row_gap: Val::Px(4.),
+                        row_gap: Val::Px(LIST_GAP),
                         ..default()
                     },
                 ));
@@ -332,7 +340,7 @@ pub(crate) fn refresh_menu(
         for (text, color) in std::iter::once(bar).chain(rows) {
             list.spawn((
                 Text::new(text),
-                TextFont::from(font.0.clone()).with_font_size(14.),
+                TextFont::from(font.0.clone()).with_font_size(LIST_FONT),
                 TextColor(color),
             ));
         }
@@ -704,6 +712,43 @@ mod tests {
         tap(&mut app, KeyCode::KeyI);
         assert_eq!(mode(&app), BookMode::Closed);
         assert!(!sim(&app));
+    }
+
+    #[test]
+    fn the_list_keeps_its_width_next_to_a_long_detail() {
+        let mut app = app();
+        let w = app.world_mut();
+        let node = w
+            .query_filtered::<&Node, With<ListColumn>>()
+            .single(w)
+            .unwrap();
+        assert_eq!(node.flex_shrink, 0.);
+        assert_eq!(node.width, Val::Px(LIST_WIDTH));
+    }
+
+    /// Con todo desbloqueado, cada título ocupa un renglón y la lista entra en el panel.
+    #[test]
+    fn every_entry_fits_in_the_list() {
+        let cat = content::catalog();
+        let mut codex = Codex::default();
+        for id in content::ALL_IDS {
+            codex.unlock(&cat, id);
+        }
+        let rows = visible_rows(&cat, &codex);
+        // La fuente es de ancho fijo: cada letra ocupa 0,6 del tamaño.
+        let columns = (LIST_WIDTH / (LIST_FONT * 0.6)) as usize;
+        for row in &rows {
+            if let Row::Entry { id, .. } = row {
+                let title = &cat.get(id).unwrap().title;
+                let width = "> ".len() + title.chars().count() + " *".len();
+                assert!(width <= columns, "{title}: {width} de {columns}");
+            }
+        }
+        // Las pestañas van arriba. El relleno y el borde se restan de los dos lados.
+        let count = rows.len() as f32 + 1.;
+        let height = count * (LIST_FONT * 1.2).ceil() + (count - 1.) * LIST_GAP;
+        let room = PANEL_HEIGHT - 2. * (PANEL_PADDING + 1.);
+        assert!(height <= room, "{height} de {room}");
     }
 
     #[test]
