@@ -83,7 +83,7 @@ Cada entrada se desbloquea con el primer fallo de su clase, con el aviso de siem
 |---|---|---|
 | `result.syntax-error` | SyntaxError: no se pudo leer | El código está mal escrito y no se ejecuta. No cuesta nada y la línea se conserva para corregirla. Errores frecuentes: etiqueta sin cerrar, comilla sin cerrar |
 | `result.denied` | Denied: no alcanza | Está bien escrito, pero falta Energy o material. No se cobra nada |
-| `result.unsupported` | Unsupported: acá no se entiende | Se pudo leer, pero el juego todavía no lo acepta: una etiqueta, un atributo, un material, texto suelto o dos elementos a la vez. Lista lo aceptado hoy |
+| `result.unsupported` | Unsupported: no se entiende | Se pudo leer, pero el juego todavía no lo acepta: una etiqueta, un atributo, un material, texto suelto o dos elementos a la vez. Lista lo aceptado hoy |
 | `result.no-effect` | NoEffect: nadie respondió | El botón existe, pero ningún objeto escucha su `id`. Remite a la fila `escucha:` y a la entrada Atributo id |
 
 La entrada «Escribir código» conserva su resumen y suma las cuatro en *Relacionado*. Con el Hacker Mode abierto el Codex no se abre: la entrada queda marcada como no leída.
@@ -105,7 +105,7 @@ La entrada «Escribir código» conserva su resumen y suma las cuatro en *Relaci
 | `codex_core` | El tipo con los cinco resultados pasa a ser compartido, y `Happened` suma el aviso de que se aplicó una línea, con su resultado |
 | `codex_hack` | El editor emite ese aviso y las entradas que se descubren. Dibuja los íconos del mundo y del panel |
 | `codex_navi` | Frases en `lines.rs`; cuentas y reglas en `script.rs` |
-| `codex_book` | Cuatro archivos de contenido; el menú no cambia |
+| `codex_book` | Cuatro archivos de contenido; la lista del menú tiene ancho fijo, para que entren los títulos |
 
 La pulsación no necesita un aviso nuevo: ya existen `Happened::ButtonWithoutEffect` y `ControlHandled`.
 

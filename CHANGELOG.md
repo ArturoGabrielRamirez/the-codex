@@ -6,6 +6,15 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **Feedback del código en tres niveles** ([D-199](docs/07-audit/decision-log.md#d-199)): un ícono por resultado sobre lo creado o el botón pulsado y en el panel del Hacker Mode; una frase de NAVI la primera vez que algo falla y otra al tercer fallo seguido; y cuatro entradas nuevas del Codex (`SyntaxError`, `Denied`, `Unsupported` y `NoEffect`). Falta el sonido.
+
+### Cambiado
+- **NAVI también comenta los botones sin efecto fuera de la compuerta.**
+
+### Corregido
+- **La lista del Codex mantiene su ancho:** el texto del detalle la angostaba y los títulos se cortaban en varios renglones.
+
 ## [0.26.0] - 2026-12-27
 
 ### Cambiado
