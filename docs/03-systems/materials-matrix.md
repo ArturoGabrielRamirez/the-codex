@@ -23,7 +23,7 @@ Los números son **punto de partida** para el spike S1 y los playtests: lo impor
 | Material | `hardness` | `mass` | Ignición | Se funde | `conductivity` | `acidResistance` | Notas |
 |---|---|---|---|---|---|---|---|
 | **Piedra** | 60 | alta | — | 1200° → lava (no en MVP) | 0 | 0.4 | Se rompe por piezas |
-| **Madera** | 25 | media | 300° | — | 0 | 0.2 | Arde y deja ceniza |
+| **Madera** | 25 | media | 300° | — | 0 | 0.2 | Arde y deja ceniza: al consumirse, la mitad de sus celdas queda como ceniza y cerca de un cuarto sube como humo (provisorio, [D-200](../07-audit/decision-log.md#d-200)) |
 | **Metal** | 80 | alta | — | 1500° | 1 | 0.7 | Se calienta y conduce |
 | **Vidrio** | 30 | media | — | 1400° | 0 | 1 | Inmune al ácido; se rompe con impacto |
 | **Hielo** | 20 | media | — | 0° → agua | 0.3 | 0.5 | Resbaladizo |
