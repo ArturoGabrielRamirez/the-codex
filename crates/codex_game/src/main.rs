@@ -2002,6 +2002,65 @@ mod tests {
         }
 
         #[test]
+        fn a_pile_of_ash_holds_the_player_and_the_bag_takes_it() {
+            let mut app = scene();
+            without_naranjoso(&mut app);
+            let p = player(&mut app);
+            app.update();
+            let floor = app.world().get::<Transform>(p).unwrap().translation;
+            {
+                // Un montículo de 8 celdas de alto bajo el jugador, que le cae encima.
+                let grid = &mut app.world_mut().resource_mut::<SimGrid>().0;
+                let col = ((floor.x + 480.) / 3.) as usize;
+                let row = ((270. - (floor.y - 43.5)) / 3.) as usize;
+                for y in row - 8..row {
+                    for x in col - 20..col + 20 {
+                        if grid.get(x, y) == Cell::Empty {
+                            grid.set(x, y, Cell::Ash);
+                        }
+                    }
+                }
+            }
+            app.world_mut()
+                .get_mut::<Transform>(p)
+                .unwrap()
+                .translation
+                .y += 40.;
+            for _ in 0..120 {
+                app.update();
+            }
+            let y = app.world().get::<Transform>(p).unwrap().translation.y;
+            assert!(y > floor.y + 10., "la ceniza lo sostiene: {}", y - floor.y);
+            let ash = |app: &App| {
+                let grid = &app.world().resource::<SimGrid>().0;
+                grid.cells().iter().filter(|c| **c == Cell::Ash).count()
+            };
+            let before = ash(&app);
+            *app.world_mut().get_mut::<Hand>(p).unwrap() = Hand::Equipped(Container {
+                kind: ContainerKind::Bag,
+                fill: None,
+            });
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .press(KeyCode::KeyE);
+            for _ in 0..30 {
+                app.update();
+            }
+            app.world_mut()
+                .resource_mut::<ButtonInput<KeyCode>>()
+                .reset(KeyCode::KeyE);
+            for _ in 0..10 {
+                app.update();
+            }
+            let Some(Hand::Equipped(bag)) = app.world().get::<Hand>(p).copied() else {
+                panic!("la bolsa sigue en la mano");
+            };
+            let held = bag.fill.expect("la bolsa junta ceniza");
+            assert_eq!(held.material, codex_core::PourMaterial::Ash);
+            assert_eq!(before - ash(&app), usize::from(held.drops));
+        }
+
+        #[test]
         fn an_equipped_jar_takes_water_from_the_world_without_creating_or_losing_any() {
             let mut app = scene();
             without_naranjoso(&mut app);

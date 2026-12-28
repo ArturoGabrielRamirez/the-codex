@@ -1844,3 +1844,16 @@
 - Quedan para después: el sonido ([Q-146](open-questions.md#q-146)) y el sistema de pistas ([Q-205](open-questions.md#q-205)).
 - Confirma: Horacio (2026-12-28).
 - Documentos: [diseño](../superpowers/specs/2026-12-28-code-feedback-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md), [codex](../02-pedagogy/codex.md).
+
+<a id="d-202"></a>
+
+## D-202 — La ceniza se comporta con los cuerpos como la arena
+- Fecha: 2026-12-28
+- Responde: K-06 (el jugador atravesaba la ceniza y la bolsa no la juntaba del piso), visto al probar el `div` de ceniza. Completa a [D-182](#d-182) y [D-200](#d-200).
+- Decisión (Horacio): la ceniza **sostiene, entierra y ahoga igual que la arena**, y la bolsa la junta de lo que toca los pies ([D-195](#d-195)). Vale para el jugador, los enemigos y los objetos; también frena el hueso del Esqueleto ([D-188](#d-188)).
+- `PROPUESTA` (la agregó la implementación, sin confirmar):
+  - **La ceniza que flota en el agua no sostiene ni tapa.** La arena se hunde y nunca queda arriba del agua; si la capa flotante sostuviera, un `div` de ceniza sería un puente sobre cualquier estanque.
+  - **Cubrirse de ceniza no apaga a quien arde**, a diferencia de la arena: que la ceniza sofoque el fuego sigue siendo una idea ([D-200](#d-200)).
+- Alternativas descartadas: una ceniza más blanda que la arena, con números propios.
+- Confirma: Horacio (2026-12-28). **Falta que lo vea Arturo**, porque el contacto del cuerpo con el material es de su frente.
+- Documentos: [materials-matrix](../03-systems/materials-matrix.md), [body-material-interaction](../03-systems/body-material-interaction.md).
