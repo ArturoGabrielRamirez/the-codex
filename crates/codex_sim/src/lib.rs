@@ -628,6 +628,41 @@ impl Grid {
         self.ring(x0, y0, x1, y1).count()
     }
 
+    /// Lo que deja un objeto que se consumió del todo ([D-200]): en el rectángulo `[x0, x1) × [y0, y1)`
+    /// que ocupaba, una de cada cien celdas libres se vuelve **ceniza** si le toca por debajo de
+    /// `ash_percent`, **humo** si le toca por debajo de `ash_percent + smoke_percent`, y el resto
+    /// **se disuelve**. Mira las celdas crudas, aunque la caja esté marcada como sólida (la del cuerpo que se acaba de consumir). Reparte según la posición y el paso, así que es repetible. Solo pisa aire y
+    /// humo: nunca lo que ya hay (agua, arena, sólidos). Devuelve `(ceniza, humo)` puestos.
+    ///
+    /// [D-200]: ../../../docs/07-audit/decision-log.md
+    pub fn crumble(
+        &mut self,
+        (x0, y0, x1, y1): (usize, usize, usize, usize),
+        ash_percent: u64,
+        smoke_percent: u64,
+    ) -> (usize, usize) {
+        let tick = self.tick;
+        let (mut ash, mut smoke) = (0, 0);
+        for y in y0..y1.min(self.height) {
+            for x in x0..x1.min(self.width) {
+                // Se mira la celda cruda y no `get`: el cuerpo que se consumió todavía marca su caja
+                // como sólida en este paso, y `get` la tomaría por pared.
+                if !airy(self.cells[y * self.width + x]) {
+                    continue;
+                }
+                let roll = hash(x, y, tick) % 100;
+                if roll < ash_percent {
+                    self.set(x, y, Cell::Ash);
+                    ash += 1;
+                } else if roll < ash_percent + smoke_percent {
+                    self.set(x, y, Cell::Smoke);
+                    smoke += 1;
+                }
+            }
+        }
+        (ash, smoke)
+    }
+
     /// Pone `cell` en algunas de las celdas libres que rodean al rectángulo (una de cada `one_in`,
     /// según la posición y el paso: repetible). Sirve para que un cuerpo en llamas suelte fuego.
     /// Con `top_only`, solo sobre el borde de arriba. Devuelve cuántas puso.
@@ -1455,5 +1490,54 @@ mod tests {
         let [r, g, b, a] = Cell::Ash.color(0, 0);
         assert_eq!(a, 0xff);
         assert!(r.abs_diff(g) < 16 && g.abs_diff(b) < 16, "gris, sin tinte");
+    }
+
+    #[test]
+    fn crumble_leaves_roughly_the_asked_share_of_ash_and_smoke() {
+        let mut g = Grid::new(60, 60);
+        let (ash, smoke) = g.crumble((10, 10, 50, 50), 50, 25);
+        let area = 40 * 40;
+        assert_eq!(count(&g, Cell::Ash), ash);
+        assert_eq!(count(&g, Cell::Smoke), smoke);
+        let share = |n: usize| n as f32 / area as f32;
+        assert!((share(ash) - 0.50).abs() < 0.05, "ceniza {}", share(ash));
+        assert!((share(smoke) - 0.25).abs() < 0.05, "humo {}", share(smoke));
+        assert!(
+            count(&g, Cell::Empty) as f32 / (60. * 60.) > 0.6,
+            "lo que queda se disolvió"
+        );
+    }
+
+    #[test]
+    fn crumble_stays_inside_the_box_and_never_overwrites_anything() {
+        let mut g = Grid::new(40, 40);
+        g.fill_rect(10, 10, 20, 20, Cell::Wall);
+        g.set(25, 25, Cell::Water);
+        g.set(26, 25, Cell::Sand);
+        g.crumble((10, 10, 30, 30), 100, 0);
+        assert_eq!(g.get(15, 15), Cell::Wall);
+        assert_eq!(g.get(25, 25), Cell::Water);
+        assert_eq!(g.get(26, 25), Cell::Sand);
+        assert_eq!(g.get(9, 9), Cell::Empty, "fuera de la caja nada");
+        assert_eq!(g.get(30, 30), Cell::Empty);
+        assert_eq!(g.get(29, 29), Cell::Ash);
+    }
+
+    #[test]
+    fn crumble_is_repeatable_and_clamped_to_the_grid() {
+        let (mut a, mut b) = (Grid::new(20, 20), Grid::new(20, 20));
+        assert_eq!(
+            a.crumble((5, 5, 99, 99), 50, 25),
+            b.crumble((5, 5, 99, 99), 50, 25)
+        );
+        assert_eq!(a.cells(), b.cells());
+    }
+
+    #[test]
+    fn crumble_works_inside_a_box_still_marked_solid() {
+        let mut g = Grid::new(30, 30);
+        g.add_solid(10, 10, 20, 20);
+        let (ash, _) = g.crumble((10, 10, 20, 20), 100, 0);
+        assert_eq!(ash, 100, "el cuerpo que se consumió todavía marca su caja");
     }
 }

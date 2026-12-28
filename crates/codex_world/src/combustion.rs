@@ -7,7 +7,9 @@
 //! - El fuego lo calienta, pero mientras esté mojado primero evapora la humedad.
 //! - Seco y a 300° o más, arde: suelta llamas a su alrededor y se consume. El agua lo apaga, y la
 //!   arena lo sofoca si lo cubre ([materials-matrix]: la arena sofoca el fuego).
-//! - Sin combustible, se quema del todo y desaparece.
+//! - Sin combustible, se quema del todo: **deja ceniza y humo** donde estaba ([D-200]) y desaparece.
+//!
+//! [D-200]: ../../../docs/07-audit/decision-log.md
 
 use bevy::prelude::*;
 use codex_core::Material;
@@ -36,6 +38,11 @@ const WOOD_FUEL: f32 = 900.;
 /// Fracción de su contorno que la arena tiene que cubrir para sofocar un objeto en llamas.
 /// Propuesta: un tercio.
 const SMOTHER_FRACTION: f32 = 1. / 3.;
+/// Al consumirse del todo, de cada cien celdas que ocupaba esta cantidad se vuelve ceniza (D-200).
+/// **A medir:** D-200 pide ver si conviene el 50 % o el 75 % de las gotas del objeto.
+pub(crate) const ASH_PERCENT: u64 = 50;
+/// Y esta cantidad se disuelve en humo: cerca de un 25 % (D-200). El resto desaparece.
+pub(crate) const SMOKE_PERCENT: u64 = 25;
 /// Una de cada tantas celdas libres de su contorno se prende por tick mientras arde.
 const FLAME_ODDS: u64 = 5;
 
@@ -150,6 +157,8 @@ pub(crate) fn burn(
             b.fuel -= 1.;
             grid.spawn_around((x0, y0, x1, y1), Cell::Fire, FLAME_ODDS, false);
             if b.fuel <= 0. {
+                // Lo que ardió no desaparece: deja ceniza y humo donde estaba (A-ASH, D-200).
+                grid.crumble((x0, y0, x1, y1), ASH_PERCENT, SMOKE_PERCENT);
                 commands.entity(entity).despawn();
                 continue;
             }
@@ -236,6 +245,52 @@ mod tests {
         }
         assert!(ignited, "la caja seca tenía que prenderse");
         assert!(state(&app, crate_).is_none(), "y consumirse del todo");
+    }
+
+    fn count_cells(app: &App, cell: Cell) -> usize {
+        app.world()
+            .resource::<SimGrid>()
+            .0
+            .cells()
+            .iter()
+            .filter(|c| **c == cell)
+            .count()
+    }
+
+    /// D-200: lo que arde del todo deja ceniza (la caja ocupa 10 × 10 celdas) y humo.
+    #[test]
+    fn a_crate_that_burns_away_leaves_ash() {
+        let (mut app, crate_) = world();
+        assert_eq!(count_cells(&app, Cell::Ash), 0);
+        for _ in 0..600 {
+            touch(&mut app, Cell::Fire);
+            app.update();
+            if state(&app, crate_).is_none() {
+                break;
+            }
+        }
+        assert!(state(&app, crate_).is_none(), "se consumió");
+        // Unos ticks para que la ceniza caiga y se apile.
+        for _ in 0..30 {
+            app.update();
+        }
+        let ash = count_cells(&app, Cell::Ash);
+        assert!(
+            (30..=70).contains(&ash),
+            "de las 100 celdas que ocupaba, cerca de la mitad queda como ceniza: {ash}"
+        );
+    }
+
+    #[test]
+    fn a_crate_put_out_before_it_is_consumed_leaves_no_ash() {
+        let (mut app, crate_) = world();
+        app.world_mut().get_mut::<Burnable>(crate_).unwrap().burning = true;
+        for _ in 0..20 {
+            touch(&mut app, Cell::Water);
+            app.update();
+        }
+        assert!(state(&app, crate_).is_some(), "sigue ahí");
+        assert_eq!(count_cells(&app, Cell::Ash), 0);
     }
 
     /// D-175: lo que se crea de `Material::Wood` (un `div` de madera del editor) arde sin que nadie le

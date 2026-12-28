@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **La madera que se consume deja ceniza y humo** (A-ASH paso 2, [D-182](docs/07-audit/decision-log.md#d-182), [D-200](docs/07-audit/decision-log.md#d-200)): un objeto de madera que arde hasta agotar su combustible ya no desaparece sin más; en la caja que ocupaba deja **ceniza en la mitad de sus celdas** y **humo en cerca de un cuarto**, y el resto se disuelve. La ceniza cae y se apila (o flota en el agua). Si el agua lo apaga antes, no deja nada. Los porcentajes son constantes provisorias: queda por medir si conviene 50 o 75 % de ceniza. Para esto, `codex_sim` suma `Grid::crumble`.
+
 ## [0.31.0] - 2026-12-28
 
 ### Añadido
