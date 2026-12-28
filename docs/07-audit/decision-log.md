@@ -1513,7 +1513,7 @@
 - Alternativas descartadas: que la madera quemada desaparezca sin dejar nada; que deje madera.
 - Motivo: es lo que la tabla de materiales ya decía de la madera, y la ceniza queda disponible para interacciones posteriores.
 - Queda abierta [Q-181](open-questions.md#q-181) (cuánta ceniza y para qué más sirve).
-- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
+- Confirma: Horacio (2026-12-20) y Arturo (2026-12-28, [D-200](#d-200)).
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [bestiario](../01-narrative/bestiary.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
 
 <a id="d-183"></a>
@@ -1528,7 +1528,7 @@
   - Un `div` de piedra no se recupera en la slice. Si encierra al jugador, el backup de sala y la muerte devuelven la sala ([D-016](#d-016), [D-151](#d-151)).
 - Alternativas descartadas: el bloque débil como material propio; que los materiales de la slice solo sirvan para su ruta.
 - Motivo: lo que se rompe suelta lo que es; la creatividad del jugador no se limita a la solución prevista.
-- Confirma: Horacio (2026-12-20). Falta que lo confirme Arturo.
+- Confirma: Horacio (2026-12-20) y Arturo (2026-12-28, [D-200](#d-200)).
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [editor-grammar](../05-technical/editor-grammar.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
 
 <a id="d-184"></a>
@@ -1816,7 +1816,22 @@
 - Documentos: [creature-workshop](../04-content/creature-workshop.md), [bestiary](../01-narrative/bestiary.md).
 
 <a id="d-200"></a>
-## D-200 — Feedback del código en tres niveles: ícono, frase de NAVI y entrada del Codex
+## D-200 — Valores provisorios de romper, ceniza y aguante, para destrabar a los dos frentes
+- Fecha: 2026-12-28
+- Responde: [Q-180](open-questions.md#q-180) (qué rompe qué), [Q-181](open-questions.md#q-181) (ceniza) y [Q-191](open-questions.md#q-191) (aguante), **todas en forma provisoria**: los números son constantes que se ajustan al probar. Confirma [D-182](#d-182) y [D-183](#d-183). Abre [I-66](ideas.md#i-66).
+- Decisión (Arturo):
+  - **Qué rompe qué** (provisorio): `div` de madera, **2 patadas cargadas**, suelta 1 madera; caja grande de la sala de pruebas, **3 cargadas**, 4 madera; bloque débil, **3 patadas simples**, 1 unidad de su material; el Mímico, como dice [D-181](#d-181); piedra y metal no se rompen ([D-183](#d-183)); el árbol queda fuera de la slice (herramienta, después). **El daño al objeto se acumula y no se repara solo**, y se ve con grietas.
+  - **Ceniza:** una celda granular que **se queda en el suelo** y solo se levanta un poco con mucha agresividad (fuego fuerte); en el agua flota, como dice la [matriz](../03-systems/materials-matrix.md). Un objeto de madera que arde **no se vuelve toda ceniza**: **cerca de un 25 % se disuelve en humo** y el resto es ceniza. **A medir** si queda el **50 % o el 75 %** de las gotas del objeto (un `div` son 256). En la slice la ceniza solo se junta, se derrama, flota y sirve para fabricar (absorber, sofocar fuego y mezclas quedan como idea). **A-ASH en dos pasos:** primero la **celda de ceniza** en la simulación (lo que necesita el `div` de ceniza del editor) y después que la madera al arder la deje.
+  - **Aguante** (provisorio): barra de 100; la patada cargada cuesta **35**; se recupera sola, **más rápido quieto (30 por segundo) que caminando (10)**, tras medio segundo sin gastar; en cero **la cargada no sale** (queda como simple) y **nunca quita vida a quien la usa** (tampoco enterrado, [Q-155](open-questions.md#q-155)). Se dibuja como **barra fina junto al jugador, solo si no está llena**, y **convive con la del oxígeno** (una arriba y otra abajo, o las dos arriba, según qué se esté gastando). Se guarda como un contrato `Stamina` genérico (gastar y recuperar). Correr, cavar, bracear y consumibles, después.
+  - **A probar, sin decidir:** que la **patada simple** también gaste un poco de aguante y que **sin aguante no haga daño**. Contradice a [D-192](#d-192) (la simple es gratis), que sigue en pie hasta probarlo. Riesgo a revisar: que quien se queda sin aguante no pueda defenderse.
+  - **La moneda de entrar en una criatura** ([Q-206](open-questions.md#q-206)): se estudia con estas condiciones: dentro de una criatura **no se usa el Codex, ni armas, ni nada fuera de lo suyo**, así que **gastar Energy por poco tiempo sería injusto**, y limitarlo mucho por el aguante también. Una opción: una **recompensa o carga que la criatura consume para seguir sincronizados**.
+- Alternativas descartadas: dejar los tres bloqueados hasta cerrar todo el diseño; que la madera quemada se vuelva 100 % ceniza.
+- Motivo: cada pieza de código solo necesita un número a ajustar, no el diseño final; los valores salen de [D-181](#d-181), [D-182](#d-182) y [D-192](#d-192) y se corrigen al probar.
+- Confirma: Arturo (2026-12-28). **Falta que lo vea Horacio**, porque toca su HUD junto a la Energy y el `div` de ceniza del editor.
+- Documentos: [materials-matrix](../03-systems/materials-matrix.md), [player](../03-systems/player.md), [slice-plan](../06-production/slice-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-201"></a>
+## D-201 — Feedback del código en tres niveles: ícono, frase de NAVI y entrada del Codex
 
 - Contexto: [D-084](#d-084) fija tres niveles de feedback y [D-198](#d-198) dejó para después las frases por cada resultado del editor. Un error tiene que leerse como una pista y no como un bloqueo (V-5), sin regalar la solución ([R-16](game-breaking-risks.md#r-16)).
 - Decisión (Horacio):

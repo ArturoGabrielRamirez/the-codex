@@ -150,6 +150,7 @@ Cada documento (y a veces cada sección) indica su estado:
 - [mvp-and-vertical-slice.md](06-production/mvp-and-vertical-slice.md) — Qué prueba la slice y qué el MVP
 - [vertical-slice-spec.md](06-production/vertical-slice-spec.md) — Especificación de la vertical slice (2 pantallas)
 - [team-plan.md](06-production/team-plan.md) — Plan de trabajo en equipo: reparto, cómo se integra y fases
+- [creatures-plan.md](06-production/creatures-plan.md) — Plan de implementación de Naranjoso, Esqueleto y Hada (D-199, D-200)
 - [prototype-roadmap.md](06-production/prototype-roadmap.md) — Criterio para pasar de fase y pendientes
 - [slice-plan.md](06-production/slice-plan.md) — Plan de la slice pieza por pieza: fase, estado, responsable y los dos niveles (`PROPUESTA`)
 - [s1-simulation-plan.md](06-production/s1-simulation-plan.md) — Simulación de materiales (S1): grilla, rendimiento y jugador
