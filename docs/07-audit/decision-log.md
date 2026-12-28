@@ -1850,7 +1850,7 @@
 ## D-202 — La ceniza se comporta con los cuerpos como la arena
 - Fecha: 2026-12-28
 - Responde: K-06 (el jugador atravesaba la ceniza y la bolsa no la juntaba del piso), visto al probar el `div` de ceniza. Completa a [D-182](#d-182) y [D-200](#d-200).
-- Decisión (Horacio): la ceniza **sostiene, entierra y ahoga igual que la arena**, y la bolsa la junta de lo que toca los pies ([D-195](#d-195)). Vale para el jugador, los enemigos y los objetos; también frena el hueso del Esqueleto ([D-188](#d-188)).
+- Decisión (Horacio): la ceniza **sostiene, entierra y ahoga igual que la arena**, y la bolsa la junta de lo que toca los pies ([D-195](#d-195)). La **bolsa vacía toma el material que más toque** (empatados, la arena); la que ya lleva uno sigue con ese ([D-181](#d-181)). Que una bolsa lleve varios queda en [Q-201](open-questions.md#q-201). El contacto vale para el jugador, los enemigos y los objetos; también frena el hueso del Esqueleto ([D-188](#d-188)).
 - `PROPUESTA` (la agregó la implementación, sin confirmar):
   - **La ceniza que flota en el agua no sostiene ni tapa.** La arena se hunde y nunca queda arriba del agua; si la capa flotante sostuviera, un `div` de ceniza sería un puente sobre cualquier estanque.
   - **Cubrirse de ceniza no apaga a quien arde**, a diferencia de la arena: que la ceniza sofoque el fuego sigue siendo una idea ([D-200](#d-200)).
