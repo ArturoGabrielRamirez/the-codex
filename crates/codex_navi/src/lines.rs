@@ -2,6 +2,31 @@
 //! (`docs/superpowers/specs/2026-12-26-navi-dialogue-design.md`); quien revise el tono solo
 //! tiene que tocar este archivo.
 
+use codex_core::CodeResult;
+
+/// Las clases de fallo que NAVI comenta.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Failure {
+    Syntax,
+    Denied,
+    Unsupported,
+    /// Un botón al que nadie contestó. Las otras tres salen de escribir código.
+    NoEffect,
+}
+
+impl Failure {
+    /// `None` si el resultado no es un fallo.
+    pub fn of(result: CodeResult) -> Option<Failure> {
+        match result {
+            CodeResult::Applied => None,
+            CodeResult::NoEffect => Some(Failure::NoEffect),
+            CodeResult::Unsupported => Some(Failure::Unsupported),
+            CodeResult::SyntaxError => Some(Failure::Syntax),
+            CodeResult::Denied => Some(Failure::Denied),
+        }
+    }
+}
+
 /// Cada cosa que NAVI puede decir.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum LineId {
@@ -19,6 +44,10 @@ pub enum LineId {
     Attempt(u8),
     /// Las frases sueltas de los intentos siguientes: 0 a 2.
     Loose(u8),
+    /// La primera vez que el jugador choca con esta clase de fallo.
+    First(Failure),
+    /// Cuando ya falló varias veces seguidas de la misma manera.
+    Stuck(Failure),
 }
 
 impl LineId {
@@ -53,6 +82,26 @@ impl LineId {
             Self::Loose(0) => "La compuerta ni se inmutó.",
             Self::Loose(1) => "Sigue sin darse por aludida.",
             Self::Loose(_) => "Yo que vos le volvería a preguntar a ella qué espera.",
+            Self::First(Failure::Syntax) => {
+                "Eso no llegó a ser código. Algo quedó a medio escribir."
+            }
+            Self::Stuck(Failure::Syntax) => {
+                "Miralo de a pares: lo que se abre, se cierra. Las comillas también."
+            }
+            Self::First(Failure::Denied) => "Está bien escrito. Lo que falta es con qué hacerlo.",
+            Self::Stuck(Failure::Denied) => {
+                "Las palabras no alcanzan. Fijate qué te queda y qué llevás encima."
+            }
+            Self::First(Failure::Unsupported) => {
+                "Eso puede existir, pero acá todavía no lo entienden."
+            }
+            Self::Stuck(Failure::Unsupported) => {
+                "Probá con algo que este lugar ya conozca. El Codex tiene anotado qué se puede."
+            }
+            Self::First(Failure::NoEffect) => "El botón está. Pero nadie contestó.",
+            Self::Stuck(Failure::NoEffect) => {
+                "Los mecanismos contestan a un nombre exacto. Mirá las cosas por dentro."
+            }
         }
     }
 }

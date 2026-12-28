@@ -9,7 +9,7 @@ mod portrait;
 mod script;
 
 pub use bubble::{Bubble, advance_pressed};
-pub use lines::LineId;
+pub use lines::{Failure, LineId};
 pub use pages::paginate;
 pub use script::{Script, Trigger};
 
@@ -80,8 +80,11 @@ fn listen(
     if rested.read().count() > 0 {
         script.react(Trigger::Rested);
     }
-    if handled.read().any(|control| control.id == GATE_BUTTON_ID) {
-        script.react(Trigger::GateOpened);
+    for control in handled.read() {
+        script.react(Trigger::ControlAnswered);
+        if control.id == GATE_BUTTON_ID {
+            script.react(Trigger::GateOpened);
+        }
     }
     if reset.read().count() > 0 {
         script.drop_queue();
@@ -205,6 +208,35 @@ pub(crate) mod tests {
         app.world_mut().write_message(codex_core::Rested);
         app.update();
         assert!(page(&app).unwrap().starts_with("N…"));
+    }
+
+    #[test]
+    fn a_failed_line_becomes_a_comment() {
+        let mut app = app();
+        silence(&mut app);
+        app.world_mut()
+            .write_message(Happened::CodeRun(codex_core::CodeResult::SyntaxError));
+        app.update();
+        assert!(page(&app).unwrap().contains("Eso no llegó a ser código"));
+    }
+
+    #[test]
+    fn a_silent_button_answered_while_reading_is_not_mentioned() {
+        let mut app = app();
+        let button = app.world_mut().spawn_empty().id();
+        app.world_mut()
+            .write_message(Happened::ButtonWithoutEffect {
+                button,
+                id: "lightbtn".into(),
+            });
+        app.update();
+        app.world_mut().write_message(ControlHandled {
+            id: "light-btn".into(),
+        });
+        app.update();
+        silence(&mut app);
+        app.update();
+        assert_eq!(page(&app), None);
     }
 
     #[test]
