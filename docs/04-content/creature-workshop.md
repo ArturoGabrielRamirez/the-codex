@@ -273,7 +273,9 @@ Y si la criatura **cae** mientras se la controla:
 - **E-5** abierta → **análisis de HTML y criaturas** más abajo y [Q-209](../07-audit/open-questions.md#q-209): `array` y objetos son más de JS; para HTML tiene sentido `ul`, `ol` y `li`, o se guarda el Esqueleto para JS y se buscan otras criaturas.
 - **E-6** a): **no se queda ayudando** (no se puede pasar a `friendly`); se **invoca** y ayuda, y se puede **ser él**. Ventaja: **no le afecta la falta de oxígeno**, así que pasa mapas de agua. **A resolver:** sin huesos queda sin armas, porque el agua les quita peso.
 - **E-7** a), más lo de E-6: una **inmunidad controlada** para pasar niveles difíciles de proyectiles o de agua ([I-62](../07-audit/ideas.md#i-62)).
-- **E-8** a). **E-9** sin respuesta: sigue en [Q-188](../07-audit/open-questions.md#q-188).
+- **E-8** a). **E-9** a): sigue en [Q-188](../07-audit/open-questions.md#q-188) hasta probar el cráneo.
+- **E-10** b): lanzar un hueso **le cuesta un hueso** al Esqueleto, que lo recoge del suelo; si se queda sin huesos, se desarma. **Además**, como todo está encantado, **un hueso suelto puede volver saltando** hacia el cuerpo, aparte de que el Esqueleto vaya a buscarlo.
+- **E-5** y [Q-209](../07-audit/open-questions.md#q-209): el análisis de HTML **le sirve a Arturo**; elige la **C**.
 **Toca:** Arturo (cráneo rodando, pendiente de [Q-188](../07-audit/open-questions.md#q-188)).
 
 ### Hada (después de la slice)
