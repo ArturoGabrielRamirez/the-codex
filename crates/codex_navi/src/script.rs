@@ -181,6 +181,8 @@ impl Script {
             _ => 1,
         };
         self.writing = Some((failure, count));
+        // Si ahora falla de otra manera, lo anterior ya se corrigió.
+        self.solved(|other| other != Failure::NoEffect && other != failure);
         self.comment(failure, count);
     }
 
@@ -499,6 +501,33 @@ mod tests {
         script.forget();
         script.react(run(CodeResult::Denied));
         assert_eq!(said(&mut script), [LineId::First(Failure::Denied)]);
+    }
+
+    #[test]
+    fn a_new_kind_of_failure_drops_the_waiting_line_of_the_old_one() {
+        let mut script = Script::new(7);
+        for _ in 0..3 {
+            script.react(run(CodeResult::SyntaxError));
+        }
+        script.react(run(CodeResult::Unsupported));
+        assert_eq!(said(&mut script), [LineId::First(Failure::Unsupported)]);
+        // No se dio por dicha: vuelve cuando el error se repite.
+        script.react(run(CodeResult::SyntaxError));
+        assert_eq!(said(&mut script), [LineId::First(Failure::Syntax)]);
+    }
+
+    #[test]
+    fn a_writing_failure_keeps_the_waiting_line_of_a_button() {
+        let mut script = Script::new(7);
+        script.react(wrong(1, "x"));
+        script.react(run(CodeResult::SyntaxError));
+        assert_eq!(
+            said(&mut script),
+            [
+                LineId::First(Failure::NoEffect),
+                LineId::First(Failure::Syntax)
+            ]
+        );
     }
 
     #[test]

@@ -1806,7 +1806,7 @@
 - Decisión (Horacio):
   - **El ícono.** Una forma propia por resultado, que se distingue sin el color: tilde (`Applied`), círculo vacío (`NoEffect`), `!` (`SyntaxError`), candado (`Denied`) y cruz (`Unsupported`). Aparece 1 segundo sobre lo creado o sobre el botón pulsado, y acompaña al texto del resultado en el panel del Hacker Mode.
   - **NAVI habla dos veces por clase de fallo:** la primera vez y al tercer fallo seguido de la misma clase, con una ayuda más. Es gratis. La frase espera su turno si el globo está ocupado, y se descarta si el problema ya se resolvió.
-  - **Las cuentas.** Escribir código y pulsar botones se cuentan aparte. Crear algo corta la cuenta de escritura; que un mecanismo responda corta la de botones. Cada botón cuenta una vez. Con la compuerta marcada y cerrada, los botones equivocados usan solo las líneas de [D-198](#d-198). Los comandos no cuentan.
+  - **Las cuentas.** Escribir código y pulsar botones se cuentan aparte. Crear algo corta la cuenta de escritura; que un mecanismo responda corta la de botones. Cada botón cuenta una vez. Con la compuerta marcada y cerrada, los botones equivocados usan solo las líneas de [D-198](#d-198), salvo los `id` con `light`, que usan las frases generales. Los comandos no cuentan.
   - **El Codex.** Una entrada por cada fallo, en el grupo MUNDO, que se desbloquea al chocar con él.
   - **Un aviso común.** El editor avisa el resultado de cada línea con `codex_core::Happened`, y cada parte reacciona por su cuenta.
 - Alternativas descartadas: que NAVI mire el último resultado del panel (se borra al cerrarlo y no guarda cuántos fallos hubo); un módulo central de feedback (duplica las reglas de NAVI).
