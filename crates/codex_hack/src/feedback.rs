@@ -6,7 +6,8 @@
 
 use crate::{
     button::{FAILURE_COLOR, SUCCESS_COLOR},
-    editor::Created,
+    editor::{Created, LastResult},
+    panel::ResultIcon,
 };
 use bevy::{
     asset::RenderAssetUsages,
@@ -144,7 +145,13 @@ impl Plugin for FeedbackPlugin {
             .add_message::<SpawnMaterial>()
             .init_resource::<Assets<Image>>()
             .add_systems(Startup, load_icons)
-            .add_systems(Update, (fade_world_icons, show_world_icons).chain());
+            .add_systems(
+                Update,
+                (
+                    (fade_world_icons, show_world_icons).chain(),
+                    show_panel_icon.run_if(resource_changed::<LastResult>),
+                ),
+            );
     }
 }
 
@@ -203,6 +210,22 @@ fn show_world_icons(
         },
         Transform::from_translation((at + Vec2::new(0., ICON_GAP + ICON_SIZE / 2.)).extend(ICON_Z)),
     ));
+}
+
+/// El ícono de la fila `resultado:` dura lo mismo que ese texto.
+fn show_panel_icon(
+    last: Res<LastResult>,
+    icons: Res<ResultIcons>,
+    mut icon: Single<(&mut ImageNode, &mut Node), With<ResultIcon>>,
+) {
+    let (image, node) = &mut *icon;
+    let Some(result) = last.0 else {
+        node.display = Display::None;
+        return;
+    };
+    image.image = icons.get(result);
+    image.color = icon_color(result);
+    node.display = Display::Flex;
 }
 
 /// Firme la primera mitad de su vida; en la segunda se apaga. Corre también con el mundo en
