@@ -6,6 +6,10 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **El `div` de ceniza** ([D-182](docs/07-audit/decision-log.md#d-182), B-ED8): `<div data-material="ash">` derrama hasta 256 gotas de la bolsa por 3 de Energy, como la arena, y la ceniza flota en el agua. La bolsa acepta ceniza. Todavía no se la puede juntar del piso ([K-06](docs/06-production/known-issues.md#k-06)).
+- **Tecla de prueba `Shift+F10`:** guarda en el inventario una bolsa llena de ceniza.
+
 ## [0.28.0] - 2026-12-28
 
 ### Añadido

@@ -622,6 +622,30 @@ mod tests {
         }
 
         #[test]
+        fn a_div_of_ash_pours_into_the_simulation_and_none_is_lost() {
+            let mut app = scene();
+            app.update();
+            hold(&mut app, Some(codex_core::PourMaterial::Ash));
+            let shown = write_and_apply(&mut app, "<div data-material=\"ash\"></div>");
+            hold(&mut app, None);
+            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
+            assert!(shown.contains("energy: 7"), "{shown}");
+            assert_eq!(created_count(&mut app), 0);
+            let poured = cells_of(&app, codex_sim::Cell::Ash);
+            assert!((100..=16 * 16).contains(&poured), "{poured}");
+            let snapshot = app.world().resource::<SimGrid>().0.cells().to_vec();
+            press_esc(&mut app);
+            for _ in 0..40 {
+                app.update();
+            }
+            assert_eq!(cells_of(&app, codex_sim::Cell::Ash), poured);
+            assert_ne!(
+                app.world().resource::<SimGrid>().0.cells(),
+                snapshot.as_slice()
+            );
+        }
+
+        #[test]
         fn the_right_id_first_try_lights_the_room() {
             let mut app = scene();
             app.update();

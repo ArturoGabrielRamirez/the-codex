@@ -301,6 +301,10 @@ impl Material {
 pub enum PourMaterial {
     Water,
     Sand,
+    /// Ceniza: granular como la arena, pero flota en el agua ([D-182]).
+    ///
+    /// [D-182]: ../../../docs/07-audit/decision-log.md
+    Ash,
 }
 
 /// El jugador pidió derramar un material en una zona del mundo: la grilla de simulación se

@@ -37,7 +37,8 @@ impl ContainerKind {
     pub fn accepts(self, material: PourMaterial) -> bool {
         matches!(
             (self, material),
-            (ContainerKind::Jar, PourMaterial::Water) | (ContainerKind::Bag, PourMaterial::Sand)
+            (ContainerKind::Jar, PourMaterial::Water)
+                | (ContainerKind::Bag, PourMaterial::Sand | PourMaterial::Ash)
         )
     }
 }
@@ -316,6 +317,8 @@ mod tests {
         assert!(!ContainerKind::Jar.accepts(PourMaterial::Sand));
         assert!(ContainerKind::Bag.accepts(PourMaterial::Sand));
         assert!(!ContainerKind::Bag.accepts(PourMaterial::Water));
+        assert!(ContainerKind::Bag.accepts(PourMaterial::Ash));
+        assert!(!ContainerKind::Jar.accepts(PourMaterial::Ash));
     }
 
     #[test]

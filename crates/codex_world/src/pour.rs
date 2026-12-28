@@ -1,5 +1,5 @@
 //! Derrame de material pedido desde el editor (I-23): un `div` con `data-material` llena de
-//! agua o arena las celdas libres de su zona y desde ahí manda la simulación (D-004). También lo
+//! agua, arena o ceniza las celdas libres de su zona y desde ahí manda la simulación (D-004). También lo
 //! inverso: el recipiente en la mano saca gotas de su zona con `CollectMaterial` (D-185).
 
 use crate::sim_view::{SCENE, SimGrid};
@@ -12,6 +12,7 @@ pub(crate) fn cell_of(material: PourMaterial) -> Cell {
     match material {
         PourMaterial::Water => Cell::Water,
         PourMaterial::Sand => Cell::Sand,
+        PourMaterial::Ash => Cell::Ash,
     }
 }
 
@@ -66,7 +67,7 @@ pub(crate) fn collect_cells(
     let (x0, y0, x1, y1) = cell_box(grid, request.center, request.size);
     let candidates = match request.material {
         Some(material) => vec![material],
-        None => vec![PourMaterial::Water, PourMaterial::Sand],
+        None => vec![PourMaterial::Water, PourMaterial::Sand, PourMaterial::Ash],
     };
     candidates
         .into_iter()
@@ -211,6 +212,33 @@ mod tests {
                 drops: 10
             })
         );
+    }
+
+    #[test]
+    fn an_empty_bag_takes_ash_and_a_jar_does_not() {
+        let mut grid = room();
+        pour_cells(&mut grid, Vec2::ZERO, Vec2::splat(48.), Cell::Ash, 256);
+        assert_eq!(
+            collect_cells(&mut grid, &request(ContainerKind::Jar, None, 10)),
+            None
+        );
+        assert_eq!(
+            collect_cells(&mut grid, &request(ContainerKind::Bag, None, 10)),
+            Some(MaterialCollected {
+                material: PourMaterial::Ash,
+                drops: 10
+            })
+        );
+        assert_eq!(count(&grid, Cell::Ash), 16 * 16 - 10);
+    }
+
+    #[test]
+    fn a_bag_with_sand_does_not_take_ash() {
+        let mut grid = room();
+        pour_cells(&mut grid, Vec2::ZERO, Vec2::splat(48.), Cell::Ash, 256);
+        let sand = request(ContainerKind::Bag, Some(PourMaterial::Sand), 10);
+        assert_eq!(collect_cells(&mut grid, &sand), None);
+        assert_eq!(count(&grid, Cell::Ash), 16 * 16);
     }
 
     #[test]
