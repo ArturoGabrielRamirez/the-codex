@@ -1,0 +1,16 @@
+id: result.no-effect
+kind: concept
+lang: world
+title: NoEffect: nadie respondió
+
+## Qué es
+El botón existe y se pulsó, pero ningún objeto estaba esperando su id.
+
+## En el juego
+Un objeto que espera un botón lo dice en su fila escucha: del Hacker Mode. El id tiene que ser exactamente el mismo.
+
+## Errores frecuentes
+Cambiar una letra, una mayúscula o un guion. También, dejar el botón sin id.
+
+## Relacionado
+Atributo id, Mecanismos que esperan.

@@ -1,0 +1,16 @@
+id: result.syntax-error
+kind: concept
+lang: world
+title: SyntaxError: no se pudo leer
+
+## Qué es
+El código está mal escrito y no se puede leer. No se ejecuta nada.
+
+## En el juego
+No cuesta Energy ni material. La línea se conserva para que la corrijas.
+
+## Errores frecuentes
+Dejar una etiqueta sin cerrar, olvidar una comilla o cortar la etiqueta por la mitad.
+
+## Relacionado
+Elemento y etiqueta, Escribir código.

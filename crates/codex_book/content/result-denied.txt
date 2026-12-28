@@ -1,0 +1,13 @@
+id: result.denied
+kind: concept
+lang: world
+title: Denied: no alcanza
+
+## Qué es
+El código está bien escrito, pero falta algo para poder hacerlo.
+
+## En el juego
+Falta Energy, o el material que pide el elemento. No se cobra nada. La madera y la piedra salen del inventario; el agua y la arena, del recipiente que llevás en la mano.
+
+## Relacionado
+Atributo data-*, Escribir código.

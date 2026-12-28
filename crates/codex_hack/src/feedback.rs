@@ -15,7 +15,7 @@ use bevy::{
     prelude::*,
     render::render_resource::{Extent3d, TextureDimension, TextureFormat},
 };
-use codex_core::{CodeResult, Happened, PourOrigin, SpawnMaterial};
+use codex_core::{CodeResult, Discovered, Happened, PourOrigin, SpawnMaterial};
 
 /// Celdas por lado de cada dibujo.
 const CELLS: usize = 7;
@@ -143,6 +143,7 @@ impl Plugin for FeedbackPlugin {
         // Nada de esto se duplica si ya lo registró otro.
         app.add_message::<Happened>()
             .add_message::<SpawnMaterial>()
+            .add_message::<Discovered>()
             .init_resource::<Assets<Image>>()
             .add_systems(Startup, load_icons)
             .add_systems(
@@ -150,6 +151,7 @@ impl Plugin for FeedbackPlugin {
                 (
                     (fade_world_icons, show_world_icons).chain(),
                     show_panel_icon.run_if(resource_changed::<LastResult>),
+                    discover_failures,
                 ),
             );
     }
@@ -210,6 +212,28 @@ fn show_world_icons(
         },
         Transform::from_translation((at + Vec2::new(0., ICON_GAP + ICON_SIZE / 2.)).extend(ICON_Z)),
     ));
+}
+
+/// Cada clase de fallo tiene su entrada en el Codex, que se aprende al chocar con ella.
+fn discover_failures(
+    mut happened: MessageReader<Happened>,
+    mut discovered: MessageWriter<Discovered>,
+) {
+    for what in happened.read() {
+        let result = match what {
+            Happened::CodeRun(result) => *result,
+            Happened::ButtonWithoutEffect { .. } => CodeResult::NoEffect,
+            _ => continue,
+        };
+        let id = match result {
+            CodeResult::Applied => continue,
+            CodeResult::NoEffect => "result.no-effect",
+            CodeResult::SyntaxError => "result.syntax-error",
+            CodeResult::Denied => "result.denied",
+            CodeResult::Unsupported => "result.unsupported",
+        };
+        discovered.write(Discovered::new(id));
+    }
 }
 
 /// El ícono de la fila `resultado:` dura lo mismo que ese texto.
@@ -386,6 +410,36 @@ mod tests {
             app.update();
         }
         assert_eq!(icons(&mut app), []);
+    }
+
+    #[test]
+    fn each_failure_discovers_its_entry() {
+        for (happened, ids) in [
+            (
+                Happened::CodeRun(CodeResult::SyntaxError),
+                vec!["result.syntax-error"],
+            ),
+            (Happened::CodeRun(CodeResult::Denied), vec!["result.denied"]),
+            (
+                Happened::CodeRun(CodeResult::Unsupported),
+                vec!["result.unsupported"],
+            ),
+            (Happened::CodeRun(CodeResult::Applied), vec![]),
+            (
+                Happened::ButtonWithoutEffect {
+                    button: Entity::PLACEHOLDER,
+                    id: "x".into(),
+                },
+                vec!["result.no-effect"],
+            ),
+        ] {
+            let mut app = app();
+            crate::seen::watch(&mut app);
+            app.world_mut().write_message(happened);
+            app.update();
+            app.update();
+            assert_eq!(crate::seen::ids(&app), ids);
+        }
     }
 
     #[test]
