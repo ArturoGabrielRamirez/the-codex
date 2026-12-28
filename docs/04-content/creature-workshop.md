@@ -226,7 +226,7 @@ Y si la criatura **cae** mientras se la controla:
 - **N-3.** Su destino y su viñeta siguen en [Q-120](../07-audit/open-questions.md#q-120).
 
 **Decisión (Arturo, 2026-12-27; falta Horacio en lo de CSS/HTML):**
-- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial (a pulir). **Al pasar su `data-behavior` a `friendly` queda ayudando:** no va obligado a la nube, puede **quedarse en esa forma si quiere**. **Por ahora solo el Naranjoso se queda ayudando**, por ser de cuerpo a cuerpo; en las demás especies se verá **caso por caso** si pueden **quedarse sin ayudar** o irse. Excepción a [D-191](../07-audit/decision-log.md#d-191) (liberar = _standby_ en la nube), a registrar al cerrar.
+- **N-1** a): el atajo existe. Como cambiar un atributo es nativo de HTML, **hace falta una excusa** de por qué no es trivial: **para usar una etiqueta o un atributo hay que desbloquearlo** y queda en el registro ([I-63](../07-audit/ideas.md#i-63)). Escena propuesta: un Naranjoso **que nunca pudo ser corrompido** (gigante o con cicatrices) agradece la liberación y, antes de abrir el obstáculo, **NAVI pide escanearlo** para saber por qué: su `behavior` es `friendly`, y para leerlo ya hay que haber conseguido el atributo. **Al pasar su `data-behavior` a `friendly` queda ayudando:** no va obligado a la nube, puede **quedarse en esa forma si quiere**. **Por ahora solo el Naranjoso se queda ayudando**, por ser de cuerpo a cuerpo; en las demás especies se verá **caso por caso** si pueden **quedarse sin ayudar** o irse. Excepción a [D-191](../07-audit/decision-log.md#d-191) (liberar = _standby_ en la nube), a registrar al cerrar.
 - **N-2** b): calmado no vuelve y eliminado sí. **A pulir:** que el nivel no quede vacío al reiniciar tantas veces; se tiende a lo procedural.
 - **N-3** a): cada capa se gana jugando. **Corrección:** el Naranjoso **patea, no muerde**.
 - **N-4** a): el Codex enseña **presentación contra comportamiento**. Cómo se descubre: un Naranjoso **contaminado** tiene su `data-behavior` en hostil, y al ver después a un **Naranjoso sin contaminar** con `data-behavior="friendly"`, **el jugador saca el concepto por comparación**.
@@ -266,7 +266,14 @@ Y si la criatura **cae** mientras se la controla:
 - **E-2.** ¿Tiene un atajo de código? Concepto «array de huesos». **a) ★** No. **b)** En W1: un `data-bones` editable (menos huesos, menos peligro).
 - **E-3.** [D-064](../07-audit/decision-log.md#d-064) dice que se rearma **0 a 3 veces al azar**. ¿Se mantiene con el cráneo (Q-185)? **a) ★** Sí. **b)** Si hay cráneo en juego, no hace falta el azar. *Motivo:* hasta probarlo.
 
-**Decisión:** ☐ ______________
+**Decisión (Arturo, 2026-12-28; falta Horacio en lo del código):**
+- **E-1** «depende»: con el cráneo **separado de los huesos** se le puede **quitar vida y romperlo**. Si pasa el tiempo y el cuerpo se levanta, **va a buscar el cráneo o toma otro** si hay más de uno. **Sin cráneo no dispara, porque no ve.** El cráneo podría **rodar o dar saltitos hacia su cuerpo** si no lo pateamos lejos ni lo agarramos. **Duda abierta (E-10):** si se le saca un hueso, ¿lo busca sin límite, queda incompleto y se va desarmando, o los huesos vuelven solos?
+- **E-2** a pulir: un `<ul>` con un `<li>` por hueso y uno que sea el cráneo, con **la vida como atributo**, o un atributo editable **«encantado»**; también quitarle varios `<li>`. **Si es muy complejo, basta con vencerlo como en E-1.**
+- **E-3** a). **E-4** a), más lo de E-1.
+- **E-5** abierta → **análisis de HTML y criaturas** más abajo y [Q-209](../07-audit/open-questions.md#q-209): `array` y objetos son más de JS; para HTML tiene sentido `ul`, `ol` y `li`, o se guarda el Esqueleto para JS y se buscan otras criaturas.
+- **E-6** a): **no se queda ayudando** (no se puede pasar a `friendly`); se **invoca** y ayuda, y se puede **ser él**. Ventaja: **no le afecta la falta de oxígeno**, así que pasa mapas de agua. **A resolver:** sin huesos queda sin armas, porque el agua les quita peso.
+- **E-7** a), más lo de E-6: una **inmunidad controlada** para pasar niveles difíciles de proyectiles o de agua ([I-62](../07-audit/ideas.md#i-62)).
+- **E-8** a). **E-9** sin respuesta: sigue en [Q-188](../07-audit/open-questions.md#q-188).
 **Toca:** Arturo (cráneo rodando, pendiente de [Q-188](../07-audit/open-questions.md#q-188)).
 
 ### Hada (después de la slice)
@@ -531,6 +538,24 @@ Y si la criatura **cae** mientras se la controla:
 
 **Decisión:** ☐ ______________
 **Toca:** Arturo (agua y tentáculos), Horacio (temporizador visible).
+
+---
+
+## Análisis: qué criaturas enseñan HTML
+
+Lo pidió Arturo al contestar E-5. El [currículo de HTML](../02-pedagogy/curriculum-html.md) tiene diez conceptos y el bestiario cubre solo algunos. **Todo es `PROPUESTA`**; las criaturas nuevas son ideas de nombre, no decisiones. Decide [Q-209](../07-audit/open-questions.md#q-209).
+
+| Concepto de HTML | Quién lo enseña hoy | Propuesta |
+|---|---|---|
+| Atributos (`class`, `id`, `data-*`) | Naranjoso, Mímico, Doppelgänger | Ya cubierto |
+| `a` y `href` | Minotauro / laberinto (W1) | Ya cubierto |
+| `div` y anidado | Momia (W1) | Ya cubierto; `section` puede ir con ella |
+| `h1` y `p` (texto) | Gólem (la palabra de la frente) | Cubierto a medias |
+| `ul`, `ol` y `li` | Nadie | **Esqueleto en W1**: una lista de partes donde un `li` es el cráneo. El `array` queda para JS: la **Sombra** (W3) ya enseña arreglos, o un Esqueleto avanzado |
+| `button`, `img`, `input`, `label`, `form` | Nadie | Criaturas nuevas: ideas de nombre, por ejemplo un **tanque** que se carga y dispara al enviar un `form`, o una criatura **eléctrica** que descarga si el `input` no es del tipo esperado (`type`), o el **gusano** de [I-45](../07-audit/ideas.md#i-45) como `ol` (una secuencia ordenada de segmentos) |
+| `img` y el Hada | Hada: concepto sin decidir ([Q-193](../07-audit/open-questions.md#q-193)) | Si el Hada es «la luz que engaña», puede ser el `img` falso |
+
+*Por qué el Esqueleto como `ul`:* aparece en **W1, el mundo de HTML**, y su concepto actual («una lista de partes») es una lista. Pasarlo a JS lo adelantaría a un mundo que todavía no tiene JS.
 
 ---
 
