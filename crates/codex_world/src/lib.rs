@@ -33,6 +33,7 @@ mod respawn;
 mod sanctuary;
 mod sim_view;
 mod skeleton;
+mod stamina;
 mod stream;
 
 pub use asphyxia::{AIR_SECS, Air};
@@ -76,6 +77,7 @@ impl Plugin for WorldPlugin {
             sanctuary::SanctuaryPlugin,
             objects::ObjectsPlugin,
             kick::KickPlugin,
+            stamina::StaminaPlugin,
             breakable::BreakablePlugin,
             push::PushPlugin,
             grab::GrabPlugin,

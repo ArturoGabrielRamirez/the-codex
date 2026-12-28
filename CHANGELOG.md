@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **El aguante** (A-STAM, [D-200](docs/07-audit/decision-log.md#d-200), [Q-191](docs/07-audit/open-questions.md#q-191)): contrato `Stamina` en `codex_core` (barra de 100) que lleva el jugador. La patada cargada **cuesta 35**; sin aguante **no sale cargada, sale simple, y nunca quita vida**. Se recupera sola tras medio segundo sin gastar, **30 por segundo quieto y 10 caminando**, y se llena al reaparecer. Una **barra fina junto al jugador** aparece solo si falta aguante y convive con la del aire. Los números son provisorios.
+
 ## [0.30.0] - 2026-12-28
 
 ### Añadido
