@@ -12,6 +12,7 @@ use codex_core::{
 
 mod asphyxia;
 mod attacks;
+mod breakable;
 mod burning;
 mod combustion;
 mod contact;
@@ -75,6 +76,7 @@ impl Plugin for WorldPlugin {
             sanctuary::SanctuaryPlugin,
             objects::ObjectsPlugin,
             kick::KickPlugin,
+            breakable::BreakablePlugin,
             push::PushPlugin,
             grab::GrabPlugin,
         ))
@@ -148,6 +150,8 @@ pub(crate) fn spawn_crate(commands: &mut Commands, images: &mut Assets<Image>) {
         Inspected,
         Burnable::wood(),
         codex_core::Material::Wood,
+        // La caja grande de la sala de pruebas: 3 patadas cargadas, 4 madera (D-181, D-200).
+        breakable::Breakable::big_crate(),
         Sprite::from_image(images.add(pixel_image(include_bytes!("../assets/crate.png")))),
         Transform::from_xyz(0., -12., 0.).with_scale(Vec3::splat(3.0)),
         // 32 px de sprite × 3 de escala = 96 px de lado.

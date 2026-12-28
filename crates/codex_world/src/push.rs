@@ -192,7 +192,8 @@ fn slide(
 }
 
 /// `F4`: pone delante del jugador una caja liviana (se agarra y se empuja fácil), un bloque pesado
-/// (se empuja, cuesta) y un brasero que no se mueve. Placeholders de colores ([art-pending]).
+/// (se empuja, cuesta) y un brasero que no se mueve, más un bloque débil que se rompe a patadas del
+/// otro lado. Placeholders de colores ([art-pending]).
 ///
 /// [art-pending]: ../../../docs/00-overview/art-pending.md
 fn spawn_test_objects(
@@ -243,6 +244,27 @@ fn spawn_test_objects(
         if grabbable {
             object.insert(Grabbable);
         }
+    }
+    // Un bloque débil de piedra (3 patadas simples, 1 piedra), del otro lado del jugador (A-DROP,
+    // D-200). La caja grande que se rompe a patadas es la `WOOD_BOX_001` de la sala.
+    let breakables = [(
+        0.,
+        Vec2::new(18., 18.),
+        Color::srgb_u8(150, 150, 160),
+        crate::breakable::Breakable::weak_block(codex_core::Material::Stone),
+    )];
+    for (offset, half, color, breakable) in breakables {
+        let x = (at.translation.x - side * (140. + offset)).clamp(-440., 440.);
+        commands.spawn((
+            RoomObject,
+            PhysicalBody { density: 1.5 },
+            Collider { half },
+            Solid,
+            Weight(f32::INFINITY),
+            breakable,
+            Sprite::from_color(color, half * 2.),
+            Transform::from_xyz(x, FLOOR_TOP + half.y + 4., 1.),
+        ));
     }
 }
 
@@ -449,9 +471,9 @@ mod tests {
         assert!(x > -260. && x < -108., "x = {x}");
     }
 
-    /// `F4` pone los tres objetos de prueba delante del jugador.
+    /// `F4` pone los tres objetos de prueba delante del jugador y un bloque débil del otro lado.
     #[test]
-    fn the_test_key_spawns_three_objects() {
+    fn the_test_key_spawns_three_objects_and_a_weak_block() {
         let mut app = app();
         put_player(&mut app, -400., 1.);
         let count = |app: &mut App| {
@@ -463,6 +485,13 @@ mod tests {
             .resource_mut::<ButtonInput<KeyCode>>()
             .press(KeyCode::F4);
         app.update();
-        assert_eq!(count(&mut app), before + 3);
+        assert_eq!(count(&mut app), before + 4);
+        let world = app.world_mut();
+        let weak = world
+            .query::<&crate::breakable::Breakable>()
+            .iter(world)
+            .filter(|b| b.yields == codex_core::Material::Stone)
+            .count();
+        assert_eq!(weak, 1, "el bloque débil de piedra");
     }
 }
