@@ -63,7 +63,7 @@ Reglas:
 | Vida | Arriba a la izquierda | Corazones |
 | Energy | Debajo de la vida | Barra con marca del **valor base** |
 | NAVI | Abajo, globo breve | `_ _ _ _` al llegar, `N _ _ _` al reparar el santuario. |
-| Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md#d-084)). Íconos: tilde, círculo vacío, `!`, candado y cruz ([D-199](../07-audit/decision-log.md#d-199)); el sonido está pendiente ([Q-146](../07-audit/open-questions.md#q-146)) |
+| Resultado de código | Sobre el objeto afectado + línea en consola | 3 niveles: ícono y sonido, frase de NAVI, Codex ([D-084](../07-audit/decision-log.md#d-084)). Íconos: tilde, círculo vacío, `!`, candado y cruz ([D-200](../07-audit/decision-log.md#d-200)); el sonido está pendiente ([Q-146](../07-audit/open-questions.md#q-146)) |
 | Recipiente en la mano | Junto a la Energy | Ícono del frasco o la bolsa con su nivel ([D-184](../07-audit/decision-log.md#d-184)) |
 | Inventario | Pestaña *Inventario* del Codex (`I`) | Slots por categoría ([D-020](../07-audit/decision-log.md#d-020)); Equipar y Tirar ([D-184](../07-audit/decision-log.md#d-184), [D-185](../07-audit/decision-log.md#d-185)) |
 
@@ -188,7 +188,7 @@ Tono aprobado ([D-128](../07-audit/decision-log.md#d-128)): curiosa, amistosa, i
 | Inspecciona la inscripción | *«Con lo que tenemos hoy no alcanza. Lo marqué para cuando volvamos.»* La marca es automática. |
 | Al salir | Dejar unos segundos de silencio y mostrar la interferencia de NULL. |
 
-Ante un código que falla, NAVI habla la primera vez y al tercer fallo seguido de la misma clase ([D-199](../07-audit/decision-log.md#d-199)):
+Ante un código que falla, NAVI habla la primera vez y al tercer fallo seguido de la misma clase ([D-200](../07-audit/decision-log.md#d-200)):
 
 | Resultado | La primera vez | Al trabarse |
 |---|---|---|

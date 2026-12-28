@@ -1799,8 +1799,8 @@
 - Confirma: Horacio (2026-12-26).
 - Documentos: [diseño](../superpowers/specs/2026-12-26-navi-dialogue-design.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md), [slice-plan](../06-production/slice-plan.md).
 
-<a id="d-199"></a>
-## D-199 — Feedback del código en tres niveles: ícono, frase de NAVI y entrada del Codex
+<a id="d-200"></a>
+## D-200 — Feedback del código en tres niveles: ícono, frase de NAVI y entrada del Codex
 
 - Contexto: [D-084](#d-084) fija tres niveles de feedback y [D-198](#d-198) dejó para después las frases por cada resultado del editor. Un error tiene que leerse como una pista y no como un bloqueo (V-5), sin regalar la solución ([R-16](game-breaking-risks.md#r-16)).
 - Decisión (Horacio):
