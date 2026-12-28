@@ -14,6 +14,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Documentación
 - **Taller de criaturas, respuestas de Arturo** ([D-197](docs/07-audit/decision-log.md#d-197), [D-199](docs/07-audit/decision-log.md#d-199), [D-200](docs/07-audit/decision-log.md#d-200)): rango y papeles, guardianes con pelea de jefe, las fichas de Naranjoso, Esqueleto y Hada, valores provisorios de romper, ceniza y aguante, y el [plan de implementación](docs/06-production/creatures-plan.md). Ideas [I-58](docs/07-audit/ideas.md#i-58) a [I-66](docs/07-audit/ideas.md#i-66) y preguntas [Q-205](docs/07-audit/open-questions.md#q-205) a [Q-209](docs/07-audit/open-questions.md#q-209).
+- **Horacio confirma dos puntos de [D-199](docs/07-audit/decision-log.md#d-199)** (etiquetas que se desbloquean y atajo del Esqueleto) y se abre [Q-210](docs/07-audit/open-questions.md#q-210), sobre cómo se consiguen las primeras etiquetas.
 
 ## [0.26.0] - 2026-12-27
 

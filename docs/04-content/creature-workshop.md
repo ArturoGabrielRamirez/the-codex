@@ -266,7 +266,7 @@ Y si la criatura **cae** mientras se la controla:
 - **E-2.** ¿Tiene un atajo de código? Concepto «array de huesos». **a) ★** No. **b)** En W1: un `data-bones` editable (menos huesos, menos peligro).
 - **E-3.** [D-064](../07-audit/decision-log.md#d-064) dice que se rearma **0 a 3 veces al azar**. ¿Se mantiene con el cráneo (Q-185)? **a) ★** Sí. **b)** Si hay cráneo en juego, no hace falta el azar. *Motivo:* hasta probarlo.
 
-**Decisión (Arturo, 2026-12-28; falta Horacio en lo del código):**
+**Decisión (Arturo, 2026-12-28; Horacio confirma el atajo de E-2, 2026-12-28):**
 - **E-1** «depende»: con el cráneo **separado de los huesos** se le puede **quitar vida y romperlo**. Si pasa el tiempo y el cuerpo se levanta, **va a buscar el cráneo o toma otro** si hay más de uno. **Sin cráneo no dispara, porque no ve.** El cráneo podría **rodar o dar saltitos hacia su cuerpo** si no lo pateamos lejos ni lo agarramos. **Duda abierta (E-10):** si se le saca un hueso, ¿lo busca sin límite, queda incompleto y se va desarmando, o los huesos vuelven solos?
 - **E-2** a pulir: un `<ul>` con un `<li>` por hueso y uno que sea el cráneo, con **la vida como atributo**, o un atributo editable **«encantado»**; también quitarle varios `<li>`. **Si es muy complejo, basta con vencerlo como en E-1.**
 - **E-3** a). **E-4** a), más lo de E-1.
