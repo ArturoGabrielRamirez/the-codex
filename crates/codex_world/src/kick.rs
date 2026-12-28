@@ -15,9 +15,11 @@
 //!   quien lo pateó, y un rato después de la patada lo que se lleve por delante, otro enemigo, lo
 //!   lastima ([`Ricochet`], `PROPUESTA` de [D-189]).
 //!
-//! La patada rompe objetos recién con A-DROP.
+//! **Romper:** la patada cuenta contra lo frágil que alcanza y, al llegar al límite, lo rompe y suelta
+//! sus unidades ([`breakable`](crate::breakable), A-DROP, [D-200]).
 //!
 //! [D-192]: ../../../docs/07-audit/decision-log.md
+//! [D-200]: ../../../docs/07-audit/decision-log.md#d-200
 //! [Q-191]: ../../../docs/07-audit/open-questions.md
 
 use crate::{
@@ -181,7 +183,7 @@ fn kick_input(
 }
 
 /// La caja de la patada: delante de los pies del jugador.
-fn kick_box(from: Vec2, dir: f32) -> (Vec2, Vec2) {
+pub(crate) fn kick_box(from: Vec2, dir: f32) -> (Vec2, Vec2) {
     let center = Vec2::new(
         from.x + dir * (PLAYER_HALF.x + REACH / 2.),
         from.y - PLAYER_HALF.y + BOX_HALF_Y,
@@ -189,7 +191,7 @@ fn kick_box(from: Vec2, dir: f32) -> (Vec2, Vec2) {
     (center, Vec2::new(REACH / 2., BOX_HALF_Y))
 }
 
-fn overlap(a: Vec2, a_half: Vec2, b: Vec2, b_half: Vec2) -> bool {
+pub(crate) fn overlap(a: Vec2, a_half: Vec2, b: Vec2, b_half: Vec2) -> bool {
     (a.x - b.x).abs() < a_half.x + b_half.x && (a.y - b.y).abs() < a_half.y + b_half.y
 }
 

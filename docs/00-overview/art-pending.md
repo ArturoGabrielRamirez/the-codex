@@ -42,6 +42,10 @@ Hoy: parado, caminar, desarmarse (`crumbling`), pila de huesos, despertar, lanza
 | **Humo violeta oscuro** | 6–8 | La cabeza (o el Esqueleto) pierde el «hechizo» y se disipa | Un destello violeta | [D-190](../07-audit/decision-log.md#d-190) |
 | **Manotazo** (golpe de cerca) | 4–8 | Solo si se decide un golpe cuerpo a cuerpo | — | [I-48](../07-audit/ideas.md#i-48) |
 
+## Grietas de los objetos que se rompen
+
+`PROVISORIO` ([D-200](../07-audit/decision-log.md#d-200)): lo que se rompe a patadas (el `div` de madera, la caja grande, el bloque débil) hoy **se oscurece** a medida que recibe golpes. Falta el dibujo de las **grietas**: un cuadro por golpe recibido (uno antes de romperse en el `div`, dos en la caja grande) y los trozos que saltan al romperse.
+
 ## Hada
 
 Ya copiada del pack original (`crates/codex_world/assets/fairy/`, CC0): vuelo parada y avanzando, carga de magia, disparo, proyectil normal y cargado, estela de chispas, golpe recibido (1 cuadro) y parada en el suelo. **No trae muerte** ([D-193](../07-audit/decision-log.md#d-193)).
