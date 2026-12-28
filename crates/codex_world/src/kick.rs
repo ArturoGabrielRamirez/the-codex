@@ -31,7 +31,7 @@ use crate::{
     respawn::Dead,
 };
 use bevy::prelude::*;
-use codex_core::{Collider, Damage, Health, PhysicalBody, Player, Simulation};
+use codex_core::{Collider, Damage, Health, PhysicalBody, Player, Simulation, Stamina};
 
 /// Tecla de la patada.
 const KICK_KEY: KeyCode = KeyCode::KeyF;
@@ -152,10 +152,20 @@ impl Plugin for KickPlugin {
 fn kick_input(
     keys: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
-    mut player: Query<(&Transform, &Sprite, &mut Kicker, Has<Dead>, Has<Knockback>), With<Player>>,
+    mut player: Query<
+        (
+            &Transform,
+            &Sprite,
+            &mut Kicker,
+            &mut Stamina,
+            Has<Dead>,
+            Has<Knockback>,
+        ),
+        With<Player>,
+    >,
     mut kicks: MessageWriter<PlayerKick>,
 ) {
-    let Ok((at, sprite, mut kicker, dead, knocked)) = player.single_mut() else {
+    let Ok((at, sprite, mut kicker, mut stamina, dead, knocked)) = player.single_mut() else {
         return;
     };
     let dt = time.delta_secs();
@@ -171,10 +181,13 @@ fn kick_input(
     }
     if keys.just_released(KICK_KEY) {
         if kicker.cooldown <= 0. && kicker.held > 0. {
+            // Sin aguante la cargada no sale: queda como simple y no quita vida (D-200).
+            let charged =
+                kicker.held >= CHARGE_SECS && stamina.try_spend(codex_core::CHARGED_KICK_COST);
             kicks.write(PlayerKick {
                 from: at.translation.truncate(),
                 dir: facing_of(sprite),
-                charged: kicker.held >= CHARGE_SECS,
+                charged,
             });
             kicker.cooldown = COOLDOWN_SECS;
         }
@@ -758,5 +771,64 @@ mod tests {
         let world = app.world_mut();
         let corpses = world.query::<&crate::enemies::Corpse>().iter(world).count();
         assert!(corpses <= 1, "queda más de un cuerpo");
+    }
+
+    fn stamina_of(app: &App, e: Entity) -> f32 {
+        app.world().get::<Stamina>(e).unwrap().current()
+    }
+
+    #[test]
+    fn a_charged_kick_spends_thirty_five_stamina_and_a_simple_one_nothing() {
+        let mut app = app();
+        let p = put_player(&mut app, -300.);
+        app.update();
+        kick(&mut app, 2);
+        assert_eq!(
+            stamina_of(&app, p),
+            codex_core::STAMINA_MAX,
+            "la simple es gratis"
+        );
+        // Se espera el enfriamiento y se carga.
+        for _ in 0..30 {
+            app.update();
+        }
+        kick(&mut app, 40);
+        let left = stamina_of(&app, p);
+        assert!(
+            (left - (codex_core::STAMINA_MAX - codex_core::CHARGED_KICK_COST)).abs() < 2.,
+            "{left}"
+        );
+    }
+
+    #[test]
+    fn without_stamina_the_charged_kick_comes_out_simple_and_never_hurts_the_player() {
+        let mut app = app();
+        let p = put_player(&mut app, -300.);
+        let d = dummy(&mut app, -300. + 18. + 20., false);
+        app.update();
+        app.world_mut()
+            .get_mut::<Stamina>(p)
+            .unwrap()
+            .try_spend(100.);
+        let hearts = app.world().get::<Health>(p).unwrap().quarters;
+        kick(&mut app, 40);
+        assert_eq!(quarters(&app, d), 8 - SIMPLE.quarters, "salió simple");
+        assert_eq!(app.world().get::<Health>(p).unwrap().quarters, hearts);
+        assert!(
+            stamina_of(&app, p) < codex_core::CHARGED_KICK_COST,
+            "no gastó lo que no tenía"
+        );
+    }
+
+    #[test]
+    fn with_exactly_enough_stamina_the_charged_kick_comes_out() {
+        let mut app = app();
+        let p = put_player(&mut app, -300.);
+        let d = dummy(&mut app, -300. + 18. + 20., false);
+        app.update();
+        *app.world_mut().get_mut::<Stamina>(p).unwrap() =
+            Stamina::with_max(codex_core::CHARGED_KICK_COST);
+        kick(&mut app, 40);
+        assert_eq!(quarters(&app, d), 8 - CHARGED.quarters);
     }
 }

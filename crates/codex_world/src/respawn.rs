@@ -150,7 +150,12 @@ fn reset_when_black(
         commands
             .entity(entity)
             .remove::<(Dead, Grace, Burning, crate::Knockback)>()
-            .insert((Heat::default(), Wet::default(), Air::default()));
+            .insert((
+                Heat::default(),
+                Wet::default(),
+                Air::default(),
+                codex_core::Stamina::default(),
+            ));
     }
     if let Ok((mut hand, mut inventory)) = carried.single_mut() {
         lose_contents(&mut hand, &mut inventory);
@@ -440,5 +445,25 @@ mod tests {
             app.world().get::<Inventory>(p).unwrap().units,
             vec![(codex_core::Material::Wood, 2)]
         );
+    }
+
+    #[test]
+    fn respawning_refills_the_stamina() {
+        let mut app = app();
+        let e = player(&mut app);
+        app.world_mut()
+            .get_mut::<codex_core::Stamina>(e)
+            .unwrap()
+            .try_spend(100.);
+        kill(&mut app);
+        // Hasta que reaparece: antes de eso la recuperación no alcanza a llenarla sola.
+        for _ in 0..200 {
+            if app.world().get::<Dead>(e).is_none() {
+                break;
+            }
+            app.update();
+        }
+        assert!(app.world().get::<Dead>(e).is_none(), "reapareció");
+        assert!(app.world().get::<codex_core::Stamina>(e).unwrap().is_full());
     }
 }

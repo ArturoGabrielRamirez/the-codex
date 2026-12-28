@@ -26,7 +26,7 @@
 | **P0-2** | **Celda de ceniza** en la simulación (granular, densidad 0,5), paso 1 de A-ASH. **Hecho** | Arturo | [D-200](../07-audit/decision-log.md#d-200) |
 | **P0-3** | `div` de ceniza en el editor (B-ED8), con 3 de Energy y 256 gotas. **Hecho** | Horacio | P0-2 |
 | **P0-4** | **A-DROP**: romper y soltar unidades con la tabla provisoria de D-200. **Hecho** salvo el Mímico ([Q-211](../07-audit/open-questions.md#q-211)): hoy la patada no lo alcanza | Arturo | contrato `DropInWorld`, ya existe |
-| **P0-5** | Contrato **`Stamina`** (gastar y recuperar) en `codex_core`, y la barra junto al jugador, que convive con la del oxígeno | Arturo (contrato y lógica), Horacio (dónde se dibuja junto a la Energy) | D-200 |
+| **P0-5** | Contrato **`Stamina`** (gastar y recuperar) en `codex_core`, y la barra junto al jugador, que convive con la del oxígeno. **Hecho**: la patada cargada ya gasta 35; falta decidir con Horacio si la barra también se muestra junto a la Energy | Arturo (contrato y lógica), Horacio (dónde se dibuja junto a la Energy) | D-200 |
 | **P0-6** | Que la madera al arder deje ceniza (25 % humo), paso 2 de A-ASH | Arturo | P0-2 |
 
 ## Fase 1: Naranjoso

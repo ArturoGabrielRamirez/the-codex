@@ -4,6 +4,7 @@ use bevy::prelude::*;
 
 mod hand;
 mod health;
+mod stamina;
 
 pub use hand::{
     COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Container, ContainerKind, DIV_DROPS,
@@ -12,6 +13,9 @@ pub use hand::{
 };
 pub use health::{
     DAMAGE_GRACE_SECS, Damage, Died, Grace, Heal, Health, PLAYER_START_HEARTS, QUARTERS_PER_HEART,
+};
+pub use stamina::{
+    CHARGED_KICK_COST, RECOVER_DELAY_SECS, RECOVER_MOVING, RECOVER_STILL, STAMINA_MAX, Stamina,
 };
 
 /// La identidad de diseño no depende del Entity que asigne Bevy al crear la sala.
@@ -63,7 +67,7 @@ pub struct HtmlReveal {
 
 /// Marca al personaje controlado por el teclado. Siempre tiene mano e inventario.
 #[derive(Component)]
-#[require(Hand, Inventory)]
+#[require(Hand, Inventory, Stamina)]
 pub struct Player;
 
 /// Caja de colisión, centrada en el `Transform` de la entidad.
