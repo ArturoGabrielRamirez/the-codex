@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.30.0] - 2026-12-28
+
 ### Añadido
 - **La patada cargada rompe lo frágil y suelta sus unidades** (A-DROP, [D-181](docs/07-audit/decision-log.md#d-181), [D-200](docs/07-audit/decision-log.md#d-200)): un `div` de madera aguanta 2 patadas cargadas y suelta 1 madera; la caja grande de la sala, 3 y 4 madera; un bloque débil se rompe con 3 simples y suelta su material. El daño se acumula, no se repara solo y se ve como un oscurecimiento provisorio. La piedra y el metal no se rompen. Con `F4` aparece un bloque débil de piedra para probarlo. El Mímico todavía no (hoy la patada no lo alcanza, [Q-211](docs/07-audit/open-questions.md#q-211)).
 
@@ -494,7 +496,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.30.0...dev
+[0.30.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.27.0...v0.28.0
 [0.27.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.26.0...v0.27.0
