@@ -2,6 +2,8 @@
 
 > **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0 a B3 están hechos; B4 y B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
 
+> Donde este documento dice **arena**, vale también la **ceniza apoyada** ([D-202](../07-audit/decision-log.md#d-202)), salvo para apagar el fuego.
+
 ## 1. Cómo es hoy
 
 | Cuerpo | Para la grilla | Arena | Agua | Fuego | Humo |

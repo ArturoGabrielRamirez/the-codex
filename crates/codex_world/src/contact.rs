@@ -1,4 +1,5 @@
 //! Lo que toca el jugador en la grilla de material: arena bajo los pies y agua alrededor.
+//! Donde dice arena vale también la ceniza apoyada ([`is_ground`]).
 //!
 //! La grilla es la fuente de verdad ([S1](../../../docs/06-production/s1-simulation-plan.md)); acá
 //! solo se la consulta desde la posición del cuerpo. Ver [I-15](../../../docs/07-audit/ideas.md).
@@ -54,7 +55,9 @@ pub struct Contact {
     pub water_below: bool,
     /// Celdas de fuego dentro del cuerpo o tocándolo (a una celda de distancia).
     pub fire: usize,
-    /// Fracción del cuerpo cubierta por arena, de 0 a 1 (arena que lo envuelve, no la que pisa).
+    /// Fracción del cuerpo cubierta por arena, de 0 a 1 (arena que lo envuelve, no la que pisa). Es
+    /// lo que apaga a quien arde, así que la ceniza no cuenta: no sofoca el fuego
+    /// ([D-200](../../../docs/07-audit/decision-log.md#d-200)).
     pub sand: f32,
     /// Fracción de la banda de la nariz ([`NOSE_BAND`]) cubierta por agua o arena: el material que
     /// tapa el aire.
@@ -73,6 +76,22 @@ fn cells_of(grid: &Grid, center: Vec2, half: Vec2) -> (usize, usize, usize, usiz
         row(center.y - half.y),
         SCENE.y / h,
     )
+}
+
+/// Si la celda sostiene, entierra y tapa como la arena: la arena y la **ceniza** apoyada. La ceniza que
+/// flota en el agua no cuenta: si sostuviera, un `div` de ceniza sería un puente sobre cualquier
+/// estanque ([D-202](../../../docs/07-audit/decision-log.md#d-202)).
+fn is_ground(grid: &Grid, x: usize, y: usize) -> bool {
+    match grid.get(x, y) {
+        Cell::Sand => true,
+        Cell::Ash => {
+            let under = (y + 1..grid.height())
+                .map(|y| grid.get(x, y))
+                .find(|&cell| cell != Cell::Ash);
+            under != Some(Cell::Water)
+        }
+        _ => false,
+    }
 }
 
 /// Lo que rodea a un objeto sólido: la grilla aparta el material de su caja, así que (a diferencia de
@@ -99,8 +118,8 @@ pub fn surroundings(grid: &Grid, center: Vec2, half: Vec2, reach: f32) -> Surrou
     };
     let below = ((reach / cell_h).ceil() as usize).max(1) + 1;
     let bottom = center.y - half.y;
-    let sand_below = grid
-        .first_row_with(x0, x1, feet, feet + below, Cell::Sand)
+    let sand_below = (feet..(feet + below).min(grid.height()))
+        .find(|&y| (x0..x1).any(|x| is_ground(grid, x, y)))
         .map(|row| (bottom - (SCENE.y / 2. - row as f32 * cell_h)).max(0.));
     Surroundings {
         submerged: if rows == 0 {
@@ -129,10 +148,10 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
     let above = |x: usize| {
         (from..feet)
             .rev()
-            .take_while(|&y| grid.get(x, y) == Cell::Sand)
+            .take_while(|&y| is_ground(grid, x, y))
             .count()
     };
-    let at_feet = |x: usize| feet < height && grid.get(x, feet) == Cell::Sand;
+    let at_feet = |x: usize| feet < height && is_ground(grid, x, feet);
     let lift_cells = (x0..x1).map(above).max().unwrap_or(0);
     // Un cuerpo que flota apenas sobre la arena (a menos de una celda) también se apoya en ella.
     let below = (x0..x1).any(at_feet);
@@ -154,7 +173,7 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
             .map(|x| {
                 (from..feet)
                     .rev()
-                    .take_while(|&y| grid.get(x, y) == Cell::Sand)
+                    .take_while(|&y| is_ground(grid, x, y))
                     .count()
             })
             .sum::<usize>() as f32
@@ -199,8 +218,10 @@ pub fn sample(grid: &Grid, center: Vec2, half: Vec2) -> Contact {
             if band_area == 0 {
                 0.
             } else {
-                let covered = grid.count_in(x0, lo, x1, hi, Cell::Water)
-                    + grid.count_in(x0, lo, x1, hi, Cell::Sand);
+                let covered = (lo..hi)
+                    .flat_map(|y| (x0..x1).map(move |x| (x, y)))
+                    .filter(|&(x, y)| grid.get(x, y) == Cell::Water || is_ground(grid, x, y))
+                    .count();
                 covered as f32 / band_area as f32
             }
         },
@@ -309,6 +330,44 @@ mod tests {
         assert!(covered.sand > 0.9, "enterrado: {}", covered.sand);
         let bare = sample(&self::grid(), standing(0.), HALF);
         assert_eq!(bare.sand, 0.);
+    }
+
+    #[test]
+    fn ash_holds_buries_and_covers_the_nose_like_sand() {
+        for top in [121, 119, 110, 93] {
+            let with = |cell| {
+                let mut grid = grid();
+                grid.fill_rect(100, top, 220, 122, cell);
+                sample(&grid, standing(0.), HALF)
+            };
+            let (ash, sand) = (with(Cell::Ash), with(Cell::Sand));
+            assert!(ash.sand_below, "desde la fila {top}");
+            // Todo igual salvo `sand`, que apaga el fuego: la ceniza no sofoca (D-200).
+            assert_eq!(ash, Contact { sand: 0., ..sand }, "desde la fila {top}");
+        }
+    }
+
+    #[test]
+    fn ash_floating_on_water_neither_holds_nor_covers() {
+        let mut grid = grid();
+        grid.fill_rect(100, 100, 220, 122, Cell::Water);
+        let water = sample(&grid, standing(0.), HALF);
+        grid.fill_rect(100, 96, 220, 100, Cell::Ash);
+        assert_eq!(sample(&grid, standing(0.), HALF), water);
+        // Parado justo encima de la capa: tampoco lo sostiene, ni a un objeto.
+        let above = Vec2::new(0., 270. - 96. * 3. + HALF.y);
+        let contact = sample(&grid, above, HALF);
+        assert!(!contact.sand_below);
+        assert_eq!(contact.support, None);
+        assert_eq!(surroundings(&grid, above, HALF, 30.).sand_below, None);
+    }
+
+    #[test]
+    fn an_object_finds_the_top_of_the_ash_below_it() {
+        let mut grid = grid();
+        grid.fill_rect(100, 118, 220, 122, Cell::Ash);
+        let around = surroundings(&grid, Vec2::new(0., -78. + HALF.y), HALF, 30.);
+        assert_eq!(around.sand_below, Some(6.));
     }
 
     #[test]

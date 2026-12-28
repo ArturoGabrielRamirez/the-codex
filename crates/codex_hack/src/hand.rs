@@ -11,9 +11,9 @@ use crate::editor::Facing;
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
 use codex_core::{
-    COLLECT_DROPS_PER_SEC, CollectMaterial, Collider, Container, ContainerKind, DropInWorld,
-    Dropped, Hand, Inventory, LooseUnit, Material, MaterialCollected, MaterialPoured, Player,
-    PourOrigin, Simulation, SpawnMaterial,
+    COLLECT_DROPS_PER_SEC, CONTAINER_DROPS, CollectMaterial, Collider, Container, ContainerKind,
+    DropInWorld, Dropped, Fill, Hand, Inventory, LooseUnit, Material, MaterialCollected,
+    MaterialPoured, Player, PourMaterial, PourOrigin, Simulation, SpawnMaterial,
 };
 
 /// Tamaño de la caja del recipiente en la mano, en píxeles de mundo: el mismo que tiene en el
@@ -433,20 +433,26 @@ fn drop_in_front(
 /// esperar al cofre de W0.
 fn give_test_jar(keys: Res<ButtonInput<KeyCode>>, player: Query<&mut Inventory, With<Player>>) {
     if keys.just_pressed(KeyCode::F9) {
-        store_empty(ContainerKind::Jar, player);
+        store(ContainerKind::Jar, None, player);
     }
 }
 
-/// Tecla de prueba: `F10` guarda una bolsa vacía en el inventario, para probar la arena.
+/// Tecla de prueba: `F10` guarda una bolsa vacía en el inventario, para probar la arena. Con
+/// `Shift`, una bolsa llena de ceniza: hasta que la madera al arder la deje, no hay de dónde juntarla.
 fn give_test_bag(keys: Res<ButtonInput<KeyCode>>, player: Query<&mut Inventory, With<Player>>) {
     if keys.just_pressed(KeyCode::F10) {
-        store_empty(ContainerKind::Bag, player);
+        let ash = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
+        let fill = ash.then_some(Fill {
+            material: PourMaterial::Ash,
+            drops: CONTAINER_DROPS,
+        });
+        store(ContainerKind::Bag, fill, player);
     }
 }
 
-fn store_empty(kind: ContainerKind, mut player: Query<&mut Inventory, With<Player>>) {
+fn store(kind: ContainerKind, fill: Option<Fill>, mut player: Query<&mut Inventory, With<Player>>) {
     if let Ok(mut inventory) = player.single_mut() {
-        inventory.store_container(Container { kind, fill: None });
+        inventory.store_container(Container { kind, fill });
     }
 }
 
@@ -965,6 +971,26 @@ mod tests {
             vec![Container {
                 kind: ContainerKind::Bag,
                 fill: None,
+            }]
+        );
+    }
+
+    #[test]
+    fn shift_f10_puts_a_full_test_bag_of_ash_in_the_inventory() {
+        let mut app = app();
+        let p = player(&mut app, Hand::Empty);
+        app.world_mut()
+            .resource_mut::<ButtonInput<KeyCode>>()
+            .press(KeyCode::ShiftLeft);
+        tap(&mut app, KeyCode::F10);
+        assert_eq!(
+            app.world().get::<Inventory>(p).unwrap().containers,
+            vec![Container {
+                kind: ContainerKind::Bag,
+                fill: Some(Fill {
+                    material: PourMaterial::Ash,
+                    drops: CONTAINER_DROPS,
+                }),
             }]
         );
     }

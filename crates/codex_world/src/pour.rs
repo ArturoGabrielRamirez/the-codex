@@ -1,17 +1,19 @@
 //! Derrame de material pedido desde el editor (I-23): un `div` con `data-material` llena de
-//! agua o arena las celdas libres de su zona y desde ahí manda la simulación (D-004). También lo
+//! agua, arena o ceniza las celdas libres de su zona y desde ahí manda la simulación (D-004). También lo
 //! inverso: el recipiente en la mano saca gotas de su zona con `CollectMaterial` (D-185).
 
 use crate::sim_view::{SCENE, SimGrid};
 use bevy::prelude::*;
 use codex_core::{CollectMaterial, MaterialCollected, MaterialPoured, PourMaterial, SpawnMaterial};
 use codex_sim::{Cell, Grid};
+use std::cmp::Reverse;
 
 /// La celda de la simulación que corresponde a un material que se derrama.
 pub(crate) fn cell_of(material: PourMaterial) -> Cell {
     match material {
         PourMaterial::Water => Cell::Water,
         PourMaterial::Sand => Cell::Sand,
+        PourMaterial::Ash => Cell::Ash,
     }
 }
 
@@ -58,16 +60,18 @@ pub(crate) fn pour_cells(
 }
 
 /// Saca de la caja del recipiente hasta `max_drops` gotas de un material que acepte: el que ya
-/// lleva o, si está vacío, el primero que encuentre. `None` si no sacó nada.
+/// lleva o, si está vacío, el que más haya en la caja. `None` si no sacó nada.
 pub(crate) fn collect_cells(
     grid: &mut Grid,
     request: &CollectMaterial,
 ) -> Option<MaterialCollected> {
     let (x0, y0, x1, y1) = cell_box(grid, request.center, request.size);
-    let candidates = match request.material {
+    let mut candidates = match request.material {
         Some(material) => vec![material],
-        None => vec![PourMaterial::Water, PourMaterial::Sand],
+        None => vec![PourMaterial::Water, PourMaterial::Sand, PourMaterial::Ash],
     };
+    // El orden es estable: empatados, gana el primero de la lista.
+    candidates.sort_by_key(|m| Reverse(grid.count_in(x0, y0, x1, y1, cell_of(*m))));
     candidates
         .into_iter()
         .filter(|m| request.kind.accepts(*m))
@@ -211,6 +215,64 @@ mod tests {
                 drops: 10
             })
         );
+    }
+
+    #[test]
+    fn an_empty_bag_takes_ash_and_a_jar_does_not() {
+        let mut grid = room();
+        pour_cells(&mut grid, Vec2::ZERO, Vec2::splat(48.), Cell::Ash, 256);
+        assert_eq!(
+            collect_cells(&mut grid, &request(ContainerKind::Jar, None, 10)),
+            None
+        );
+        assert_eq!(
+            collect_cells(&mut grid, &request(ContainerKind::Bag, None, 10)),
+            Some(MaterialCollected {
+                material: PourMaterial::Ash,
+                drops: 10
+            })
+        );
+        assert_eq!(count(&grid, Cell::Ash), 16 * 16 - 10);
+    }
+
+    #[test]
+    fn an_empty_bag_takes_the_granular_it_touches_the_most() {
+        // La caja de `request` son las columnas 152 a 167 y las filas 82 a 97: 16 × 16.
+        for (sand_columns, expected) in [
+            (1, PourMaterial::Ash),
+            (15, PourMaterial::Sand),
+            // Empatados, la arena.
+            (8, PourMaterial::Sand),
+        ] {
+            let mut grid = room();
+            grid.fill_rect(152, 82, 168, 98, Cell::Ash);
+            grid.fill_rect(152, 82, 152 + sand_columns, 98, Cell::Sand);
+            let got = collect_cells(&mut grid, &request(ContainerKind::Bag, None, 10));
+            assert_eq!(
+                got,
+                Some(MaterialCollected {
+                    material: expected,
+                    drops: 10
+                }),
+                "{sand_columns} columnas de arena"
+            );
+        }
+        // La que ya lleva arena sigue con arena, aunque toque más ceniza.
+        let mut grid = room();
+        grid.fill_rect(152, 82, 168, 98, Cell::Ash);
+        grid.fill_rect(152, 82, 153, 98, Cell::Sand);
+        let sand = request(ContainerKind::Bag, Some(PourMaterial::Sand), 10);
+        let got = collect_cells(&mut grid, &sand).expect("junta arena");
+        assert_eq!(got.material, PourMaterial::Sand);
+    }
+
+    #[test]
+    fn a_bag_with_sand_does_not_take_ash() {
+        let mut grid = room();
+        pour_cells(&mut grid, Vec2::ZERO, Vec2::splat(48.), Cell::Ash, 256);
+        let sand = request(ContainerKind::Bag, Some(PourMaterial::Sand), 10);
+        assert_eq!(collect_cells(&mut grid, &sand), None);
+        assert_eq!(count(&grid, Cell::Ash), 16 * 16);
     }
 
     #[test]
