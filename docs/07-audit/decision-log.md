@@ -1812,7 +1812,7 @@
   - **Hada:** común, combate. **Enseña `img` y su texto alternativo (`alt`)**: sus luces son una imagen falsa y su verdadero nombre está en el `alt`. Atajo: a pulir con HTML (el `alt`, o **ayudarla a sacarse el atributo que la corrompe**). Sin sal por ahora ([I-65](ideas.md#i-65)). Su ilusión es un señuelo, quizá también de enemigos o de ella, con un solo original que daña ([I-64](ideas.md#i-64)). Se la estudia **antes de implementar y durante el testeo**. Liberada **se queda en el mundo haciendo lo suyo** (o se va a otro lado) y se invoca. Entrar en ella: volar y disparar con poco aguante; las espinas la afectan si se cansa; sirve para **alturas y lagos de ácido**. Se conectan sus sprites; muere disolviéndose en la estela de chispas.
 - Alternativas descartadas: que el Naranjoso muerda; que el Esqueleto enseñe `array` en W1 (queda para JS); que el Hada enseñe solo identificadores; sal desde ya.
 - Motivo: cada criatura enseña un concepto distinto, el combate físico sigue siendo el camino principal y el código un atajo con excusa; el Naranjoso, de cuerpo a cuerpo, puede ayudar sin pasar por la nube.
-- Confirma: Arturo (2026-12-28). **Falta que lo vea Horacio**, sobre todo lo de atributos desbloqueados ([I-63](ideas.md#i-63)) y el atajo del Esqueleto.
+- Confirma: Arturo (2026-12-28). **Horacio (2026-12-28) confirma dos puntos:** que las etiquetas y los atributos se desbloqueen ([I-63](ideas.md#i-63)) y el atajo opcional del Esqueleto con `<ul>` y `<li>`. Cómo se consiguen las primeras etiquetas queda en [Q-210](open-questions.md#q-210). **Falta que vea el resto.**
 - Documentos: [creature-workshop](../04-content/creature-workshop.md), [bestiary](../01-narrative/bestiary.md).
 
 <a id="d-200"></a>
