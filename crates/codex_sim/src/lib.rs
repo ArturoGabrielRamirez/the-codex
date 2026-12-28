@@ -19,6 +19,12 @@ pub enum Cell {
     Fire = 4,
     /// Humo: gas que sube y se disipa (`SMOKE_LIFE`). El agua y la arena lo desplazan al caer.
     Smoke = 5,
+    /// Ceniza: lo que deja la madera al arder ([D-182], [D-200]). Granular como la arena, pero de
+    /// densidad 0,5: cae por el aire y el humo, se apila en el suelo y **flota en el agua**.
+    ///
+    /// [D-182]: ../../../docs/07-audit/decision-log.md#d-182
+    /// [D-200]: ../../../docs/07-audit/decision-log.md#d-200
+    Ash = 6,
 }
 
 /// Pasos que dura una celda de fuego sin combustible.
@@ -61,6 +67,9 @@ impl Cell {
             Cell::Water => [0x1c, 0x40, 0x4f, 0xff],
             Cell::Fire => [0xee, 0x9d, 0x53, 0xff],
             Cell::Smoke => [0x3a, 0x4f, 0x63, 0x90],
+            // Provisional, a la espera del arte de Arturo (art-pending).
+            Cell::Ash if alt => [0x5d, 0x5a, 0x5b, 0xff],
+            Cell::Ash => [0x8a, 0x86, 0x84, 0xff],
         }
     }
 }
@@ -299,6 +308,28 @@ impl Grid {
         false
     }
 
+    /// La ceniza cae por el aire y el humo y se apila; no se hunde en el agua: **sube** a flote, porque
+    /// pesa la mitad ([D-182]). No sofoca el fuego como la arena (queda como idea hasta probarla,
+    /// [D-200]) y se queda donde cae: no se desliza de más.
+    ///
+    /// [D-182]: ../../../docs/07-audit/decision-log.md#d-182
+    /// [D-200]: ../../../docs/07-audit/decision-log.md#d-200
+    fn step_ash(&mut self, x: usize, y: usize, tick: u64) -> bool {
+        let (xi, yi) = (x as isize, y as isize);
+        if self.at(xi, yi - 1) == Cell::Water {
+            self.swap_cells((x, y), (xi, yi - 1));
+            return true;
+        }
+        let side = if coin(x, y, tick) { 1 } else { -1 };
+        for dx in [0, side, -side] {
+            if airy(self.at(xi + dx, yi + 1)) {
+                self.swap_cells((x, y), (xi + dx, yi + 1));
+                return true;
+            }
+        }
+        false
+    }
+
     /// El agua cae; si no puede, resbala en diagonal; si tampoco, se corre hacia un costado.
     fn step_water(&mut self, x: usize, y: usize, tick: u64) -> bool {
         let (xi, yi) = (x as isize, y as isize);
@@ -441,6 +472,7 @@ impl Grid {
                     }
                     let did = match self.cells[y * self.width + x] {
                         Cell::Sand => self.step_sand(x, y, tick),
+                        Cell::Ash => self.step_ash(x, y, tick),
                         Cell::Water => self.step_water(x, y, tick),
                         Cell::Fire => self.step_fire(x, y, tick),
                         Cell::Smoke => self.step_smoke(x, y, tick),
@@ -495,7 +527,7 @@ impl Grid {
         for y in y0..y1 {
             for x in x0..x1 {
                 let cell = self.cells[y * self.width + x];
-                if matches!(cell, Cell::Sand | Cell::Water) {
+                if matches!(cell, Cell::Sand | Cell::Ash | Cell::Water) {
                     self.cells[y * self.width + x] = Cell::Empty;
                     self.touch(x, y);
                     if let Some(i) = self.free_spot_near(x, y) {
@@ -794,7 +826,7 @@ mod tests {
         Grid::new(2, 2).write_rgba(&mut [0u8; 3]);
     }
 
-    /// Arma una grilla desde un dibujo: `#` pared, `s` arena, `w` agua, `.` vacío.
+    /// Arma una grilla desde un dibujo: `#` pared, `s` arena, `a` ceniza, `w` agua, `f` fuego, `m` humo, `.` vacío.
     fn grid_from(rows: &[&str]) -> Grid {
         let mut grid = Grid::new(rows[0].len(), rows.len());
         for (y, row) in rows.iter().enumerate() {
@@ -808,6 +840,7 @@ mod tests {
                         'w' => Cell::Water,
                         'f' => Cell::Fire,
                         'm' => Cell::Smoke,
+                        'a' => Cell::Ash,
                         _ => Cell::Empty,
                     },
                 );
@@ -1348,5 +1381,79 @@ mod tests {
         g.step();
         assert!(g.awake_chunks().0 > 0, "el sólido despertó su zona");
         assert_eq!(g.count_in(70, 20, 90, 50, Cell::Sand), 0);
+    }
+
+    #[test]
+    fn ash_falls_to_the_floor_and_stays_there() {
+        let mut grid = grid_from(&[".a.", "...", "...", "###"]);
+        settle(&mut grid);
+        assert_eq!(grid.get(1, 2), Cell::Ash);
+        assert_eq!(count(&grid, Cell::Ash), 1);
+    }
+
+    #[test]
+    fn ash_is_conserved_while_it_piles_up() {
+        let mut grid = Grid::new(12, 8);
+        grid.fill_rect(0, 7, 12, 8, Cell::Wall);
+        for x in 4..8 {
+            for y in 0..3 {
+                grid.set(x, y, Cell::Ash);
+            }
+        }
+        settle(&mut grid);
+        assert_eq!(count(&grid, Cell::Ash), 12, "no se pierde ceniza");
+        assert!(count(&grid, Cell::Ash) == grid.count_in(0, 4, 12, 7, Cell::Ash));
+    }
+
+    #[test]
+    fn ash_under_water_floats_to_the_surface() {
+        let mut grid = grid_from(&["#...#", "#www#", "#waw#", "#####"]);
+        settle(&mut grid);
+        let ash_y = (0..4).find(|&y| (0..5).any(|x| grid.get(x, y) == Cell::Ash));
+        assert_eq!(ash_y, Some(1), "la ceniza sale a la superficie");
+        assert_eq!(count(&grid, Cell::Water), 5, "no se pierde agua");
+        assert_eq!(count(&grid, Cell::Ash), 1);
+    }
+
+    #[test]
+    fn ash_dropped_on_water_lies_on_top_and_does_not_sink() {
+        let mut grid = grid_from(&["#.a.#", "#www#", "#www#", "#####"]);
+        settle(&mut grid);
+        assert_eq!(grid.get(2, 0), Cell::Ash);
+        assert_eq!(count(&grid, Cell::Water), 6);
+    }
+
+    #[test]
+    fn ash_falls_through_smoke() {
+        let mut grid = grid_from(&[".a.", ".m.", "###"]);
+        settle(&mut grid);
+        assert_eq!(grid.get(1, 1), Cell::Ash, "cae hasta el suelo");
+        assert_eq!(count(&grid, Cell::Ash), 1);
+    }
+
+    #[test]
+    fn ash_does_not_put_out_a_fire_like_sand_does() {
+        let mut ash = grid_from(&["a", "f", "#"]);
+        ash.step();
+        assert_eq!(count(&ash, Cell::Ash), 1);
+        assert_eq!(count(&ash, Cell::Fire), 1, "la ceniza no sofoca el fuego");
+        let mut sand = grid_from(&["s", "f", "#"]);
+        sand.step();
+        assert_eq!(count(&sand, Cell::Fire), 0, "la arena sí");
+    }
+
+    #[test]
+    fn a_solid_moving_into_ash_pushes_it_out_without_losing_any() {
+        let mut grid = grid_from(&["......", "......", ".aa...", ".aa...", "######"]);
+        let displaced = grid.add_solid(1, 2, 3, 4);
+        assert_eq!(displaced, 4);
+        assert_eq!(count(&grid, Cell::Ash), 4, "no se pierde ceniza");
+    }
+
+    #[test]
+    fn ash_is_drawn_opaque_and_grey() {
+        let [r, g, b, a] = Cell::Ash.color(0, 0);
+        assert_eq!(a, 0xff);
+        assert!(r.abs_diff(g) < 16 && g.abs_diff(b) < 16, "gris, sin tinte");
     }
 }

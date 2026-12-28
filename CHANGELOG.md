@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **La celda de ceniza en la simulación** ([D-182](docs/07-audit/decision-log.md#d-182), [D-200](docs/07-audit/decision-log.md#d-200)): granular como la arena, cae por el aire y el humo, se apila en el suelo, **flota en el agua** y no sofoca el fuego. Todavía no se la puede derramar ni la deja la madera al arder (siguen los pasos de A-ASH). Color provisorio, a la espera del arte.
+
 ### Cambiado
 - **El Naranjoso patea, no muerde, también en el código** ([D-199](docs/07-audit/decision-log.md#d-199)): `NARANJOSO_BITE`, `Mood::Bite` y el resto de sus nombres pasan a `KICK`; el Mímico sigue mordiendo. No cambia ningún comportamiento.
 
