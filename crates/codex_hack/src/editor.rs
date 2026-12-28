@@ -11,34 +11,10 @@ use crate::{
 };
 use bevy::prelude::*;
 use codex_core::{
-    Collider, DIV_DROPS, Fill, Hand, Happened, HtmlReveal, HtmlSource, Inspectable, Inspected,
-    Inventory, Material, PhysicalBody, Player, PourMaterial, Solid, SpawnMaterial,
+    CodeResult, Collider, DIV_DROPS, Fill, Hand, Happened, HtmlReveal, HtmlSource, Inspectable,
+    Inspected, Inventory, Material, PhysicalBody, Player, PourMaterial, Solid, SpawnMaterial,
 };
 use codex_html::{CodeError, parse};
-
-/// Resultado de aplicar código o de pulsar un control creado con código.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum CodeResult {
-    Applied,
-    /// Lo produce la pulsación del botón (`button.rs`) cuando nadie la escucha.
-    NoEffect,
-    Unsupported,
-    SyntaxError,
-    Denied,
-}
-
-impl CodeResult {
-    /// Nombre en inglés, tal cual, como se muestra en el panel.
-    pub(crate) fn label(self) -> &'static str {
-        match self {
-            CodeResult::Applied => "Applied",
-            CodeResult::NoEffect => "NoEffect",
-            CodeResult::Unsupported => "Unsupported",
-            CodeResult::SyntaxError => "SyntaxError",
-            CodeResult::Denied => "Denied",
-        }
-    }
-}
 
 /// Energy provisional del jugador: base 10, sin recarga. Privada de `codex_hack`.
 #[derive(Resource, Debug, PartialEq, Eq)]
@@ -698,6 +674,8 @@ pub(crate) fn apply_code(
     last.0 = Some(result);
     last_cost.0 = decision.cost;
     message.0 = decision.message;
+    // Antes que el aviso de lo creado: quien escucha cierra primero lo que quedó del error.
+    happened.write(Happened::CodeRun(result));
     // Crear.
     let Some(new) = decision.element else {
         return;
@@ -1305,7 +1283,14 @@ mod tests {
         let mut app = app();
         watch_happened(&mut app);
         apply(&mut app, SPEC_EXAMPLE);
-        assert_eq!(told(&app), [Happened::ButtonCreated]);
+        // El resultado va primero: NAVI limpia la fila antes de recibir la línea del botón.
+        assert_eq!(
+            told(&app),
+            [
+                Happened::CodeRun(CodeResult::Applied),
+                Happened::ButtonCreated
+            ]
+        );
     }
 
     #[test]
@@ -1313,26 +1298,56 @@ mod tests {
         let mut app = app();
         watch_happened(&mut app);
         apply(&mut app, "<div></div>");
-        assert_eq!(told(&app), [Happened::BareDivCreated]);
+        assert_eq!(
+            told(&app),
+            [
+                Happened::CodeRun(CodeResult::Applied),
+                Happened::BareDivCreated
+            ]
+        );
     }
 
     #[test]
-    fn a_div_with_material_reports_nothing() {
+    fn a_div_with_material_reports_only_the_result() {
         let mut app = app();
         watch_happened(&mut app);
         give(&mut app, &[], jar(PourMaterial::Sand, 768));
         apply(&mut app, "<div data-material=\"sand\"></div>");
         assert_eq!(last(&app), Some(CodeResult::Applied));
-        assert_eq!(told(&app), []);
+        assert_eq!(told(&app), [Happened::CodeRun(CodeResult::Applied)]);
     }
 
     #[test]
-    fn a_denied_line_reports_nothing() {
+    fn a_denied_line_reports_only_the_result() {
         let mut app = app();
         watch_happened(&mut app);
         apply(&mut app, "<div data-material=\"sand\"></div>");
         assert_eq!(last(&app), Some(CodeResult::Denied));
-        assert_eq!(told(&app), []);
+        assert_eq!(told(&app), [Happened::CodeRun(CodeResult::Denied)]);
+    }
+
+    #[test]
+    fn every_applied_line_reports_its_result_once() {
+        for (line, result) in [
+            ("<button>Luz", CodeResult::SyntaxError),
+            ("<p>Hola</p>", CodeResult::Unsupported),
+            ("<div data-material=\"wood\"></div>", CodeResult::Denied),
+        ] {
+            let mut app = app();
+            watch_happened(&mut app);
+            apply(&mut app, line);
+            assert_eq!(told(&app), [Happened::CodeRun(result)], "{line}");
+        }
+    }
+
+    #[test]
+    fn an_empty_line_and_a_command_report_nothing() {
+        for line in ["", "   ", "/scna", "/scan"] {
+            let mut app = app();
+            watch_happened(&mut app);
+            apply(&mut app, line);
+            assert_eq!(told(&app), [], "{line:?}");
+        }
     }
 
     #[test]

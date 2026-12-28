@@ -2,13 +2,13 @@
 
 use crate::HackMode;
 use crate::button::Notice;
-use crate::editor::{CodeResult, Energy, LastCost, LastMessage, LastResult, shown_id};
+use crate::editor::{Energy, LastCost, LastMessage, LastResult, shown_id};
 use bevy::{
     input::{ButtonState, keyboard::KeyboardInput},
     prelude::*,
 };
 use codex_core::{
-    Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
+    CodeResult, Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
     ListenerScript, Listens,
 };
 
@@ -1435,7 +1435,7 @@ mod tests {
         assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
     }
 
-    use crate::editor::{CodeResult, Energy, LastResult};
+    use crate::editor::{Energy, LastResult};
 
     /// Aplicar necesita un jugador en la escena.
     fn spawn_player(app: &mut App) {
