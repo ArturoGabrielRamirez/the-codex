@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.31.0] - 2026-12-28
+
 ### Añadido
 - **El aguante** (A-STAM, [D-200](docs/07-audit/decision-log.md#d-200), [Q-191](docs/07-audit/open-questions.md#q-191)): contrato `Stamina` en `codex_core` (barra de 100) que lleva el jugador. La patada cargada **cuesta 35**; sin aguante **no sale cargada, sale simple, y nunca quita vida**. Se recupera sola tras medio segundo sin gastar, **30 por segundo quieto y 10 caminando**, y se llena al reaparecer. Una **barra fina junto al jugador** aparece solo si falta aguante y convive con la del aire. Los números son provisorios.
 
@@ -499,7 +501,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.30.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.31.0...dev
+[0.31.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.28.0...v0.29.0
 [0.28.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.27.0...v0.28.0
