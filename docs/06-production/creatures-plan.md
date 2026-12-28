@@ -18,15 +18,13 @@
 | Sprites | `squished`, `smacked` conectados; `blink` y `roll_stop` **sin conectar** | `jumping` conectado; `hurt`, `limping`, `preparing_jump`, `landed`, `twitching`, `inactive`, `standing_wakeup` **sin conectar** | 9 hojas en `crates/codex_world/assets/fairy/`, **sin conectar** |
 | Capacidades | `Locomotion`: salto corto y cavar; `Attacks`: patada y rodada | Idem, con `Throw` (el hueso) | `Locomotion` **no tiene vuelo** |
 
-**Constantes con nombre viejo:** las del Naranjoso se llaman `BITE` pero es una patada.
-
 ## Fase 0: destrabar lo que ya está decidido (primero, en paralelo)
 
 | Id | Qué | Quién | Depende de |
 |---|---|---|---|
-| **P0-1** | Renombrar `BITE` a `KICK` en el código del Naranjoso, sin cambiar comportamiento | Arturo | — |
-| **P0-2** | **Celda de ceniza** en la simulación (granular, densidad 0,5), paso 1 de A-ASH | Arturo | [D-200](../07-audit/decision-log.md#d-200) |
-| **P0-3** | `div` de ceniza en el editor (B-ED8), con 3 de Energy y 256 gotas | Horacio | P0-2 |
+| **P0-1** | Renombrar `BITE` a `KICK` en el código del Naranjoso, sin cambiar comportamiento. **Hecho** | Arturo | — |
+| **P0-2** | **Celda de ceniza** en la simulación (granular, densidad 0,5), paso 1 de A-ASH. **Hecho** | Arturo | [D-200](../07-audit/decision-log.md#d-200) |
+| **P0-3** | `div` de ceniza en el editor (B-ED8), con 3 de Energy y 256 gotas. **Hecho** | Horacio | P0-2 |
 | **P0-4** | **A-DROP**: romper y soltar unidades con la tabla provisoria de D-200 | Arturo | contrato `DropInWorld`, ya existe |
 | **P0-5** | Contrato **`Stamina`** (gastar y recuperar) en `codex_core`, y la barra junto al jugador, que convive con la del oxígeno | Arturo (contrato y lógica), Horacio (dónde se dibuja junto a la Energy) | D-200 |
 | **P0-6** | Que la madera al arder deje ceniza (25 % humo), paso 2 de A-ASH | Arturo | P0-2 |
@@ -93,7 +91,7 @@ La slice excluye al Esqueleto hasta el playtest ([slice-plan](slice-plan.md)): e
 
 ## Orden propuesto
 
-1. **Fase 0**, en paralelo: Arturo hace P0-1, P0-2, P0-4, P0-5 y P0-6; Horacio hace P0-3 (cuando exista P0-2) y N-4.
+1. **Fase 0**, en paralelo: Arturo hace P0-4, P0-5 y P0-6; Horacio hace N-4.
 2. **Naranjoso** (N-1 a N-5).
 3. **Esqueleto** (E-1 a E-5).
 4. **Hada** (H-0 primero, después el resto).

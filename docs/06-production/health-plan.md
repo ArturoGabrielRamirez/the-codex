@@ -20,7 +20,7 @@ La vida del jugador sostiene a Naranjoso, el fuego que quema ([I-19](../07-audit
 | La asfixia usa un **medidor de aire** que aparece solo cuando falta | [D-152](../07-audit/decision-log.md#d-152) |
 | El fuego hace daño mientras toca | [matriz de materiales](../03-systems/materials-matrix.md) |
 | En la slice **nada mata de un golpe desde la vida llena**. El peligro es acumular golpes con poca vida | [D-161](../07-audit/decision-log.md#d-161) |
-| La mordida de Naranjoso quita **medio corazón** | [D-161](../07-audit/decision-log.md#d-161) |
+| La patada de Naranjoso quita **medio corazón** | [D-161](../07-audit/decision-log.md#d-161) |
 
 ## Pasos
 
@@ -29,7 +29,7 @@ La vida del jugador sostiene a Naranjoso, el fuego que quema ([I-19](../07-audit
 | **H1 · Vida y corazones** | Componente `Health`, mensajes de daño y curación, corazones en pantalla | Hecho |
 | **H2 · Muerte y reaparición** | Fundido, reinicio de la sala y vuelta al punto de reaparición | Hecho |
 | **H3 · Daño del entorno** | Fuego y asfixia | Hecho |
-| **H4 · Naranjoso y Mímico** | Vista, persecución, mordida, rodada y empujón | Hecho |
+| **H4 · Naranjoso y Mímico** | Vista, persecución, patada de Naranjoso, mordida del Mímico, rodada y empujón | Hecho |
 | **H5 · Curación y santuarios** | Descansar, curar y elegir dónde se reaparece | Hecho |
 
 Lo que falta de cada paso está en [Lo que falta](#lo-que-falta).
@@ -90,7 +90,7 @@ Constantes en `enemies.rs` y `movement.rs`, provisorias (`PROPUESTA`). Dibujos p
 | Vista de Naranjoso | cono de 40° de media apertura y 300 px de alcance; no atraviesa sólidos ni 3 o más celdas de humo ([D-011](../07-audit/decision-log.md#d-011): la vista lee presentación) |
 | Al verte | se detiene 0,6 s con la cabeza inclinada y después te persigue (130 px/s) |
 | Si te pierde | va hasta donde te vio, espera 3 s y vuelve a su lugar (60 px/s); si un obstáculo le corta el paso, también te pierde |
-| **Mordida de Naranjoso** | al alcanzarte persiguiendo se agranda y tiembla 0,35 s (el aviso) y recién ahí muerde **medio corazón** (2 cuartos); si en ese tiempo te corriste, muerde al aire. Una mordida cada 1,5 s. No empuja ([I-25](../07-audit/ideas.md#i-25)) |
+| **Patada de Naranjoso** | al alcanzarte persiguiendo se agranda y tiembla 0,35 s (el aviso) y recién ahí patea y quita **medio corazón** (2 cuartos); si en ese tiempo te corriste, patea al aire. Una patada cada 1,5 s. No empuja ([I-25](../07-audit/ideas.md#i-25)) |
 | **Rodada de Naranjoso** | si te ve a media distancia (110 a 280 px) se encoge y vibra 0,6 s (el aviso) y rueda hasta 1 s a 340 px/s hacia donde estabas. Si te toca: **un cuarto de corazón y un empujón** hacia adelante y arriba. Si choca con algo o no te toca, termina; no vuelve a rodar hasta pasados 3 s |
 | **Mordida del Mímico** | es un cofre sólido: tocarlo no hace nada. Cuando lo quieren **abrir** (`E` a menos de 24 px) muerde **3 cuartos**, más que Naranjoso porque no se ve venir, y queda despierto y rojizo: desde ahí muerde a quien se quede pegado, cada 1,5 s. Hay un solo Mímico con varias formas ([D-154](../07-audit/decision-log.md#d-154)); su daño es la [Q-132](../07-audit/open-questions.md#q-132) |
 | **Empujón** | mensaje `Knock { target, impulse }` en `codex_world`: le da al jugador esa velocidad y le quita el control (caminar y saltar) 0,3 s mientras se va frenando. Sirve para cualquier golpe que empuje, como la patada ([D-015](../07-audit/decision-log.md#d-015)) |

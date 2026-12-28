@@ -17,7 +17,7 @@ Criterio, según [D-107](../07-audit/decision-log.md#d-107) y el [team-plan](tea
 
 | Responsable | Piezas | Pendientes |
 |---|---|---|
-| Arturo | 72 | 43 |
+| Arturo | 72 | 44 |
 | Horacio | 42 | 22 |
 | Juntos | 40 | 25 |
 | A decidir | 3 | 1 |
@@ -107,7 +107,7 @@ S1: grilla de agua, fuego y humo a 60 FPS o más. S3: parsear button y div con h
 
 4–6 semanas. Todos los sistemas que la slice usa, con integración semanal. Estado: **Parcial**. Fuente: [team-plan.md](team-plan.md).
 
-Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), recoger y equipar, panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario mínimo, Codex mínimo, SIGN_01, compuerta, cuerpos y materiales (B0 a B4), recoger y volcar. Parcial: patada, empuje, agarrar, inventario, Energy, editor, feedback, interfaz y NAVI (globo y líneas; faltan las pistas). Faltan romper, ceniza, aguante, santuario con cristales, bloques, backup, Tokens y controles reasignables.
+Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, Mímico y Naranjoso, santuario, muerte, Energy, inventario. Frente B: Hacker Mode y Scanner, editor (bloques y libre), recoger y equipar, panel de luz, marca ???, listener de la compuerta, feedback en tres niveles, diálogos de NAVI. Hecho: vida, muerte, fuego, asfixia, enemigos, santuario mínimo, Codex mínimo, SIGN_01, compuerta, cuerpos y materiales (B0 a B3), recoger y volcar. Parcial: Naranjoso y los materiales (B4), patada, empuje, agarrar, inventario, Energy, editor, feedback (falta el sonido), interfaz, ceniza (falta que la madera la deje al arder) y NAVI (globo y líneas; faltan las pistas). Faltan romper, aguante, santuario con cristales, bloques, backup, Tokens y controles reasignables.
 
 | ID | Pieza | Qué es | Responsable | Estado | Fuente |
 |---|---|---|---|---|---|
@@ -156,7 +156,7 @@ Frente A: objetos rígidos con materiales, romper y unidades sueltas, ceniza, M�
 | ↳ **B1** | B1 · Objetos creados con cuerpo físico | Botones y div caen, se apoyan y flotan o se hunden; el botón se pisa. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [objects.rs](../../crates/codex_world/src/objects.rs) |
 | ↳ **B2** | B2 · Separar suelo de enterrado | contact::sample distingue suelo de enterrado, sin cambiar aún el movimiento. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) · [contact.rs](../../crates/codex_world/src/contact.rs) |
 | ↳ **B3** | B3 · Medio enterrado y cavar | Cavar atravesando (opción A, fantasma); siempre hay salida. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
-| ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | Hecho | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
+| ↳ **B4** | B4 · Naranjoso lee el material | Flota, se frena y lo cubre la arena; el estanque lo lleva y vuelve. | Arturo | Parcial: usa la física del jugador, respira y tiene idle con vida; faltan sacudirse al estar enterrado, enterrarse al rodar contra la arena, que el Mímico lea el material y probar a mano el estanque | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | ↳ **B5** | B5 · Cavar moviendo granos | Solo si el cavar fantasma no convence, midiendo el rendimiento. | Arturo | Planificado | [body-material-interaction.md](../03-systems/body-material-interaction.md) |
 | **KI** | Problemas conocidos (K-xx) | Lo que se ve fallar jugando y no se arregló. | Arturo | Parcial | [known-issues.md](known-issues.md) |
 | ↳ **K-01** | K-01 · El personaje vibra sobre la arena | Parado sobre arena el personaje se apoya sin rebotar. | Arturo | Hecho | [known-issues.md](known-issues.md) |
@@ -178,7 +178,7 @@ Frente A: pantalla 1 completa. Frente B: pantalla 2 completa. Juntos: las cuatro
 | **ART-JUG** | Jugador: animaciones que faltan | Hay parado y caminar (20×32 px). Faltan saltar, golpe, muerte, descansar. | Arturo | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **ART-NAR** | Naranjoso | Base CC0 de 32×32 (Sprite Pack 6, 4 - Orange) con idle, caminar, golpe y rodar. | Arturo | Parcial | [prototype-roadmap.md](prototype-roadmap.md) · [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **ART-MIM** | Mímico | Sin base: diseñarlo. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
-| **ART-NAVI** | NAVI y NULL: identidad visual | Sin identidad visual definida. | Arturo | No iniciado | [art-direction.md](../00-overview/art-direction.md) |
+| **ART-NAVI** | NAVI y NULL: identidad visual | NAVI tiene un retrato provisorio de píxeles en el globo ([D-198](../07-audit/decision-log.md#d-198)); faltan su identidad definitiva y la de NULL. | Arturo | Parcial | [art-direction.md](../00-overview/art-direction.md) · [art-pending.md](../00-overview/art-pending.md) |
 | **ART-OBJ** | Objetos de escena | Santuario, panel de luz, estanque, pared con compuerta, andamio, SIGN_01. | Arturo | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | **ART-MAT** | Materiales e inventario | Frasco con su nivel y en la mano, bolsa, unidades sueltas, íconos del inventario, `div` de piedra y ceniza ([D-181](../07-audit/decision-log.md#d-181)). | Arturo | No iniciado | [art-style-guide.md](../00-overview/art-style-guide.md) |
 | **ART-SND** | Sonido básico | Sin responsable ([Q-146](../07-audit/open-questions.md#q-146)). | A decidir | No iniciado | [team-plan.md](team-plan.md) |

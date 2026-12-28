@@ -38,9 +38,9 @@ Hasta la revisión del playtest no se hacen S2 (JS), el resto de S3 (CSS), gener
 | Elemento | Estado |
 |---|---|
 | Jugador | Boceto de 20×32 px con parado y caminar. Faltan saltar, golpe recibido, muerte y descansar; pulirlo a mano |
-| Naranjoso | Base CC0 de 32×32 (`Sprite Pack 6`, `4 - Orange`) ya con idle, caminar y golpe. Falta pasarlo a la paleta y dibujar la mordida |
+| Naranjoso | Base CC0 de 32×32 (`Sprite Pack 6`, `4 - Orange`) ya con idle, caminar y golpe. Falta pasarlo a la paleta; su ataque es la patada ([D-178](../07-audit/decision-log.md#d-178)) |
 | Mímico | Sin base: diseñarlo |
-| NAVI | Sin identidad visual ([art-direction](../00-overview/art-direction.md)) |
+| NAVI | Retrato provisorio de 8×8 en el globo ([art-pending](../00-overview/art-pending.md)); falta la identidad visual definitiva ([art-direction](../00-overview/art-direction.md)) |
 | Santuario, panel de luz, estanque, pared con compuerta, andamio e inscripción `SIGN_01` | Provisorios o sin hacer: depende del mapa de las dos pantallas |
 | Esqueleto y zombie | Quedan fuera de la slice; el esqueleto tiene base CC0 de 32×32 para después |
 

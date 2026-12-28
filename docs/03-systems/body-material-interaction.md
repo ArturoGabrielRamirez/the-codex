@@ -1,6 +1,6 @@
 # Cuerpos y materiales: un solo modelo ([I-35](../07-audit/ideas.md#i-35))
 
-> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0 a B3 están hechos; B4 y B5 son `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
+> **Estado:** [D-156](../07-audit/decision-log.md#d-156) y [D-157](../07-audit/decision-log.md#d-157) son firmes; los pasos B0 a B3 están hechos, B4 está parcial y B5 es `PROPUESTA`. Responde a la idea [I-35](../07-audit/ideas.md#i-35): que todo cuerpo (jugador, enemigos, botones, objetos) interactúe con todo material de la grilla. Los números son provisorios y viven en constantes del código.
 
 > Donde este documento dice **arena**, vale también la **ceniza apoyada** ([D-202](../07-audit/decision-log.md#d-202)), salvo para apagar el fuego.
 

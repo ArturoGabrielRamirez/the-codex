@@ -19,7 +19,7 @@ Para la mesa, colocar al jugador en la entrada con 3 corazones, Energy base, una
 
 - `north` y `south`: plataformas `.bridge`, `Solid` y `LayoutBound`. Cada hueco mide 160 px; cada puente ocupa 80 px al inicio. `width` admite 80–160 px. `transform` cambia la imagen, no la colisión. CSS cuesta 0.
 - `BAL_BOX`: caja local `Movable`. Permite ganar altura sobre la repisa. El salto normal no salva los 80 px faltantes; desde la repisa elevada sí. La columna opaca corta la visión. Ninguna de las dos piezas se consume.
-- `BAL_CHASER`: Naranjoso con visión y mordida; solo cruza si hay superficie continua hasta el rellano. `BAL_EXIT`: umbral protegido del balcón, solo lectura. Salida y regreso a la entrada sin JS.
+- `BAL_CHASER`: Naranjoso con visión y patada; solo cruza si hay superficie continua hasta el rellano. `BAL_EXIT`: umbral protegido del balcón, solo lectura. Salida y regreso a la entrada sin JS.
 
 ## Recorridos de mesa
 
