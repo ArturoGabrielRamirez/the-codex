@@ -1,6 +1,6 @@
 # Taller de criaturas: cómo se estudia, se vence y se desbloquea cada una
 
-> Estado: **Parte 0 respondida y confirmada por Arturo y Horacio (2026-12-23) → [D-197](../07-audit/decision-log.md#d-197); falta decidir cada ficha** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
+> Estado: **Parte 0 confirmada por Arturo y Horacio → [D-197](../07-audit/decision-log.md#d-197); fichas de Naranjoso, Esqueleto y Hada respondidas por Arturo → [D-199](../07-audit/decision-log.md#d-199); faltan las otras 15** · Responde a [Q-199](../07-audit/open-questions.md#q-199) y alimenta [Q-200](../07-audit/open-questions.md#q-200) y [Q-203](../07-audit/open-questions.md#q-203) · Fuentes: [bestiary](../01-narrative/bestiary.md), [D-191](../07-audit/decision-log.md#d-191), [D-189](../07-audit/decision-log.md#d-189), [D-064](../07-audit/decision-log.md#d-064), [viruses](../03-systems/viruses.md), [level-design](level-design.md), [codex](../02-pedagogy/codex.md), [I-55](../07-audit/ideas.md#i-55), [I-57](../07-audit/ideas.md#i-57), [I-58](../07-audit/ideas.md#i-58)
 
 ## Cómo usar este documento
 
@@ -54,10 +54,10 @@ Cada criatura tiene un **rango** y, según el rango, un **papel**.
 
 | Criatura | Mundo | Rango propuesto | Papel propuesto | Acordado |
 |---|---|---|---|---|
-| Naranjoso | W1+ (ya está) | Común | Combate, con atajo de código en W2 | |
+| Naranjoso | W1+ (ya está) | Común | Combate, con atajo de código en W2 | **Común · Combate**, atajo por HTML con el atributo desbloqueado ([D-199](../07-audit/decision-log.md#d-199)) |
 | Mímico | W0+ (ya está) | Común | Mixto | |
-| Esqueleto | W1+ (ya está) | Común | Combate con giro (el cráneo) | |
-| Hada | después de la slice | Común | Combate | |
+| Esqueleto | W1+ (ya está) | Común | Combate con giro (el cráneo) | **Común · Combate con giro**; enseña `ul`/`li` ([D-199](../07-audit/decision-log.md#d-199)) |
+| Hada | después de la slice | Común | Combate | **Común · Combate**; enseña `img` y `alt` ([D-199](../07-audit/decision-log.md#d-199)) |
 | Zombie | W1+ | Común | Mixto | |
 | Gólem | W1–W3 | **Guardián** (versión chica común) | Compuerta grande | |
 | Momia | W1 | Común | Mixto | |
@@ -292,7 +292,15 @@ Y si la criatura **cae** mientras se la controla:
 - **H-2.** ¿Se agrega la **sal** como material? **a)** Sí, un grano nuevo. **b) ★** Todavía no. *Motivo:* hasta que exista el taller de mezclas ([Q-201](../07-audit/open-questions.md#q-201)).
 - **H-3.** ¿Qué ilusión hace con sus luces? **a) ★** Un **señuelo** (un falso objeto o una falsa plataforma). **b)** Una **trampa** que lleva al jugador a un peligro. **c)** Invierte los controles un instante (riesgoso). *Motivo:* es legible y se resuelve con el inspector.
 
-**Decisión:** ☐ ______________
+**Decisión (Arturo, 2026-12-28; falta Horacio en lo del código):**
+- **H-1** a): el atajo existe, pero **hay que encontrar una forma mejor ligada a HTML**: el `img` y su `alt`, o, por ser un ser mágico, **ayudarla a sacarse el atributo que la deja corrupta**. Sujeto a [I-63](../07-audit/ideas.md#i-63) (el atributo hay que desbloquearlo).
+- **H-2** b): sin sal por ahora. **Guardar la idea** de que la sal no la deja salir de un **círculo de sal**, o se queda cansada → [I-65](../07-audit/ideas.md#i-65).
+- **H-3** a): un señuelo. **Quizá también de enemigos o de ella**, como el doble equipo de Pokémon: **solo el original hace daño y se lo puede apuntar** → [I-64](../07-audit/ideas.md#i-64).
+- **H-4** b): enseña **`img` y su `alt`**; sus luces son una imagen falsa.
+- **H-5** a): hay que **estudiarla bien antes de implementarla y durante el testeo**.
+- **H-6** a): **se queda en el mundo, pero hace la suya**. Su ilusión podría servir al jugador: **poner nuestra imagen para distraer enemigos** y pasar obstáculos de hordas ([I-64](../07-audit/ideas.md#i-64)).
+- **H-7** a), con límites: **las espinas la afectan si se cansa**, así que para espinas es mejor el Naranjoso (vive en naranjos con espinas); el Hada sirve para **llegar a lugares altos** y **pasar lagos de ácido**. Los obstáculos pueden tener **dos soluciones** (un monstruo o `div` de cierto material); se la limita con **rotas que achican las espinas**, **enemigos que la cansen si dispara mucho** o un puzzle del Codex ([I-62](../07-audit/ideas.md#i-62)). Se verá al implementar los obstáculos.
+- **H-8** a). **H-9** a): al morir se disuelve en la estela de chispas; **liberada**, se queda en el mundo haciendo lo suyo **o se va a otro lado**.
 **Toca:** Arturo (vuelo y teletransporte), Horacio (el `id`).
 
 ---

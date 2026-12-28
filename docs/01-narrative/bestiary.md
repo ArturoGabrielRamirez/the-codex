@@ -16,7 +16,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 |---|---|---|---|---|---|
 | **Zombie** | Los muertos que vuelven; el contagio | **Código muerto** / procesos zombie (término real) | Te persigue; se levanta de nuevo si nadie lo "termina"; **te puede infectar** | Terminar el proceso que lo mantiene vivo | W1+ |
 | **Esqueleto** | Los huesos que se rearman | **Objeto reconstruido desde sus partes** (un array de huesos) | Al golpearlo se desarma y quedan los huesos en el suelo; cada cierto tiempo **se rearma** y te vuelve a seguir. No lastima al tocarlo: **lanza un hueso**, de cerca y de lejos, con aviso ([D-180](../07-audit/decision-log.md#d-180), [D-188](../07-audit/decision-log.md#d-188)) | Llevarte un hueso clave (el cráneo) para que no pueda rearmarse | W1+ |
-| **Hada** `PROPUESTA` | Las luces que engañan; el pueblo pequeño que no perdona | **Por decidir** ([Q-193](../07-audit/open-questions.md#q-193)) | **Vuela** y no entra en arena ni agua. Mantiene distancia y dispara de a dos o tres proyectiles lentos (¼ de corazón, con aviso); después se cansa, baja o se teletransporta a descansar y vuelve. No lastima al tocarla ([D-193](../07-audit/decision-log.md#d-193)) | Se la derriba cuando se cansa (patada o pisotón). Debilidades del folclore que ya existen en el mundo: el agua; guardadas: sal, hierro, su verdadero nombre | Después de la slice |
+| **Hada** `PROPUESTA` | Las luces que engañan; el pueblo pequeño que no perdona | **`img` y su texto alternativo (`alt`)**: sus luces son una imagen falsa ([D-199](../07-audit/decision-log.md#d-199)) | **Vuela** y no entra en arena ni agua. Mantiene distancia y dispara de a dos o tres proyectiles lentos (¼ de corazón, con aviso); después se cansa, baja o se teletransporta a descansar y vuelve. No lastima al tocarla ([D-193](../07-audit/decision-log.md#d-193)) | Se la derriba cuando se cansa (patada o pisotón). Debilidades del folclore que ya existen en el mundo: el agua; guardadas: sal, hierro, su verdadero nombre | Después de la slice |
 | **Fantasma** | Lo invisible que está ahí | `visibility: hidden` / `opacity: 0` | Elemento invisible pero **sólido o dañino**; se ve solo en Hacker Mode | Revelarlo con CSS o esquivarlo usando la inspección | W2 |
 | **Poltergeist** | Objetos que se mueven solos | **Listeners huérfanos** / eventos inesperados | Puertas que se cierran, plataformas que se mueven sin causa visible | Encontrar y quitar el listener que nadie registró | W3 |
 | **Vampiro** | Lo que te chupa la vida | **Fuga de memoria** (memory leak) | Te drena **Energy** o **Memory** mientras está cerca | Liberar las referencias / cerrar lo que dejó abierto | W3 |
@@ -38,7 +38,7 @@ NULL fue entrenado con conocimiento humano, así que sabe **qué nos da miedo**.
 
 | Criatura | A la vista | Qué hace | Concepto | Cómo se vence | Mundo |
 |---|---|---|---|---|---|
-| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te muerde** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md#d-011)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero `data-behavior="kick"` | W1+ |
+| **Naranjoso** ⭐ | Una **naranjita tierna** | **Si te ve, te empieza a seguir y te patea** | Presentación vs. comportamiento; un listener de "visión" | Romper su línea de visión (su vista lee presentación, [D-011](../07-audit/decision-log.md#d-011)): esconderte o cambiar tu apariencia; inspeccionarlo revela que su `class` dice `friendly` pero `data-behavior="kick"` | W1+ |
 
 > ⭐ **Naranjoso es uno de los personajes originales del juego.** Es obligatorio y su nombre no se cambia ([D-059](../07-audit/decision-log.md#d-059)).
 
@@ -46,7 +46,7 @@ Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si
 
 ### Antes de la corrupción
 
-`FIRME` [D-132](../07-audit/decision-log.md#d-132): Naranjoso era bueno antes de corromperse. Hoy se acerca, persigue y muerde al jugador que ve. Conserva `class="friendly"`, pero su comportamiento dice `bite`. Se lo puede **eliminar a patadas** ([D-189](../07-audit/decision-log.md#d-189)): patearlo mientras rueda le hace daño y lo desvía, y sigue rodando. Qué pasa con su viñeta: [Q-190](../07-audit/open-questions.md#q-190).
+`FIRME` [D-132](../07-audit/decision-log.md#d-132): Naranjoso era bueno antes de corromperse. Hoy se acerca, persigue y patea al jugador que ve. Conserva `class="friendly"`, pero su comportamiento dice `kick` (corregido en [D-199](../07-audit/decision-log.md#d-199): patea, no muerde). Se lo puede **eliminar a patadas** ([D-189](../07-audit/decision-log.md#d-189)): patearlo mientras rueda le hace daño y lo desvía, y sigue rodando. Qué pasa con su viñeta: [Q-190](../07-audit/open-questions.md#q-190).
 
 `PROPUESTA`: antes se acercaba a quienes se perdían para guiarlos. Una imagen antigua podría mostrar ese mismo gesto y cambiar la lectura del primer encuentro. Su oficio y su destino siguen abiertos ([Q-120](../07-audit/open-questions.md#q-120)).
 
@@ -59,7 +59,7 @@ Más ideas para la familia (propuesta): un **conejito** que se vuelve gigante si
 | **Mímico** | No | Mordida al querer abrirlo | Enseña: **inspeccioná antes de tocar** |
 | **Esqueleto** | Sí, hasta cierto punto | Solo ataque | Se desarma al golpearlo y se rearma cada cierto tiempo |
 | **Zombie** | Sí, hasta cierto punto | **Infección** | Distinto del esqueleto |
-| **Naranjoso** | No | Mordida | Tierna hasta que te ve. Se llama **Naranjoso** también en inglés ([D-067](../07-audit/decision-log.md#d-067)) |
+| **Naranjoso** | No | Patada | Tierna hasta que te ve. Se llama **Naranjoso** también en inglés ([D-067](../07-audit/decision-log.md#d-067)) |
 
 Los valores de daño y vida de cada criatura están en el [health-plan](../06-production/health-plan.md#naranjoso-y-mímico) (fuente canónica).
 
@@ -108,6 +108,6 @@ Salvaguardas (decididas, [D-068](../07-audit/decision-log.md#d-068)): la infecci
 
 Solo las criaturas que exponen un comportamiento reparable admiten esta ruta. La colaboración se limita a la sala y a acciones autorizadas. No sigue al jugador, no completa un Mastery ni permite cobrar por reparar y derrotar al mismo individuo (R-55). El recuerdo de la decisión puede aparecer en el epílogo; la criatura activa no persiste al regenerar el tramo.
 
-`PROPUESTA` para Naranjoso: en W1 se descubre la diferencia entre su clase y su mordida. En W2 se aprende a evitar su mirada. En W3 se interpreta su respuesta al ver al jugador. Como alternativa a la hipótesis del guía, en W4 podría recuperar una antigua tarea de transporte de datos. La slice muestra solo W1.
+`PROPUESTA` para Naranjoso: en W1 se descubre la diferencia entre su clase y su patada. En W2 se aprende a evitar su mirada. En W3 se interpreta su respuesta al ver al jugador. Como alternativa a la hipótesis del guía, en W4 podría recuperar una antigua tarea de transporte de datos. La slice muestra solo W1.
 
 `PROPUESTA` para [The Way Home](../04-content/quests/the-way-home.md): comparar cómo responde NULL al eliminar mediante una corriente, devolver la reacción de guía o evadir por cobertura. Solo la salida consolidada aporta evidencia según las [reglas de observación](null.md#observaciones-del-archivo). No se aplica a la primera compuerta ni decide el destino definitivo de Naranjoso.
