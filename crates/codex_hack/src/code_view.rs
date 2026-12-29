@@ -12,6 +12,7 @@ use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::sprite::Anchor;
 use bevy::transform::TransformSystems;
 use codex_core::{HtmlSource, Inspectable, Inspected, Player, Unscanned};
+use std::collections::{HashMap, hash_map::Entry};
 
 /// Lo que los objetos se ven normales al abrir, antes de pasar a código.
 const REVEAL_SECS: f32 = 0.3;
@@ -29,10 +30,6 @@ pub(crate) struct Coded;
 /// El hijo con la imagen, y de qué salió.
 #[derive(Component)]
 pub(crate) struct CodeImage(Look);
-
-/// La altura que tenía el jugador antes de abrir.
-#[derive(Component)]
-struct Lifted(f32);
 
 /// Todo lo que decide cómo es una imagen: si cambia algo, se rehace.
 #[derive(Clone, PartialEq)]
@@ -68,25 +65,26 @@ impl Plugin for CodeViewPlugin {
     }
 }
 
-/// Con el modo abierto el jugador se dibuja delante de las imágenes; al cerrar vuelve.
+/// Con el modo abierto el jugador se dibuja delante de las imágenes; al cerrar vuelve. La altura
+/// de antes se guarda aparte, sin sumarle componentes al jugador.
 fn lift_player(
-    mut commands: Commands,
     mode: Res<HackMode>,
-    mut players: Query<(Entity, &mut Transform, Option<&Lifted>), With<Player>>,
+    mut players: Query<(Entity, &mut Transform), With<Player>>,
+    mut before: Local<HashMap<Entity, f32>>,
 ) {
-    for (entity, mut transform, lifted) in &mut players {
-        match (*mode, lifted) {
-            (HackMode::Open, None) => {
-                commands
-                    .entity(entity)
-                    .insert(Lifted(transform.translation.z));
-                transform.translation.z += PLAYER_LIFT;
+    for (entity, mut transform) in &mut players {
+        match *mode {
+            HackMode::Open => {
+                if let Entry::Vacant(slot) = before.entry(entity) {
+                    slot.insert(transform.translation.z);
+                    transform.translation.z += PLAYER_LIFT;
+                }
             }
-            (HackMode::Closed, Some(lifted)) => {
-                transform.translation.z = lifted.0;
-                commands.entity(entity).remove::<Lifted>();
+            HackMode::Closed => {
+                if let Some(z) = before.remove(&entity) {
+                    transform.translation.z = z;
+                }
             }
-            _ => {}
         }
     }
 }

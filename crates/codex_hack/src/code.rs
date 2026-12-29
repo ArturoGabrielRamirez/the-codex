@@ -5,7 +5,6 @@
 use bevy::asset::RenderAssetUsages;
 use bevy::image::{CompressedImageFormats, ImageSampler, ImageType};
 use bevy::prelude::*;
-use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
 /// El primer carácter de las tiras y cuántos tienen: el ASCII imprimible.
 const FIRST: u8 = 32;
@@ -167,6 +166,7 @@ pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, selected: bool)
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 
     const SMALL: UVec2 = UVec2::new(5, 8);
 

@@ -317,11 +317,12 @@ mod tests {
 
     #[test]
     fn tab_stops_motion_immediately_then_resumes() {
-        fn positions(world: &mut World) -> Vec<Vec3> {
+        // Solo `x` e `y`: la capa del jugador cambia con el modo abierto, y eso no es moverse.
+        fn positions(world: &mut World) -> Vec<Vec2> {
             world
                 .query_filtered::<&Transform, With<Sprite>>()
                 .iter(world)
-                .map(|t| t.translation)
+                .map(|t| t.translation.truncate())
                 .collect()
         }
         let mut app = scene();
