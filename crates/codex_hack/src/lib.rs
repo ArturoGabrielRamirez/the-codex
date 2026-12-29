@@ -1,6 +1,7 @@
 use bevy::{input::InputSystems, prelude::*};
 mod button;
 mod card;
+mod code;
 mod console;
 mod editor;
 mod feedback;
