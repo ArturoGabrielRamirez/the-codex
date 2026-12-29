@@ -32,7 +32,7 @@ Los datos se leen junto al objeto ([D-203](../07-audit/decision-log.md#d-203)).
 | **Línea menta** entre un mecanismo y su control | Se dibuja cuando el control ya se pulsó y el mecanismo respondió |
 | **Nombres** | El `id` de los demás objetos al alcance, donde entra sin tapar la tarjeta, las etiquetas, otro nombre, un objeto ni el HUD |
 
-La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar un `id` correcto y uno equivocado se ven igual. Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
+La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML de la tarjeta sí refleja el botón creado dentro del mecanismo que lo espera ([D-140](../07-audit/decision-log.md#d-140)). Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
 
 ## Niveles de acceso
 

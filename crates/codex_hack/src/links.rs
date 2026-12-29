@@ -57,10 +57,11 @@ type Mechanism<'a> = (
 #[derive(PartialEq)]
 struct Drawing {
     card: Option<Rect>,
-    mechanism: Entity,
+    /// Dónde está el mecanismo: la compuerta se mueve mientras sube.
+    mechanism: Rect,
     tags: Vec<String>,
     /// Los controles que ya usó.
-    controls: Vec<Entity>,
+    controls: Vec<Rect>,
 }
 
 pub(crate) struct LinksPlugin;
@@ -107,7 +108,7 @@ fn draw_links(
                 return None;
             };
             let (mechanism, listens, event, gate, light) = mechanism;
-            scene.object(mechanism)?;
+            let place = scene.object(mechanism)?;
             let mut tags = Vec::new();
             if let Some(listens) = listens {
                 tags.push(format!("escucha id=\"{}\"", listens.0));
@@ -119,13 +120,13 @@ fn draw_links(
                 Some(listens) if responded(gate, light) => created
                     .iter()
                     .filter(|(_, object)| object.id == listens.0)
-                    .map(|(entity, _)| entity)
+                    .filter_map(|(entity, _)| scene.object(entity))
                     .collect(),
                 _ => Vec::new(),
             };
             Some(Drawing {
                 card: card.0,
-                mechanism,
+                mechanism: place,
                 tags,
                 controls,
             })
@@ -141,9 +142,7 @@ fn draw_links(
         *shown = None;
         return;
     };
-    let Some(mechanism) = scene.object(next.mechanism) else {
-        return;
-    };
+    let mechanism = next.mechanism;
 
     let mut taken = scene.obstacles();
     taken.extend(next.card);
@@ -172,7 +171,7 @@ fn draw_links(
             commands.spawn(line(piece, false));
         }
     }
-    for control in next.controls.iter().filter_map(|e| scene.object(*e)) {
+    for &control in &next.controls {
         for piece in elbow(control, mechanism) {
             commands.spawn(line(piece, true));
         }
@@ -450,6 +449,39 @@ mod tests {
         assert_eq!(pieces(&mut app), (0, 0));
         select(&mut app, gate);
         assert_eq!(tags(&mut app), GATE_TAGS);
+    }
+
+    /// La compuerta sube medio segundo, también con el modo abierto.
+    #[test]
+    fn tags_and_link_follow_a_mechanism_that_moves() {
+        let mut app = scene();
+        let gate = mechanism(&mut app, 200.);
+        control(&mut app, "gate-btn", 80.);
+        open(&mut app);
+        answer(&mut app, gate);
+        select(&mut app, gate);
+        app.world_mut()
+            .get_mut::<Transform>(gate)
+            .unwrap()
+            .translation
+            .y = 60.;
+        app.update();
+        let moved = crate::place::screen_rect(Vec2::new(200., 60.), Vec2::splat(40.));
+        let world = app.world_mut();
+        let px = |v: Val| match v {
+            Val::Px(px) => px,
+            other => panic!("{other:?}"),
+        };
+        let ends: Vec<f32> = world
+            .query::<(&LinkPiece, &Node)>()
+            .iter(world)
+            .filter(|(piece, _)| piece.solid)
+            .map(|(_, n)| px(n.top))
+            .collect();
+        assert!(
+            ends.iter().any(|top| (*top - moved.max.y).abs() <= 1.),
+            "{ends:?} {moved:?}"
+        );
     }
 
     #[test]

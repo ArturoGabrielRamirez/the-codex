@@ -284,6 +284,8 @@ pub(crate) fn draw_card(
     font: Res<HackFont>,
     mut area: ResMut<CardArea>,
     mut shown: Local<Option<Content>>,
+    // Adónde llega la línea dibujada.
+    mut joined: Local<Option<Rect>>,
     mut card: Single<&mut Node, With<CardRoot>>,
     html_text: Single<Entity, With<CardHtml>>,
     mut data: Single<&mut Text, (With<CardData>, Without<CardPosition>)>,
@@ -296,7 +298,18 @@ pub(crate) fn draw_card(
         .map(|(entity, object, html, script)| {
             content(entity, object, html, script, selection.position())
         });
+    let anchor = next.as_ref().and_then(|next| scene.object(next.entity));
     if *shown == next {
+        // Mismo contenido: la tarjeta se queda y solo la línea sigue al objeto que se mueve.
+        if *joined != anchor {
+            for line in &lines {
+                commands.entity(line).despawn();
+            }
+            if let (Some(spot), Some(anchor)) = (area.0, anchor) {
+                join(&mut commands, spot, anchor);
+            }
+            *joined = anchor;
+        }
         return;
     }
     for line in &lines {
@@ -327,7 +340,6 @@ pub(crate) fn draw_card(
     position.0.clone_from(&next.position);
 
     let card_size = next.size();
-    let anchor = scene.object(next.entity);
     let middle = Rect::from_center_size(AREA.center(), Vec2::ZERO);
     let spot = free_spot(card_size, anchor.unwrap_or(middle), &scene.obstacles());
     card.display = Display::Flex;
@@ -337,16 +349,22 @@ pub(crate) fn draw_card(
     card.height = Val::Px(card_size.y);
     area.0 = Some(spot);
     if let Some(anchor) = anchor {
-        for piece in elbow(spot, anchor) {
-            commands.spawn((
-                CardLine,
-                bar(piece),
-                BackgroundColor(SELECTED),
-                GlobalZIndex(7),
-            ));
-        }
+        join(&mut commands, spot, anchor);
     }
+    *joined = anchor;
     *shown = Some(next);
+}
+
+/// La línea de la tarjeta a su objeto.
+fn join(commands: &mut Commands, card: Rect, object: Rect) {
+    for piece in elbow(card, object) {
+        commands.spawn((
+            CardLine,
+            bar(piece),
+            BackgroundColor(SELECTED),
+            GlobalZIndex(7),
+        ));
+    }
 }
 
 /// Un rectángulo lleno de la interfaz, para las líneas.
@@ -613,6 +631,33 @@ pub(crate) mod tests {
             .translation = Vec3::new(center.x - 480., 270. - center.y, 0.);
         app.update();
         assert_eq!(area(&app).unwrap(), first);
+    }
+
+    #[test]
+    fn the_line_follows_an_object_that_moves_and_the_card_stays() {
+        let mut app = scene();
+        let e = object(&mut app, "A", 80.);
+        open(&mut app);
+        let card = area(&app).unwrap();
+        let lines = |app: &mut App| {
+            let world = app.world_mut();
+            let mut all: Vec<String> = world
+                .query_filtered::<&Node, With<CardLine>>()
+                .iter(world)
+                .map(|n| format!("{:?}{:?}{:?}{:?}", n.left, n.top, n.width, n.height))
+                .collect();
+            all.sort();
+            all
+        };
+        let before = lines(&mut app);
+        app.world_mut()
+            .get_mut::<Transform>(e)
+            .unwrap()
+            .translation
+            .x = 140.;
+        app.update();
+        assert_ne!(lines(&mut app), before);
+        assert_eq!(area(&app).unwrap(), card);
     }
 
     #[test]
