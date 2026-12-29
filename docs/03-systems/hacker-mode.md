@@ -6,6 +6,21 @@ Hacker Mode convierte el mundo en un **sistema observable y modificable**. **No 
 
 El jugador selecciona un objeto y consulta su **ID, propiedades, capacidades, conexiones, scripts y estado**. Abrir el Hacker Mode pausa el mundo ([D-007](../07-audit/decision-log.md#d-007)).
 
+## La consola
+
+Se escribe en una consola debajo del suelo, así la sala queda a la vista ([D-203](../07-audit/decision-log.md#d-203)).
+
+| Zona | Qué muestra |
+|---|---|
+| Caja de NAVI, abajo a la izquierda | El mismo diálogo que el globo, en renglones angostos; si calla, su retrato y su nombre. Con el modo cerrado habla el globo |
+| `ESCRIBIR` | La línea con un color por tramo (etiqueta, atributo, valor, texto y `???`), desplazada para que el cursor quede a la vista |
+| Debajo de la línea | La **vista previa** de lo que hará `Ctrl+Enter` y cuánto cuesta; si no hay, el último resultado con su ícono y el mensaje de error |
+| Pie | Las teclas. `Ctrl+Enter` aparece cuando hay algo escrito |
+
+La vista previa usa las mismas reglas que aplicar, solo aparece si la línea saldría bien y no cambia nada. Nunca dice si el `id` es el que espera un mecanismo.
+
+La Energy se ve en el HUD: la barra, su número y, con una línea que cuesta, los puntos que se gastarían y `-n al aplicar`. Arriba a la derecha, un panel muestra los datos del objeto seleccionado.
+
 ## Niveles de acceso
 
 | Nivel | Revela / permite | Mundo en que se desbloquea (inferido) |
