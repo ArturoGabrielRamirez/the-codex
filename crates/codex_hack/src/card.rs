@@ -137,7 +137,7 @@ impl Scene<'_, '_> {
 
 /// Lo que dice la tarjeta.
 #[derive(PartialEq)]
-struct Content {
+pub(crate) struct Content {
     entity: Entity,
     html: Vec<Vec<(String, TokenKind)>>,
     data: String,
@@ -266,7 +266,7 @@ fn spawn_card(mut commands: Commands, font: Res<HackFont>) {
         });
 }
 
-type Selected<'a> = (
+pub(crate) type Selected<'a> = (
     Entity,
     &'a Inspectable,
     Option<&'a HtmlSource>,
@@ -275,7 +275,7 @@ type Selected<'a> = (
 
 /// Escribe la tarjeta y la ubica. Solo cuando cambia lo que dice.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
-fn draw_card(
+pub(crate) fn draw_card(
     mut commands: Commands,
     mode: Res<HackMode>,
     selection: Res<Selection>,

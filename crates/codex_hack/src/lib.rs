@@ -7,6 +7,7 @@ mod feedback;
 mod hand;
 mod hud;
 mod input;
+mod links;
 mod panel;
 mod place;
 mod preview;
@@ -34,7 +35,7 @@ impl Plugin for HackPlugin {
                 theme::ThemePlugin,
                 input::InputPlugin,
                 panel::PanelPlugin,
-                card::CardPlugin,
+                (card::CardPlugin, links::LinksPlugin),
                 console::ConsolePlugin,
                 preview::PreviewPlugin,
                 scanner::ScannerPlugin,

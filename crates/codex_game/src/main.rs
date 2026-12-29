@@ -960,7 +960,7 @@ mod tests {
             let mut app = scene();
             let shown = inspect_gate(&mut app);
             assert_eq!(veils(&mut app), 1, "sigue oscuro");
-            for wanted in ["GATE_01", "evento:", "click → abrir", "script:", "???"] {
+            for wanted in ["GATE_01", "click → abrir", "script ???"] {
                 assert!(shown.contains(wanted), "falta {wanted}: {shown}");
             }
             assert!(!shown.contains("getElementById"), "{shown}");
