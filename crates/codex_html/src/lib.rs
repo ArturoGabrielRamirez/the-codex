@@ -8,8 +8,10 @@
 //! [`CodeError::Unsupported`]; el HTML roto es [`CodeError::SyntaxError`].
 
 mod highlight;
+mod layout;
 
 pub use highlight::{Token, TokenKind, highlight};
+pub use layout::layout;
 
 use std::cell::Cell;
 
