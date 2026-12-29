@@ -1,4 +1,5 @@
 use bevy::{input::InputSystems, prelude::*};
+mod backdrop;
 mod button;
 mod card;
 mod code;
@@ -41,6 +42,7 @@ impl Plugin for HackPlugin {
                     card::CardPlugin,
                     links::LinksPlugin,
                     code_view::CodeViewPlugin,
+                    backdrop::BackdropPlugin,
                 ),
                 console::ConsolePlugin,
                 preview::PreviewPlugin,
