@@ -1,14 +1,17 @@
-//! Las etiquetas `escucha` y `evento` de un mecanismo, y la línea que lo une con su control.
+//! Lo que se escribe sobre la escena además de la tarjeta: las etiquetas `escucha` y `evento` de un
+//! mecanismo, la línea que lo une con su control y el nombre de los demás objetos al alcance.
 
 use crate::HackMode;
 use crate::card::{CardArea, Scene, bar, draw_card};
-use crate::editor::Created;
-use crate::place::{dashes, elbow, free_spot};
+use crate::editor::{Created, shown_id};
+use crate::place::{dashes, elbow, free_spot, name_spot};
+use crate::scanner::Selection;
 use crate::theme::*;
 use bevy::prelude::*;
 use codex_core::{GateState, Inspectable, Inspected, LightPanelState, ListenEvent, Listens};
 
 const TAG_SIZE: f32 = 14.;
+const NAME_SIZE: f32 = 14.;
 /// Aire de una etiqueta a cada lado del texto y arriba y abajo.
 const TAG_PADDING: Vec2 = Vec2::new(6., 3.);
 
@@ -19,8 +22,21 @@ pub(crate) struct Tag;
 /// Un tramo de línea: punteado de una etiqueta al mecanismo, continuo del mecanismo a su control.
 #[derive(Component)]
 pub(crate) struct LinkPiece {
+    #[cfg_attr(not(test), allow(dead_code))]
     pub solid: bool,
 }
+
+/// El nombre de un objeto al alcance que no es el elegido.
+#[derive(Component)]
+pub(crate) struct NameTag;
+
+/// La línea de un nombre que tuvo que subir.
+#[derive(Component)]
+struct NameLine;
+
+/// Dónde están las etiquetas, para que los nombres no las tapen.
+#[derive(Resource, Default)]
+struct TagArea(Vec<Rect>);
 
 /// Si el mecanismo ya reaccionó a su control.
 fn responded(gate: Option<&GateState>, light: Option<&LightPanelState>) -> bool {
@@ -49,9 +65,10 @@ pub(crate) struct LinksPlugin;
 
 impl Plugin for LinksPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(
+        app.init_resource::<TagArea>().add_systems(
             PostUpdate,
-            draw_links
+            (draw_links, draw_names)
+                .chain()
                 .after(draw_card)
                 .before(bevy::ui::UiSystems::Layout),
         );
@@ -71,6 +88,7 @@ fn draw_links(
     card: Res<CardArea>,
     font: Res<HackFont>,
     mut shown: Local<Option<Drawing>>,
+    mut tag_area: ResMut<TagArea>,
     old: Query<Entity, Or<(With<Tag>, With<LinkPiece>)>>,
 ) {
     let next = (*mode == HackMode::Open)
@@ -116,6 +134,7 @@ fn draw_links(
     for entity in &old {
         commands.entity(entity).despawn();
     }
+    tag_area.0.clear();
     let Some(next) = next else {
         *shown = None;
         return;
@@ -133,6 +152,7 @@ fn draw_links(
         .ceil();
         let spot = free_spot(size, mechanism, &taken);
         taken.push(spot);
+        tag_area.0.push(spot);
         let mut node = bar(spot);
         node.padding = UiRect::axes(Val::Px(TAG_PADDING.x), Val::Px(TAG_PADDING.y));
         node.border = UiRect::all(Val::Px(1.));
@@ -157,6 +177,70 @@ fn draw_links(
     *shown = Some(next);
 }
 
+/// Los nombres, del objeto más cercano al más lejano: cada uno va donde no tape la tarjeta, las
+/// etiquetas, otro nombre, un objeto ni el HUD; si no entra, no se muestra.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+fn draw_names(
+    mut commands: Commands,
+    mode: Res<HackMode>,
+    selection: Res<Selection>,
+    selected: Query<(), With<Inspected>>,
+    objects: Query<(&Inspectable, Has<Inspected>)>,
+    scene: Scene,
+    card: Res<CardArea>,
+    tags: Res<TagArea>,
+    font: Res<HackFont>,
+    mut shown: Local<Vec<(Entity, String, Rect, Rect)>>,
+    old: Query<Entity, Or<(With<NameTag>, With<NameLine>)>>,
+) {
+    let mut next = Vec::new();
+    if *mode == HackMode::Open && !selected.is_empty() {
+        let mut taken = scene.obstacles();
+        taken.extend(card.0);
+        taken.extend(&tags.0);
+        for &entity in selection.ranked() {
+            let Ok((object, false)) = objects.get(entity) else {
+                continue;
+            };
+            let Some(rect) = scene.object(entity) else {
+                continue;
+            };
+            let text = shown_id(&object.id).to_string();
+            let size = Vec2::new(
+                text.chars().count() as f32 * NAME_SIZE * 0.6,
+                NAME_SIZE * 1.2,
+            )
+            .ceil();
+            if let Some(spot) = name_spot(size, rect, &taken) {
+                taken.push(spot);
+                next.push((entity, text, spot, rect));
+            }
+        }
+    }
+    if *shown == next {
+        return;
+    }
+    for entity in &old {
+        commands.entity(entity).despawn();
+    }
+    for (_, text, spot, object) in &next {
+        commands.spawn((
+            NameTag,
+            label(text, NAME_SIZE, NAME, &font.0),
+            TextLayout::new_with_no_wrap(),
+            bar(*spot),
+            GlobalZIndex(8),
+        ));
+        // Si tuvo que subir, una línea dice de quién es.
+        if object.min.y - spot.max.y > NAME_SIZE {
+            for piece in elbow(*spot, *object) {
+                commands.spawn((NameLine, bar(piece), BackgroundColor(NAME), GlobalZIndex(7)));
+            }
+        }
+    }
+    *shown = next;
+}
+
 fn line(piece: Rect, solid: bool) -> impl Bundle {
     (
         LinkPiece { solid },
@@ -169,7 +253,7 @@ fn line(piece: Rect, solid: bool) -> impl Bundle {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::card::tests::{object, open, scene};
+    use crate::card::tests::{area, object, open, scene};
     use crate::editor::{Created, Kind};
     use crate::testing::*;
 
@@ -351,5 +435,117 @@ mod tests {
         tap(&mut app, KeyCode::Escape);
         assert!(tags(&mut app).is_empty());
         assert_eq!(pieces(&mut app), (0, 0));
+    }
+
+    fn names(app: &mut App) -> Vec<String> {
+        let world = app.world_mut();
+        let mut all: Vec<String> = world
+            .query_filtered::<&Text, With<NameTag>>()
+            .iter(world)
+            .map(|t| t.0.clone())
+            .collect();
+        all.sort();
+        all
+    }
+
+    fn name_rects(app: &mut App) -> Vec<Rect> {
+        let world = app.world_mut();
+        let px = |v: Val| match v {
+            Val::Px(px) => px,
+            other => panic!("{other:?}"),
+        };
+        world
+            .query_filtered::<&Node, With<NameTag>>()
+            .iter(world)
+            .map(|n| {
+                let min = Vec2::new(px(n.left), px(n.top));
+                Rect::from_corners(min, min + Vec2::new(px(n.width), px(n.height)))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn every_reachable_object_but_the_selected_has_a_name() {
+        let mut app = scene();
+        object(&mut app, "A", 80.);
+        object(&mut app, "B", -130.);
+        object(&mut app, "C", -230.);
+        open(&mut app);
+        assert_eq!(names(&mut app), ["B", "C"]);
+        tap(&mut app, KeyCode::ArrowDown);
+        app.update();
+        assert_eq!(names(&mut app), ["A", "C"]);
+    }
+
+    #[test]
+    fn an_empty_id_is_named_sin_id() {
+        let mut app = scene();
+        object(&mut app, "A", 80.);
+        object(&mut app, "", -230.);
+        open(&mut app);
+        assert_eq!(names(&mut app), ["(sin id)"]);
+    }
+
+    #[test]
+    fn names_do_not_overlap() {
+        let mut app = scene();
+        // El elegido, a la derecha; los otros cuatro, amontonados a la izquierda, fuera de la
+        // tarjeta.
+        for (i, x) in [60., -100., -145., -190., -235.].into_iter().enumerate() {
+            object(&mut app, &format!("WOOD_BOX_{i}"), x);
+        }
+        open(&mut app);
+        let rects = name_rects(&mut app);
+        assert!(rects.len() > 1, "{rects:?}");
+        let card = area(&app).unwrap();
+        for (i, a) in rects.iter().enumerate() {
+            assert!(a.intersect(card).is_empty(), "{a:?} {card:?}");
+            assert!(a.min.x >= 0. && a.max.x <= 960.);
+            for b in &rects[i + 1..] {
+                assert!(a.intersect(*b).is_empty(), "{a:?} {b:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_name_without_room_is_not_shown() {
+        let mut app = scene();
+        object(&mut app, "NEAR", -60.);
+        object(&mut app, "UNDER", 150.);
+        let wall = object(&mut app, "WALL", 150.);
+        app.world_mut().entity_mut(wall).insert((
+            Transform::from_xyz(150., 4., 0.),
+            Sprite::from_color(Color::WHITE, Vec2::new(200., 110.)),
+        ));
+        open(&mut app);
+        assert!(!names(&mut app).contains(&"UNDER".to_string()));
+    }
+
+    #[test]
+    fn out_of_reach_and_hidden_objects_have_no_name() {
+        let mut app = scene();
+        object(&mut app, "A", 80.);
+        object(&mut app, "FAR", 400.);
+        let hidden = object(&mut app, "SECRET", -130.);
+        app.world_mut()
+            .entity_mut(hidden)
+            .insert(Visibility::Hidden);
+        let unscanned = object(&mut app, "UNSEEN", -230.);
+        app.world_mut()
+            .entity_mut(unscanned)
+            .insert(codex_core::Unscanned);
+        open(&mut app);
+        assert!(names(&mut app).is_empty());
+    }
+
+    #[test]
+    fn closing_removes_the_names() {
+        let mut app = scene();
+        object(&mut app, "A", 80.);
+        object(&mut app, "B", -130.);
+        open(&mut app);
+        assert!(!names(&mut app).is_empty());
+        tap(&mut app, KeyCode::Escape);
+        assert!(names(&mut app).is_empty());
     }
 }

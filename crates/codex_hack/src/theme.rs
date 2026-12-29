@@ -8,6 +8,8 @@ const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.
 /// Valores y texto principal: verde fósforo.
 pub(crate) const VALUE: Color = Color::srgb_u8(150, 255, 210);
 pub(crate) const BORDER: Color = Color::srgb_u8(60, 200, 140);
+/// Nombres de los objetos que no están elegidos.
+pub(crate) const NAME: Color = Color::srgb_u8(95, 220, 145);
 /// Borde y línea de lo elegido.
 pub(crate) const SELECTED: Color = Color::srgb_u8(148, 255, 218);
 /// Texto oscuro sobre la barra de título.

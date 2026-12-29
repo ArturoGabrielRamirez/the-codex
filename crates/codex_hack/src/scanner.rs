@@ -53,6 +53,11 @@ pub(crate) struct Selection {
 }
 
 impl Selection {
+    /// Los objetos al alcance, del más cercano al más lejano.
+    pub(crate) fn ranked(&self) -> &[Entity] {
+        &self.ranked
+    }
+
     /// El lugar del elegido entre los que están al alcance, desde 1, y cuántos son.
     pub(crate) fn position(&self) -> Option<(usize, usize)> {
         (!self.ranked.is_empty()).then(|| (self.cursor + 1, self.ranked.len()))
