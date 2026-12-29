@@ -4,7 +4,7 @@
 use crate::HackMode;
 use crate::card::{CardArea, Scene, bar, draw_card};
 use crate::editor::{Created, shown_id};
-use crate::place::{dashes, elbow, free_spot, name_spot};
+use crate::place::{GAP, dashes, elbow, free_spot, name_spot};
 use crate::scanner::Selection;
 use crate::theme::*;
 use bevy::prelude::*;
@@ -12,6 +12,8 @@ use codex_core::{GateState, Inspectable, Inspected, LightPanelState, ListenEvent
 
 const TAG_SIZE: f32 = 14.;
 const NAME_SIZE: f32 = 14.;
+/// Lo que se apartan las etiquetas de su mecanismo, para que se vea la línea.
+const TAG_REACH: f32 = 24.;
 /// Aire de una etiqueta a cada lado del texto y arriba y abajo.
 const TAG_PADDING: Vec2 = Vec2::new(6., 3.);
 
@@ -145,6 +147,7 @@ fn draw_links(
 
     let mut taken = scene.obstacles();
     taken.extend(next.card);
+    taken.push(mechanism.inflate(TAG_REACH - GAP));
     for text in &next.tags {
         let size = (Vec2::new(text.chars().count() as f32 * TAG_SIZE * 0.6, TAG_SIZE * 1.2)
             + 2. * TAG_PADDING
@@ -333,6 +336,29 @@ mod tests {
         let (dashed, solid) = pieces(&mut app);
         assert!(dashed > 0);
         assert_eq!(solid, 0);
+    }
+
+    /// Separadas del mecanismo para que la línea punteada se vea.
+    #[test]
+    fn the_tags_keep_their_distance_from_the_mechanism() {
+        let mut app = scene();
+        let gate = mechanism(&mut app, 200.);
+        open(&mut app);
+        select(&mut app, gate);
+        let gate = crate::place::screen_rect(Vec2::new(200., -76.), Vec2::splat(40.));
+        let world = app.world_mut();
+        let px = |v: Val| match v {
+            Val::Px(px) => px,
+            other => panic!("{other:?}"),
+        };
+        for n in world.query_filtered::<&Node, With<Tag>>().iter(world) {
+            let min = Vec2::new(px(n.left), px(n.top));
+            let tag = Rect::from_corners(min, min + Vec2::new(px(n.width), px(n.height)));
+            assert!(
+                tag.intersect(gate.inflate(TAG_REACH - 1.)).is_empty(),
+                "{tag:?}"
+            );
+        }
     }
 
     #[test]

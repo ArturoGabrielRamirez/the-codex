@@ -63,9 +63,10 @@ pub(crate) fn free_spot(size: Vec2, anchor: Rect, taken: &[Rect]) -> Rect {
         .flat_map(|y| stops(right).map(move |x| (x, y)))
         .map(|(x, y)| at(x, y))
         .filter(|spot| blocked.iter().all(|b| overlap(*spot, *b) == 0.))
-        .map(|spot| (cost(&spot), spot))
-        .min_by(|a, b| a.0.total_cmp(&b.0));
-    if let Some((_, spot)) = best {
+        .map(|spot| (cost(&spot), spot.center().distance(anchor.center()), spot))
+        // A igual costo, como al costado de algo alto, gana el más cercano al centro.
+        .min_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    if let Some((.., spot)) = best {
         return spot;
     }
     let covered = |spot: &Rect| blocked.iter().map(|b| overlap(*spot, *b)).sum::<f32>();
@@ -196,6 +197,18 @@ mod tests {
                 assert!(free_of(spot, &[anchor]), "{anchor:?} {spot:?}");
             }
         }
+    }
+
+    /// Junto a algo alto, como la compuerta, todos los lugares del costado están igual de cerca:
+    /// gana el que queda a su altura media.
+    #[test]
+    fn beside_something_tall_it_stays_level_with_its_middle() {
+        let tall = rect(868., 0., 24., 369.);
+        let spot = free_spot(Vec2::new(200., 100.), tall, &[tall]);
+        assert!(
+            (spot.center().y - tall.center().y).abs() <= GRID,
+            "{spot:?}"
+        );
     }
 
     #[test]
