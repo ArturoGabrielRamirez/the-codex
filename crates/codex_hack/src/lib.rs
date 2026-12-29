@@ -7,6 +7,7 @@ mod hand;
 mod hud;
 mod input;
 mod panel;
+mod place;
 mod preview;
 mod pulse;
 mod reveal;
