@@ -19,7 +19,20 @@ Se escribe en una consola debajo del suelo, así la sala queda a la vista ([D-20
 
 La vista previa usa las mismas reglas que aplicar, solo aparece si la línea saldría bien y no cambia nada. Nunca dice si el `id` es el que espera un mecanismo.
 
-La Energy se ve en el HUD: la barra, su número y, con una línea que cuesta, los puntos que se gastarían y `-n al aplicar`. Arriba a la derecha, un panel muestra los datos del objeto seleccionado.
+La Energy se ve en el HUD: la barra, su número y, con una línea que cuesta, los puntos que se gastarían y `-n al aplicar`.
+
+## La tarjeta, las conexiones y los nombres
+
+Los datos se leen junto al objeto ([D-203](../07-audit/decision-log.md#d-203)).
+
+| Pieza | Qué muestra |
+|---|---|
+| **Tarjeta** del objeto elegido | Su HTML con un atributo por renglón (sin HTML, su `id`), `material`, `dureza`, `script ???` si tiene y su lugar en el orden de `↑ ↓`, unida al objeto por una línea |
+| **Etiquetas** de un mecanismo | `escucha id="…"` y `click → abrir`, con una línea punteada hasta él |
+| **Línea menta** entre un mecanismo y su control | Se dibuja cuando el control ya se pulsó y el mecanismo respondió |
+| **Nombres** | El `id` de los demás objetos al alcance, donde entra sin tapar la tarjeta, las etiquetas, otro nombre, un objeto ni el HUD |
+
+La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar un `id` correcto y uno equivocado se ven igual. Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
 
 ## Niveles de acceso
 

@@ -67,7 +67,7 @@ Frente A: movimiento y colisiones simples. Frente B: inspector, pausa y foco. Ju
 | ↳ **B-LP3** | Señalar el regreso al riesgo normal | Avisar antes de salir del área segura de la práctica. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) · [vertical-slice-spec.md](vertical-slice-spec.md) |
 | ↳ **B-LP5** | Zona segura, posición final y arte del panel | Depende del mapa de las dos pantallas. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **B-LP6** | Luz real en vez del velo plano | Opcional, depende de la simulación. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
-| ↳ **B-LP7** | Pistas del mundo para light-btn | Hoy el id lo da la fila escucha: del panel. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
+| ↳ **B-LP7** | Pistas del mundo para light-btn | Hoy el id lo da la etiqueta `escucha` del mecanismo en el Hacker Mode. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **B-LP8** | ControlPressed con la simulación en pausa | Decidir si se procesa en pausa: hoy sí. | Horacio | No iniciado | [prototype-roadmap.md](prototype-roadmap.md) |
 | ↳ **S0-TEST** | Prueba conjunta en ambas máquinas | Saltar, abrir el inspector en el aire, comprobar pausa y foco, en las dos PCs. | Juntos | Hecho | [team-plan.md](team-plan.md) |
 | **ART-GUIA** | Guía de estilo de arte | Canvas 320×180 ×3, paleta fría con un acento cálido, contorno de 1 px, tres tonos por material. | Arturo | Hecho | [art-style-guide.md](../00-overview/art-style-guide.md) |

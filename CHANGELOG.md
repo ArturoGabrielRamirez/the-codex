@@ -7,7 +7,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ## [Sin publicar]
 
 ### Cambiado
-- **El código se escribe en una consola debajo del suelo** ([D-203](docs/07-audit/decision-log.md#d-203)): con el Hacker Mode abierto, abajo quedan la caja de NAVI y la caja `ESCRIBIR`, con la línea coloreada por tramos, la **vista previa** de lo que hará `Ctrl+Enter` y su costo, el resultado con su ícono y las teclas. El panel de arriba a la derecha muestra solo los datos del objeto.
+- **El código se escribe en una consola debajo del suelo** ([D-203](docs/07-audit/decision-log.md#d-203)): con el Hacker Mode abierto, abajo quedan la caja de NAVI y la caja `ESCRIBIR`, con la línea coloreada por tramos, la **vista previa** de lo que hará `Ctrl+Enter` y su costo, el resultado con su ícono y las teclas.
+- **Los datos del objeto se leen junto a él** ([D-203](docs/07-audit/decision-log.md#d-203)): una tarjeta muestra su HTML con un atributo por renglón, su material y su dureza; `escucha` y `evento` son etiquetas unidas al mecanismo, la línea al control se vuelve menta cuando el mecanismo responde y los demás objetos al alcance muestran su nombre. Desaparece el panel de arriba a la derecha.
 - **La Energy se lee en el HUD:** número junto a la barra y, con una línea escrita que cuesta, los puntos que se gastarían y `-n al aplicar`. La barra de oxígeno baja para no taparlos.
 - El aviso del Codex pasa abajo a la derecha mientras el Hacker Mode está abierto.
 
