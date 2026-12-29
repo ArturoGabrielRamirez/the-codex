@@ -1,6 +1,6 @@
 # Hacker Mode, etapa 2: tarjeta, nombres y conexiones (diseño)
 
-> Estado: `PROPUESTA`, a aprobar por Horacio · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 1](2026-12-29-hacker-mode-console-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-203](../../07-audit/decision-log.md#d-203)
+> Estado: aprobado por Horacio ([D-203](../../07-audit/decision-log.md#d-203)) · [plan](../plans/2026-12-29-hacker-mode-card.md) · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 1](2026-12-29-hacker-mode-console-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-203](../../07-audit/decision-log.md#d-203)
 
 ## Intención
 
@@ -51,7 +51,7 @@ Una función pura recibe el tamaño de la tarjeta, el lugar del objeto y lo que 
 
 Salen de la tarjeta y son etiquetas magenta con una línea punteada hacia el mecanismo: `escucha id="gate-btn"` y `click → abrir`. Las líneas son rectas o en L.
 
-Se ven con el mecanismo elegido o con su control elegido, y nunca apuntan hacia algo oculto.
+Las etiquetas se ven con el mecanismo elegido. Con su control elegido se ven solo después de que el mecanismo respondió: antes, mostrarlas diría que ese `id` es el correcto. Nunca apuntan hacia algo oculto.
 
 **Cuándo la línea se vuelve menta y continua:** cuando el control ya se pulsó y el mecanismo respondió. El encargo pide que cambie apenas existe el elemento esperado; eso diría antes de pulsar si el `id` está bien escrito, y contradice el acuerdo de que el error de `gatebtn` se descubra al pulsar (V-5, R-16). Mientras no se pulsó, un `id` correcto y uno equivocado se ven igual.
 
@@ -96,4 +96,4 @@ El orden de prioridad al ubicar es: tarjeta, etiquetas, nombres del más cercano
 
 - `cargo fmt --check`, `cargo clippy` y `cargo test` pasan en todo el workspace.
 - Capturas a 960×540 y en pantalla completa: un objeto, cinco juntos, la compuerta antes y después de abrirse, y un objeto junto a un borde, comparadas con las referencias.
-- Se actualizan [hacker-mode](../../03-systems/hacker-mode.md) y el CHANGELOG, y D-203 suma la nota de la conexión.
+- Se actualizan [hacker-mode](../../03-systems/hacker-mode.md) y el CHANGELOG.

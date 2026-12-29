@@ -1870,6 +1870,7 @@
 - Decisión:
   - **La consola.** El código se escribe en una consola fija debajo del suelo, con NAVI a su izquierda.
   - **La tarjeta.** Los datos del objeto elegido van en una tarjeta junto a él; `escucha` y `evento`, en etiquetas unidas al objeto. Los nombres se muestran sin `#`, que es notación de CSS y todavía no se enseña.
+  - **La conexión.** La línea entre un mecanismo y su control se dibuja, menta y continua, cuando el control ya se pulsó y el mecanismo respondió: antes, un `id` correcto y uno equivocado se ven igual.
   - **La Energy** se lee solo en la barra del HUD.
   - **Objetos hechos de código.** Lo que alcanza el Scanner se dibuja con caracteres de su propio HTML. El jugador, no ([D-086](#d-086)); lo oculto y lo que queda fuera del alcance, tampoco.
   - **La vista previa.** Una línea que se puede aplicar anticipa qué crea y cuánto cuesta, pero nunca si su `id` es el que espera un mecanismo ([R-16](game-breaking-risks.md#r-16)).
@@ -1877,4 +1878,4 @@
 - Alternativas descartadas: abrir sin nada elegido (la pista promete «Inspeccionar» y habría que apretar otra tecla); convertir en código todo lo visible (revela la sala a oscuras); nombres con `#`; unir la vista previa con la compuerta (anula el error didáctico de `gatebtn`).
 - Se hace en tres etapas: consola y Energy; tarjeta, nombres y conexiones; objetos hechos de código.
 - Confirma: Horacio (2026-12-29).
-- Documentos: [diseño de la etapa 1](../superpowers/specs/2026-12-29-hacker-mode-console-design.md), [plan de la etapa 1](../superpowers/plans/2026-12-29-hacker-mode-console.md).
+- Documentos: [diseño de la etapa 1](../superpowers/specs/2026-12-29-hacker-mode-console-design.md), [plan de la etapa 1](../superpowers/plans/2026-12-29-hacker-mode-console.md), [diseño de la etapa 2](../superpowers/specs/2026-12-29-hacker-mode-card-design.md), [plan de la etapa 2](../superpowers/plans/2026-12-29-hacker-mode-card.md).

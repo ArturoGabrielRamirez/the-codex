@@ -19,7 +19,7 @@ Cambian o completan el encargo. Donde difieren, manda esta tabla.
 | Al abrir | El objeto más cercano ya viene elegido (D-137, sin cambios) | La pista promete «Inspeccionar»; NAVI y el Codex avisan en el mismo momento |
 | Qué se vuelve código | Solo lo que alcanza el Scanner | La sala a oscuras no se revela, y verde significa «se puede elegir» |
 | Caja de NAVI | Ancho fijo de 316, hable o calle | Que la línea no salte mientras se escribe |
-| Conexión | Se ve con cualquiera de los dos extremos elegido, y nunca hacia algo oculto | Lo recién creado queda elegido (D-146) |
+| Conexión | Se ve desde el mecanismo; desde su control, cuando el mecanismo ya respondió. Nunca hacia algo oculto | Antes de pulsar, un `id` correcto y uno equivocado se ven igual |
 | Agua, arena, ceniza y fuego | Conservan sus colores | Son peligros y recursos |
 | Tarjeta | Corta renglones largos. Esquiva también la barra de aguante | El jugador puede escribir 80 caracteres |
 | Etapa 3 | Empieza con una prueba descartable: caja, Naranjoso y compuerta | Varios objetos son rectángulos lisos |
