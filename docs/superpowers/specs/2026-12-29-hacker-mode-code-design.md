@@ -1,6 +1,6 @@
 # Hacker Mode, etapa 3: objetos hechos de código (diseño)
 
-> Estado: `PROPUESTA`, a aprobar por Horacio · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 2](2026-12-29-hacker-mode-card-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-203](../../07-audit/decision-log.md#d-203)
+> Estado: aprobado por Horacio ([D-203](../../07-audit/decision-log.md#d-203)) · [plan](../plans/2026-12-29-hacker-mode-code.md) · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 2](2026-12-29-hacker-mode-card-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-203](../../07-audit/decision-log.md#d-203)
 
 ## Intención
 
@@ -59,7 +59,7 @@ No se probaron el esqueleto, el hada, el pingüino ni la animación.
 | `src/code_view.rs` (nuevo) | Pone y quita las imágenes, con la demora |
 | `src/backdrop.rs` (nuevo) | Tinte y lluvia |
 | `src/scanner.rs` | No dibuja su contorno sobre lo que ya tiene borde de silueta |
-| `assets/glyphs.png` (nuevo) | Tira de caracteres, generada una vez desde JetBrains Mono |
+| `assets/glyphs-5x8.png` y `glyphs-7x10.png` (nuevos) | Tiras de caracteres, generadas una vez desde JetBrains Mono |
 
 Sin dependencias nuevas.
 
