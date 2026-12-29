@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use crate::{
     HackMode,
-    panel::{Caret, InputLine},
+    input::{Caret, InputLine},
 };
 use bevy::prelude::*;
 use codex_core::{

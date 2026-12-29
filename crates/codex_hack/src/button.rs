@@ -292,7 +292,8 @@ mod tests {
     use crate::{
         HackMode, HackPlugin,
         editor::{BUTTON_COLOR, BUTTON_SIZE, Created, Kind, LastResult},
-        panel::{Hint, InputLine},
+        input::InputLine,
+        panel::Hint,
     };
     use bevy::{
         input::{

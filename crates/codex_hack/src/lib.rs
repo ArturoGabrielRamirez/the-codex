@@ -4,13 +4,17 @@ mod editor;
 mod feedback;
 mod hand;
 mod hud;
+mod input;
 mod panel;
 mod pulse;
 mod reveal;
 mod scan_command;
 mod scanner;
+#[cfg(test)]
+mod testing;
+mod theme;
 
-pub use panel::HackFont;
+pub use theme::HackFont;
 
 use codex_core::Simulation;
 
@@ -20,6 +24,8 @@ impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HackMode>()
             .add_plugins((
+                theme::ThemePlugin,
+                input::InputPlugin,
                 panel::PanelPlugin,
                 scanner::ScannerPlugin,
                 editor::EditorPlugin,

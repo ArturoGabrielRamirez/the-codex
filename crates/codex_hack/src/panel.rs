@@ -4,50 +4,16 @@ use crate::HackMode;
 use crate::button::Notice;
 use crate::editor::{Energy, LastCost, LastMessage, LastResult, shown_id};
 use crate::feedback::ICON_SIZE;
-use bevy::{
-    input::{ButtonState, keyboard::KeyboardInput},
-    prelude::*,
-};
+use crate::input::{Caret, InputLine, byte_of};
+use crate::theme::*;
+use bevy::prelude::*;
 use codex_core::{
     CodeResult, Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
     ListenerScript, Listens,
 };
 
-/// Máximo de caracteres de la línea de entrada.
-const MAX_LINE: usize = 80;
-
-/// JetBrains Mono Regular (SIL OFL 1.1, licencia en `assets/fonts/OFL.txt`).
-const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.ttf");
-
-/// Valores y texto principal: verde fósforo.
-const VALUE: Color = Color::srgb_u8(150, 255, 210);
-/// Etiquetas y ayudas, más apagadas que los valores.
-const LABEL: Color = Color::srgb_u8(70, 140, 110);
-pub(crate) const BORDER: Color = Color::srgb_u8(60, 200, 140);
-/// Texto oscuro sobre la barra de título.
-const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
-const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
-/// Sección de datos del elemento: fondo verde apagado y borde del mismo verde.
-const DATA_BG: Color = Color::srgb_u8(8, 26, 20);
-const DATA_BORDER: Color = Color::srgb_u8(40, 110, 80);
-/// Sección de código: azul, para distinguir lo que se escribe de lo que se lee.
-const CODE_BG: Color = Color::srgb_u8(6, 14, 26);
-const CODE_BORDER: Color = Color::srgb_u8(70, 140, 230);
-const CODE_TAG: Color = Color::srgb_u8(120, 175, 255);
-/// Texto que escribe el jugador: el más claro de todo el panel.
-const INPUT: Color = Color::srgb_u8(235, 255, 245);
-/// Mensaje de error del parser.
-const ERROR: Color = Color::srgb_u8(255, 130, 120);
-/// Energy: ámbar, el único color cálido del panel.
-const ENERGY_BG: Color = Color::srgb_u8(26, 18, 6);
-const ENERGY_BORDER: Color = Color::srgb_u8(200, 140, 40);
-const ENERGY: Color = Color::srgb_u8(255, 200, 90);
 /// Espacio entre secciones del panel.
 const SECTION_GAP: f32 = 8.;
-
-/// Fuente de toda la interfaz del Hacker Mode.
-#[derive(Resource)]
-pub struct HackFont(pub Handle<Font>);
 
 /// Barra superior del panel, con el nombre del modo.
 #[derive(Component)]
@@ -88,15 +54,6 @@ pub(crate) enum Field {
 /// Etiqueta fija de una fila del panel ("ID", "Material", "Dureza").
 #[derive(Component)]
 pub(crate) struct RowLabel;
-
-/// Línea de entrada del panel: el texto que se tipeó con el modo abierto.
-#[derive(Resource, Default, Debug, PartialEq, Eq)]
-pub(crate) struct InputLine(pub String);
-
-/// Posición del cursor en la línea, en caracteres **contados desde el final**: 0 es al final.
-/// Así una línea que se reemplaza desde afuera (se libera al crear) deja el cursor al final.
-#[derive(Resource, Default, Debug, PartialEq, Eq)]
-pub(crate) struct Caret(pub usize);
 
 /// Texto de la fila `> línea_` del panel.
 #[derive(Component)]
@@ -157,13 +114,8 @@ pub(crate) struct PanelPlugin;
 
 impl Plugin for PanelPlugin {
     fn build(&self, app: &mut App) {
-        app.add_message::<KeyboardInput>()
-            .add_message::<Discovered>()
-            .init_resource::<InputLine>()
-            .init_resource::<Caret>()
-            .init_resource::<Assets<Font>>()
-            .add_systems(Startup, (load_font, spawn_ui).chain())
-            .add_systems(PreUpdate, capture_input.after(crate::update_mode))
+        app.add_message::<Discovered>()
+            .add_systems(Startup, spawn_ui)
             .add_systems(
                 Update,
                 (
@@ -182,19 +134,6 @@ impl Plugin for PanelPlugin {
                 ),
             );
     }
-}
-
-fn load_font(mut commands: Commands, mut fonts: ResMut<Assets<Font>>) {
-    let font = Font::try_from_bytes(FONT_BYTES.to_vec()).expect("fuente embebida inválida");
-    commands.insert_resource(HackFont(fonts.add(font)));
-}
-
-fn label(text: &str, size: f32, color: Color, font: &Handle<Font>) -> impl Bundle {
-    (
-        Text::new(text),
-        TextFont::from(font.clone()).with_font_size(size),
-        TextColor(color),
-    )
 }
 
 /// Aire entre el panel y los bordes de arriba y de la derecha.
@@ -449,76 +388,6 @@ fn section(bg: Color, border: Color) -> impl Bundle {
     )
 }
 
-/// Con el modo abierto, las teclas escriben en la línea; con el cerrado se descartan y la
-/// línea se conserva, así al reabrir se sigue donde se dejó. Corre después de `update_mode`,
-/// así el `Tab` que abre no escribe.
-fn capture_input(
-    mode: Res<HackMode>,
-    keys: Res<ButtonInput<KeyCode>>,
-    mut events: MessageReader<KeyboardInput>,
-    mut line: ResMut<InputLine>,
-    mut caret: ResMut<Caret>,
-) {
-    if *mode != HackMode::Open {
-        events.clear();
-        return;
-    }
-    // Al abrir, el cursor va al final.
-    if mode.is_changed() && caret.0 != 0 {
-        caret.0 = 0;
-    }
-    for event in events.read() {
-        if event.state != ButtonState::Pressed {
-            continue;
-        }
-        let len = line.0.chars().count();
-        let from_end = caret.0.min(len);
-        let at = len - from_end;
-        match event.key_code {
-            KeyCode::Backspace => {
-                if at > 0 {
-                    let byte = byte_of(&line.0, at - 1);
-                    line.0.remove(byte);
-                }
-            }
-            KeyCode::Delete => {
-                if from_end > 0 {
-                    let byte = byte_of(&line.0, at);
-                    line.0.remove(byte);
-                    caret.0 = from_end - 1;
-                }
-            }
-            KeyCode::ArrowLeft => caret.0 = (from_end + 1).min(len),
-            KeyCode::ArrowRight => caret.0 = from_end.saturating_sub(1),
-            KeyCode::Home => caret.0 = len,
-            KeyCode::End => caret.0 = 0,
-            // `Ctrl+Q` pasa el globo de NAVI: no se escribe. Con `AltRight` es `AltGr+Q`, que
-            // en teclado latinoamericano es `@`.
-            KeyCode::KeyQ
-                if keys.any_pressed([KeyCode::ControlLeft, KeyCode::ControlRight])
-                    && !keys.pressed(KeyCode::AltRight) => {}
-            _ => {
-                let Some(text) = &event.text else { continue };
-                let mut inserted = 0;
-                for ch in text.chars().filter(|c| !c.is_control()) {
-                    if len + inserted < MAX_LINE {
-                        let byte = byte_of(&line.0, at + inserted);
-                        line.0.insert(byte, ch);
-                        inserted += 1;
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// Posición en bytes del carácter número `index` de `text` (o el final).
-fn byte_of(text: &str, index: usize) -> usize {
-    text.char_indices()
-        .nth(index)
-        .map_or(text.len(), |(byte, _)| byte)
-}
-
 /// La línea con el cursor: `_` al final, `|` en el medio, para no confundirlo con un `_` escrito.
 fn show_line(
     line: Res<InputLine>,
@@ -740,45 +609,8 @@ fn fill_ui(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::HackPlugin;
-    use codex_core::{Inspectable, Simulation};
-
-    fn app() -> App {
-        let mut app = App::new();
-        app.add_plugins(MinimalPlugins)
-            .init_resource::<ButtonInput<KeyCode>>()
-            .init_resource::<Simulation>()
-            .add_plugins(HackPlugin);
-        app.world_mut().spawn((
-            Inspectable {
-                id: "TEST_001".into(),
-                material: "Madera",
-                hardness: 25,
-            },
-            Inspected,
-        ));
-        app.update();
-        app
-    }
-
-    fn tap(app: &mut App, key: KeyCode) {
-        app.world_mut()
-            .resource_mut::<ButtonInput<KeyCode>>()
-            .press(key);
-        app.update();
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(key);
-        keys.clear();
-    }
-
-    fn display<M: Component>(app: &mut App) -> Display {
-        let world = app.world_mut();
-        world
-            .query_filtered::<&Node, With<M>>()
-            .single(world)
-            .unwrap()
-            .display
-    }
+    use crate::testing::*;
+    use codex_core::Inspectable;
 
     #[test]
     fn starts_with_panel_hidden_and_hint_visible() {
@@ -809,16 +641,6 @@ mod tests {
         let mut app = app();
         tap(&mut app, KeyCode::Escape);
         assert_eq!(display::<Panel>(&mut app), Display::None);
-    }
-
-    fn text<M: Component>(app: &mut App) -> String {
-        let world = app.world_mut();
-        world
-            .query_filtered::<&Text, With<M>>()
-            .single(world)
-            .unwrap()
-            .0
-            .clone()
     }
 
     fn field(app: &mut App, wanted: Field) -> String {
@@ -1033,285 +855,6 @@ mod tests {
         assert_eq!(node.max_width, Val::Percent(70.));
     }
 
-    use bevy::input::{
-        ButtonState,
-        keyboard::{Key, KeyboardInput},
-    };
-
-    fn key_event(
-        key_code: KeyCode,
-        logical_key: Key,
-        text: Option<&str>,
-        state: ButtonState,
-    ) -> KeyboardInput {
-        KeyboardInput {
-            key_code,
-            logical_key,
-            state,
-            text: text.map(Into::into),
-            repeat: false,
-            window: Entity::PLACEHOLDER,
-        }
-    }
-
-    fn type_text(app: &mut App, text: &str) {
-        for ch in text.chars() {
-            let s = ch.to_string();
-            app.world_mut().write_message(key_event(
-                KeyCode::KeyA,
-                Key::Character(s.as_str().into()),
-                Some(&s),
-                ButtonState::Pressed,
-            ));
-        }
-        app.update();
-    }
-
-    fn press_backspace(app: &mut App) {
-        app.world_mut().write_message(key_event(
-            KeyCode::Backspace,
-            Key::Backspace,
-            None,
-            ButtonState::Pressed,
-        ));
-        app.update();
-    }
-
-    fn line(app: &App) -> String {
-        app.world().resource::<InputLine>().0.clone()
-    }
-
-    fn press(app: &mut App, code: KeyCode, logical: Key) {
-        app.world_mut()
-            .write_message(key_event(code, logical, None, ButtonState::Pressed));
-        app.update();
-    }
-
-    fn caret(app: &App) -> usize {
-        app.world().resource::<Caret>().0
-    }
-
-    /// Una línea `abcd` escrita con el panel abierto.
-    fn open_with(text: &str) -> App {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, text);
-        app
-    }
-
-    /// Pulsa la `Q` con `held` apretadas, como llega del teclado: con `text`.
-    fn q_with(app: &mut App, held: &[KeyCode], text: &str) {
-        for key in held {
-            app.world_mut()
-                .resource_mut::<ButtonInput<KeyCode>>()
-                .press(*key);
-        }
-        app.world_mut().write_message(key_event(
-            KeyCode::KeyQ,
-            Key::Character(text.into()),
-            Some(text),
-            ButtonState::Pressed,
-        ));
-        app.update();
-    }
-
-    #[test]
-    fn ctrl_q_types_nothing() {
-        let mut app = open_with("");
-        q_with(&mut app, &[KeyCode::ControlLeft], "q");
-        assert_eq!(line(&app), "");
-    }
-
-    /// En teclado latinoamericano `AltGr+Q` es `@`, y Windows lo manda como `Ctrl` + `AltRight`.
-    #[test]
-    fn altgr_q_still_types() {
-        let mut app = open_with("");
-        q_with(&mut app, &[KeyCode::ControlLeft, KeyCode::AltRight], "@");
-        assert_eq!(line(&app), "@");
-    }
-
-    #[test]
-    fn left_arrow_moves_the_cursor_and_typing_inserts_there() {
-        let mut app = open_with("abd");
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        assert_eq!(text::<InputText>(&mut app), "> ab|d");
-        type_text(&mut app, "c");
-        assert_eq!(line(&app), "abcd");
-        assert_eq!(text::<InputText>(&mut app), "> abc|d");
-    }
-
-    #[test]
-    fn backspace_deletes_before_the_cursor() {
-        let mut app = open_with("abcd");
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        press_backspace(&mut app);
-        assert_eq!(line(&app), "acd");
-        assert_eq!(text::<InputText>(&mut app), "> a|cd");
-    }
-
-    #[test]
-    fn delete_removes_the_char_under_the_cursor() {
-        let mut app = open_with("abcd");
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        press(&mut app, KeyCode::Delete, Key::Delete);
-        assert_eq!(line(&app), "abd");
-        assert_eq!(text::<InputText>(&mut app), "> ab|d");
-        // Al final no hay nada que borrar.
-        press(&mut app, KeyCode::End, Key::End);
-        press(&mut app, KeyCode::Delete, Key::Delete);
-        assert_eq!(line(&app), "abd");
-    }
-
-    #[test]
-    fn right_arrow_goes_back_and_stops_at_the_end() {
-        let mut app = open_with("ab");
-        press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
-        assert_eq!(caret(&app), 0);
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
-        assert_eq!(text::<InputText>(&mut app), "> ab_");
-        type_text(&mut app, "c");
-        assert_eq!(line(&app), "abc");
-    }
-
-    #[test]
-    fn left_stops_at_the_start_and_home_and_end_jump() {
-        let mut app = open_with("ab");
-        for _ in 0..5 {
-            press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        }
-        type_text(&mut app, "X");
-        assert_eq!(line(&app), "Xab");
-        press(&mut app, KeyCode::End, Key::End);
-        type_text(&mut app, "Y");
-        assert_eq!(line(&app), "XabY");
-        press(&mut app, KeyCode::Home, Key::Home);
-        type_text(&mut app, "Z");
-        assert_eq!(line(&app), "ZXabY");
-    }
-
-    #[test]
-    fn the_cursor_works_with_accents() {
-        let mut app = open_with("añb");
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        press_backspace(&mut app);
-        assert_eq!(line(&app), "ab");
-        type_text(&mut app, "ñ");
-        assert_eq!(line(&app), "añb");
-    }
-
-    #[test]
-    fn inserting_in_the_middle_respects_the_line_cap() {
-        let mut app = open_with(&"a".repeat(80));
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        type_text(&mut app, "b");
-        assert_eq!(line(&app).chars().count(), 80);
-        assert!(!line(&app).contains('b'));
-    }
-
-    #[test]
-    fn the_cursor_goes_to_the_end_when_the_panel_opens() {
-        let mut app = open_with("abc");
-        press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        tap(&mut app, KeyCode::Escape);
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(caret(&app), 0);
-        assert_eq!(text::<InputText>(&mut app), "> abc_");
-    }
-
-    #[test]
-    fn a_creation_frees_the_line_and_resets_the_cursor() {
-        let mut app = app();
-        spawn_player(&mut app);
-        tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, "<div></div>");
-        for _ in 0..3 {
-            press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        }
-        ctrl_enter(&mut app);
-        app.update();
-        assert_eq!(line(&app), "");
-        assert_eq!(caret(&app), 0);
-        type_text(&mut app, "x");
-        assert_eq!(line(&app), "x");
-        assert_eq!(text::<InputText>(&mut app), "> x_");
-    }
-
-    #[test]
-    fn typing_while_open_fills_the_line() {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, "ls");
-        assert_eq!(line(&app), "ls");
-        assert_eq!(text::<InputText>(&mut app), "> ls_");
-    }
-
-    #[test]
-    fn typing_while_closed_is_ignored() {
-        let mut app = app();
-        type_text(&mut app, "ls");
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(line(&app), "");
-        assert_eq!(text::<InputText>(&mut app), "> _");
-    }
-
-    #[test]
-    fn opening_tab_does_not_type() {
-        let mut app = app();
-        app.world_mut().write_message(key_event(
-            KeyCode::Tab,
-            Key::Tab,
-            Some("\t"),
-            ButtonState::Pressed,
-        ));
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(line(&app), "");
-    }
-
-    #[test]
-    fn tab_while_open_does_not_type() {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().write_message(key_event(
-            KeyCode::Tab,
-            Key::Tab,
-            Some("\t"),
-            ButtonState::Pressed,
-        ));
-        app.update();
-        assert_eq!(line(&app), "");
-    }
-
-    #[test]
-    fn backspace_removes_last_char() {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, "ab");
-        press_backspace(&mut app);
-        assert_eq!(line(&app), "a");
-        press_backspace(&mut app);
-        press_backspace(&mut app);
-        assert_eq!(line(&app), "");
-    }
-
-    #[test]
-    fn line_survives_closing_and_reopening() {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, "ls");
-        tap(&mut app, KeyCode::Escape);
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(line(&app), "ls");
-        assert_eq!(text::<InputText>(&mut app), "> ls_");
-        // Con el modo cerrado las teclas siguen sin escribir.
-        tap(&mut app, KeyCode::Escape);
-        type_text(&mut app, "zz");
-        tap(&mut app, KeyCode::Tab);
-        assert_eq!(line(&app), "ls");
-    }
-
     #[test]
     fn help_row_names_the_scan_command() {
         let mut app = app();
@@ -1408,28 +951,6 @@ mod tests {
     }
 
     #[test]
-    fn line_is_capped_at_80_chars() {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        type_text(&mut app, &"x".repeat(100));
-        assert_eq!(line(&app).chars().count(), 80);
-    }
-
-    #[test]
-    fn released_keys_do_not_type() {
-        let mut app = app();
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().write_message(key_event(
-            KeyCode::KeyA,
-            Key::Character("a".into()),
-            Some("a"),
-            ButtonState::Released,
-        ));
-        app.update();
-        assert_eq!(line(&app), "");
-    }
-
-    #[test]
     fn long_line_wraps_inside_the_panel() {
         let mut app = app();
         let world = app.world_mut();
@@ -1456,22 +977,8 @@ mod tests {
         assert!(fonts.iter().all(|f| *f == font));
     }
 
-    #[test]
-    fn font_file_is_a_valid_font() {
-        assert!(Font::try_from_bytes(FONT_BYTES.to_vec()).is_ok());
-    }
-
     use crate::editor::{Energy, LastResult};
     use crate::feedback::{ResultIcons, icon_color};
-
-    /// Aplicar necesita un jugador en la escena.
-    fn spawn_player(app: &mut App) {
-        app.world_mut().spawn((
-            codex_core::Player,
-            Transform::default(),
-            Sprite::from_color(Color::WHITE, Vec2::new(36., 66.)),
-        ));
-    }
 
     fn display_of<M: Component>(app: &mut App) -> Display {
         let world = app.world_mut();
@@ -1878,19 +1385,6 @@ mod tests {
             .iter(world)
             .count();
         assert_eq!(count, 0);
-    }
-
-    fn ctrl_enter(app: &mut App) {
-        {
-            let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-            keys.press(KeyCode::ControlLeft);
-            keys.press(KeyCode::Enter);
-        }
-        app.update();
-        let mut keys = app.world_mut().resource_mut::<ButtonInput<KeyCode>>();
-        keys.release(KeyCode::ControlLeft);
-        keys.release(KeyCode::Enter);
-        keys.clear();
     }
 
     /// Arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo de

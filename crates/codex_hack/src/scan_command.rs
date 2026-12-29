@@ -7,7 +7,7 @@
 use crate::{
     HackMode,
     editor::{LastCost, LastMessage, LastResult, frame_edges},
-    panel::{Caret, InputLine},
+    input::{Caret, InputLine},
     scanner::{Flash, Located, SCAN_RADIUS},
 };
 use bevy::prelude::*;

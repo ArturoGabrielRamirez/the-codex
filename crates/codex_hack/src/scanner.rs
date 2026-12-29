@@ -3,7 +3,7 @@
 use crate::{
     HackMode,
     editor::{Created, Hollow, apply_code, frame_edges},
-    panel::BORDER,
+    theme::BORDER,
 };
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Player, Unscanned};
@@ -585,7 +585,7 @@ mod tests {
 
     mod outline {
         use super::*;
-        use crate::{HackPlugin, panel::BORDER};
+        use crate::{HackPlugin, theme::BORDER};
         use codex_core::{Inspectable, Inspected, Simulation};
 
         fn app() -> App {
