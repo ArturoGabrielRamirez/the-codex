@@ -5,7 +5,9 @@ use bevy::{
     prelude::*,
 };
 
-use crate::HackMode;
+use codex_html::{Token, TokenKind, highlight};
+
+use crate::{HackMode, scan_command::is_command};
 
 /// Máximo de caracteres de la línea de entrada.
 pub(crate) const MAX_LINE: usize = 80;
@@ -100,12 +102,152 @@ pub(crate) fn byte_of(text: &str, index: usize) -> usize {
         .map_or(text.len(), |(byte, _)| byte)
 }
 
+/// Celdas de la línea a la vista, contando la del cursor.
+pub(crate) const VISIBLE: usize = 50;
+
+/// Qué es cada trozo de lo que se dibuja.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Piece {
+    Code(TokenKind),
+    Cursor,
+    /// `…`: hay texto oculto de este lado.
+    More,
+}
+
+/// Primera celda visible de una línea de `len` caracteres con el cursor en `at`. Se mueve lo
+/// mínimo desde `start` para que el cursor quede a la vista, sin caer sobre un `…`.
+pub(crate) fn window_start(len: usize, at: usize, start: usize) -> usize {
+    let cells = len + 1;
+    if cells <= VISIBLE {
+        return 0;
+    }
+    let last = cells - VISIBLE;
+    let mut start = start.min(last);
+    if start > 0 && at < start + 1 {
+        start = at.saturating_sub(1);
+    }
+    if start < last && at + 2 > start + VISIBLE {
+        start = (at + 2 - VISIBLE).min(last);
+    }
+    start
+}
+
+/// Lo que se dibuja de `line`, en orden: tramos con su color, el cursor y los `…`.
+pub(crate) fn pieces(line: &str, at: usize, start: usize) -> Vec<(String, Piece)> {
+    let tokens = if is_command(line) {
+        vec![Token {
+            text: line,
+            kind: TokenKind::Text,
+        }]
+    } else {
+        highlight(line)
+    };
+    let cells: Vec<(char, Piece)> = tokens
+        .iter()
+        .flat_map(|t| t.text.chars().map(|c| (c, Piece::Code(t.kind))))
+        // La celda que sigue al último carácter: un espacio duro, para que se vea el fondo.
+        .chain([('\u{a0}', Piece::Code(TokenKind::Text))])
+        .collect();
+    let end = (start + VISIBLE).min(cells.len());
+    let mut shown: Vec<(String, Piece)> = Vec::new();
+    for (index, &(ch, piece)) in cells.iter().enumerate().take(end).skip(start) {
+        let (ch, piece) = if index == at {
+            (ch, Piece::Cursor)
+        } else if (index == start && start > 0) || (index + 1 == end && end < cells.len()) {
+            ('…', Piece::More)
+        } else if index + 1 == cells.len() {
+            // Sin cursor encima, la celda del final no se dibuja.
+            continue;
+        } else {
+            (ch, piece)
+        };
+        match shown.last_mut() {
+            Some(last) if last.1 == piece => last.0.push(ch),
+            _ => shown.push((ch.to_string(), piece)),
+        }
+    }
+    shown
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::panel::InputText;
     use crate::testing::*;
     use bevy::input::keyboard::Key;
+
+    use TokenKind::Text as Plain;
+
+    fn cursors(pieces: &[(String, Piece)]) -> usize {
+        pieces.iter().filter(|p| p.1 == Piece::Cursor).count()
+    }
+
+    fn cells(pieces: &[(String, Piece)]) -> usize {
+        pieces.iter().map(|p| p.0.chars().count()).sum()
+    }
+
+    #[test]
+    fn short_lines_do_not_scroll() {
+        assert_eq!(window_start(49, 49, 7), 0);
+    }
+
+    /// El cursor recorre la línea de punta a punta y de vuelta, y siempre se ve.
+    #[test]
+    fn the_cursor_is_always_in_view() {
+        for len in [0, 49, 50, 51, 80] {
+            let line = "a".repeat(len);
+            let mut start = 0;
+            for at in (0..=len).rev().chain(0..=len) {
+                start = window_start(len, at, start);
+                let shown = pieces(&line, at, start);
+                assert_eq!(cursors(&shown), 1, "len {len} at {at}: {shown:?}");
+                assert!(cells(&shown) <= VISIBLE, "len {len} at {at}: {shown:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn the_window_moves_as_little_as_possible() {
+        assert_eq!(window_start(80, 80, 0), 31);
+        assert_eq!(window_start(80, 40, 31), 31);
+        assert_eq!(window_start(80, 20, 31), 19);
+    }
+
+    #[test]
+    fn cut_sides_show_an_ellipsis() {
+        let line = "a".repeat(80);
+        let sides = |at, start| {
+            let shown = pieces(&line, at, start);
+            (
+                shown.first().unwrap().1 == Piece::More,
+                shown.last().unwrap().1 == Piece::More,
+            )
+        };
+        assert_eq!(sides(80, 31), (true, false));
+        assert_eq!(sides(0, 0), (false, true));
+        assert_eq!(sides(40, 15), (true, true));
+    }
+
+    #[test]
+    fn accents_survive_the_edges() {
+        let line = "ñ".repeat(80);
+        let mut start = 0;
+        for at in (0..=80).rev() {
+            start = window_start(80, at, start);
+            assert_eq!(cursors(&pieces(&line, at, start)), 1);
+        }
+    }
+
+    #[test]
+    fn a_command_is_plain_text() {
+        assert_eq!(
+            pieces("/scan", 5, 0),
+            [
+                ("/scan".to_string(), Piece::Code(Plain)),
+                ("\u{a0}".to_string(), Piece::Cursor)
+            ]
+        );
+    }
 
     #[test]
     fn ctrl_q_types_nothing() {
