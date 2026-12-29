@@ -3,7 +3,7 @@
 use crate::{
     HackMode,
     editor::{Created, Hollow, apply_code, frame_edges},
-    theme::BORDER,
+    theme::SELECTED,
 };
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Player, Unscanned};
@@ -431,7 +431,7 @@ fn sync_outline(
         };
         commands.spawn((
             Outline,
-            Sprite::from_color(BORDER, outline_size(base, transform.scale.x)),
+            Sprite::from_color(SELECTED, outline_size(base, transform.scale.x)),
             Transform::from_xyz(0., 0., -0.5),
             ChildOf(entity),
         ));
@@ -596,7 +596,7 @@ mod tests {
 
     mod outline {
         use super::*;
-        use crate::{HackPlugin, theme::BORDER};
+        use crate::{HackPlugin, theme::SELECTED};
         use codex_core::{Inspectable, Inspected, Simulation};
 
         fn app() -> App {
@@ -678,7 +678,7 @@ mod tests {
                 .query_filtered::<(&Sprite, &Transform), With<Outline>>()
                 .single(world)
                 .unwrap();
-            assert_eq!(sprite.color, BORDER);
+            assert_eq!(sprite.color, SELECTED);
             assert_eq!(
                 sprite.custom_size,
                 Some(outline_size(Vec2::new(20., 20.), 1.))
