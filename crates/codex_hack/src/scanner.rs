@@ -2,6 +2,7 @@
 
 use crate::{
     HackMode,
+    code_view::Coded,
     editor::{Created, Hollow, apply_code, frame_edges},
     theme::SELECTED,
 };
@@ -400,10 +401,11 @@ pub(crate) fn half_ghosts_of(app: &mut App, parent: Entity) -> usize {
 }
 
 /// Objetos marcados que llevan el contorno de relleno del Scanner.
-type Outlinable = (With<Inspected>, Without<Hollow>);
+type Outlinable = (With<Inspected>, Without<Hollow>, Without<Coded>);
 
 /// Deja un solo contorno en el objeto marcado y quita los de los que ya no lo están. Un
-/// elemento `Hollow` no lleva este contorno: dibuja el suyo.
+/// elemento `Hollow` no lleva este contorno: dibuja el suyo. Tampoco lo convertido en código,
+/// que tiene el borde de su silueta.
 /// Sin tamaño de sprite todavía (imagen sin cargar y sin `custom_size`), espera al siguiente fotograma.
 fn sync_outline(
     mut commands: Commands,
@@ -666,6 +668,22 @@ mod tests {
                 run(&mut app, 2);
                 assert_eq!((outlines_of(&mut app, a), outlines_of(&mut app, b)), (1, 0));
             }
+        }
+
+        #[test]
+        fn a_coded_object_has_no_filled_outline() {
+            let mut app = app();
+            let e = object(&mut app, "A", true);
+            run(&mut app, 2);
+            assert_eq!(outlines_of(&mut app, e), 1);
+            app.world_mut()
+                .entity_mut(e)
+                .insert(crate::code_view::Coded);
+            // Un solo cuadro: con el modo cerrado `code_view` quita la marca al final de este.
+            app.update();
+            assert_eq!(outlines_of(&mut app, e), 0);
+            app.update();
+            assert_eq!(outlines_of(&mut app, e), 1);
         }
 
         #[test]
