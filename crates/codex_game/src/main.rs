@@ -317,23 +317,27 @@ mod tests {
 
     #[test]
     fn tab_stops_motion_immediately_then_resumes() {
-        // Solo `x` e `y`: la capa del jugador cambia con el modo abierto, y eso no es moverse.
-        fn positions(world: &mut World) -> Vec<Vec2> {
-            world
-                .query_filtered::<&Transform, With<Sprite>>()
-                .iter(world)
-                .map(|t| t.translation.truncate())
+        // Solo lo que ya estaba en la sala y solo `x` e `y`: lo que agrega el modo (su fondo se
+        // mueve en pausa) y la capa del jugador no son movimiento del mundo.
+        fn positions(world: &mut World, of: &[Entity]) -> Vec<Vec2> {
+            of.iter()
+                .map(|&e| world.get::<Transform>(e).unwrap().translation.truncate())
                 .collect()
         }
         let mut app = scene();
-        let before = positions(app.world_mut());
+        let world = app.world_mut();
+        let room: Vec<Entity> = world
+            .query_filtered::<Entity, (With<Transform>, With<Sprite>)>()
+            .iter(world)
+            .collect();
+        let before = positions(app.world_mut(), &room);
         press_tab(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Paused);
         app.update();
-        assert_eq!(positions(app.world_mut()), before);
+        assert_eq!(positions(app.world_mut(), &room), before);
         press_esc(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
-        assert_ne!(positions(app.world_mut()), before);
+        assert_ne!(positions(app.world_mut(), &room), before);
     }
 
     /// Recorrido completo del editor: escribir el botón, aplicarlo, pulsarlo y ver la sala.
