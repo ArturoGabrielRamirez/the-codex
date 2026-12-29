@@ -6,6 +6,7 @@ mod hand;
 mod hud;
 mod input;
 mod panel;
+mod preview;
 mod pulse;
 mod reveal;
 mod scan_command;
@@ -27,6 +28,7 @@ impl Plugin for HackPlugin {
                 theme::ThemePlugin,
                 input::InputPlugin,
                 panel::PanelPlugin,
+                preview::PreviewPlugin,
                 scanner::ScannerPlugin,
                 editor::EditorPlugin,
                 button::ButtonPlugin,
