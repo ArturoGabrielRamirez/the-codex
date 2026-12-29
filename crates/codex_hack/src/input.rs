@@ -172,7 +172,6 @@ pub(crate) fn pieces(line: &str, at: usize, start: usize) -> Vec<(String, Piece)
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::panel::InputText;
     use crate::testing::*;
     use bevy::input::keyboard::Key;
 
@@ -268,10 +267,10 @@ mod tests {
     fn left_arrow_moves_the_cursor_and_typing_inserts_there() {
         let mut app = open_with("abd");
         press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
-        assert_eq!(text::<InputText>(&mut app), "> ab|d");
+        assert_eq!(drawn(&mut app), "> ab|d");
         type_text(&mut app, "c");
         assert_eq!(line(&app), "abcd");
-        assert_eq!(text::<InputText>(&mut app), "> abc|d");
+        assert_eq!(drawn(&mut app), "> abc|d");
     }
 
     #[test]
@@ -281,7 +280,7 @@ mod tests {
         press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
         press_backspace(&mut app);
         assert_eq!(line(&app), "acd");
-        assert_eq!(text::<InputText>(&mut app), "> a|cd");
+        assert_eq!(drawn(&mut app), "> a|cd");
     }
 
     #[test]
@@ -291,7 +290,7 @@ mod tests {
         press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
         press(&mut app, KeyCode::Delete, Key::Delete);
         assert_eq!(line(&app), "abd");
-        assert_eq!(text::<InputText>(&mut app), "> ab|d");
+        assert_eq!(drawn(&mut app), "> ab|d");
         // Al final no hay nada que borrar.
         press(&mut app, KeyCode::End, Key::End);
         press(&mut app, KeyCode::Delete, Key::Delete);
@@ -305,7 +304,7 @@ mod tests {
         assert_eq!(caret(&app), 0);
         press(&mut app, KeyCode::ArrowLeft, Key::ArrowLeft);
         press(&mut app, KeyCode::ArrowRight, Key::ArrowRight);
-        assert_eq!(text::<InputText>(&mut app), "> ab_");
+        assert_eq!(drawn(&mut app), "> ab_");
         type_text(&mut app, "c");
         assert_eq!(line(&app), "abc");
     }
@@ -352,7 +351,7 @@ mod tests {
         tap(&mut app, KeyCode::Escape);
         tap(&mut app, KeyCode::Tab);
         assert_eq!(caret(&app), 0);
-        assert_eq!(text::<InputText>(&mut app), "> abc_");
+        assert_eq!(drawn(&mut app), "> abc_");
     }
 
     #[test]
@@ -370,7 +369,7 @@ mod tests {
         assert_eq!(caret(&app), 0);
         type_text(&mut app, "x");
         assert_eq!(line(&app), "x");
-        assert_eq!(text::<InputText>(&mut app), "> x_");
+        assert_eq!(drawn(&mut app), "> x_");
     }
 
     #[test]
@@ -379,7 +378,7 @@ mod tests {
         tap(&mut app, KeyCode::Tab);
         type_text(&mut app, "ls");
         assert_eq!(line(&app), "ls");
-        assert_eq!(text::<InputText>(&mut app), "> ls_");
+        assert_eq!(drawn(&mut app), "> ls_");
     }
 
     #[test]
@@ -388,7 +387,7 @@ mod tests {
         type_text(&mut app, "ls");
         tap(&mut app, KeyCode::Tab);
         assert_eq!(line(&app), "");
-        assert_eq!(text::<InputText>(&mut app), "> _");
+        assert_eq!(drawn(&mut app), "> _");
     }
 
     #[test]
@@ -438,7 +437,7 @@ mod tests {
         tap(&mut app, KeyCode::Escape);
         tap(&mut app, KeyCode::Tab);
         assert_eq!(line(&app), "ls");
-        assert_eq!(text::<InputText>(&mut app), "> ls_");
+        assert_eq!(drawn(&mut app), "> ls_");
         // Con el modo cerrado las teclas siguen sin escribir.
         tap(&mut app, KeyCode::Escape);
         type_text(&mut app, "zz");

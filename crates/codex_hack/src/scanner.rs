@@ -567,13 +567,12 @@ mod tests {
                 app.update();
             }
             let world = app.world_mut();
-            let side = world
-                .query_filtered::<&Sprite, Without<Inspectable>>()
-                .iter(world)
-                .next()
-                .unwrap()
-                .color
-                .alpha();
+            // Un lado del destello, no cualquier sprite de la escena.
+            let ghost = world
+                .query_filtered::<&Children, With<Ghost>>()
+                .single(world)
+                .unwrap()[0];
+            let side = world.get::<Sprite>(ghost).unwrap().color.alpha();
             assert!(side < GHOST_COLOR.alpha(), "{side}");
             for _ in 0..20 {
                 app.update();

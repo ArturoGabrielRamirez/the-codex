@@ -8,6 +8,7 @@ use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Simulation};
 
 use crate::HackPlugin;
+use crate::console::InputText;
 use crate::input::{Caret, InputLine};
 
 pub(crate) fn app() -> App {
@@ -154,4 +155,27 @@ pub(crate) fn ctrl_enter(app: &mut App) {
     keys.release(KeyCode::ControlLeft);
     keys.release(KeyCode::Enter);
     keys.clear();
+}
+
+/// La línea tal como se ve: el `> ` y sus tramos, con `|` delante de la celda del cursor, o `_`
+/// si el cursor está al final.
+pub(crate) fn drawn(app: &mut App) -> String {
+    let world = app.world_mut();
+    let (text, children) = world
+        .query_filtered::<(&Text, &Children), With<InputText>>()
+        .single(world)
+        .unwrap();
+    let mut line = text.0.clone();
+    for &child in children {
+        let span = &world.get::<TextSpan>(child).unwrap().0;
+        if world.get::<TextBackgroundColor>(child).is_none() {
+            line.push_str(span);
+        } else if span == "\u{a0}" {
+            line.push('_');
+        } else {
+            line.push('|');
+            line.push_str(span);
+        }
+    }
+    line
 }

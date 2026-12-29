@@ -2,13 +2,11 @@
 
 use crate::HackMode;
 use crate::button::Notice;
-use crate::editor::{Energy, LastCost, LastMessage, LastResult, shown_id};
-use crate::feedback::ICON_SIZE;
-use crate::input::{Caret, InputLine, byte_of};
+use crate::editor::shown_id;
 use crate::theme::*;
 use bevy::prelude::*;
 use codex_core::{
-    CodeResult, Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
+    Discovered, DiscoversOnInspect, HtmlSource, Inspectable, Inspected, ListenEvent,
     ListenerScript, Listens,
 };
 
@@ -31,18 +29,6 @@ pub(crate) struct Hint;
 #[derive(Component)]
 pub(crate) struct DataSection;
 
-/// Sección con la línea de código, el resultado y el error.
-#[derive(Component)]
-pub(crate) struct CodeSection;
-
-/// Sección con la Energy.
-#[derive(Component)]
-pub(crate) struct EnergySection;
-
-/// Fila de ayudas de teclas, al pie del panel.
-#[derive(Component)]
-pub(crate) struct HelpRow;
-
 /// Cada dato del objeto que muestra el panel.
 #[derive(Component, Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Field {
@@ -54,22 +40,6 @@ pub(crate) enum Field {
 /// Etiqueta fija de una fila del panel ("ID", "Material", "Dureza").
 #[derive(Component)]
 pub(crate) struct RowLabel;
-
-/// Texto de la fila `> línea_` del panel.
-#[derive(Component)]
-pub(crate) struct InputText;
-
-/// Texto de la fila `resultado: ...` (último resultado de aplicar o pulsar).
-#[derive(Component)]
-pub(crate) struct ResultText;
-
-/// Ícono del último resultado, delante de `resultado:`; oculto si no hay ninguno.
-#[derive(Component)]
-pub(crate) struct ResultIcon;
-
-/// Texto con el motivo del último error, en español, debajo de `resultado:`.
-#[derive(Component)]
-pub(crate) struct ErrorText;
 
 /// La fila `escucha:` completa; se oculta si el objeto no tiene `Listens`.
 #[derive(Component)]
@@ -106,10 +76,6 @@ pub(crate) struct HtmlRow;
 #[derive(Component)]
 pub(crate) struct HtmlText;
 
-/// Texto de la fila `energy: n`.
-#[derive(Component)]
-pub(crate) struct EnergyText;
-
 pub(crate) struct PanelPlugin;
 
 impl Plugin for PanelPlugin {
@@ -121,16 +87,11 @@ impl Plugin for PanelPlugin {
                 (
                     show_for_mode.run_if(resource_changed::<HackMode>),
                     fill_ui,
-                    show_line.run_if(resource_changed::<InputLine>.or(resource_changed::<Caret>)),
-                    show_result
-                        .run_if(resource_changed::<LastResult>.or(resource_changed::<LastCost>)),
                     show_listens,
                     show_event,
                     show_script,
                     show_html,
                     (discover_rows, discover_on_inspect).run_if(resource_equals(HackMode::Open)),
-                    show_error.run_if(resource_changed::<LastMessage>),
-                    show_energy.run_if(resource_changed::<Energy>),
                 ),
             );
     }
@@ -273,69 +234,6 @@ fn spawn_ui(mut commands: Commands, font: Res<HackFont>) {
                                     ));
                                 });
                             });
-                        body.spawn((CodeSection, section(CODE_BG, CODE_BORDER)))
-                            .with_children(|code| {
-                                code.spawn(label("CÓDIGO", 12., CODE_TAG, font));
-                                code.spawn((
-                                    InputText,
-                                    label("> _", 16., INPUT, font),
-                                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
-                                    Node {
-                                        max_width: Val::Percent(100.),
-                                        ..default()
-                                    },
-                                ));
-                                code.spawn(Node {
-                                    column_gap: Val::Px(6.),
-                                    align_items: AlignItems::Center,
-                                    ..default()
-                                })
-                                .with_children(|row| {
-                                    row.spawn((
-                                        ResultIcon,
-                                        ImageNode::default(),
-                                        Node {
-                                            width: Val::Px(ICON_SIZE),
-                                            height: Val::Px(ICON_SIZE),
-                                            flex_shrink: 0.,
-                                            display: Display::None,
-                                            ..default()
-                                        },
-                                    ));
-                                    row.spawn((
-                                        ResultText,
-                                        label("resultado: -", 14., VALUE, font),
-                                    ));
-                                });
-                                code.spawn((
-                                    ErrorText,
-                                    label("", 13., ERROR, font),
-                                    TextLayout::new_with_linebreak(LineBreak::AnyCharacter),
-                                    Node {
-                                        max_width: Val::Percent(100.),
-                                        display: Display::None,
-                                        ..default()
-                                    },
-                                ));
-                            });
-                        body.spawn((EnergySection, section(ENERGY_BG, ENERGY_BORDER)))
-                            .with_children(|energy| {
-                                energy.spawn((EnergyText, label("energy: 10", 14., ENERGY, font)));
-                            });
-                        body.spawn((
-                            HelpRow,
-                            Node {
-                                column_gap: Val::Px(10.),
-                                flex_wrap: FlexWrap::Wrap,
-                                ..default()
-                            },
-                        ))
-                        .with_children(|help| {
-                            help.spawn(label("[CTRL+ENTER] Aplicar", 12., LABEL, font));
-                            help.spawn(label("[/scan] Escanear", 12., LABEL, font));
-                            help.spawn(label("[ESC] Reanudar", 12., LABEL, font));
-                            help.spawn(label("[↑/↓] Objeto", 12., LABEL, font));
-                        });
                     });
             });
         });
@@ -386,38 +284,6 @@ fn section(bg: Color, border: Color) -> impl Bundle {
         BackgroundColor(bg),
         BorderColor::all(border),
     )
-}
-
-/// La línea con el cursor: `_` al final, `|` en el medio, para no confundirlo con un `_` escrito.
-fn show_line(
-    line: Res<InputLine>,
-    caret: Res<Caret>,
-    mut text: Single<&mut Text, With<InputText>>,
-) {
-    let len = line.0.chars().count();
-    let from_end = caret.0.min(len);
-    text.0 = if from_end == 0 {
-        format!("> {}_", line.0)
-    } else {
-        let byte = byte_of(&line.0, len - from_end);
-        format!("> {}|{}", &line.0[..byte], &line.0[byte..])
-    };
-}
-
-fn show_result(
-    last: Res<LastResult>,
-    cost: Res<LastCost>,
-    mut text: Single<&mut Text, With<ResultText>>,
-) {
-    let label = last.0.map_or("-", |result| result.label());
-    // Solo lo aplicado cobra o no cobra: un error, `Denied` o `NoEffect` no tienen costo.
-    text.0 = match last.0 {
-        Some(CodeResult::Applied) if cost.0 > 0 => {
-            format!("resultado: {label} (-{} energy)", cost.0)
-        }
-        Some(CodeResult::Applied) => format!("resultado: {label} (sin costo)"),
-        _ => format!("resultado: {label}"),
-    };
 }
 
 /// Un objeto con `DiscoversOnInspect` enseña sus ids la primera vez que el panel lo muestra con el
@@ -537,20 +403,6 @@ fn show_html(
     if text.0 != content {
         text.0 = content.to_string();
     }
-}
-
-fn show_error(message: Res<LastMessage>, mut row: Single<(&mut Text, &mut Node), With<ErrorText>>) {
-    let (text, node) = &mut *row;
-    text.0 = message.0.clone().unwrap_or_default();
-    node.display = if message.0.is_some() {
-        Display::Flex
-    } else {
-        Display::None
-    };
-}
-
-fn show_energy(energy: Res<Energy>, mut text: Single<&mut Text, With<EnergyText>>) {
-    text.0 = format!("energy: {}", energy.0);
 }
 
 fn show_for_mode(
@@ -855,51 +707,6 @@ mod tests {
         assert_eq!(node.max_width, Val::Percent(70.));
     }
 
-    #[test]
-    fn help_row_names_the_scan_command() {
-        let mut app = app();
-        let world = app.world_mut();
-        assert!(
-            world
-                .query::<&Text>()
-                .iter(world)
-                .any(|t| t.0 == "[/scan] Escanear")
-        );
-    }
-
-    #[test]
-    fn help_row_names_apply_and_resume() {
-        let mut app = app();
-        let world = app.world_mut();
-        let texts: Vec<(String, Entity)> = world
-            .query::<(&Text, &ChildOf)>()
-            .iter(world)
-            .filter(|(t, _)| t.0.starts_with("[CTRL+ENTER]") || t.0.starts_with("[ESC]"))
-            .map(|(t, c)| (t.0.clone(), c.parent()))
-            .collect();
-        assert_eq!(texts.len(), 2, "{texts:?}");
-        assert!(texts.iter().any(|(t, _)| t == "[CTRL+ENTER] Aplicar"));
-        assert!(texts.iter().any(|(t, _)| t == "[ESC] Reanudar"));
-        assert_eq!(texts[0].1, texts[1].1);
-    }
-
-    #[test]
-    fn help_row_names_how_to_change_object() {
-        let mut app = app();
-        let world = app.world_mut();
-        let help = world
-            .query_filtered::<Entity, With<HelpRow>>()
-            .single(world)
-            .unwrap();
-        let texts: Vec<String> = world
-            .query::<(&Text, &ChildOf)>()
-            .iter(world)
-            .filter(|(_, c)| c.parent() == help)
-            .map(|(t, _)| t.0.clone())
-            .collect();
-        assert!(texts.iter().any(|t| t == "[↑/↓] Objeto"), "{texts:?}");
-    }
-
     /// El ancestro, `levels` niveles arriba, de la primera entidad con el componente `C`.
     fn up<C: Component>(app: &mut App, levels: usize) -> Entity {
         let world = app.world_mut();
@@ -912,54 +719,6 @@ mod tests {
             e = world.get::<ChildOf>(e).unwrap().parent();
         }
         e
-    }
-
-    #[test]
-    fn each_part_of_the_panel_has_its_own_section() {
-        let mut app = app();
-        let data = up::<Field>(&mut app, 2);
-        let code = up::<InputText>(&mut app, 1);
-        let energy = up::<EnergyText>(&mut app, 1);
-        let world = app.world_mut();
-        assert!(world.get::<DataSection>(data).is_some());
-        assert!(world.get::<CodeSection>(code).is_some());
-        assert!(world.get::<EnergySection>(energy).is_some());
-        // El resultado y el error van con el código, no con los datos.
-        assert_eq!(up::<ResultText>(&mut app, 2), code);
-        assert_eq!(up::<ErrorText>(&mut app, 1), code);
-        // Las filas opcionales van con los datos.
-        assert_eq!(up::<HtmlRow>(&mut app, 1), data);
-        assert_eq!(up::<ListensRow>(&mut app, 1), data);
-    }
-
-    #[test]
-    fn sections_are_separated_by_a_gap_and_differ_in_color() {
-        let mut app = app();
-        let data = up::<Field>(&mut app, 2);
-        let code = up::<InputText>(&mut app, 1);
-        let energy = up::<EnergyText>(&mut app, 1);
-        let world = app.world_mut();
-        let body = world.get::<ChildOf>(data).unwrap().parent();
-        assert_eq!(world.get::<ChildOf>(code).unwrap().parent(), body);
-        assert_eq!(world.get::<ChildOf>(energy).unwrap().parent(), body);
-        let gap = world.get::<Node>(body).unwrap().row_gap;
-        assert!(matches!(gap, Val::Px(g) if g >= 8.), "{gap:?}");
-        let border = |e| world.get::<BorderColor>(e).unwrap().top;
-        assert_ne!(border(data), border(code));
-        assert_ne!(border(code), border(energy));
-        assert_ne!(border(data), border(energy));
-    }
-
-    #[test]
-    fn long_line_wraps_inside_the_panel() {
-        let mut app = app();
-        let world = app.world_mut();
-        let (node, layout) = world
-            .query_filtered::<(&Node, &TextLayout), With<InputText>>()
-            .single(world)
-            .unwrap();
-        assert_eq!(node.max_width, Val::Percent(100.));
-        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
     }
 
     #[test]
@@ -976,9 +735,6 @@ mod tests {
         assert!(!fonts.is_empty());
         assert!(fonts.iter().all(|f| *f == font));
     }
-
-    use crate::editor::{Energy, LastResult};
-    use crate::feedback::{ResultIcons, icon_color};
 
     fn display_of<M: Component>(app: &mut App) -> Display {
         let world = app.world_mut();
@@ -1243,72 +999,6 @@ mod tests {
     }
 
     #[test]
-    fn a_free_creation_says_sin_costo() {
-        let mut app = app();
-        spawn_player(&mut app);
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().resource_mut::<InputLine>().0 = "<div></div>".to_string();
-        ctrl_enter(&mut app);
-        app.update();
-        assert_eq!(
-            text::<ResultText>(&mut app),
-            "resultado: Applied (sin costo)"
-        );
-    }
-
-    #[test]
-    fn result_row_starts_empty_and_shows_the_last_result() {
-        let mut app = app();
-        spawn_player(&mut app);
-        assert_eq!(text::<ResultText>(&mut app), "resultado: -");
-        // Se aplica de verdad con Ctrl+Enter, como lo hace el jugador.
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().resource_mut::<InputLine>().0 =
-            "<button id=\"light-btn\">Luz</button>".to_string();
-        ctrl_enter(&mut app);
-        app.update();
-        assert_eq!(
-            text::<ResultText>(&mut app),
-            "resultado: Applied (-1 energy)"
-        );
-        app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
-        ctrl_enter(&mut app);
-        app.update();
-        assert_eq!(text::<ResultText>(&mut app), "resultado: Unsupported");
-    }
-
-    /// La imagen y el color del ícono de `resultado:`; `None` si está oculto.
-    fn result_icon(app: &mut App) -> Option<(Handle<Image>, Color)> {
-        let world = app.world_mut();
-        let (icon, node) = world
-            .query_filtered::<(&ImageNode, &Node), With<ResultIcon>>()
-            .single(world)
-            .unwrap();
-        (node.display != Display::None).then(|| (icon.image.clone(), icon.color))
-    }
-
-    #[test]
-    fn the_result_icon_follows_the_last_result() {
-        let mut app = app();
-        assert_eq!(result_icon(&mut app), None);
-        for result in [
-            CodeResult::Applied,
-            CodeResult::NoEffect,
-            CodeResult::SyntaxError,
-            CodeResult::Denied,
-            CodeResult::Unsupported,
-        ] {
-            app.world_mut().resource_mut::<LastResult>().0 = Some(result);
-            app.update();
-            let image = app.world().resource::<ResultIcons>().get(result);
-            assert_eq!(result_icon(&mut app), Some((image, icon_color(result))));
-        }
-        app.world_mut().resource_mut::<LastResult>().0 = None;
-        app.update();
-        assert_eq!(result_icon(&mut app), None);
-    }
-
-    #[test]
     fn an_empty_id_shows_as_sin_id_in_the_field_and_hint() {
         let mut app = app();
         let world = app.world_mut();
@@ -1320,71 +1010,6 @@ mod tests {
         app.update();
         assert_eq!(field(&mut app, Field::Id), "(sin id)");
         assert!(text::<Hint>(&mut app).starts_with("(sin id)"));
-    }
-
-    #[test]
-    fn error_row_shows_the_parser_message_and_clears_on_success() {
-        let mut app = app();
-        spawn_player(&mut app);
-        assert_eq!(text::<ErrorText>(&mut app), "");
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().resource_mut::<InputLine>().0 = "<p></p>".to_string();
-        ctrl_enter(&mut app);
-        app.update();
-        let shown = text::<ErrorText>(&mut app);
-        assert!(!shown.is_empty());
-        assert_eq!(
-            Some(shown),
-            app.world()
-                .resource::<crate::editor::LastMessage>()
-                .0
-                .clone()
-        );
-        let world = app.world_mut();
-        let layout = world
-            .query_filtered::<&TextLayout, With<ErrorText>>()
-            .single(world)
-            .unwrap();
-        assert_eq!(layout.linebreak, LineBreak::AnyCharacter);
-        app.world_mut().resource_mut::<InputLine>().0 =
-            "<button id=\"light-btn\">Luz</button>".to_string();
-        ctrl_enter(&mut app);
-        app.update();
-        assert_eq!(text::<ErrorText>(&mut app), "");
-    }
-
-    #[test]
-    fn energy_row_follows_the_energy() {
-        let mut app = app();
-        spawn_player(&mut app);
-        assert_eq!(text::<EnergyText>(&mut app), "energy: 10");
-        tap(&mut app, KeyCode::Tab);
-        app.world_mut().resource_mut::<InputLine>().0 =
-            "<button id=\"light-btn\">Luz</button>".to_string();
-        ctrl_enter(&mut app);
-        app.update();
-        assert_eq!(text::<EnergyText>(&mut app), "energy: 9");
-    }
-
-    #[test]
-    fn result_and_energy_rows_follow_the_resources() {
-        let mut app = app();
-        app.world_mut().resource_mut::<LastResult>().0 = Some(CodeResult::Denied);
-        app.world_mut().resource_mut::<Energy>().0 = 0;
-        app.update();
-        assert_eq!(text::<ResultText>(&mut app), "resultado: Denied");
-        assert_eq!(text::<EnergyText>(&mut app), "energy: 0");
-    }
-
-    #[test]
-    fn result_and_energy_rows_are_not_row_labels() {
-        let mut app = app();
-        let world = app.world_mut();
-        let count = world
-            .query_filtered::<Entity, (With<RowLabel>, Or<(With<ResultText>, With<EnergyText>)>)>()
-            .iter(world)
-            .count();
-        assert_eq!(count, 0);
     }
 
     /// Arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo de
@@ -1457,5 +1082,15 @@ mod tests {
         {
             assert_eq!(node.border, UiRect::all(Val::Px(1.)));
         }
+    }
+
+    #[test]
+    fn the_object_data_has_its_own_section() {
+        let mut app = app();
+        let data = up::<Field>(&mut app, 2);
+        assert!(app.world().get::<DataSection>(data).is_some());
+        // Las filas opcionales van con los datos.
+        assert_eq!(up::<HtmlRow>(&mut app, 1), data);
+        assert_eq!(up::<ListensRow>(&mut app, 1), data);
     }
 }

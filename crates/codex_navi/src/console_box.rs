@@ -79,6 +79,7 @@ pub(crate) fn spawn_box(mut commands: Commands, font: Res<HackFont>) {
 
 /// Con el Hacker Mode abierto muestra a NAVI: su línea, o solo el retrato y el nombre si calla.
 #[allow(clippy::type_complexity)]
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn show_box(
     bubble: Res<Bubble>,
     script: Res<Script>,

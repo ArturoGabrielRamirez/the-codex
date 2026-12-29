@@ -16,17 +16,21 @@ pub(crate) const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
 /// Sección de datos del elemento: fondo verde apagado y borde del mismo verde.
 pub(crate) const DATA_BG: Color = Color::srgb_u8(8, 26, 20);
 pub(crate) const DATA_BORDER: Color = Color::srgb_u8(40, 110, 80);
-/// Sección de código: azul, para distinguir lo que se escribe de lo que se lee.
+/// La caja donde se escribe: azul, para distinguir lo que se escribe de lo que se lee.
 pub(crate) const CODE_BG: Color = Color::srgb_u8(6, 14, 26);
 pub(crate) const CODE_BORDER: Color = Color::srgb_u8(70, 140, 230);
 pub(crate) const CODE_TAG: Color = Color::srgb_u8(120, 175, 255);
 /// Texto que escribe el jugador: el más claro de todo el panel.
 pub(crate) const INPUT: Color = Color::srgb_u8(235, 255, 245);
 /// Mensaje de error del parser.
-pub(crate) const ERROR: Color = Color::srgb_u8(255, 130, 120);
-/// Energy: ámbar, el único color cálido del panel.
-pub(crate) const ENERGY_BG: Color = Color::srgb_u8(26, 18, 6);
-pub(crate) const ENERGY_BORDER: Color = Color::srgb_u8(200, 140, 40);
+pub(crate) const ERROR: Color = Color::srgb_u8(255, 140, 130);
+/// Atributos del HTML.
+pub(crate) const ATTR: Color = Color::srgb_u8(170, 255, 215);
+/// Lo que falta o lo que cuesta: `???`, la vista previa.
+pub(crate) const MISSING: Color = Color::srgb_u8(255, 80, 190);
+/// Texto secundario: teclas y `…`.
+pub(crate) const SECONDARY: Color = Color::srgb_u8(120, 195, 160);
+/// Energy y valores entre comillas: ámbar.
 pub(crate) const ENERGY: Color = Color::srgb_u8(255, 200, 90);
 
 /// Fuente de toda la interfaz del Hacker Mode.
