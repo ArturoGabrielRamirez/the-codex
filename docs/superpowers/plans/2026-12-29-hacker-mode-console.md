@@ -46,7 +46,7 @@
 
 ---
 
-### Tarea 1: separar tema, entrada y ayudas de prueba
+### Task 1: separar tema, entrada y ayudas de prueba
 
 Sin cambios de comportamiento.
 
@@ -63,7 +63,7 @@ Sin cambios de comportamiento.
 - [ ] **Paso 4:** correr `cargo test -p codex_hack`. Esperado: la misma cantidad, todas pasan.
 - [ ] **Paso 5:** commit `Separa el tema y la entrada de texto del panel del Hacker Mode`.
 
-### Tarea 2: tramos de HTML con tipo
+### Task 2: tramos de HTML con tipo
 
 **Archivos:** crear `crates/codex_html/src/highlight.rs`; exportar desde `crates/codex_html/src/lib.rs`.
 
@@ -117,7 +117,7 @@ fn the_pieces_always_add_up_to_the_source() {
 - [ ] **Paso 4:** repetir el paso 2. Esperado: pasan.
 - [ ] **Paso 5:** commit `Agrega el corte de HTML en tramos con tipo`.
 
-### Tarea 3: vista previa
+### Task 3: vista previa
 
 **Archivos:** crear `crates/codex_hack/src/preview.rs`; registrar en `lib.rs`.
 
@@ -164,7 +164,7 @@ Textos exactos, con 10 de Energy y el material necesario:
 - [ ] **Paso 4:** repetir el paso 2. Esperado: pasan.
 - [ ] **Paso 5:** commit `Calcula la vista previa de la línea con las reglas del editor`.
 
-### Tarea 4: ventana visible y tramos de la línea
+### Task 4: ventana visible y tramos de la línea
 
 **Archivos:** modificar `crates/codex_hack/src/input.rs`.
 
@@ -206,7 +206,7 @@ start
 - [ ] **Paso 4:** repetir el paso 2. Esperado: pasan.
 - [ ] **Paso 5:** commit `Desplaza la línea larga siguiendo al cursor`.
 
-### Tarea 5: NAVI en su caja
+### Task 5: NAVI en su caja
 
 **Archivos:** crear `crates/codex_hack/src/wrap.rs` y `crates/codex_navi/src/console_box.rs`; modificar `bubble.rs`, `pages.rs`, `lines.rs` y `lib.rs` de `codex_navi`, y `lib.rs` de `codex_hack`.
 
@@ -234,7 +234,7 @@ Caja: absoluta, izquierda 20, arriba 378, 316×114, borde de 1 px, relleno horiz
 - [ ] **Paso 5:** repetir el paso 3. Esperado: pasan.
 - [ ] **Paso 6:** commit `Lleva a NAVI a su caja con el Hacker Mode abierto`.
 
-### Tarea 6: consola
+### Task 6: consola
 
 **Archivos:** crear `crates/codex_hack/src/console.rs`; modificar `panel.rs`, `feedback.rs`, `wrap.rs` y `lib.rs`.
 
@@ -286,7 +286,7 @@ Títulos: `Applied · -1 Energy` (con el costo real), `Applied · sin costo`, `N
 - [ ] **Paso 5:** `cargo test -p codex_hack`. Esperado: pasan todas.
 - [ ] **Paso 6:** commit `Escribe el código en una consola debajo del suelo`.
 
-### Tarea 7: Energy en el HUD y barra de oxígeno
+### Task 7: Energy en el HUD y barra de oxígeno
 
 **Archivos:** modificar `crates/codex_hack/src/hud.rs` y `crates/codex_world/src/asphyxia.rs`.
 
@@ -308,7 +308,7 @@ Orden de la fila: `EnergyBar`, `EnergyNumber`, `ContainerIcon`, `EnergyCost`. Te
 - [ ] **Paso 4:** correr `cargo test -p codex_hack hud` y `cargo test -p codex_world asphyxia`. Esperado: pasan.
 - [ ] **Paso 5:** commit `Muestra el número y el costo en la barra de Energy`.
 
-### Tarea 8: aviso del Codex
+### Task 8: aviso del Codex
 
 **Archivos:** modificar `crates/codex_book/src/notice.rs`.
 
@@ -318,7 +318,7 @@ Orden de la fila: `EnergyBar`, `EnergyNumber`, `ContainerIcon`, `EnergyCost`. Te
 - [ ] **Paso 4:** repetir el paso 2. Esperado: pasan.
 - [ ] **Paso 5:** commit `Corre el aviso del Codex para no tapar las teclas`.
 
-### Tarea 9: revisión en el juego y documentos
+### Task 9: revisión en el juego y documentos
 
 **Archivos:** `docs/03-systems/hacker-mode.md`, `CHANGELOG.md` y los que señale la skill `doc-audit`.
 
