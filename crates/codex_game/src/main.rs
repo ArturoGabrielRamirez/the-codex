@@ -496,7 +496,7 @@ mod tests {
             app.update();
             write_and_apply(&mut app, WRONG_ID);
             write_and_apply(&mut app, "<button id=\"lightbutton\">Luz</button>");
-            let shown = write_and_apply(&mut app, RIGHT_ID);
+            write_and_apply(&mut app, RIGHT_ID);
             assert_eq!(energy(&app), 7);
             // Los tres botones quedan apilados en el mismo lugar; `E` pulsa el último escrito.
             assert_eq!(created_count(&mut app), 3);
@@ -619,7 +619,7 @@ mod tests {
             app.update();
             let before = cells_of(&app, codex_sim::Cell::Sand);
             hold(&mut app, Some(codex_core::PourMaterial::Sand));
-            let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
+            write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
             hold(&mut app, None);
             assert_eq!(energy(&app), 7);
             let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
