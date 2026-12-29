@@ -30,6 +30,9 @@ struct Backdrop;
 #[derive(Component)]
 struct Drop(f32);
 
+/// El tinte y las columnas.
+type Ours = Or<(With<Backdrop>, With<Drop>)>;
+
 pub(crate) struct BackdropPlugin;
 
 impl Plugin for BackdropPlugin {
@@ -65,7 +68,7 @@ fn column(n: usize, glyphs: &Glyphs) -> Image {
 fn spawn_or_remove(
     mut commands: Commands,
     mode: Res<HackMode>,
-    all: Query<Entity, Or<(With<Backdrop>, With<Drop>)>>,
+    all: Query<Entity, Ours>,
     mut images: ResMut<Assets<Image>>,
     mut columns: Local<Vec<Handle<Image>>>,
 ) {
