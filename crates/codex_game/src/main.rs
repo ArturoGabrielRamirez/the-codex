@@ -451,7 +451,7 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::Off);
             assert_eq!(veils(&mut app), 1);
             let text = readout(app.world_mut());
-            assert!(text.contains("NoEffect"), "{text}");
+            assert!(text.lines().any(|line| line == "NoEffect"), "{text}");
             assert!(text.contains("lightbtn: NoEffect"), "{text}");
         }
 
