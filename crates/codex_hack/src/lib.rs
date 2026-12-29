@@ -2,6 +2,7 @@ use bevy::{input::InputSystems, prelude::*};
 mod button;
 mod card;
 mod code;
+mod code_view;
 mod console;
 mod editor;
 mod feedback;
@@ -36,7 +37,11 @@ impl Plugin for HackPlugin {
                 theme::ThemePlugin,
                 input::InputPlugin,
                 panel::PanelPlugin,
-                (card::CardPlugin, links::LinksPlugin),
+                (
+                    card::CardPlugin,
+                    links::LinksPlugin,
+                    code_view::CodeViewPlugin,
+                ),
                 console::ConsolePlugin,
                 preview::PreviewPlugin,
                 scanner::ScannerPlugin,

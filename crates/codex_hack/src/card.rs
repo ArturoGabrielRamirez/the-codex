@@ -49,7 +49,7 @@ pub(crate) struct CardLine;
 pub(crate) struct CardArea(pub Option<Rect>);
 
 /// Tamaño de un sprite en pantalla.
-fn sprite_size(
+pub(crate) fn sprite_size(
     sprite: &Sprite,
     scale: Vec3,
     images: Option<&Assets<Image>>,
