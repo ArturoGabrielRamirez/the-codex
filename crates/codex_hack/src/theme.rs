@@ -7,14 +7,13 @@ const FONT_BYTES: &[u8] = include_bytes!("../assets/fonts/JetBrainsMono-Regular.
 
 /// Valores y texto principal: verde fósforo.
 pub(crate) const VALUE: Color = Color::srgb_u8(150, 255, 210);
-/// Etiquetas y ayudas, más apagadas que los valores.
-pub(crate) const LABEL: Color = Color::srgb_u8(70, 140, 110);
 pub(crate) const BORDER: Color = Color::srgb_u8(60, 200, 140);
+/// Borde y línea de lo elegido.
+pub(crate) const SELECTED: Color = Color::srgb_u8(148, 255, 218);
 /// Texto oscuro sobre la barra de título.
 pub(crate) const ON_BAR: Color = Color::srgb_u8(3, 10, 8);
 pub(crate) const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 248);
-/// Sección de datos del elemento: fondo verde apagado y borde del mismo verde.
-pub(crate) const DATA_BG: Color = Color::srgb_u8(8, 26, 20);
+/// La raya entre el HTML y los datos de la tarjeta.
 pub(crate) const DATA_BORDER: Color = Color::srgb_u8(40, 110, 80);
 /// La caja donde se escribe: azul, para distinguir lo que se escribe de lo que se lee.
 pub(crate) const CODE_BG: Color = Color::srgb_u8(6, 14, 26);

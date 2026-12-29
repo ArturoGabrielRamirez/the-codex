@@ -234,11 +234,16 @@ mod tests {
     }
 
     /// Todo el texto de la interfaz, junto.
+    /// Todo lo escrito en pantalla: cada texto con sus tramos, uno por línea.
     fn readout(world: &mut World) -> String {
-        world
-            .query::<&Text>()
+        let mut texts = world.query::<(&Text, Option<&Children>)>();
+        texts
             .iter(world)
-            .map(|t| t.0.as_str())
+            .map(|(text, children)| {
+                let spans = children.into_iter().flat_map(|c| c.iter());
+                let spans = spans.filter_map(|c| world.get::<TextSpan>(c));
+                text.0.clone() + &spans.map(|s| s.0.as_str()).collect::<String>()
+            })
             .collect::<Vec<_>>()
             .join("\n")
     }

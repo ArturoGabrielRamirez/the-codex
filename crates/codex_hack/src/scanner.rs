@@ -52,6 +52,13 @@ pub(crate) struct Selection {
     cursor: usize,
 }
 
+impl Selection {
+    /// El lugar del elegido entre los que están al alcance, desde 1, y cuántos son.
+    pub(crate) fn position(&self) -> Option<(usize, usize)> {
+        (!self.ranked.is_empty()).then(|| (self.cursor + 1, self.ranked.len()))
+    }
+}
+
 pub(crate) struct ScannerPlugin;
 
 impl Plugin for ScannerPlugin {

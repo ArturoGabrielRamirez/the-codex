@@ -308,7 +308,7 @@ fn show_status(
     *shown = Some(next);
 }
 
-fn token_color(kind: TokenKind) -> Color {
+pub(crate) fn token_color(kind: TokenKind) -> Color {
     match kind {
         TokenKind::Tag => CODE_TAG,
         TokenKind::Attr => ATTR,
