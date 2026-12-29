@@ -154,7 +154,7 @@ mod tests {
     }
 
     use bevy::time::TimeUpdateStrategy;
-    use codex_core::{Inspectable, Inspected};
+    use codex_core::{Inspectable, Inspected, Player};
     use std::time::Duration;
 
     /// La sala ya empezada: con la bienvenida cerrada, que hasta entonces frena el teclado.
@@ -338,6 +338,60 @@ mod tests {
         press_esc(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
         assert_ne!(positions(app.world_mut(), &room), before);
+    }
+
+    /// Morir con el modo abierto rehace la sala: no quedan imágenes de la sala vieja y el
+    /// jugador vuelve a su capa al cerrar.
+    #[test]
+    fn restarting_the_room_with_the_mode_open_leaves_nothing_behind() {
+        fn player(app: &mut App) -> (Entity, f32) {
+            let world = app.world_mut();
+            world
+                .query_filtered::<(Entity, &Transform), With<Player>>()
+                .single(world)
+                .map(|(e, t)| (e, t.translation.z))
+                .unwrap()
+        }
+        fn child_sprites(app: &mut App) -> Vec<Entity> {
+            let world = app.world_mut();
+            world
+                .query_filtered::<Entity, (With<ChildOf>, With<Sprite>)>()
+                .iter(world)
+                .collect()
+        }
+        let mut app = scene();
+        let (entity, z) = player(&mut app);
+        // Junto a la caja: desde el punto de partida el Scanner no alcanza nada.
+        app.world_mut()
+            .get_mut::<Transform>(entity)
+            .unwrap()
+            .translation
+            .x = -100.;
+        app.update();
+        let before = child_sprites(&mut app);
+        app.world_mut().write_message(codex_core::Damage {
+            target: entity,
+            quarters: u8::MAX,
+        });
+        app.update();
+        press_tab(&mut app);
+        for _ in 0..8 {
+            app.update();
+        }
+        let images: Vec<Entity> = child_sprites(&mut app)
+            .into_iter()
+            .filter(|e| !before.contains(e))
+            .collect();
+        assert!(
+            !images.is_empty(),
+            "no hubo nada convertido antes del reinicio"
+        );
+        for _ in 0..30 {
+            app.update();
+        }
+        assert!(images.iter().all(|&e| app.world().get_entity(e).is_err()));
+        press_esc(&mut app);
+        assert_eq!(player(&mut app).1, z);
     }
 
     /// Recorrido completo del editor: escribir el botón, aplicarlo, pulsarlo y ver la sala.

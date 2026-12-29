@@ -38,7 +38,7 @@ La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre l
 
 [D-203](../07-audit/decision-log.md#d-203). Con el modo abierto, lo que el Scanner alcanza se ve normal 0,3 s y pasa a dibujarse con las letras de su propio HTML.
 
-- Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras.
+- Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras. Un objeto de un solo color va entero en letras.
 - Un borde sigue la silueta. El elegido va en menta, y reemplaza al contorno que tiene con el modo cerrado.
 - El jugador no se convierte ([D-086](../07-audit/decision-log.md#d-086)) y se dibuja delante. Lo oculto, lo no escaneado, lo lejano y los elementos sin material quedan como están.
 - Detrás de materiales y objetos, el fondo se tiñe de violeta y cae una lluvia tenue de caracteres, también con el mundo en pausa.

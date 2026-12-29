@@ -11,7 +11,8 @@ const FIRST: u8 = 32;
 const COUNT: u32 = 95;
 /// Grosor del borde que sigue la silueta.
 const BORDER_PX: i32 = 2;
-/// Por encima y por debajo de esta claridad el dibujo queda sólido: ojos, boca y herrajes.
+/// Por encima y por debajo de esta claridad el dibujo queda sólido: ojos, boca y herrajes. Solo
+/// si el dibujo tiene más de un color.
 const LIGHT: f32 = 0.78;
 const DARK: f32 = 0.16;
 const LIGHT_SOLID: [u8; 3] = [225, 255, 240];
@@ -123,6 +124,10 @@ pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, selected: bool)
             && art.pixels[(at.y * size.x + at.x) as usize][3] > 127
     };
     let cols = art.size.x.div_ceil(cell.x);
+    // Un color liso no tiene rasgos que conservar, por claro u oscuro que sea.
+    let mut colors = art.pixels.iter().filter(|p| p[3] > 127).map(|p| &p[..3]);
+    let first = colors.next();
+    let detailed = colors.any(|color| Some(color) != first);
     let mut out = vec![0; art.pixels.len() * 4];
     for (i, pixel) in art.pixels.iter().enumerate() {
         let at = IVec2::new(i as i32 % size.x, i as i32 / size.x);
@@ -136,9 +141,9 @@ pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, selected: bool)
                 / 255.;
         let rgb = if edge {
             color
-        } else if luma > LIGHT {
+        } else if detailed && luma > LIGHT {
             LIGHT_SOLID
-        } else if luma < DARK {
+        } else if detailed && luma < DARK {
             DARK_SOLID
         } else {
             let at = at.as_uvec2();
@@ -228,12 +233,21 @@ mod tests {
             ([250, 250, 250, 255], [225, 255, 240, 255]),
             ([5, 5, 5, 255], [0, 8, 4, 255]),
         ] {
-            let image = code_image(&art(size, color), "W", &glyphs(), false);
-            for y in 2..18 {
-                for x in 2..18 {
-                    assert_eq!(at(&image, size, x, y), solid);
-                }
-            }
+            // Un rasgo sobre un dibujo de tono medio, como un ojo o una boca.
+            let mut art = art(size, MID);
+            art.pixels[10 * 20 + 10] = color;
+            let image = code_image(&art, "W", &glyphs(), false);
+            assert_eq!(at(&image, size, 10, 10), solid);
+        }
+    }
+
+    #[test]
+    fn a_flat_pale_or_dark_object_still_shows_letters() {
+        let size = UVec2::new(30, 24);
+        // El panel de luz encendido es un color liso muy claro.
+        for color in [[184, 227, 204, 255], [10, 12, 15, 255]] {
+            let inside = |text: &str| code_image(&art(size, color), text, &glyphs(), false);
+            assert_ne!(inside("<div>"), inside("     "), "{color:?}");
         }
     }
 
