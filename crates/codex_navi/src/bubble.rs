@@ -12,9 +12,9 @@ use crate::{LineId, Script, paginate};
 const WIDTH: f32 = 450.;
 /// Deja libres la pista de `Tab` y el aviso del Codex, que van pegados abajo.
 const BOTTOM: f32 = 64.;
-const TEXT: Color = Color::srgb_u8(215, 235, 225);
-const NAME: Color = Color::srgb_u8(125, 225, 190);
-const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 230);
+pub(crate) const TEXT: Color = Color::srgb_u8(215, 235, 225);
+pub(crate) const NAME: Color = Color::srgb_u8(125, 225, 190);
+pub(crate) const BACKDROP: Color = Color::srgba_u8(3, 10, 8, 230);
 
 /// Lo que se está diciendo: las páginas y cuál se ve.
 #[derive(Resource, Default)]
@@ -181,7 +181,10 @@ pub(crate) fn show_bubble(
     mut body: Single<&mut Text, (With<BodyText>, Without<NameText>, Without<MoreText>)>,
     mut more: Single<&mut Text, (With<MoreText>, Without<NameText>, Without<BodyText>)>,
 ) {
-    let page = bubble.page().filter(|_| *book == BookMode::Closed);
+    // Con el Hacker Mode abierto habla en su caja de la consola.
+    let page = bubble
+        .page()
+        .filter(|_| *book == BookMode::Closed && *hack == HackMode::Closed);
     let display = if page.is_some() {
         Display::Flex
     } else {
@@ -193,25 +196,29 @@ pub(crate) fn show_bubble(
     let Some(page) = page else {
         return;
     };
-    // Como no se va solo, el globo dice con qué se sigue.
-    let key = match *hack {
-        HackMode::Closed => "[Q]",
-        HackMode::Open => "[Ctrl+Q]",
-    };
-    let footer = if bubble.has_more() {
-        format!("▸ {key}")
-    } else if bubble.greeting {
-        format!("{key} Comenzar")
-    } else {
-        key.to_string()
-    };
+    let footer = footer(&bubble, *hack);
     show_pixels(letters(script.name()), &mut pixels);
     write(&mut name, script.name());
     write(&mut body, page);
     write(&mut more, &footer);
 }
 
-fn write(text: &mut Mut<Text>, value: &str) {
+/// Como no se va solo, el globo dice con qué se sigue.
+pub(crate) fn footer(bubble: &Bubble, mode: HackMode) -> String {
+    let key = match mode {
+        HackMode::Closed => "[Q]",
+        HackMode::Open => "[Ctrl+Q]",
+    };
+    if bubble.has_more() {
+        format!("▸ {key}")
+    } else if bubble.greeting {
+        format!("{key} Comenzar")
+    } else {
+        key.to_string()
+    }
+}
+
+pub(crate) fn write(text: &mut Mut<Text>, value: &str) {
     if text.0 != value {
         text.0 = value.to_string();
     }
@@ -260,7 +267,7 @@ mod tests {
         assert_eq!(footer(&mut app), "▸ [Q]");
         *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
         app.update();
-        assert_eq!(footer(&mut app), "▸ [Ctrl+Q]");
+        assert_eq!(box_key(&mut app), "▸ [Ctrl+Q]");
         *app.world_mut().resource_mut::<HackMode>() = HackMode::Closed;
         tap(&mut app, KeyCode::KeyQ);
         app.update();
@@ -269,6 +276,16 @@ mod tests {
             "[Q] Comenzar",
             "en la última no hay flecha"
         );
+    }
+
+    fn box_key(app: &mut App) -> String {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Text, With<crate::console_box::BoxKey>>()
+            .single(world)
+            .unwrap()
+            .0
+            .clone()
     }
 
     fn footer(app: &mut App) -> String {
@@ -306,7 +323,7 @@ mod tests {
         assert_eq!(root(&mut app).justify_content, JustifyContent::Center);
         *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
         app.update();
-        assert_eq!(root(&mut app).justify_content, JustifyContent::Center);
+        assert_eq!(root(&mut app).display, Display::None, "habla en su caja");
     }
 
     /// El panel del Hacker Mode (en 8) lo tapa si hace falta.

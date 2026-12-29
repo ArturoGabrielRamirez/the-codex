@@ -14,8 +14,10 @@ mod scanner;
 #[cfg(test)]
 mod testing;
 mod theme;
+mod wrap;
 
 pub use theme::HackFont;
+pub use wrap::wrap_words;
 
 use codex_core::Simulation;
 
