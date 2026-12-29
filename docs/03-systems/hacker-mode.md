@@ -34,6 +34,16 @@ Los datos se leen junto al objeto ([D-203](../07-audit/decision-log.md#d-203)).
 
 La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML de la tarjeta sí refleja el botón creado dentro del mecanismo que lo espera ([D-140](../07-audit/decision-log.md#d-140)). Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
 
+## Objetos hechos de código
+
+[D-203](../07-audit/decision-log.md#d-203). Con el modo abierto, lo que el Scanner alcanza se ve normal 0,3 s y pasa a dibujarse con las letras de su propio HTML.
+
+- Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras.
+- Un borde sigue la silueta. El elegido va en menta, y reemplaza al contorno que tiene con el modo cerrado.
+- El jugador no se convierte ([D-086](../07-audit/decision-log.md#d-086)) y se dibuja delante. Lo oculto, lo no escaneado, lo lejano y los elementos sin material quedan como están.
+- Detrás de materiales y objetos, el fondo se tiñe de violeta y cae una lluvia tenue de caracteres, también con el mundo en pausa.
+- El velo de la sala a oscuras queda por encima: a oscuras el código se ve apagado.
+
 ## Niveles de acceso
 
 | Nivel | Revela / permite | Mundo en que se desbloquea (inferido) |
