@@ -17,6 +17,7 @@ mod testing;
 mod theme;
 mod wrap;
 
+pub use editor::Energy;
 pub use theme::HackFont;
 pub use wrap::wrap_words;
 

@@ -300,8 +300,13 @@ mod tests {
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());
-        // La fila `energy: 10` del panel también lleva un 10: no cuenta como dureza vieja.
-        let text = text.replace("energy: 10", "");
+        // El número de la Energy del HUD también es un 10: no cuenta como dureza vieja.
+        let mut energy_skipped = false;
+        let text = text
+            .lines()
+            .filter(|line| *line != "10" || std::mem::replace(&mut energy_skipped, true))
+            .collect::<Vec<_>>()
+            .join("\n");
         assert!(text.contains("Circuito") && text.contains("40") && !text.contains("10"));
     }
 
@@ -327,9 +332,8 @@ mod tests {
 
     /// Recorrido completo del editor: escribir el botón, aplicarlo, pulsarlo y ver la sala.
     ///
-    /// `InputLine`, `Energy` y `LastResult` son privados de `codex_hack`: la línea se escribe
-    /// como la escribe el jugador (mensajes `KeyboardInput`) y el resultado y la Energy se leen
-    /// en las filas `resultado:` y `energy:` del panel.
+    /// `InputLine` y `LastResult` son privados de `codex_hack`: la línea se escribe como la
+    /// escribe el jugador (mensajes `KeyboardInput`) y el resultado se lee en la consola.
     mod editor {
         use super::*;
         use bevy::input::{
@@ -340,6 +344,10 @@ mod tests {
 
         const RIGHT_ID: &str = "<button id=\"light-btn\">Luz</button>";
         const WRONG_ID: &str = "<button id=\"lightbtn\">Luz</button>";
+
+        fn energy(app: &App) -> u32 {
+            app.world().resource::<codex_hack::Energy>().0
+        }
 
         /// Pulsa todas las teclas juntas durante un fotograma y las suelta.
         fn chord(app: &mut App, keys: &[KeyCode]) {
@@ -438,12 +446,12 @@ mod tests {
             app.update();
             assert_eq!(veils(&mut app), 1);
             let shown = write_and_apply(&mut app, WRONG_ID);
-            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::Off);
             assert_eq!(veils(&mut app), 1);
             let text = readout(app.world_mut());
-            assert!(text.contains("resultado: NoEffect"), "{text}");
+            assert!(text.contains("NoEffect"), "{text}");
             assert!(text.contains("lightbtn: NoEffect"), "{text}");
         }
 
@@ -471,12 +479,12 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::Off);
 
             let shown = write_and_apply(&mut app, RIGHT_ID);
-            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
             let text = readout(app.world_mut());
-            assert!(text.contains("energy: 8"), "{text}");
+            assert_eq!(energy(&app), 8);
             assert!(!text.contains("NoEffect"), "{text}");
             // El botón equivocado sigue en el mundo.
             assert_eq!(created_count(&mut app), 2);
@@ -489,7 +497,7 @@ mod tests {
             write_and_apply(&mut app, WRONG_ID);
             write_and_apply(&mut app, "<button id=\"lightbutton\">Luz</button>");
             let shown = write_and_apply(&mut app, RIGHT_ID);
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert_eq!(energy(&app), 7);
             // Los tres botones quedan apilados en el mismo lugar; `E` pulsa el último escrito.
             assert_eq!(created_count(&mut app), 3);
             press_e(&mut app);
@@ -524,8 +532,8 @@ mod tests {
             let mut app = scene();
             app.update();
             let shown = write_and_apply(&mut app, "<div></div>");
-            assert!(shown.contains("resultado: Applied"), "{shown}");
-            assert!(shown.contains("energy: 10"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
+            assert_eq!(energy(&app), 10);
             // Un `div` sin material no es un botón ni lleva colisión: el jugador no se frena.
             let world = app.world_mut();
             let blocking = world
@@ -583,8 +591,8 @@ mod tests {
             let shown = write_and_apply(&mut app, "<div data-material=\"water\"></div>");
             // El frasco se guarda, así no junta lo derramado mientras se mide.
             hold(&mut app, None);
-            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert!(shown.contains("Applied · -3 Energy"), "{shown}");
+            assert_eq!(energy(&app), 7);
             // Se derramó una caja de 48 px (16 × 16 celdas de la grilla de 320 × 180) menos lo
             // que ya ocupaba un sólido: el panel de luz está justo ahí.
             let poured = cells_of(&app, codex_sim::Cell::Water) - before;
@@ -613,12 +621,12 @@ mod tests {
             hold(&mut app, Some(codex_core::PourMaterial::Sand));
             let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
             hold(&mut app, None);
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert_eq!(energy(&app), 7);
             let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
             assert!((100..=16 * 16).contains(&poured), "{poured}");
             let shown = write_and_apply(&mut app, "<div data-material=\"lava\"></div>");
-            assert!(shown.contains("resultado: Unsupported"), "{shown}");
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert!(shown.contains("Unsupported · no gastó Energy"), "{shown}");
+            assert_eq!(energy(&app), 7);
         }
 
         #[test]
@@ -628,8 +636,8 @@ mod tests {
             hold(&mut app, Some(codex_core::PourMaterial::Ash));
             let shown = write_and_apply(&mut app, "<div data-material=\"ash\"></div>");
             hold(&mut app, None);
-            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert!(shown.contains("Applied · -3 Energy"), "{shown}");
+            assert_eq!(energy(&app), 7);
             assert_eq!(created_count(&mut app), 0);
             let poured = cells_of(&app, codex_sim::Cell::Ash);
             assert!((100..=16 * 16).contains(&poured), "{poured}");
@@ -651,12 +659,12 @@ mod tests {
             app.update();
             assert_eq!(light(&mut app), LightPanelState::Off);
             let shown = write_and_apply(&mut app, RIGHT_ID);
-            assert!(shown.contains("resultado: Applied"), "{shown}");
-            assert!(shown.contains("energy: 9"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
+            assert_eq!(energy(&app), 9);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
-            assert!(readout(app.world_mut()).contains("energy: 9"));
+            assert_eq!(energy(&app), 9);
         }
 
         fn panel_visibility(app: &mut App) -> Visibility {
@@ -1102,13 +1110,12 @@ mod tests {
             let mut app = scene();
             app.update();
             light_the_room(&mut app);
-            let energy = readout(app.world_mut());
             walk_player_to(&mut app, -200.);
             peek(&mut app);
             let world = app.world_mut();
             let (entity, ..) = sign_parts_world(world);
             assert!(world.get::<codex_core::Solid>(entity).is_none());
-            assert!(readout(world).contains("energy: 9"), "{energy}");
+            assert_eq!(energy(&app), 9);
         }
 
         fn sign_parts_world(world: &mut World) -> (Entity,) {
