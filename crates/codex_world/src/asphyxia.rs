@@ -32,8 +32,8 @@ const FILTER_MAX_ALPHA: f32 = 0.3;
 
 const BAR_W: f32 = 120.;
 const BAR_H: f32 = 12.;
-/// Debajo de los corazones (12 px de margen + 30 de alto + 8 de separación).
-const BAR_TOP: f32 = 50.;
+/// Debajo de la fila de Energy, que termina en 66 px.
+const BAR_TOP: f32 = 70.;
 const OUTLINE: Color = Color::srgb(0.424, 0.443, 0.537);
 const TRACK: Color = Color::srgb(0.122, 0.133, 0.2);
 const AIR_COLOR: Color = Color::srgb(0.37, 0.7, 0.9);
@@ -374,6 +374,17 @@ mod tests {
         assert_eq!(air(&app, e), AIR_SECS);
         assert_eq!(display(&mut app), (Display::None, Display::None));
         assert_eq!(quarters(&app, e), 12);
+    }
+
+    #[test]
+    fn the_bar_sits_below_the_energy() {
+        let (mut app, _) = app();
+        let world = app.world_mut();
+        let node = world
+            .query_filtered::<&Node, With<AirBar>>()
+            .single(world)
+            .unwrap();
+        assert_eq!(node.top, Val::Px(70.));
     }
 
     #[test]
