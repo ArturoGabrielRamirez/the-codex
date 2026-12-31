@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- **El Naranjoso calmado** ([D-203](docs/07-audit/decision-log.md#d-203)): mismo dibujo con el detalle de NULL (ojos negros con pupila de rojo error) y patrulla de arranque. Se anota la **sociedad de Naranjosos y su ciudad** como idea ([I-67](docs/07-audit/ideas.md#i-67)) y dos preguntas abiertas ([Q-212](docs/07-audit/open-questions.md#q-212), [Q-213](docs/07-audit/open-questions.md#q-213)).
+
 ## [0.32.0] - 2026-12-28
 
 ### Añadido

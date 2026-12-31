@@ -1857,3 +1857,16 @@
 - Alternativas descartadas: una ceniza más blanda que la arena, con números propios.
 - Confirma: Horacio (2026-12-28). **Falta que lo vea Arturo**, porque el contacto del cuerpo con el material es de su frente.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [body-material-interaction](../03-systems/body-material-interaction.md).
+
+<a id="d-203"></a>
+
+## D-203 — El Naranjoso calmado: cómo se ve y que patrulle
+- Fecha: 2026-12-31
+- Responde: las dos preguntas de la Fase 1 del [plan de criaturas](../06-production/creatures-plan.md#fase-1-naranjoso) (cómo se ve el Naranjoso calmado y si sigue al jugador o patrulla). Aplica [D-199](#d-199). Abre [I-67](ideas.md#i-67), [Q-212](open-questions.md#q-212) y [Q-213](open-questions.md#q-213).
+- Decisión (Arturo):
+  - **El aspecto es el mismo dibujo con un detalle**, no un arte nuevo. El detalle es el de la **infección de NULL**: **ojos negros con la pupila de rojo error** (bermellón o escarlata), o en **el color propio de NULL**. Es coherente con [D-197](#d-197), donde los ojos de quien NULL ocupa **toman su color**.
+  - **El calmado patrulla** (por ahora). Seguir al jugador de cerca ([D-199](#d-199), «queda ayudando») queda **como otra conducta posible de la misma propiedad**, no como la de arranque. La propiedad también tiene que servir para que un Naranjoso **resguarde un lugar** o esté **cautivo** ([I-67](ideas.md#i-67)). Así no se queda quieto en un punto.
+- `PROPUESTA` (la agregó quien lo escribe, sin confirmar): que el detalle de NULL lo lleve **el Naranjoso hostil** y que **al calmarlo desaparezca** (ojos normales). Es la lectura más natural, pero la respuesta de Arturo no lo dice: se confirma en [Q-212](open-questions.md#q-212) **antes de dibujar o de cambiar el sprite**.
+- Alternativas descartadas: un dibujo nuevo para el calmado (frena el código hasta tener el arte); que el calmado siga siempre al jugador desde el principio.
+- Confirma: Arturo (2026-12-31). **Falta que lo vea Horacio**, porque el estado calmado cuelga de su registro de etiquetas (N-4) y del inspector (N-3).
+- Documentos: [creatures-plan](../06-production/creatures-plan.md), [bestiary](../01-narrative/bestiary.md).
