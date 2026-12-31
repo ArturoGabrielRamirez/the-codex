@@ -1870,3 +1870,15 @@
 - Alternativas descartadas: un dibujo nuevo para el calmado (frena el código hasta tener el arte); que el calmado siga siempre al jugador desde el principio.
 - Confirma: Arturo (2026-12-31). **Falta que lo vea Horacio**, porque el estado calmado cuelga de su registro de etiquetas (N-4) y del inspector (N-3).
 - Documentos: [creatures-plan](../06-production/creatures-plan.md), [bestiary](../01-narrative/bestiary.md).
+
+<a id="d-204"></a>
+
+## D-204 — El detalle de NULL lo lleva el Naranjoso hostil y desaparece al calmarlo
+- Fecha: 2026-12-31
+- Responde: [Q-212](open-questions.md#q-212) **en parte** (qué Naranjoso lleva el detalle). Confirma la `PROPUESTA` de [D-203](#d-203). Nota para [Q-213](open-questions.md#q-213) e [I-67](ideas.md#i-67).
+- Decisión (Arturo): **el Naranjoso hostil lleva la marca de NULL** (ojos negros con la pupila de rojo error) y **al calmarlo desaparece**: vuelve a tener ojos normales. Se lee como una infección que se cura, y el jugador ve el efecto de lo que cambió en el código.
+- **Una opción para la sociedad de Naranjosos ([Q-213](open-questions.md#q-213)), sin decidir:** que a los Naranjosos **no se los mate**. Al liberarlos de su atadura a NULL podrían **navegar por la web o la nube y volver**, porque **son datos**: no se destruyen, **quedan**. Es coherente con [D-191](#d-191) (liberar es quedar en _standby_ en la nube), y cambia la pregunta de si vencer a uno es matar a un vecino.
+- **Sigue abierto de Q-212:** qué otras conductas tiene la propiedad del calmado (seguir, resguardar, cautivo). Hoy solo se decidió que **patrulla** ([D-203](#d-203)).
+- Alternativas descartadas: que el calmado lleve la marca ([Q-212](open-questions.md#q-212), opción B); que solo la lleve el guardián.
+- Confirma: Arturo (2026-12-31). **Falta que lo vea Horacio.**
+- Documentos: [creatures-plan](../06-production/creatures-plan.md), [bestiary](../01-narrative/bestiary.md).
