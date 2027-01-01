@@ -59,7 +59,7 @@ Ya copiada del pack original (`crates/codex_world/assets/fairy/`, CC0): vuelo pa
 
 ## Naranjoso
 
-Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y empezar a rodar. Falta lo de [D-178](../07-audit/decision-log.md#d-178) más:
+Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar, empezar a rodar, **frenar al terminar de rodar** (`roll_stop`, 3 cuadros) y **parpadear** quieto y sin ver a nadie (`blink`, 2 cuadros). Falta lo de [D-178](../07-audit/decision-log.md#d-178) más:
 
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|

@@ -120,6 +120,12 @@ const IDLE_LOOK_SECS: (f32, f32) = (1.5, 4.5);
 ///
 /// [D-176]: ../../../docs/07-audit/decision-log.md#d-176
 const IDLE_FIRST_SECS: f32 = 1.;
+/// Lo que dura el dibujo de frenar al terminar una rodada (3 cuadros). Solo se ve: no cambia lo que
+/// hace.
+const ROLL_STOP_SECS: f32 = 0.25;
+/// Cada cuántos segundos parpadea quieto y sin ver a nadie, y lo que dura el parpadeo (2 cuadros).
+const BLINK_PERIOD_SECS: f32 = 3.2;
+const BLINK_SECS: f32 = 0.3;
 /// Salto corto con el que sale de un charco o salva un escalón cuando algo la frena.
 const HOP_FACTOR: f32 = 0.75;
 /// Cuánto frenada contra algo antes de rendirse y perder el interés, en segundos.
@@ -169,6 +175,8 @@ pub struct Naranjoso {
     last_seen: f32,
     kick_cooldown: f32,
     roll_cooldown: f32,
+    /// Cuánto le queda al dibujo de frenar, tras una rodada.
+    braking: f32,
     /// Cuánto falta para que cambie de lado o mire alrededor, quieta.
     idle_left: f32,
     /// Semilla del azar de su idle: cada una tiene la suya y es la misma en cada partida.
@@ -320,6 +328,10 @@ struct NaranjosoSheets {
     walking: Clip,
     rolling: Clip,
     roll_start: Clip,
+    /// Frenar al terminar la rodada (3 cuadros).
+    roll_stop: Clip,
+    /// Parpadeo, quieto y sin ver a nadie (2 cuadros).
+    blink: Clip,
     kick: Clip,
     standing: Clip,
     jumping: Clip,
@@ -367,6 +379,8 @@ fn load_naranjoso_sheets(
         walking: clip(include_bytes!("../assets/naranjoso/walking.png"), 6),
         rolling: clip(include_bytes!("../assets/naranjoso/rolling.png"), 6),
         roll_start: clip(include_bytes!("../assets/naranjoso/roll_start.png"), 3),
+        roll_stop: clip(include_bytes!("../assets/naranjoso/roll_stop.png"), 3),
+        blink: clip(include_bytes!("../assets/naranjoso/blink.png"), 2),
         kick: clip(include_bytes!("../assets/naranjoso/kick_attack.png"), 4),
         standing: clip(include_bytes!("../assets/naranjoso/standing.png"), 1),
         jumping: clip(include_bytes!("../assets/naranjoso/jumping.png"), 1),
@@ -445,6 +459,7 @@ pub(crate) fn spawn_naranjoso(commands: &mut Commands) {
             last_seen: NARANJOSO_HOME,
             kick_cooldown: 0.,
             roll_cooldown: 0.,
+            braking: 0.,
             idle_left: IDLE_FIRST_SECS,
             seed: 0x9E37_79B9,
         },
@@ -561,6 +576,7 @@ fn naranjoso_ai(
         }
         n.kick_cooldown = (n.kick_cooldown - dt).max(0.);
         n.roll_cooldown = (n.roll_cooldown - dt).max(0.);
+        n.braking = (n.braking - dt).max(0.);
         // Quien tiene pegado lo nota aunque le haya saltado por encima y quede a su espalda.
         let notices = perceived.near && matches!(n.mood, Mood::Chase | Mood::Lost(_));
         let spots = perceived.sees || notices;
@@ -657,16 +673,19 @@ fn naranjoso_ai(
                     if stalled {
                         // Chocó con algo (una caja, una pared de arena): termina la rodada.
                         n.roll_cooldown = c.cooldown;
+                        n.braking = ROLL_STOP_SECS;
                         n.mood = Mood::Chase;
                     } else {
                         intent.drive = Some(facing.0 * c.speed);
                         if !dead && touching(next, body.half, target, player_box.half, 0.) {
                             n.roll_cooldown = c.cooldown;
+                            n.braking = ROLL_STOP_SECS;
                             n.mood = Mood::Chase;
                             let push = Some((c.knock, facing.0));
                             hit(&mut damage, &mut knock, player_entity, c.quarters, push);
                         } else if left - dt <= 0. {
                             n.roll_cooldown = c.cooldown;
+                            n.braking = ROLL_STOP_SECS;
                             n.mood = Mood::Chase;
                         } else {
                             n.mood = Mood::Roll(left - dt);
@@ -803,6 +822,12 @@ fn mimic_bite(
     }
 }
 
+/// En qué punto del ciclo de parpadeo va `entity` en el segundo `t`, de 0 a [`BLINK_PERIOD_SECS`].
+/// El parpadeo ocurre mientras vale menos de [`BLINK_SECS`]. Cada cuerpo tiene un desfase propio.
+fn blink_at(t: f32, entity: Entity) -> f32 {
+    (t + entity.index() as f32 * 1.37) % BLINK_PERIOD_SECS
+}
+
 /// Elige el cuadro de Naranjoso según lo que hace, la hace mirar hacia donde va y pone el Mímico
 /// rojizo al morder.
 #[allow(clippy::type_complexity)]
@@ -811,6 +836,7 @@ fn show_enemies(
     sheets: Res<NaranjosoSheets>,
     mut naranjosos: Query<
         (
+            Entity,
             &Naranjoso,
             &Facing,
             &Attacks,
@@ -826,8 +852,18 @@ fn show_enemies(
     mut mimics: Query<(&Mimic, &mut Sprite), Without<Naranjoso>>,
 ) {
     let t = time.elapsed_secs();
-    for (n, facing, attacks, velocity, grounded, footing, mut transform, mut sprite, shoved) in
-        &mut naranjosos
+    for (
+        entity,
+        n,
+        facing,
+        attacks,
+        velocity,
+        grounded,
+        footing,
+        mut transform,
+        mut sprite,
+        shoved,
+    ) in &mut naranjosos
     {
         let shake = (t * 60.).sin();
         // El cuadro de una animación que dura lo que dura el aviso: de 0 al último.
@@ -870,6 +906,13 @@ fn show_enemies(
                 0.,
                 Color::WHITE,
             ),
+            // Acaba de terminar de rodar: frena.
+            _ if n.braking > 0. && grounded.0 => (
+                &sheets.roll_stop,
+                progress(n.braking, ROLL_STOP_SECS, &sheets.roll_stop),
+                0.,
+                Color::WHITE,
+            ),
             _ if !grounded.0 && !in_water && velocity.0.y > 1. => {
                 (&sheets.jumping, 0, 0., Color::WHITE)
             }
@@ -882,6 +925,14 @@ fn show_enemies(
             _ if velocity.0.x.abs() > 1. => (
                 &sheets.walking,
                 looping(&sheets.walking, NARANJOSO_WALK_FPS),
+                0.,
+                Color::WHITE,
+            ),
+            // Quieta y sin ver a nadie, cada tanto parpadea. Cada una con su propio ritmo.
+            Mood::Idle if blink_at(t, entity) < BLINK_SECS => (
+                &sheets.blink,
+                ((blink_at(t, entity) / BLINK_SECS * sheets.blink.frames as f32) as u32)
+                    .min(sheets.blink.frames - 1),
                 0.,
                 Color::WHITE,
             ),
@@ -1591,6 +1642,124 @@ pub(crate) mod tests {
         let idle = images.get(&sheets.idle.image).unwrap();
         // La esquina del cuadro es transparente (el blanco del archivo original pasó a alfa 0).
         assert_eq!(idle.get_color_at(0, 0).unwrap().alpha(), 0.);
+    }
+
+    /// La hoja y el cuadro con que se dibuja hoy a Naranjoso.
+    fn drawn(app: &mut App) -> (Handle<Image>, usize) {
+        let world = app.world_mut();
+        let sprite = world
+            .query_filtered::<&Sprite, With<Naranjoso>>()
+            .single(world)
+            .unwrap();
+        (
+            sprite.image.clone(),
+            sprite.texture_atlas.as_ref().unwrap().index,
+        )
+    }
+
+    /// Los cuadros que se ven en `frames` cuadros seguidos, de la hoja `clip`.
+    fn frames_seen(
+        app: &mut App,
+        frames: usize,
+        clip: fn(&NaranjosoSheets) -> &Clip,
+    ) -> Vec<usize> {
+        let mut seen = Vec::new();
+        for _ in 0..frames {
+            app.update();
+            let (image, index) = drawn(app);
+            if image == clip(app.world().resource::<NaranjosoSheets>()).image {
+                seen.push(index);
+            }
+        }
+        seen
+    }
+
+    #[test]
+    fn when_a_roll_ends_it_brakes_with_the_stop_frames_and_then_stops_braking() {
+        let (mut app, _) = app();
+        run(&mut app, 5);
+        set_mood(&mut app, Mood::Roll(0.04));
+        let seen = frames_seen(&mut app, 8, |s| &s.roll_stop);
+        assert!(!seen.is_empty(), "no se vio el dibujo de frenar");
+        assert_eq!(seen.first(), Some(&0), "arranca por el primer cuadro");
+        assert!(
+            seen.windows(2).all(|w| w[0] <= w[1]),
+            "los cuadros van en orden: {seen:?}"
+        );
+        assert!(seen.iter().all(|i| *i < 3), "la hoja tiene 3 cuadros");
+        // Pasado el tiempo de frenar, vuelve a lo suyo.
+        run(&mut app, 10);
+        let (image, _) = drawn(&mut app);
+        assert_ne!(
+            image,
+            app.world().resource::<NaranjosoSheets>().roll_stop.image
+        );
+    }
+
+    fn braking(app: &mut App) -> f32 {
+        let world = app.world_mut();
+        world.query::<&Naranjoso>().single(world).unwrap().braking
+    }
+
+    #[test]
+    fn a_roll_that_hits_the_player_also_ends_braking() {
+        let (mut app, e) = listening();
+        put_player(&mut app, e, NARANJOSO_HOME - 45.);
+        set_mood(&mut app, Mood::Roll(1.));
+        run(&mut app, 2);
+        assert!(quarters(&app, e) < 12, "la rodada pegó");
+        assert!(braking(&mut app) > 0., "y frena");
+    }
+
+    #[test]
+    fn a_roll_that_runs_into_a_wall_also_ends_braking() {
+        let (mut app, _) = app();
+        app.world_mut().spawn((
+            Solid,
+            Collider {
+                half: Vec2::new(12., 150.),
+            },
+            Transform::from_xyz(NARANJOSO_HOME - 90., FLOOR_TOP + 150., 1.),
+        ));
+        run(&mut app, 5);
+        set_mood(&mut app, Mood::Roll(3.));
+        let mut braked = false;
+        for _ in 0..20 {
+            app.update();
+            braked |= braking(&mut app) > 0.;
+        }
+        assert!(braked, "chocó y no frenó");
+        assert_ne!(mood(&mut app), Mood::Roll(0.));
+    }
+
+    #[test]
+    fn it_does_not_brake_if_it_never_rolled() {
+        let (mut app, _) = app();
+        run(&mut app, 5);
+        assert!(frames_seen(&mut app, 30, |s| &s.roll_stop).is_empty());
+    }
+
+    #[test]
+    fn standing_still_without_seeing_anyone_it_blinks_now_and_then() {
+        let (mut app, _) = app();
+        run(&mut app, 5);
+        // Un ciclo entero y medio de parpadeo (3,2 s cada uno, a 50 ms por cuadro).
+        let seen = frames_seen(&mut app, 100, |s| &s.blink);
+        assert!(seen.contains(&0) && seen.contains(&1), "parpadeó: {seen:?}");
+        assert!(
+            seen.len() < 40,
+            "parpadea un rato corto, no siempre: {}",
+            seen.len()
+        );
+    }
+
+    #[test]
+    fn it_does_not_blink_while_it_is_not_idle() {
+        let (mut app, _) = app();
+        run(&mut app, 5);
+        // Esperando a que se le pase (`Lost`) está quieta, pero no está tranquila.
+        set_mood(&mut app, Mood::Lost(100.));
+        assert!(frames_seen(&mut app, 100, |s| &s.blink).is_empty());
     }
 
     /// Visto jugando: frente a un obstáculo que no puede saltar, no sigue saltando para siempre:

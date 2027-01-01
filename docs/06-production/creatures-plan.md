@@ -35,7 +35,7 @@ Ya está casi todo; falta lo nuevo de D-199.
 
 | Id | Qué | Quién | Depende de |
 |---|---|---|---|
-| **N-1** | Conectar `roll_stop` (al frenar la rodada) y `blink` (quieto sin verte) | Arturo | P0-1 |
+| **N-1** | Conectar `roll_stop` (al frenar la rodada) y `blink` (quieto sin verte). **Hecho** | Arturo | P0-1 |
 | **N-2** | **Estado calmado:** al pasar su `data-behavior` a `friendly` queda ayudando (sigue y patea a los hostiles) y no vuelve al reiniciar la sala; eliminado sí vuelve | Arturo (cerebro y estado) | N-4 |
 | **N-3** | Editar `data-behavior` desde el inspector y que el cambio llegue al cerebro | Horacio | N-4 |
 | **N-4** | **Registro de atributos y etiquetas desbloqueados** ([I-63](../07-audit/ideas.md#i-63)), que se conserva al morir ([D-026](../07-audit/decision-log.md#d-026)) | Horacio | — |
