@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **El Naranjoso frena y parpadea** (N-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): al terminar una rodada, sea porque se agotó, chocó con algo o le pegó al jugador, se dibuja un cuarto de segundo de **frenada** (`roll_stop`); y quieto, tranquilo y sin ver a nadie **parpadea** cada tanto (`blink`), cada uno con su propio ritmo. Son solo dibujos: no cambian lo que hace. Eran hojas del pack ya copiadas y sin conectar.
+
 ### Documentación
 - **El Naranjoso calmado** ([D-203](docs/07-audit/decision-log.md#d-203)): mismo dibujo con el detalle de NULL (ojos negros con pupila de rojo error) y patrulla de arranque. Se anota la **sociedad de Naranjosos y su ciudad** como idea ([I-67](docs/07-audit/ideas.md#i-67)) y dos preguntas ([Q-212](docs/07-audit/open-questions.md#q-212), [Q-213](docs/07-audit/open-questions.md#q-213)). [D-204](docs/07-audit/decision-log.md#d-204) confirma que la marca de NULL la lleva el hostil y desaparece al calmarlo, y anota la opción de que los Naranjosos no mueran sino que vuelvan de la nube.
 
