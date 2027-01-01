@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.32.1] - 2027-01-01
+
 ### Añadido
 - **El Naranjoso frena y parpadea** (N-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): al terminar una rodada, sea porque se agotó, chocó con algo o le pegó al jugador, se dibuja un cuarto de segundo de **frenada** (`roll_stop`); y quieto, tranquilo y sin ver a nadie **parpadea** cada tanto (`blink`), cada uno con su propio ritmo. Son solo dibujos: no cambian lo que hace. Eran hojas del pack ya copiadas y sin conectar.
 
@@ -512,7 +514,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...dev
+[0.32.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...v0.32.1
 [0.32.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...v0.30.0
