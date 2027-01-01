@@ -1,6 +1,6 @@
 # Hacker Mode, etapa 1: consola y Energy (diseño)
 
-> Estado: aprobado por Horacio ([D-203](../../07-audit/decision-log.md#d-203)) · [plan](../plans/2026-12-29-hacker-mode-console.md) · Frente B, Horacio · Rama `feat/hacker-mode-visual` · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-133](../../07-audit/decision-log.md#d-133), [D-137](../../07-audit/decision-log.md#d-137), [D-140](../../07-audit/decision-log.md#d-140), [D-171](../../07-audit/decision-log.md#d-171), [D-198](../../07-audit/decision-log.md#d-198), [D-201](../../07-audit/decision-log.md#d-201), [R-16](../../07-audit/game-breaking-risks.md#r-16)
+> Estado: aprobado por Horacio ([D-206](../../07-audit/decision-log.md#d-206)) · [plan](../plans/2026-12-29-hacker-mode-console.md) · Frente B, Horacio · Rama `feat/hacker-mode-visual` · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-133](../../07-audit/decision-log.md#d-133), [D-137](../../07-audit/decision-log.md#d-137), [D-140](../../07-audit/decision-log.md#d-140), [D-171](../../07-audit/decision-log.md#d-171), [D-198](../../07-audit/decision-log.md#d-198), [D-201](../../07-audit/decision-log.md#d-201), [R-16](../../07-audit/game-breaking-risks.md#r-16)
 
 ## Intención
 
@@ -140,4 +140,4 @@ La vista previa sale de `decide`, la misma función que usa `Ctrl+Enter`, y de `
 
 ## Decisión
 
-Registrada como [D-203](../../07-audit/decision-log.md#d-203).
+Registrada como [D-206](../../07-audit/decision-log.md#d-206).

@@ -1,6 +1,6 @@
 # Hacker Mode, etapa 2: tarjeta, nombres y conexiones (diseño)
 
-> Estado: aprobado por Horacio ([D-203](../../07-audit/decision-log.md#d-203)) · [plan](../plans/2026-12-29-hacker-mode-card.md) · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 1](2026-12-29-hacker-mode-console-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-203](../../07-audit/decision-log.md#d-203)
+> Estado: aprobado por Horacio ([D-206](../../07-audit/decision-log.md#d-206)) · [plan](../plans/2026-12-29-hacker-mode-card.md) · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 1](2026-12-29-hacker-mode-console-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-206](../../07-audit/decision-log.md#d-206)
 
 ## Intención
 

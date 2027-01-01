@@ -1,7 +1,7 @@
 //! Vista previa: qué haría `Ctrl+Enter` con la línea, antes de apretarlo. Solo lee.
 //!
 //! Sale de [`decide`] y [`parse_command`], las mismas que usa al aplicar, así que las reglas están
-//! en un solo lugar. Nunca dice si el `id` es el que espera un mecanismo (D-203).
+//! en un solo lugar. Nunca dice si el `id` es el que espera un mecanismo (D-206).
 
 use bevy::prelude::*;
 use codex_core::{Hand, Inventory, Player, PourMaterial};

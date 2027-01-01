@@ -8,7 +8,7 @@
 
 **Tecnología:** Rust, Bevy 0.17.3, sin dependencias nuevas.
 
-**Diseño:** [2026-12-29-hacker-mode-code-design.md](../specs/2026-12-29-hacker-mode-code-design.md) · **Decisión:** [D-203](../../07-audit/decision-log.md#d-203)
+**Diseño:** [2026-12-29-hacker-mode-code-design.md](../specs/2026-12-29-hacker-mode-code-design.md) · **Decisión:** [D-206](../../07-audit/decision-log.md#d-206)
 
 ## Restricciones globales
 

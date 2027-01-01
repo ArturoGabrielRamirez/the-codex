@@ -8,7 +8,7 @@
 
 **Tecnología:** Rust, Bevy 0.17.3 (`bevy_ui`), `html5ever` ya presente.
 
-**Diseño:** [2026-12-29-hacker-mode-console-design.md](../specs/2026-12-29-hacker-mode-console-design.md) · **Decisión:** [D-203](../../07-audit/decision-log.md#d-203)
+**Diseño:** [2026-12-29-hacker-mode-console-design.md](../specs/2026-12-29-hacker-mode-console-design.md) · **Decisión:** [D-206](../../07-audit/decision-log.md#d-206)
 
 ## Restricciones globales
 
@@ -325,5 +325,5 @@ Orden de la fila: `EnergyBar`, `EnergyNumber`, `ContainerIcon`, `EnergyCost`. Te
 - [ ] **Paso 1:** correr `cargo fmt --check`, `cargo clippy --workspace --all-targets -- -D warnings` y `cargo test --workspace --no-run`. Con todo compilado, correr a la vez `cargo test -p <crate>` por cada crate. Esperado: sin avisos ni fallos.
 - [ ] **Paso 2:** abrir el juego con `cargo run -p codex_game` y capturar, a 960×540 y en pantalla completa (`F11`): NAVI callada, línea válida, error y resultado. Revisar también una línea de 80 caracteres, el oxígeno bajo el agua con costo a la vista, y el aviso del Codex.
 - [ ] **Paso 3:** comparar con `hm-a-real-1`, `-2` y `-3`, y anotar cada diferencia con su motivo. Corregir lo que contradiga el diseño.
-- [ ] **Paso 4:** en `hacker-mode.md`, describir en presente la consola, la vista previa y NAVI abajo, citando D-203. En el CHANGELOG, anotar bajo `[Sin publicar]`.
+- [ ] **Paso 4:** en `hacker-mode.md`, describir en presente la consola, la vista previa y NAVI abajo, citando D-206. En el CHANGELOG, anotar bajo `[Sin publicar]`.
 - [ ] **Paso 5:** commit `Documenta la consola del Hacker Mode`. Mostrar las capturas a Horacio antes de seguir con la etapa 2. Avisar a Arturo del cambio en `asphyxia.rs`.

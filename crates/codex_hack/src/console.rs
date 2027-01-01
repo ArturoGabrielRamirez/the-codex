@@ -1,5 +1,5 @@
 //! La consola del Hacker Mode, debajo del suelo: la caja `ESCRIBIR` con la línea, lo que pasó o va
-//! a pasar, y las teclas (D-203). NAVI dibuja su propia caja a la izquierda (`codex_navi`).
+//! a pasar, y las teclas (D-206). NAVI dibuja su propia caja a la izquierda (`codex_navi`).
 
 use bevy::prelude::*;
 use codex_core::CodeResult;

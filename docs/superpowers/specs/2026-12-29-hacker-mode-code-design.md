@@ -1,6 +1,6 @@
 # Hacker Mode, etapa 3: objetos hechos de código (diseño)
 
-> Estado: aprobado por Horacio ([D-203](../../07-audit/decision-log.md#d-203)) · [plan](../plans/2026-12-29-hacker-mode-code.md) · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 2](2026-12-29-hacker-mode-card-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-203](../../07-audit/decision-log.md#d-203)
+> Estado: aprobado por Horacio ([D-206](../../07-audit/decision-log.md#d-206)) · [plan](../plans/2026-12-29-hacker-mode-code.md) · Frente B · Rama `feat/hacker-mode-visual` · Continúa la [etapa 2](2026-12-29-hacker-mode-card-design.md) · Fuentes: [encargo](../../00-overview/hacker-mode-options/brief-ia.md), [D-206](../../07-audit/decision-log.md#d-206)
 
 ## Intención
 

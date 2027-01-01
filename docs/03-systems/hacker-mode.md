@@ -8,7 +8,7 @@ El jugador selecciona un objeto y consulta su **ID, propiedades, capacidades, co
 
 ## La consola
 
-Se escribe en una consola debajo del suelo, así la sala queda a la vista ([D-203](../07-audit/decision-log.md#d-203)).
+Se escribe en una consola debajo del suelo, así la sala queda a la vista ([D-206](../07-audit/decision-log.md#d-206)).
 
 | Zona | Qué muestra |
 |---|---|
@@ -23,7 +23,7 @@ La Energy se ve en el HUD: la barra, su número y, con una línea que cuesta, lo
 
 ## La tarjeta, las conexiones y los nombres
 
-Los datos se leen junto al objeto ([D-203](../07-audit/decision-log.md#d-203)).
+Los datos se leen junto al objeto ([D-206](../07-audit/decision-log.md#d-206)).
 
 | Pieza | Qué muestra |
 |---|---|
@@ -36,7 +36,7 @@ La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre l
 
 ## Objetos hechos de código
 
-[D-203](../07-audit/decision-log.md#d-203). Con el modo abierto, todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se ve normal 0,3 s y pasa a dibujarse con letras: las de su HTML y, si no tiene o no está escaneado, las de un `<div>`. Elegir y editar sigue limitado al alcance del Scanner.
+[D-206](../07-audit/decision-log.md#d-206). Con el modo abierto, todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se ve normal 0,3 s y pasa a dibujarse con letras: las de su HTML y, si no tiene o no está escaneado, las de un `<div>`. Elegir y editar sigue limitado al alcance del Scanner.
 
 - Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras. Un objeto de un solo color va entero en letras.
 - Un borde sigue la silueta. El elegido va en menta, y reemplaza al contorno que tiene con el modo cerrado.

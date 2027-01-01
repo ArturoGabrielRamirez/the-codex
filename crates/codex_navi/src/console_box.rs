@@ -1,5 +1,5 @@
 //! La caja de NAVI dentro de la consola del Hacker Mode: el mismo diálogo que el globo, en
-//! renglones más angostos (D-203). Con el modo cerrado habla el globo.
+//! renglones más angostos (D-206). Con el modo cerrado habla el globo.
 
 use bevy::prelude::*;
 use codex_hack::{HackFont, HackMode};
