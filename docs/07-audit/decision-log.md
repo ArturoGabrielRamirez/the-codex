@@ -1882,3 +1882,14 @@
 - Alternativas descartadas: que el calmado lleve la marca ([Q-212](open-questions.md#q-212), opción B); que solo la lleve el guardián.
 - Confirma: Arturo (2026-12-31). **Falta que lo vea Horacio.**
 - Documentos: [creatures-plan](../06-production/creatures-plan.md), [bestiary](../01-narrative/bestiary.md).
+
+<a id="d-205"></a>
+
+## D-205 — Las primeras etiquetas se desbloquean al verlas en un objeto ya hecho
+- Fecha: 2027-01-01
+- Responde: [Q-210](open-questions.md#q-210) (cómo consigue el jugador sus primeras etiquetas si no sabe HTML). Aplica [I-63](ideas.md#i-63) y [D-199](#d-199). Destraba **N-4** (el registro de etiquetas desbloqueadas) del [plan de criaturas](../06-production/creatures-plan.md).
+- Decisión (Arturo): opción **B**. Las primeras etiquetas y atributos se desbloquean **al verlas por primera vez en un objeto ya hecho**, **antes de la sala que las pide**. Va acompañado de **una sola frase de NAVI** y de **un primer código para completar** (B-ED2) antes de pedirle al jugador que escriba solo.
+- Alternativas descartadas: que `button`, `div` y sus atributos **vengan de entrada** (opción A; no enseña nada y hace innecesario el registro); que **NAVI presente cada etiqueta con un diálogo** (opción C; exige escribir un diálogo por etiqueta y no hay diálogos previstos).
+- Queda abierto: **qué etiquetas y atributos** se desbloquean primero y en qué orden, y cómo se desbloquean las del resto de la slice (un cofre, una quest, una criatura estudiada, [I-57](ideas.md#i-57)). Que nadie quede trabado si le falta uno ([G-5](../04-content/creature-workshop.md#parte-0-reglas-comunes), [R-55](game-breaking-risks.md#r-55)).
+- Confirma: Arturo (2027-01-01). **Falta que lo vea Horacio**, porque el registro (N-4), el inspector (N-3) y el editor son de su frente.
+- Documentos: [slice-plan](../06-production/slice-plan.md), [creatures-plan](../06-production/creatures-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).

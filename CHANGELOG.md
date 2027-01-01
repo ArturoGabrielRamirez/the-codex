@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Documentación
+- **Las primeras etiquetas** ([D-205](docs/07-audit/decision-log.md#d-205), resuelve [Q-210](docs/07-audit/open-questions.md#q-210)): se desbloquean al verlas por primera vez en un objeto ya hecho, antes de la sala que las pide, con una frase de NAVI y un primer código para completar. Destraba el registro de etiquetas (N-4) de Horacio.
+
 ## [0.32.1] - 2027-01-01
 
 ### Añadido
