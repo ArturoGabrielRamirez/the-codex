@@ -35,14 +35,14 @@ Ya está casi todo; falta lo nuevo de D-199.
 
 | Id | Qué | Quién | Depende de |
 |---|---|---|---|
-| **N-1** | Conectar `roll_stop` (al frenar la rodada) y `blink` (quieto sin verte) | Arturo | P0-1 |
+| **N-1** | Conectar `roll_stop` (al frenar la rodada) y `blink` (quieto sin verte). **Hecho** | Arturo | P0-1 |
 | **N-2** | **Estado calmado:** al pasar su `data-behavior` a `friendly` queda ayudando (sigue y patea a los hostiles) y no vuelve al reiniciar la sala; eliminado sí vuelve | Arturo (cerebro y estado) | N-4 |
 | **N-3** | Editar `data-behavior` desde el inspector y que el cambio llegue al cerebro | Horacio | N-4 |
 | **N-4** | **Registro de atributos y etiquetas desbloqueados** ([I-63](../07-audit/ideas.md#i-63)), que se conserva al morir ([D-026](../07-audit/decision-log.md#d-026)) | Horacio | — |
 | **N-5** | Estudio por capas: aspecto, conducta, debilidad y atadura, con su entrada en el Codex | Horacio (entrada y Scanner), Arturo (los eventos del mundo que cuentan) | N-4, G-11 |
 | **N-6** | La escena del Naranjoso sin corromper y NAVI ([I-63](../07-audit/ideas.md#i-63)) | Juntos, **cuando haya mapas** | mapas, [Q-120](../07-audit/open-questions.md#q-120) |
 
-**Preguntas a Arturo antes de empezar:** cómo se ve el Naranjoso calmado (¿otro dibujo, un detalle, el mismo?); si el calmado sigue al jugador siempre o patrulla.
+**Respondidas ([D-203](../07-audit/decision-log.md#d-203)):** el calmado es el mismo dibujo con un **detalle** (la marca de NULL: ojos negros con pupila de rojo error) y **patrulla**; seguir y resguardar quedan como otras conductas de la misma propiedad. **Confirmado ([D-204](../07-audit/decision-log.md#d-204)):** el detalle lo lleva el **hostil** y desaparece al calmarlo; falta dibujarlo (queda en [art-pending](../00-overview/art-pending.md)). La sociedad de Naranjosos ([I-67](../07-audit/ideas.md#i-67), [Q-213](../07-audit/open-questions.md#q-213)) se estudia aparte y no bloquea esta fase.
 
 ## Fase 2: Esqueleto
 

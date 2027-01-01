@@ -1862,6 +1862,42 @@
 - Confirma: Horacio (2026-12-28). **Falta que lo vea Arturo**, porque el contacto del cuerpo con el material es de su frente.
 - Documentos: [materials-matrix](../03-systems/materials-matrix.md), [body-material-interaction](../03-systems/body-material-interaction.md).
 
+<a id="d-203"></a>
+
+## D-203 — El Naranjoso calmado: cómo se ve y que patrulle
+- Fecha: 2026-12-31
+- Responde: las dos preguntas de la Fase 1 del [plan de criaturas](../06-production/creatures-plan.md#fase-1-naranjoso) (cómo se ve el Naranjoso calmado y si sigue al jugador o patrulla). Aplica [D-199](#d-199). Abre [I-67](ideas.md#i-67), [Q-212](open-questions.md#q-212) y [Q-213](open-questions.md#q-213).
+- Decisión (Arturo):
+  - **El aspecto es el mismo dibujo con un detalle**, no un arte nuevo. El detalle es el de la **infección de NULL**: **ojos negros con la pupila de rojo error** (bermellón o escarlata), o en **el color propio de NULL**. Es coherente con [D-197](#d-197), donde los ojos de quien NULL ocupa **toman su color**.
+  - **El calmado patrulla** (por ahora). Seguir al jugador de cerca ([D-199](#d-199), «queda ayudando») queda **como otra conducta posible de la misma propiedad**, no como la de arranque. La propiedad también tiene que servir para que un Naranjoso **resguarde un lugar** o esté **cautivo** ([I-67](ideas.md#i-67)). Así no se queda quieto en un punto.
+- `PROPUESTA` (la agregó quien lo escribe, sin confirmar): que el detalle de NULL lo lleve **el Naranjoso hostil** y que **al calmarlo desaparezca** (ojos normales). Es la lectura más natural, pero la respuesta de Arturo no lo dice: se confirma en [Q-212](open-questions.md#q-212) **antes de dibujar o de cambiar el sprite**.
+- Alternativas descartadas: un dibujo nuevo para el calmado (frena el código hasta tener el arte); que el calmado siga siempre al jugador desde el principio.
+- Confirma: Arturo (2026-12-31). **Falta que lo vea Horacio**, porque el estado calmado cuelga de su registro de etiquetas (N-4) y del inspector (N-3).
+- Documentos: [creatures-plan](../06-production/creatures-plan.md), [bestiary](../01-narrative/bestiary.md).
+
+<a id="d-204"></a>
+
+## D-204 — El detalle de NULL lo lleva el Naranjoso hostil y desaparece al calmarlo
+- Fecha: 2026-12-31
+- Responde: [Q-212](open-questions.md#q-212) **en parte** (qué Naranjoso lleva el detalle). Confirma la `PROPUESTA` de [D-203](#d-203). Nota para [Q-213](open-questions.md#q-213) e [I-67](ideas.md#i-67).
+- Decisión (Arturo): **el Naranjoso hostil lleva la marca de NULL** (ojos negros con la pupila de rojo error) y **al calmarlo desaparece**: vuelve a tener ojos normales. Se lee como una infección que se cura, y el jugador ve el efecto de lo que cambió en el código.
+- **Una opción para la sociedad de Naranjosos ([Q-213](open-questions.md#q-213)), sin decidir:** que a los Naranjosos **no se los mate**. Al liberarlos de su atadura a NULL podrían **navegar por la web o la nube y volver**, porque **son datos**: no se destruyen, **quedan**. Es coherente con [D-191](#d-191) (liberar es quedar en _standby_ en la nube), y cambia la pregunta de si vencer a uno es matar a un vecino.
+- **Sigue abierto de Q-212:** qué otras conductas tiene la propiedad del calmado (seguir, resguardar, cautivo). Hoy solo se decidió que **patrulla** ([D-203](#d-203)).
+- Alternativas descartadas: que el calmado lleve la marca ([Q-212](open-questions.md#q-212), opción B); que solo la lleve el guardián.
+- Confirma: Arturo (2026-12-31). **Falta que lo vea Horacio.**
+- Documentos: [creatures-plan](../06-production/creatures-plan.md), [bestiary](../01-narrative/bestiary.md).
+
+<a id="d-205"></a>
+
+## D-205 — Las primeras etiquetas se desbloquean al verlas en un objeto ya hecho
+- Fecha: 2027-01-01
+- Responde: [Q-210](open-questions.md#q-210) (cómo consigue el jugador sus primeras etiquetas si no sabe HTML). Aplica [I-63](ideas.md#i-63) y [D-199](#d-199). Destraba **N-4** (el registro de etiquetas desbloqueadas) del [plan de criaturas](../06-production/creatures-plan.md).
+- Decisión (Arturo): opción **B**. Las primeras etiquetas y atributos se desbloquean **al verlas por primera vez en un objeto ya hecho**, **antes de la sala que las pide**. Va acompañado de **una sola frase de NAVI** y de **un primer código para completar** (B-ED2) antes de pedirle al jugador que escriba solo.
+- Alternativas descartadas: que `button`, `div` y sus atributos **vengan de entrada** (opción A; no enseña nada y hace innecesario el registro); que **NAVI presente cada etiqueta con un diálogo** (opción C; exige escribir un diálogo por etiqueta y no hay diálogos previstos).
+- Queda abierto: **qué etiquetas y atributos** se desbloquean primero y en qué orden, y cómo se desbloquean las del resto de la slice (un cofre, una quest, una criatura estudiada, [I-57](ideas.md#i-57)). Que nadie quede trabado si le falta uno ([G-5](../04-content/creature-workshop.md#parte-0-reglas-comunes), [R-55](game-breaking-risks.md#r-55)).
+- Confirma: Arturo (2027-01-01). **Falta que lo vea Horacio**, porque el registro (N-4), el inspector (N-3) y el editor son de su frente.
+- Documentos: [slice-plan](../06-production/slice-plan.md), [creatures-plan](../06-production/creatures-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
 <a id="d-206"></a>
 
 ## D-206 — El Hacker Mode se lee junto al objeto y se escribe en una consola bajo el suelo
@@ -1875,7 +1911,7 @@
   - **Objetos hechos de código.** Todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se dibuja con caracteres; los que tienen HTML, con el suyo, y los materiales, en su color. El jugador, no ([D-086](#d-086)); lo oculto y el fondo, tampoco. Elegir y editar sigue limitado al alcance del Scanner, y los nombres marcan qué está a tiro.
   - **La vista previa.** Una línea que se puede aplicar anticipa qué crea y cuánto cuesta, pero nunca si su `id` es el que espera un mecanismo ([R-16](game-breaking-risks.md#r-16)).
 - Se mantienen: el objeto más cercano elegido al abrir ([D-137](#d-137)), lo recién creado elegido ([D-146](#d-146)) y `script: ???` ([D-171](#d-171)).
-- Alternativas descartadas: abrir sin nada elegido (la pista promete «Inspeccionar» y habría que apretar otra tecla); convertir en código todo lo visible (revela la sala a oscuras); nombres con `#`; unir la vista previa con la compuerta (anula el error didáctico de `gatebtn`).
+- Alternativas descartadas: abrir sin nada elegido (la pista promete «Inspeccionar» y habría que apretar otra tecla); convertir en código solo lo que alcanza el Scanner (el resto de la pantalla queda como si el modo no lo viera); nombres con `#`; unir la vista previa con la compuerta (anula el error didáctico de `gatebtn`).
 - Se hace en tres etapas: consola y Energy; tarjeta, nombres y conexiones; objetos hechos de código.
-- Confirma: Horacio (2026-12-29).
+- Confirma: Horacio (2026-12-29; que se convierta todo lo visible, 2027-01-01).
 - Documentos: [diseño de la etapa 1](../superpowers/specs/2026-12-29-hacker-mode-console-design.md), [plan de la etapa 1](../superpowers/plans/2026-12-29-hacker-mode-console.md), [diseño de la etapa 2](../superpowers/specs/2026-12-29-hacker-mode-card-design.md), [plan de la etapa 2](../superpowers/plans/2026-12-29-hacker-mode-card.md), [diseño de la etapa 3](../superpowers/specs/2026-12-29-hacker-mode-code-design.md), [plan de la etapa 3](../superpowers/plans/2026-12-29-hacker-mode-code.md).

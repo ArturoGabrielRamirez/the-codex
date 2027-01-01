@@ -59,13 +59,14 @@ Ya copiada del pack original (`crates/codex_world/assets/fairy/`, CC0): vuelo pa
 
 ## Naranjoso
 
-Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar y empezar a rodar. Falta lo de [D-178](../07-audit/decision-log.md#d-178) más:
+Hoy: parado, caminar, saltar, caer, golpe recibido (`hurt`), patada, rodar, empezar a rodar, **frenar al terminar de rodar** (`roll_stop`, 3 cuadros) y **parpadear** quieto y sin ver a nadie (`blink`, 2 cuadros). Falta lo de [D-178](../07-audit/decision-log.md#d-178) más:
 
 | Falta | Cuadros sugeridos | Para qué | Mientras tanto | Fuente |
 |---|---|---|---|---|
 | **Muerte** | 4–8 | Si se lo elimina a patadas. Resuelta con el pack original (`Sprite Pack 6/4 - Orange`, CC0): «Squished» (2 cuadros) ya está en `assets/naranjoso/` y conectada; «Smacked» sirve al salir despedido por una patada. Quedan copiadas sin usar «Blink» (parpadeo, 2 cuadros) y «Roll_Stop» (frenar al rodar, 3 cuadros) | Su dibujo aplastado medio segundo | [D-189](../07-audit/decision-log.md#d-189), [Q-190](../07-audit/open-questions.md#q-190) |
 | **Rodando, golpeado** (recibe la patada y sigue) | 2–4 | Patearlo mientras rueda | El cuadro de golpe recibido | [D-189](../07-audit/decision-log.md#d-189) |
 | **Aplastado** | 2–4 | Pisotón | — | [I-50](../07-audit/ideas.md#i-50) |
+| **Marca de NULL** (ojos negros con pupila de rojo error) | el mismo juego de hojas, con ojos distintos | El Naranjoso **hostil** la lleva y **desaparece al calmarlo** ([D-204](../07-audit/decision-log.md#d-204)) | Ojos normales para el calmado y un tinte rojo en el hostil | [D-203](../07-audit/decision-log.md#d-203) |
 
 ## Objetos
 

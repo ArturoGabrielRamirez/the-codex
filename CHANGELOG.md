@@ -13,6 +13,17 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 - **La Energy se lee en el HUD:** número junto a la barra y, con una línea escrita que cuesta, los puntos que se gastarían y `-n al aplicar`. La barra de oxígeno baja para no taparlos.
 - El aviso del Codex pasa abajo a la derecha mientras el Hacker Mode está abierto.
 
+### Documentación
+- **Las primeras etiquetas** ([D-205](docs/07-audit/decision-log.md#d-205), resuelve [Q-210](docs/07-audit/open-questions.md#q-210)): se desbloquean al verlas por primera vez en un objeto ya hecho, antes de la sala que las pide, con una frase de NAVI y un primer código para completar. Destraba el registro de etiquetas (N-4) de Horacio.
+
+## [0.32.1] - 2027-01-01
+
+### Añadido
+- **El Naranjoso frena y parpadea** (N-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): al terminar una rodada, sea porque se agotó, chocó con algo o le pegó al jugador, se dibuja un cuarto de segundo de **frenada** (`roll_stop`); y quieto, tranquilo y sin ver a nadie **parpadea** cada tanto (`blink`), cada uno con su propio ritmo. Son solo dibujos: no cambian lo que hace. Eran hojas del pack ya copiadas y sin conectar.
+
+### Documentación
+- **El Naranjoso calmado** ([D-203](docs/07-audit/decision-log.md#d-203)): mismo dibujo con el detalle de NULL (ojos negros con pupila de rojo error) y patrulla de arranque. Se anota la **sociedad de Naranjosos y su ciudad** como idea ([I-67](docs/07-audit/ideas.md#i-67)) y dos preguntas ([Q-212](docs/07-audit/open-questions.md#q-212), [Q-213](docs/07-audit/open-questions.md#q-213)). [D-204](docs/07-audit/decision-log.md#d-204) confirma que la marca de NULL la lleva el hostil y desaparece al calmarlo, y anota la opción de que los Naranjosos no mueran sino que vuelvan de la nube.
+
 ## [0.32.0] - 2026-12-28
 
 ### Añadido
@@ -513,7 +524,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...dev
+[0.32.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...v0.32.1
 [0.32.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.29.0...v0.30.0
