@@ -1872,7 +1872,7 @@
   - **La tarjeta.** Los datos del objeto elegido van en una tarjeta junto a él; `escucha` y `evento`, en etiquetas unidas al objeto. Los nombres se muestran sin `#`, que es notación de CSS y todavía no se enseña.
   - **La conexión.** La línea entre un mecanismo y su control se dibuja, menta y continua, cuando el control ya se pulsó y el mecanismo respondió: antes, las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML del mecanismo sí muestra el botón apenas se crea ([D-140](#d-140)).
   - **La Energy** se lee solo en la barra del HUD.
-  - **Objetos hechos de código.** Lo que alcanza el Scanner se dibuja con caracteres de su propio HTML. El jugador, no ([D-086](#d-086)); lo oculto y lo que queda fuera del alcance, tampoco.
+  - **Objetos hechos de código.** Todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se dibuja con caracteres; los que tienen HTML, con el suyo, y los materiales, en su color. El jugador, no ([D-086](#d-086)); lo oculto y el fondo, tampoco. Elegir y editar sigue limitado al alcance del Scanner, y los nombres marcan qué está a tiro.
   - **La vista previa.** Una línea que se puede aplicar anticipa qué crea y cuánto cuesta, pero nunca si su `id` es el que espera un mecanismo ([R-16](game-breaking-risks.md#r-16)).
 - Se mantienen: el objeto más cercano elegido al abrir ([D-137](#d-137)), lo recién creado elegido ([D-146](#d-146)) y `script: ???` ([D-171](#d-171)).
 - Alternativas descartadas: abrir sin nada elegido (la pista promete «Inspeccionar» y habría que apretar otra tecla); convertir en código todo lo visible (revela la sala a oscuras); nombres con `#`; unir la vista previa con la compuerta (anula el error didáctico de `gatebtn`).

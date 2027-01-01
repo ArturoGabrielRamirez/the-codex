@@ -143,6 +143,7 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
     let handle = images.add(image);
     commands.insert_resource(SimTexture(handle.clone()));
     commands.spawn((
+        codex_core::MaterialView,
         Sprite {
             image: handle,
             custom_size: Some(SCENE),
@@ -170,6 +171,7 @@ fn spawn_view(mut commands: Commands, grid: Res<SimGrid>, mut images: ResMut<Ass
     let haze_handle = images.add(haze_image);
     commands.insert_resource(HazeTexture(haze_handle.clone()));
     commands.spawn((
+        codex_core::NoCode,
         Sprite {
             image: haze_handle,
             custom_size: Some(SCENE),

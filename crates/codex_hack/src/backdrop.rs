@@ -90,6 +90,7 @@ fn spawn_or_remove(
     }
     commands.spawn((
         Backdrop,
+        codex_core::NoCode,
         Sprite::from_color(Color::srgba_u8(18, 8, 40, 140), HALF * 2.),
         Transform::from_xyz(0., 0., TINT_Z),
     ));
@@ -101,6 +102,7 @@ fn spawn_or_remove(
         let mut sprite = Sprite::from_image(image.clone());
         sprite.color = Color::srgb_u8(r, g, b).with_alpha(RAIN_ALPHA);
         commands.spawn((
+            codex_core::NoCode,
             Drop(18. + (n % 3) as f32 * 14.),
             sprite,
             Transform::from_xyz(x, y, RAIN_Z),

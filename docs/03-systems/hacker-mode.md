@@ -30,17 +30,18 @@ Los datos se leen junto al objeto ([D-203](../07-audit/decision-log.md#d-203)).
 | **Tarjeta** del objeto elegido | Su HTML con un atributo por renglón (sin HTML, su `id`), `material`, `dureza`, `script ???` si tiene y su lugar en el orden de `↑ ↓`, unida al objeto por una línea |
 | **Etiquetas** de un mecanismo | `escucha id="…"` y `click → abrir`, con una línea punteada hasta él |
 | **Línea menta** entre un mecanismo y su control | Se dibuja cuando el control ya se pulsó y el mecanismo respondió |
-| **Nombres** | El `id` de los demás objetos al alcance, donde entra sin tapar la tarjeta, las etiquetas, otro nombre, un objeto ni el HUD |
+| **Nombres** | El `id`, en letra chica, de los demás objetos al alcance, donde entra sin tapar la tarjeta, las etiquetas, otro nombre, un objeto ni el HUD |
 
 La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML de la tarjeta sí refleja el botón creado dentro del mecanismo que lo espera ([D-140](../07-audit/decision-log.md#d-140)). Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
 
 ## Objetos hechos de código
 
-[D-203](../07-audit/decision-log.md#d-203). Con el modo abierto, lo que el Scanner alcanza se ve normal 0,3 s y pasa a dibujarse con las letras de su propio HTML.
+[D-203](../07-audit/decision-log.md#d-203). Con el modo abierto, todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se ve normal 0,3 s y pasa a dibujarse con letras: las de su HTML y, si no tiene o no está escaneado, las de un `<div>`. Elegir y editar sigue limitado al alcance del Scanner.
 
 - Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras. Un objeto de un solo color va entero en letras.
 - Un borde sigue la silueta. El elegido va en menta, y reemplaza al contorno que tiene con el modo cerrado.
-- El jugador no se convierte ([D-086](../07-audit/decision-log.md#d-086)) y se dibuja delante. Lo oculto, lo no escaneado, lo lejano y los elementos sin material quedan como están.
+- Los materiales se escriben en su propio color, para distinguir el agua de la arena.
+- El jugador no se convierte ([D-086](../07-audit/decision-log.md#d-086)) y se dibuja delante. El fondo, los velos, lo oculto y los elementos sin material quedan como están.
 - Detrás de materiales y objetos, el fondo se tiñe de violeta y cae una lluvia tenue de caracteres, también con el mundo en pausa.
 - El velo de la sala a oscuras queda por encima: a oscuras el código se ve apagado.
 

@@ -1,18 +1,18 @@
-//! Pone sobre cada objeto que el Scanner alcanza su imagen hecha de código, y la quita al cerrar.
+//! Pone sobre cada dibujo visible del mundo su imagen hecha de código, y la quita al cerrar.
 
 use crate::HackMode;
 use crate::card::sprite_size;
-use crate::code::{Glyphs, code_image, sample};
+use crate::code::{Glyphs, Ink, code_image, sample};
 use crate::editor::{Hollow, shown_id};
-use crate::scanner::Selection;
 use bevy::asset::RenderAssetUsages;
 use bevy::image::ImageSampler;
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
 use bevy::sprite::Anchor;
 use bevy::transform::TransformSystems;
-use codex_core::{HtmlSource, Inspectable, Inspected, Player, Unscanned};
+use codex_core::{HtmlSource, Inspectable, Inspected, MaterialView, NoCode, Player, Unscanned};
 use std::collections::{HashMap, hash_map::Entry};
+use std::hash::{DefaultHasher, Hash, Hasher};
 
 /// Lo que los objetos se ven normales al abrir, antes de pasar a código.
 const REVEAL_SECS: f32 = 0.3;
@@ -41,7 +41,8 @@ struct Look {
     size: UVec2,
     anchor: Option<Vec2>,
     text: String,
-    selected: bool,
+    ink: Ink,
+    content: u64,
 }
 
 #[derive(Resource)]
@@ -89,25 +90,36 @@ fn lift_player(
     }
 }
 
+/// Lo que lleva lo que no es un objeto inspeccionable, o todavía no se escaneó: no delata nada.
+const ANY_TEXT: &str = "<div></div>";
+/// Las letras de los materiales.
+const MATERIAL_TEXT: &str = "<div data-material></div>";
+
+/// Todo lo que se dibuja en el mundo, menos lo marcado [`NoCode`], el jugador y los huecos.
+type Drawn = (Without<Hollow>, Without<Player>, Without<NoCode>);
+
 type Object<'a> = (
+    Entity,
     &'a Sprite,
     &'a Transform,
-    &'a Inspectable,
+    Option<&'a Inspectable>,
     Option<&'a HtmlSource>,
     Option<&'a Anchor>,
     Has<Inspected>,
     Has<Unscanned>,
+    Has<MaterialView>,
     Option<&'a Visibility>,
+    Option<&'a ChildOf>,
 );
 
-/// Pone, rehace o quita las imágenes para que haya una por cada objeto alcanzado.
+/// Pone, rehace o quita las imágenes para que haya una por cada dibujo visible del mundo.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 fn show_code(
     mut commands: Commands,
     mode: Res<HackMode>,
     time: Res<Time>,
-    selection: Res<Selection>,
-    objects: Query<Object, (Without<Hollow>, Without<Player>)>,
+    objects: Query<Object, Drawn>,
+    hollows: Query<(), With<Hollow>>,
     old: Query<(Entity, &ChildOf, &CodeImage, &Sprite)>,
     coded: Query<Entity, With<Coded>>,
     strips: Res<Strips>,
@@ -122,19 +134,28 @@ fn show_code(
         0.
     };
     let shown = open && *open_for >= REVEAL_SECS;
-    let wanted: Vec<(Entity, Look)> = selection
-        .ranked()
+    let wanted: Vec<(Entity, Look)> = objects
         .iter()
         .filter(|_| shown)
-        .filter_map(|&entity| {
-            let (sprite, transform, object, html, anchor, selected, unscanned, visibility) =
-                objects.get(entity).ok()?;
-            if unscanned || matches!(visibility, Some(Visibility::Hidden)) {
+        .filter_map(|item| {
+            let (entity, sprite, transform, object, html, anchor, selected, ..) = item;
+            let (.., unscanned, material, visibility, parent) = item;
+            // El borde de un elemento sin material es parte del hueco: se ve como está.
+            if matches!(visibility, Some(Visibility::Hidden))
+                || parent.is_some_and(|p| hollows.contains(p.parent()))
+            {
                 return None;
             }
             let size = sprite_size(sprite, transform.scale, Some(&images), layouts.as_deref())?
                 .round()
                 .as_uvec2();
+            let text = match (material, object) {
+                (true, _) => MATERIAL_TEXT.to_string(),
+                (false, Some(object)) if !unscanned => {
+                    html.map_or_else(|| shown_id(&object.id).to_string(), |h| h.0.to_string())
+                }
+                _ => ANY_TEXT.to_string(),
+            };
             let look = Look {
                 image: sprite.image.id(),
                 index: sprite.texture_atlas.as_ref().map(|a| a.index),
@@ -142,8 +163,20 @@ fn show_code(
                 color: sprite.color,
                 size,
                 anchor: anchor.map(|a| a.as_vec()),
-                text: html.map_or_else(|| shown_id(&object.id).to_string(), |h| h.0.to_string()),
-                selected,
+                text,
+                ink: if material {
+                    Ink::Own
+                } else if selected {
+                    Ink::Mint
+                } else {
+                    Ink::Green
+                },
+                // La grilla cambia de contenido sin cambiar de imagen.
+                content: if material {
+                    images.get(&sprite.image).map_or(0, content_of)
+                } else {
+                    0
+                },
             };
             (size.x > 0 && size.y > 0).then_some((entity, look))
         })
@@ -171,7 +204,7 @@ fn show_code(
         if kept.contains(&entity) {
             continue;
         }
-        let Ok((sprite, transform, _, _, anchor, ..)) = objects.get(entity) else {
+        let Ok((_, sprite, transform, _, _, anchor, ..)) = objects.get(entity) else {
             continue;
         };
         // Un sprite de color liso usa la imagen blanca por defecto: no hay dibujo que leer.
@@ -191,12 +224,12 @@ fn show_code(
             .or_else(|| source.map(|s| URect::from_corners(UVec2::ZERO, s.size())))
             .unwrap_or_default();
         let art = sample(source, region, look.size, look.flip, look.color);
-        let glyphs = if look.size.y > TALL {
+        let glyphs = if look.size.y > TALL && look.ink != Ink::Own {
             &strips.big
         } else {
             &strips.small
         };
-        let pixels = code_image(&art, &look.text, glyphs, look.selected);
+        let pixels = code_image(&art, &look.text, glyphs, look.ink);
         let mut image = Image::new(
             Extent3d {
                 width: look.size.x,
@@ -213,6 +246,7 @@ fn show_code(
         over.custom_size = Some(look.size.as_vec2() / transform.scale.truncate().abs());
         let mut child = commands.spawn((
             CodeImage(look),
+            NoCode,
             over,
             Transform::from_xyz(0., 0., OVER),
             ChildOf(entity),
@@ -224,12 +258,21 @@ fn show_code(
     }
 }
 
+/// Un resumen del contenido de una imagen, para saber si cambió.
+fn content_of(image: &Image) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    image.data.hash(&mut hasher);
+    hasher.finish()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::card::tests::{object, open, scene};
     use crate::editor::Hollow;
     use crate::testing::*;
+    use bevy::asset::RenderAssetUsages;
+    use bevy::render::render_resource::{Extent3d, TextureDimension, TextureFormat};
     use bevy::time::TimeUpdateStrategy;
     use std::time::Duration;
 
@@ -321,25 +364,118 @@ mod tests {
         assert_eq!(image.size(), UVec2::splat(40));
     }
 
+    /// Un dibujo del mundo que no es un objeto inspeccionable.
+    fn thing(app: &mut App, x: f32) -> Entity {
+        app.world_mut()
+            .spawn((
+                Sprite::from_color(Color::srgb(0.5, 0.4, 0.3), Vec2::splat(40.)),
+                Transform::from_xyz(x, 0., 1.),
+            ))
+            .id()
+    }
+
     #[test]
-    fn never_the_player_hidden_unscanned_far_or_hollow() {
+    fn everything_visible_turns_into_code_even_far_or_not_inspectable() {
         let mut app = timed();
         let a = object(&mut app, "A", 80.);
-        object(&mut app, "FAR", 400.);
+        let far = object(&mut app, "FAR", 400.);
+        let plain = thing(&mut app, -300.);
+        open(&mut app);
+        wait(&mut app);
+        let mut all = vec![a, far, plain];
+        all.sort();
+        assert_eq!(coded(&mut app), all);
+        assert_eq!(images(&mut app), 3);
+    }
+
+    #[test]
+    fn never_the_player_hidden_hollow_or_marked_no_code() {
+        let mut app = timed();
         let hidden = object(&mut app, "SECRET", -130.);
         app.world_mut()
             .entity_mut(hidden)
             .insert(Visibility::Hidden);
+        let hollow = object(&mut app, "HOLLOW", 150.);
+        app.world_mut().entity_mut(hollow).insert(Hollow);
+        let edge = thing(&mut app, 0.);
+        app.world_mut().entity_mut(edge).insert(ChildOf(hollow));
+        let scenery = thing(&mut app, 200.);
+        app.world_mut().entity_mut(scenery).insert(NoCode);
+        open(&mut app);
+        wait(&mut app);
+        assert!(coded(&mut app).is_empty());
+        assert_eq!(images(&mut app), 0);
+    }
+
+    #[test]
+    fn an_unscanned_object_does_not_show_its_html() {
+        let mut app = timed();
         let unseen = object(&mut app, "UNSEEN", -230.);
         app.world_mut()
             .entity_mut(unseen)
-            .insert(codex_core::Unscanned);
-        let hollow = object(&mut app, "HOLLOW", 150.);
-        app.world_mut().entity_mut(hollow).insert(Hollow);
+            .insert((codex_core::Unscanned, HtmlSource("<secret>".into())));
         open(&mut app);
         wait(&mut app);
-        assert_eq!(coded(&mut app), [a]);
-        assert_eq!(images(&mut app), 1);
+        let world = app.world_mut();
+        let look = world.query::<&CodeImage>().single(world).unwrap();
+        assert_eq!(look.0.text, ANY_TEXT);
+    }
+
+    /// Una grilla de 4×2 con una sola celda de agua.
+    fn water(app: &mut App) -> (Entity, Handle<Image>) {
+        let mut data = vec![0; 4 * 2 * 4];
+        data[..4].copy_from_slice(&[60, 120, 220, 255]);
+        let image = Image::new(
+            Extent3d {
+                width: 4,
+                height: 2,
+                depth_or_array_layers: 1,
+            },
+            TextureDimension::D2,
+            data,
+            TextureFormat::Rgba8UnormSrgb,
+            RenderAssetUsages::default(),
+        );
+        let handle = app.world_mut().resource_mut::<Assets<Image>>().add(image);
+        let entity = app
+            .world_mut()
+            .spawn((
+                MaterialView,
+                Sprite {
+                    image: handle.clone(),
+                    custom_size: Some(Vec2::new(80., 40.)),
+                    ..default()
+                },
+                Transform::from_xyz(0., 0., -0.5),
+            ))
+            .id();
+        (entity, handle)
+    }
+
+    #[test]
+    fn materials_turn_into_code_in_their_own_colour_and_follow_the_grid() {
+        let mut app = timed();
+        let (view, grid) = water(&mut app);
+        open(&mut app);
+        wait(&mut app);
+        let first = image_of(&mut app, view).unwrap();
+        let images = app.world().resource::<Assets<Image>>();
+        let data = images.get(&first).unwrap().data.clone().unwrap();
+        // El borde de la celda de agua lleva su color; lo vacío sigue transparente.
+        assert_eq!(data[..4], [60, 120, 220, 255]);
+        assert_eq!(data[data.len() - 1], 0);
+        wait(&mut app);
+        assert_eq!(image_of(&mut app, view).unwrap(), first);
+        app.world_mut()
+            .resource_mut::<Assets<Image>>()
+            .get_mut(&grid)
+            .unwrap()
+            .data
+            .as_mut()
+            .unwrap()[4..8]
+            .copy_from_slice(&[200, 180, 90, 255]);
+        app.update();
+        assert_ne!(image_of(&mut app, view).unwrap(), first);
     }
 
     #[test]

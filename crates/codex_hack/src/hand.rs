@@ -342,6 +342,7 @@ pub(crate) fn held_color(kind: ContainerKind) -> Color {
 fn spawn_held_view(mut commands: Commands) {
     commands.spawn((
         HeldView,
+        codex_core::NoCode,
         Sprite::from_color(Color::WHITE, HAND_SIZE),
         Transform::from_xyz(0., 0., 2.),
         Visibility::Hidden,

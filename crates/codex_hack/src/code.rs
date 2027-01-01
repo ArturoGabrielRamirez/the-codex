@@ -113,10 +113,23 @@ pub(crate) fn sample(
     Art { size, pixels }
 }
 
-/// La imagen RGBA de un objeto hecho de código, del tamaño de `art`.
-pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, selected: bool) -> Vec<u8> {
+/// De qué color se escribe.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Ink {
+    /// Verde: lo convertido.
+    Green,
+    /// Menta: el elegido.
+    Mint,
+    /// El color de cada píxel: los materiales, que se tienen que seguir distinguiendo.
+    Own,
+}
+
+/// La imagen RGBA de algo hecho de código, del tamaño de `art`.
+pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, ink_color: Ink) -> Vec<u8> {
+    let selected = ink_color == Ink::Mint;
+    // Los granos sueltos son chicos: con 2 px de borde serían manchas lisas.
+    let border = if ink_color == Ink::Own { 1 } else { BORDER_PX };
     let letters: Vec<char> = text.chars().filter(|c| (' '..='~').contains(c)).collect();
-    let color = if selected { CHOSEN } else { PLAIN };
     let (size, cell) = (art.size.as_ivec2(), glyphs.cell);
     let solid = |at: IVec2| {
         at.cmpge(IVec2::ZERO).all()
@@ -134,16 +147,21 @@ pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, selected: bool)
         if !solid(at) {
             continue;
         }
-        let edge = (-BORDER_PX..=BORDER_PX)
+        let color = match ink_color {
+            Ink::Green => PLAIN,
+            Ink::Mint => CHOSEN,
+            Ink::Own => [pixel[0], pixel[1], pixel[2]],
+        };
+        let edge = (-border..=border)
             .any(|d| !solid(at + IVec2::new(d, 0)) || !solid(at + IVec2::new(0, d)));
         let luma =
             (0.3 * f32::from(pixel[0]) + 0.59 * f32::from(pixel[1]) + 0.11 * f32::from(pixel[2]))
                 / 255.;
         let rgb = if edge {
             color
-        } else if detailed && luma > LIGHT {
+        } else if detailed && ink_color != Ink::Own && luma > LIGHT {
             LIGHT_SOLID
-        } else if detailed && luma < DARK {
+        } else if detailed && ink_color != Ink::Own && luma < DARK {
             DARK_SOLID
         } else {
             let at = at.as_uvec2();
@@ -151,7 +169,7 @@ pub(crate) fn code_image(art: &Art, text: &str, glyphs: &Glyphs, selected: bool)
             let ink = letters
                 .get(((spot.y * cols + spot.x) as usize) % letters.len().max(1))
                 .map_or(0, |&c| glyphs.mask(c, at.x % cell.x, at.y % cell.y));
-            let level = if selected {
+            let level = if selected || ink_color == Ink::Own {
                 1.
             } else {
                 (0.55 + 0.9 * luma).min(1.)
@@ -210,7 +228,7 @@ mod tests {
         let size = UVec2::new(20, 20);
         let mut art = art(size, MID);
         art.pixels[0][3] = 0;
-        let image = code_image(&art, "ab", &glyphs(), false);
+        let image = code_image(&art, "ab", &glyphs(), Ink::Green);
         assert_eq!(image.len(), 20 * 20 * 4);
         assert_eq!(at(&image, size, 0, 0)[3], 0);
         assert_eq!(at(&image, size, 10, 10)[3], 255);
@@ -219,7 +237,7 @@ mod tests {
     #[test]
     fn the_silhouette_has_a_border() {
         let size = UVec2::new(20, 20);
-        let image = code_image(&art(size, MID), "ab", &glyphs(), false);
+        let image = code_image(&art(size, MID), "ab", &glyphs(), Ink::Green);
         for (x, y) in [(0, 0), (1, 10), (10, 1), (19, 10), (18, 10)] {
             assert_eq!(at(&image, size, x, y), PLAIN, "{x},{y}");
         }
@@ -236,7 +254,7 @@ mod tests {
             // Un rasgo sobre un dibujo de tono medio, como un ojo o una boca.
             let mut art = art(size, MID);
             art.pixels[10 * 20 + 10] = color;
-            let image = code_image(&art, "W", &glyphs(), false);
+            let image = code_image(&art, "W", &glyphs(), Ink::Green);
             assert_eq!(at(&image, size, 10, 10), solid);
         }
     }
@@ -246,7 +264,7 @@ mod tests {
         let size = UVec2::new(30, 24);
         // El panel de luz encendido es un color liso muy claro.
         for color in [[184, 227, 204, 255], [10, 12, 15, 255]] {
-            let inside = |text: &str| code_image(&art(size, color), text, &glyphs(), false);
+            let inside = |text: &str| code_image(&art(size, color), text, &glyphs(), Ink::Green);
             assert_ne!(inside("<div>"), inside("     "), "{color:?}");
         }
     }
@@ -255,7 +273,7 @@ mod tests {
     fn the_rest_shows_letters_of_the_text() {
         let size = UVec2::new(30, 24);
         let inside = |text: &str| {
-            let image = code_image(&art(size, MID), text, &glyphs(), false);
+            let image = code_image(&art(size, MID), text, &glyphs(), Ink::Green);
             let mut all = Vec::new();
             for y in 2..22 {
                 for x in 2..28 {
@@ -274,9 +292,9 @@ mod tests {
     #[test]
     fn the_selected_one_is_mint() {
         let size = UVec2::new(20, 20);
-        let image = code_image(&art(size, MID), "ab", &glyphs(), true);
+        let image = code_image(&art(size, MID), "ab", &glyphs(), Ink::Mint);
         assert_eq!(at(&image, size, 0, 0), MINT);
-        let plain = code_image(&art(size, MID), "ab", &glyphs(), false);
+        let plain = code_image(&art(size, MID), "ab", &glyphs(), Ink::Green);
         let light = |i: &[u8]| i.chunks(4).map(|p| u32::from(p[1])).sum::<u32>();
         assert!(light(&image) > light(&plain));
     }
@@ -284,9 +302,9 @@ mod tests {
     #[test]
     fn an_empty_text_does_not_panic() {
         let size = UVec2::new(20, 20);
-        code_image(&art(size, MID), "", &glyphs(), false);
-        code_image(&art(size, MID), "ñ", &glyphs(), false);
-        code_image(&art(UVec2::ZERO, MID), "a", &glyphs(), false);
+        code_image(&art(size, MID), "", &glyphs(), Ink::Green);
+        code_image(&art(size, MID), "ñ", &glyphs(), Ink::Green);
+        code_image(&art(UVec2::ZERO, MID), "a", &glyphs(), Ink::Green);
     }
 
     #[test]

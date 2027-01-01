@@ -11,7 +11,7 @@ use bevy::prelude::*;
 use codex_core::{GateState, Inspectable, Inspected, LightPanelState, ListenEvent, Listens};
 
 const TAG_SIZE: f32 = 14.;
-const NAME_SIZE: f32 = 14.;
+const NAME_SIZE: f32 = 10.;
 /// Lo que se apartan las etiquetas de su mecanismo, para que se vea la línea.
 const TAG_REACH: f32 = 24.;
 /// Aire de una etiqueta a cada lado del texto y arriba y abajo.

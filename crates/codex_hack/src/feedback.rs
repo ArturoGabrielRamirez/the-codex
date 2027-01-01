@@ -202,6 +202,7 @@ fn show_world_icons(
     }
     commands.spawn((
         WorldIcon { result, age: 0. },
+        codex_core::NoCode,
         Sprite {
             image: icons.get(result),
             color: icon_color(result),

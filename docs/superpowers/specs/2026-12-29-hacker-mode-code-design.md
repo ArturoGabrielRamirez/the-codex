@@ -16,7 +16,7 @@ Valen los acuerdos de las tres etapas de la [etapa 1](2026-12-29-hacker-mode-con
 
 ## El objeto hecho de código
 
-- **Qué se convierte:** solo lo que el Scanner alcanza. El jugador nunca ([D-086](../../07-audit/decision-log.md#d-086)); lo oculto, lo no escaneado y lo lejano tampoco.
+- **Qué se convierte:** todo lo visible en pantalla, cerca o lejos: objetos, enemigos y materiales (estos en su propio color). El jugador nunca ([D-086](../../07-audit/decision-log.md#d-086)); lo oculto, el fondo y los velos tampoco. Lo no escaneado no muestra su HTML.
 - **Letras:** las de su propio HTML, repetidas fila tras fila; sin HTML, las de su `id`. Celdas de 5×8; 7×10 si el objeto mide más de 200 px de alto.
 - **Dibujo:** el color de cada objeto se vuelve verde. Lo muy claro y lo muy oscuro del original queda **sólido** (ojos, boca, herrajes); en el resto se ven las letras. El relleno es más claro que en la prueba, para que las letras se lean y la boca de Naranjoso contraste.
 - **Borde:** 2 px siguiendo la silueta, verde `95,220,145`. El elegido va en menta `148,255,218`, con las letras también más claras. Con el modo abierto reemplaza al rectángulo del Scanner; con el modo cerrado, el contorno actual no cambia.

@@ -17,7 +17,7 @@ Cambian o completan el encargo. Donde difieren, manda esta tabla.
 | Vista previa | Dice qué se crea y cuánto cuesta. Nunca indica si el `id` es el que espera un mecanismo | Que el error de `gatebtn` se descubra al pulsar (V-5, R-16) |
 | Notación | `GATE_01` y `escucha id="gate-btn"`, sin `#` | `#` es de CSS (World 2) e invita a escribir `id="#gate-btn"` |
 | Al abrir | El objeto más cercano ya viene elegido (D-137, sin cambios) | La pista promete «Inspeccionar»; NAVI y el Codex avisan en el mismo momento |
-| Qué se vuelve código | Solo lo que alcanza el Scanner | La sala a oscuras no se revela, y verde significa «se puede elegir» |
+| Qué se vuelve código | Todo lo visible en pantalla; elegir sigue siendo solo lo que alcanza el Scanner | El mundo entero se lee como código; lo que se puede elegir lo marcan los nombres |
 | Caja de NAVI | Ancho fijo de 316, hable o calle | Que la línea no salte mientras se escribe |
 | Conexión | Se ve desde el mecanismo; desde su control, cuando el mecanismo ya respondió. Nunca hacia algo oculto | Antes de pulsar, un `id` correcto y uno equivocado se ven igual |
 | Agua, arena, ceniza y fuego | Conservan sus colores | Son peligros y recursos |

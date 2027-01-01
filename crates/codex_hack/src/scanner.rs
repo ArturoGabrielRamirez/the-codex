@@ -433,6 +433,7 @@ fn sync_outline(
         };
         commands.spawn((
             Outline,
+            codex_core::NoCode,
             Sprite::from_color(SELECTED, outline_size(base, transform.scale.x)),
             Transform::from_xyz(0., 0., -0.5),
             ChildOf(entity),

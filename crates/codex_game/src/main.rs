@@ -340,6 +340,44 @@ mod tests {
         assert_ne!(positions(app.world_mut(), &room), before);
     }
 
+    /// Con el modo abierto se convierte todo lo visible, también lo que está lejos; el fondo y los
+    /// velos no.
+    #[test]
+    fn everything_on_screen_turns_into_code_except_the_scenery() {
+        let mut app = scene();
+        let world = app.world_mut();
+        let mut own = world.query_filtered::<Entity, With<Sprite>>();
+        let before: Vec<Entity> = own.iter(world).collect();
+        press_tab(&mut app);
+        for _ in 0..8 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let naranjoso = world
+            .query_filtered::<Entity, With<codex_world::Naranjoso>>()
+            .single(world)
+            .unwrap();
+        let parents: Vec<Entity> = world
+            .query_filtered::<(Entity, &ChildOf), With<Sprite>>()
+            .iter(world)
+            .filter(|(e, _)| !before.contains(e))
+            .map(|(_, c)| c.parent())
+            .collect();
+        assert!(
+            parents.contains(&naranjoso),
+            "Naranjoso está lejos pero a la vista"
+        );
+        let materials = world
+            .query_filtered::<Entity, With<codex_core::MaterialView>>()
+            .single(world)
+            .unwrap();
+        assert!(parents.contains(&materials), "los materiales");
+        let mut scenery = world.query_filtered::<Entity, With<codex_core::NoCode>>();
+        let scenery: Vec<Entity> = scenery.iter(world).collect();
+        assert!(!scenery.is_empty());
+        assert!(scenery.iter().all(|e| !parents.contains(e)));
+    }
+
     /// Morir con el modo abierto rehace la sala: no quedan imágenes de la sala vieja y el
     /// jugador vuelve a su capa al cerrar.
     #[test]
@@ -378,9 +416,16 @@ mod tests {
         for _ in 0..8 {
             app.update();
         }
+        let world = app.world_mut();
+        let old = world
+            .query_filtered::<Entity, With<codex_world::Naranjoso>>()
+            .single(world)
+            .unwrap();
+        // El Naranjoso se rehace con la sala: su imagen tiene que irse con el viejo.
         let images: Vec<Entity> = child_sprites(&mut app)
             .into_iter()
-            .filter(|e| !before.contains(e))
+            .filter(|&e| !before.contains(&e))
+            .filter(|&e| app.world().get::<ChildOf>(e).unwrap().parent() == old)
             .collect();
         assert!(
             !images.is_empty(),
