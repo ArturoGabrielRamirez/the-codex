@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **El Esqueleto usa cuatro hojas más** (E-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): se **sobresalta** al verte (`standing_wakeup`) y después te mira quieto, muestra el **golpe recibido** en los primeros 0,3 s del período sin daño (`hurt`), **aterriza** un instante al volver al piso (`landed`) y, quieto en su puesto, se pone **inquieto** cada tanto (`twitching`). Son solo dibujos. Quedan sin conectar `preparing_jump` (no salta) y `limping` (espera a contar huesos, E-2).
+
 ### Documentación
 - **Las primeras etiquetas** ([D-205](docs/07-audit/decision-log.md#d-205), resuelve [Q-210](docs/07-audit/open-questions.md#q-210)): se desbloquean al verlas por primera vez en un objeto ya hecho, antes de la sala que las pide, con una frase de NAVI y un primer código para completar. Destraba el registro de etiquetas (N-4) de Horacio.
 
