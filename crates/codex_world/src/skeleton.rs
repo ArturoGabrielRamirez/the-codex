@@ -523,6 +523,10 @@ fn settle(commands: &mut Commands, entity: Entity, at: Vec2) {
 /// Cuánto más arriba del apoyo queda el centro del dibujo de un hueso suelto, en píxeles.
 const BONE_REST_LIFT: f32 = BONE_HALF.y + 8.;
 
+/// Cuánto puede estar hundido un hueso en la cara de arriba de un sólido y aun así subir a apoyarse
+/// encima, en píxeles. Más hondo que eso, sale por el costado.
+const BONE_SINK_LIMIT: f32 = BONE_HALF.y * 2.;
+
 /// Los huesos sueltos caen y se apoyan en lo más alto que tengan debajo: el piso o la cara de arriba
 /// de un sólido (una caja). Si lo que los sostenía desaparece (una caja que se rompe), vuelven a
 /// caer.
@@ -534,6 +538,26 @@ pub(crate) fn rest_bones(
 ) {
     let dt = time.delta_secs().min(MAX_STEP);
     for (mut bone, mut transform) in &mut bones {
+        // Si quedó metido en un sólido, no lo atraviesa: si apenas se hundió por arriba, sube y
+        // queda sobre él; si se hundió más, sale por el costado más cercano.
+        let inside = solids.iter().find(|(t, c)| {
+            (t.translation.x - transform.translation.x).abs() < c.half.x + BONE_HALF.x
+                && (t.translation.y - transform.translation.y).abs() < c.half.y + BONE_HALF.y
+        });
+        if let Some((t, c)) = inside {
+            let sunk = t.translation.y + c.half.y - (transform.translation.y - BONE_HALF.y);
+            if sunk <= BONE_SINK_LIMIT {
+                transform.translation.y = t.translation.y + c.half.y + BONE_REST_LIFT;
+                bone.vy = 0.;
+            } else {
+                let side = if transform.translation.x < t.translation.x {
+                    -1.
+                } else {
+                    1.
+                };
+                transform.translation.x = t.translation.x + side * (c.half.x + BONE_HALF.x + 0.5);
+            }
+        }
         let x = transform.translation.x;
         // La cara de arriba más alta, bajo el hueso, de lo que está debajo de él.
         let support = solids
@@ -1556,6 +1580,61 @@ mod tests {
         let at = loose_bone_at(&mut app);
         assert!(
             (at.y - (FLOOR_TOP + BONE_REST_LIFT)).abs() < 1.,
+            "y = {}",
+            at.y
+        );
+    }
+
+    /// Visto jugando: un hueso que pega en la parte de arriba de la caja y queda metido un poco
+    /// dentro no la atraviesa hasta el piso: sube y queda sobre ella.
+    #[test]
+    fn a_bone_sunk_a_little_into_the_top_of_the_crate_ends_up_on_top() {
+        let (mut app, _) = with_skeleton(400.);
+        let (x, top) = room_crate_top(&mut app);
+        for depth in [2., 8., 14.] {
+            app.world_mut().spawn((
+                RoomObject,
+                LooseBone::default(),
+                Transform::from_xyz(x + 10., top - depth + BONE_HALF.y, 2.),
+            ));
+            run(&mut app, 60);
+            let at = loose_bone_at(&mut app);
+            assert!(
+                (at.y - (top + BONE_REST_LIFT)).abs() < 1.,
+                "metido {depth} px: quedó en y = {} en vez de sobre la caja (y = {})",
+                at.y,
+                top + BONE_REST_LIFT
+            );
+            let world = app.world_mut();
+            let e = world
+                .query_filtered::<Entity, With<LooseBone>>()
+                .single(world)
+                .unwrap();
+            world.entity_mut(e).despawn();
+        }
+    }
+
+    /// Un hueso metido hondo en la caja sale por el costado más cercano y cae al piso, no queda
+    /// trabado adentro.
+    #[test]
+    fn a_bone_deep_inside_the_crate_is_pushed_out_to_the_side() {
+        let (mut app, _) = with_skeleton(400.);
+        let (x, _) = room_crate_top(&mut app);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(x - 20., FLOOR_TOP + 40., 2.),
+        ));
+        run(&mut app, 60);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            at.x < x - 48.,
+            "tenía que salir por la izquierda: x = {}",
+            at.x
+        );
+        // Fuera de la caja, pero todavía sobre el pedestal que tiene debajo.
+        assert!(
+            (at.y - (crate::PEDESTAL_TOP + BONE_REST_LIFT)).abs() < 1.,
             "y = {}",
             at.y
         );
