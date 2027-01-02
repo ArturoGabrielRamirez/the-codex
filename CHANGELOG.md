@@ -6,6 +6,8 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.33.0] - 2027-01-01
+
 ### Añadido
 - **El Esqueleto usa cuatro hojas más** (E-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): se **sobresalta** al verte (`standing_wakeup`) y después te mira quieto, muestra el **golpe recibido** en los primeros 0,3 s del período sin daño (`hurt`), **aterriza** un instante al volver al piso (`landed`) y, quieto en su puesto, se pone **inquieto** cada tanto (`twitching`). Son solo dibujos. Quedan sin conectar `preparing_jump` (no salta) y `limping` (espera a contar huesos, E-2).
 
@@ -528,7 +530,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.33.0...dev
+[0.33.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...v0.33.0
 [0.32.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...v0.32.1
 [0.32.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.30.0...v0.31.0
