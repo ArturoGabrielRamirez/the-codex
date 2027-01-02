@@ -59,6 +59,15 @@ const CRUMBLE_ANIM_SECS: f32 = 0.5;
 const CRUMBLE_START: f32 = CRUMBLE_SECS + CRUMBLE_ANIM_SECS;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
+/// Huesos que lleva armado ([D-199](../../../docs/07-audit/decision-log.md#d-199)). **Provisorio:**
+/// se ajusta al probar.
+const SKELETON_BONES: u8 = 5;
+/// Con tan pocos huesos o menos, camina cojeando.
+const LOW_BONES: u8 = 2;
+/// Cuánto más cerca que tocar alcanza para recoger un hueso, en píxeles.
+const PICKUP_MARGIN: f32 = 6.;
+/// A qué distancia va a buscar un hueso suelto al volver a su puesto, en píxeles.
+const FETCH_RANGE: f32 = 240.;
 /// Lo que se ve el dibujo de golpe recibido, al empezar el período sin daño (2 cuadros).
 const HURT_SECS: f32 = 0.3;
 /// Lo que se ve el dibujo de aterrizar, al tocar el piso tras estar en el aire (2 cuadros).
@@ -150,7 +159,13 @@ pub(crate) struct Skeleton {
     in_air: bool,
     /// Cuánto le queda al dibujo de aterrizar.
     landed: f32,
+    /// Huesos que le quedan: cada lanzamiento gasta uno y, sin ninguno, se desarma (D-199).
+    pub(crate) bones: u8,
 }
+
+/// Un hueso que quedó en el suelo, a la espera de que el Esqueleto lo recoja.
+#[derive(Component, Debug)]
+pub(crate) struct LooseBone;
 
 /// Un hueso en el aire.
 #[derive(Component, Debug)]
@@ -171,6 +186,7 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
             last_quarters: HEARTS * 4,
             in_air: false,
             landed: 0.,
+            bones: SKELETON_BONES,
         },
         (
             Facing(-1.),
@@ -248,6 +264,7 @@ pub(crate) fn skeleton_ai(
     time: Res<Time>,
     mut commands: Commands,
     mut player: Query<(&Transform, &Collider, &mut Velocity, Has<Dead>), With<Player>>,
+    loose: Query<&Transform, (With<LooseBone>, Without<Skeleton>, Without<Player>)>,
     mut skeletons: Query<
         (
             &mut Skeleton,
@@ -274,6 +291,16 @@ pub(crate) fn skeleton_ai(
         let at = transform.translation.truncate();
         let target = perceived.target;
         s.throw_cooldown = (s.throw_cooldown - dt).max(0.);
+        // El hueso suelto más cercano que vale la pena ir a buscar (solo si le falta alguno).
+        let fetch = (s.bones < SKELETON_BONES)
+            .then(|| {
+                loose
+                    .iter()
+                    .map(|t| t.translation.x)
+                    .filter(|x| (x - at.x).abs() <= FETCH_RANGE)
+                    .min_by(|a, b| (a - at.x).abs().total_cmp(&(b - at.x).abs()))
+            })
+            .flatten();
         // Lo golpearon pero sigue en pie: se desarma.
         if health.quarters < s.last_quarters
             && health.quarters > 0
@@ -326,7 +353,11 @@ pub(crate) fn skeleton_ai(
                     facing.0 = (target.x - at.x).signum();
                     s.pose = Pose::Alert(ALERT_SECS);
                 } else if s.pose == Pose::Return {
-                    if (at.x - s.home).abs() < 2. {
+                    if let Some(x) = fetch {
+                        // Vuelve a su puesto, pero antes recoge lo que tiró.
+                        goal = Some(x);
+                        speed = RETURN_SPEED;
+                    } else if (at.x - s.home).abs() < 2. {
                         s.pose = Pose::Idle;
                     } else {
                         goal = Some(s.home);
@@ -345,6 +376,7 @@ pub(crate) fn skeleton_ai(
             Pose::Chase => {
                 let ready = attacks.throw.filter(|t| {
                     spots
+                        && s.bones > 0
                         && s.throw_cooldown <= 0.
                         && (t.min_distance..=t.max_distance).contains(&gap)
                 });
@@ -373,6 +405,8 @@ pub(crate) fn skeleton_ai(
                 // movimiento), no al final: el resto es lo que sigue el brazo.
                 if !s.released && 1. - left / t.windup >= THROW_RELEASE {
                     s.released = true;
+                    // Lanzar cuesta un hueso.
+                    s.bones = s.bones.saturating_sub(1);
                     s.throw_cooldown = t.cooldown;
                     let from = at + Vec2::new(facing.0 * BONE_FROM.x, BONE_FROM.y);
                     commands.spawn((
@@ -387,6 +421,9 @@ pub(crate) fn skeleton_ai(
                 }
                 s.pose = if left - dt > 0. {
                     Pose::Throw(left - dt)
+                } else if s.bones == 0 {
+                    // Tiró el último hueso: sin huesos, se desarma.
+                    Pose::Crumbled(CRUMBLE_START)
                 } else {
                     Pose::Chase
                 };
@@ -413,6 +450,8 @@ pub(crate) fn skeleton_ai(
             }
             Pose::Rearm(left) => {
                 s.pose = if left - dt <= 0. {
+                    // Se arma entero, con todos sus huesos.
+                    s.bones = SKELETON_BONES;
                     Pose::Lost(GIVE_UP_SECS)
                 } else {
                     Pose::Rearm(left - dt)
@@ -468,6 +507,43 @@ fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
     })
 }
 
+/// El hueso deja de volar y queda en el suelo, en `x`, para que el Esqueleto lo recoja (E-2).
+/// **Provisorio:** baja directo al piso; que ruede o dé saltitos hacia su cuerpo es E-4.
+fn settle(commands: &mut Commands, entity: Entity, x: f32) {
+    commands.entity(entity).remove::<Bone>().insert((
+        LooseBone,
+        Transform::from_xyz(x, FLOOR_TOP + BONE_HALF.y + 8., 2.),
+    ));
+}
+
+/// Un Esqueleto armado al que le falta algún hueso recoge el que toca.
+pub(crate) fn pick_up_bones(
+    mut commands: Commands,
+    loose: Query<(Entity, &Transform), With<LooseBone>>,
+    mut skeletons: Query<(&mut Skeleton, &Transform, &Body)>,
+) {
+    for (mut s, at, body) in &mut skeletons {
+        if matches!(s.pose, Pose::Crumbled(_) | Pose::Rearm(_)) {
+            continue;
+        }
+        for (bone, t) in &loose {
+            if s.bones >= SKELETON_BONES {
+                break;
+            }
+            if touching(
+                at.translation.truncate(),
+                body.half,
+                t.translation.truncate(),
+                BONE_HALF,
+                PICKUP_MARGIN,
+            ) {
+                s.bones += 1;
+                commands.entity(bone).despawn();
+            }
+        }
+    }
+}
+
 /// Mueve los huesos en arco; pegan al jugador, y se pierden contra el piso, un sólido o al salir.
 #[allow(clippy::type_complexity, clippy::too_many_arguments)]
 pub(crate) fn fly_bones(
@@ -515,14 +591,16 @@ pub(crate) fn fly_bones(
             .as_deref()
             .is_some_and(|g| blocked_by_material(&g.0, from, at))
         {
-            commands.entity(entity).despawn();
+            settle(&mut commands, entity, from.x);
             continue;
         }
         let in_solid = solids
             .iter()
             .any(|(t, c)| touching(at, BONE_HALF, t.translation.truncate(), c.half, 0.));
-        if at.y - BONE_HALF.y < FLOOR_TOP || at.x.abs() > 520. || in_solid {
+        if at.x.abs() > 520. {
             commands.entity(entity).despawn();
+        } else if at.y - BONE_HALF.y < FLOOR_TOP || in_solid {
+            settle(&mut commands, entity, if in_solid { from.x } else { at.x });
         }
     }
 }
@@ -543,6 +621,8 @@ pub(crate) struct SkeletonSheets {
     hurt: Clip,
     /// Aterrizar (2 cuadros).
     landed: Clip,
+    /// Cojea, con pocos huesos (6 cuadros).
+    limping: Clip,
     /// Reposo inquieto (4 cuadros).
     twitching: Clip,
     /// Se sobresalta de pie al verte (3 cuadros).
@@ -569,6 +649,7 @@ pub(crate) fn load_sheets(
         jumping: clip(include_bytes!("../assets/skeleton/jumping.png"), 32, 1),
         hurt: clip(include_bytes!("../assets/skeleton/hurt.png"), 32, 2),
         landed: clip(include_bytes!("../assets/skeleton/landed.png"), 32, 2),
+        limping: clip(include_bytes!("../assets/skeleton/limping.png"), 32, 6),
         twitching: clip(include_bytes!("../assets/skeleton/twitching.png"), 32, 4),
         standing_wakeup: clip(
             include_bytes!("../assets/skeleton/standing_wakeup.png"),
@@ -692,6 +773,10 @@ pub(crate) fn show(
                 &sheets.landed,
                 progress(s.landed, LANDED_SECS, &sheets.landed),
             ),
+            // Con pocos huesos camina cojeando.
+            _ if velocity.0.x.abs() > 1. && s.bones <= LOW_BONES => {
+                (&sheets.limping, looping(&sheets.limping, 8.))
+            }
             _ if velocity.0.x.abs() > 1. => (&sheets.walking, looping(&sheets.walking, 8.)),
             // Quieto en su puesto, cada tanto se pone inquieto.
             Pose::Idle if twitch_at(t, entity) < TWITCH_SECS => (
@@ -730,7 +815,9 @@ impl Plugin for SkeletonPlugin {
             (
                 spawn_on_key,
                 dress,
-                fly_bones.run_if(resource_equals(Simulation::Running)),
+                (fly_bones, pick_up_bones)
+                    .chain()
+                    .run_if(resource_equals(Simulation::Running)),
                 show,
             )
                 .chain()
@@ -894,6 +981,210 @@ mod tests {
         assert_eq!(startled.first(), Some(&0));
         let looking = frames_seen(&mut app, 3, |s| &s.standing);
         assert!(!looking.is_empty(), "después te mira quieto");
+    }
+
+    fn bones_of(app: &mut App) -> u8 {
+        let world = app.world_mut();
+        world.query::<&Skeleton>().single(world).unwrap().bones
+    }
+
+    fn set_bones(app: &mut App, bones: u8) {
+        let e = skeleton_entity(app);
+        app.world_mut().get_mut::<Skeleton>(e).unwrap().bones = bones;
+    }
+
+    fn count<T: Component>(app: &mut App) -> usize {
+        let world = app.world_mut();
+        world.query::<&T>().iter(world).count()
+    }
+
+    fn drop_loose_bone(app: &mut App, x: f32) {
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone,
+            Transform::from_xyz(x, FLOOR_TOP + BONE_HALF.y + 8., 2.),
+        ));
+    }
+
+    #[test]
+    fn it_is_built_with_five_bones() {
+        let (mut app, _) = with_skeleton(0.);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES);
+        assert_eq!(SKELETON_BONES, 5);
+    }
+
+    #[test]
+    fn throwing_a_bone_costs_a_bone() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, -420.);
+        for _ in 0..80 {
+            app.update();
+            if count::<Bone>(&mut app) > 0 {
+                break;
+            }
+        }
+        assert_eq!(count::<Bone>(&mut app), 1, "lanzó un hueso");
+        assert_eq!(bones_of(&mut app), SKELETON_BONES - 1, "y le costó uno");
+    }
+
+    #[test]
+    fn a_bone_that_misses_stays_on_the_floor_to_be_picked_up() {
+        let (mut app, _) = with_skeleton(400.);
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(0., 100.),
+                quarters: 1,
+            },
+            Transform::from_xyz(300., FLOOR_TOP + 40., 2.),
+        ));
+        run(&mut app, 60);
+        assert_eq!(count::<Bone>(&mut app), 0, "ya no vuela");
+        assert_eq!(count::<LooseBone>(&mut app), 1, "quedó en el suelo");
+    }
+
+    #[test]
+    fn a_bone_that_hurts_the_player_is_spent_and_does_not_stay() {
+        let (mut app, player) = with_skeleton(400.);
+        let at = app.world().get::<Transform>(player).unwrap().translation;
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::ZERO,
+                quarters: 1,
+            },
+            Transform::from_translation(at),
+        ));
+        run(&mut app, 3);
+        assert_eq!(count::<LooseBone>(&mut app), 0);
+    }
+
+    #[test]
+    fn it_picks_up_a_loose_bone_it_touches() {
+        let (mut app, player) = with_skeleton(400.);
+        put_player(&mut app, player, -420.);
+        set_bones(&mut app, 3);
+        drop_loose_bone(&mut app, 400.);
+        run(&mut app, 2);
+        assert_eq!(bones_of(&mut app), 4);
+        assert_eq!(count::<LooseBone>(&mut app), 0, "lo recogió");
+    }
+
+    #[test]
+    fn with_all_its_bones_it_leaves_a_loose_one_alone() {
+        let (mut app, player) = with_skeleton(400.);
+        put_player(&mut app, player, -420.);
+        drop_loose_bone(&mut app, 400.);
+        run(&mut app, 5);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES);
+        assert_eq!(count::<LooseBone>(&mut app), 1);
+    }
+
+    #[test]
+    fn it_does_not_pick_up_bones_while_it_is_a_pile() {
+        let (mut app, player) = with_skeleton(400.);
+        put_player(&mut app, player, -420.);
+        set_bones(&mut app, 3);
+        set_pose(&mut app, Pose::Crumbled(3.));
+        drop_loose_bone(&mut app, 400.);
+        run(&mut app, 2);
+        assert_eq!(bones_of(&mut app), 3);
+        assert_eq!(count::<LooseBone>(&mut app), 1);
+    }
+
+    #[test]
+    fn coming_back_it_goes_to_get_a_bone_it_threw_and_then_home() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, 420.);
+        set_bones(&mut app, 3);
+        set_pose(&mut app, Pose::Return);
+        drop_loose_bone(&mut app, -260.);
+        let start = skeleton(&mut app).1;
+        run(&mut app, 60);
+        assert!(skeleton(&mut app).1 < start - 20., "va hacia el hueso");
+        run(&mut app, 400);
+        assert_eq!(bones_of(&mut app), 4, "lo recogió");
+        assert!(
+            (skeleton(&mut app).1 - -140.).abs() < 6.,
+            "y volvió a su puesto: {}",
+            skeleton(&mut app).1
+        );
+    }
+
+    #[test]
+    fn coming_back_it_ignores_a_bone_that_is_too_far() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, 420.);
+        set_bones(&mut app, 3);
+        set_pose(&mut app, Pose::Return);
+        drop_loose_bone(&mut app, -140. - FETCH_RANGE - 60.);
+        run(&mut app, 120);
+        assert_eq!(bones_of(&mut app), 3);
+        assert!(
+            (skeleton(&mut app).1 - -140.).abs() < 6.,
+            "se quedó en su puesto"
+        );
+    }
+
+    #[test]
+    fn throwing_the_last_bone_makes_it_fall_apart() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, -420.);
+        set_bones(&mut app, 1);
+        let mut crumbled = false;
+        for _ in 0..80 {
+            app.update();
+            crumbled |= matches!(skeleton(&mut app).0, Pose::Crumbled(_));
+        }
+        assert!(crumbled, "sin huesos tenía que desarmarse");
+        assert_eq!(bones_of(&mut app), 0);
+    }
+
+    #[test]
+    fn without_bones_it_does_not_throw_anything() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, -420.);
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Chase);
+        let mut thrown = 0;
+        for _ in 0..60 {
+            app.update();
+            thrown += count::<Bone>(&mut app);
+        }
+        assert_eq!(thrown, 0);
+    }
+
+    #[test]
+    fn rearming_gives_it_all_its_bones_back() {
+        let (mut app, player) = with_skeleton(0.);
+        put_player(&mut app, player, -420.);
+        set_bones(&mut app, 0);
+        set_pose(&mut app, Pose::Rearm(0.1));
+        run(&mut app, 6);
+        assert_eq!(bones_of(&mut app), SKELETON_BONES);
+        assert!(!matches!(skeleton(&mut app).0, Pose::Rearm(_)));
+    }
+
+    #[test]
+    fn a_skeleton_running_low_on_bones_limps() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, 420.);
+        set_pose(&mut app, Pose::Return);
+        set_bones(&mut app, 2);
+        let e = skeleton_entity(&mut app);
+        app.world_mut().get_mut::<Skeleton>(e).unwrap().home = -300.;
+        let limping = frames_seen(&mut app, 30, |s| &s.limping);
+        assert!(!limping.is_empty(), "no cojeó");
+    }
+
+    #[test]
+    fn with_enough_bones_it_walks_normally() {
+        let (mut app, player) = with_skeleton(-140.);
+        put_player(&mut app, player, 420.);
+        set_pose(&mut app, Pose::Return);
+        let e = skeleton_entity(&mut app);
+        app.world_mut().get_mut::<Skeleton>(e).unwrap().home = -300.;
+        assert!(frames_seen(&mut app, 30, |s| &s.limping).is_empty());
     }
 
     /// Prueba del contrato (D-179): omite lo que no tiene y usa lo compartido.
@@ -1169,6 +1460,75 @@ mod tests {
     }
 
     /// La arena frena el hueso, como a la caja del medio: no pasa del otro lado.
+    /// Un hueso frenado por la arena queda en el suelo, del lado de donde venía.
+    #[test]
+    fn a_bone_stopped_by_sand_stays_on_the_floor_before_it() {
+        let (mut app, _) = with_skeleton(400.);
+        {
+            let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+            let (w, h) = (grid.0.width(), grid.0.height());
+            let floor = h * 366 / 540;
+            let col = w * 180 / 960; // x = -300
+            grid.0.fill_rect(
+                col,
+                floor.saturating_sub(40),
+                col + 3,
+                floor,
+                codex_sim::Cell::Sand,
+            );
+        }
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(-300., 0.),
+                quarters: 1,
+            },
+            Transform::from_xyz(-250., FLOOR_TOP + 60., 2.),
+        ));
+        run(&mut app, 40);
+        assert_eq!(count::<Bone>(&mut app), 0);
+        assert_eq!(count::<LooseBone>(&mut app), 1, "quedó suelto");
+        let world = app.world_mut();
+        let x = world
+            .query_filtered::<&Transform, With<LooseBone>>()
+            .single(world)
+            .unwrap()
+            .translation
+            .x;
+        assert!(x > -300., "del lado de donde venía, no del otro: {x}");
+    }
+
+    /// Un hueso que choca con un sólido queda suelto, no dentro de él.
+    #[test]
+    fn a_bone_that_hits_a_solid_drops_beside_it() {
+        let (mut app, _) = with_skeleton(400.);
+        app.world_mut().spawn((
+            Solid,
+            Collider {
+                half: Vec2::new(20., 60.),
+            },
+            Transform::from_xyz(-250., FLOOR_TOP + 60., 1.),
+        ));
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(-300., 0.),
+                quarters: 1,
+            },
+            Transform::from_xyz(-150., FLOOR_TOP + 60., 2.),
+        ));
+        run(&mut app, 40);
+        assert_eq!(count::<LooseBone>(&mut app), 1);
+        let world = app.world_mut();
+        let x = world
+            .query_filtered::<&Transform, With<LooseBone>>()
+            .single(world)
+            .unwrap()
+            .translation
+            .x;
+        assert!(x > -230., "no quedó metido en el sólido: {x}");
+    }
+
     #[test]
     fn a_wall_of_sand_stops_the_bone() {
         let (mut app, _) = with_skeleton(400.);
