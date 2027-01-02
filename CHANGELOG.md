@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Añadido
+- **El Esqueleto usa cuatro hojas más** (E-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): se **sobresalta** al verte (`standing_wakeup`) y después te mira quieto, muestra el **golpe recibido** en los primeros 0,3 s del período sin daño (`hurt`), **aterriza** un instante al volver al piso (`landed`) y, quieto en su puesto, se pone **inquieto** cada tanto (`twitching`). Son solo dibujos. Quedan sin conectar `preparing_jump` (no salta) y `limping` (espera a contar huesos, E-2).
+
 ### Documentación
 - **Relaciones entre criaturas** ([I-68](docs/07-audit/ideas.md#i-68)): idea de que tengan miedo o agresividad entre sí, como en Rain World. Anotada sin decidir.
 

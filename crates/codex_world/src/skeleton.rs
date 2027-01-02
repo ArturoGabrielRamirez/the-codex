@@ -27,7 +27,10 @@ use crate::perception::{Perceived, Senses, Vision};
 use crate::profile::BodyProfile;
 use crate::{FLOOR_TOP, Knock, RoomObject, respawn::Dead, sim_view::SCENE, sim_view::SimGrid};
 use bevy::{prelude::*, sprite::Anchor};
-use codex_core::{Collider, Damage, Health, HtmlSource, Inspectable, Player, Simulation, Solid};
+use codex_core::{
+    Collider, DAMAGE_GRACE_SECS, Damage, Grace, Health, HtmlSource, Inspectable, Player,
+    Simulation, Solid,
+};
 use codex_sim::{Cell, Grid};
 
 const HALF: Vec2 = Vec2::new(21., 40.);
@@ -56,6 +59,14 @@ const CRUMBLE_ANIM_SECS: f32 = 0.5;
 const CRUMBLE_START: f32 = CRUMBLE_SECS + CRUMBLE_ANIM_SECS;
 /// Segundos que tarda en rearmarse.
 const REARM_SECS: f32 = 0.7;
+/// Lo que se ve el dibujo de golpe recibido, al empezar el período sin daño (2 cuadros).
+const HURT_SECS: f32 = 0.3;
+/// Lo que se ve el dibujo de aterrizar, al tocar el piso tras estar en el aire (2 cuadros).
+const LANDED_SECS: f32 = 0.15;
+/// Cada cuántos segundos se pone inquieto quieto y lo que dura (4 cuadros). Cada cuerpo tiene su
+/// propio desfase.
+const TWITCH_PERIOD_SECS: f32 = 6.;
+const TWITCH_SECS: f32 = 0.6;
 /// Su único ataque es el hueso: cuarto de corazón, con aviso y arco, de cerca y de lejos. Tocarlo no
 /// lastima ([D-188](../../../docs/07-audit/decision-log.md#d-187)), como con Naranjoso.
 const SKELETON_ATTACKS: Attacks = Attacks {
@@ -135,6 +146,10 @@ pub(crate) struct Skeleton {
     released: bool,
     /// Su vida en el cuadro anterior: si baja, se desarma.
     last_quarters: u8,
+    /// Estaba en el aire en el cuadro anterior: al tocar el piso, aterriza.
+    in_air: bool,
+    /// Cuánto le queda al dibujo de aterrizar.
+    landed: f32,
 }
 
 /// Un hueso en el aire.
@@ -154,6 +169,8 @@ pub(crate) fn spawn_skeleton(commands: &mut Commands, x: f32) {
             throw_cooldown: 0.,
             released: false,
             last_quarters: HEARTS * 4,
+            in_air: false,
+            landed: 0.,
         },
         (
             Facing(-1.),
@@ -522,6 +539,14 @@ pub(crate) struct SkeletonSheets {
     standing: Clip,
     /// En el aire: los saltitos al cavar en la arena, el salto de un escalón y las caídas.
     jumping: Clip,
+    /// Golpe recibido (2 cuadros).
+    hurt: Clip,
+    /// Aterrizar (2 cuadros).
+    landed: Clip,
+    /// Reposo inquieto (4 cuadros).
+    twitching: Clip,
+    /// Se sobresalta de pie al verte (3 cuadros).
+    standing_wakeup: Clip,
     bone: Clip,
 }
 
@@ -542,6 +567,14 @@ pub(crate) fn load_sheets(
         wakeup: clip(include_bytes!("../assets/skeleton/wakeup.png"), 32, 7),
         standing: clip(include_bytes!("../assets/skeleton/standing.png"), 32, 1),
         jumping: clip(include_bytes!("../assets/skeleton/jumping.png"), 32, 1),
+        hurt: clip(include_bytes!("../assets/skeleton/hurt.png"), 32, 2),
+        landed: clip(include_bytes!("../assets/skeleton/landed.png"), 32, 2),
+        twitching: clip(include_bytes!("../assets/skeleton/twitching.png"), 32, 4),
+        standing_wakeup: clip(
+            include_bytes!("../assets/skeleton/standing_wakeup.png"),
+            32,
+            3,
+        ),
         bone: clip(include_bytes!("../assets/skeleton/bone.png"), 16, 4),
     });
 }
@@ -583,16 +616,25 @@ pub(crate) fn dress(
 
 #[allow(clippy::type_complexity)]
 /// Elige el cuadro del Esqueleto según lo que hace y lo hace mirar hacia donde va.
+/// En qué punto del ciclo de inquietud va `entity` en el segundo `t`. Se pone inquieto mientras
+/// vale menos de [`TWITCH_SECS`].
+fn twitch_at(t: f32, entity: Entity) -> f32 {
+    (t + entity.index() as f32 * 2.11) % TWITCH_PERIOD_SECS
+}
+
+#[allow(clippy::type_complexity)]
 pub(crate) fn show(
     time: Res<Time>,
     sheets: Res<SkeletonSheets>,
     mut skeletons: Query<
         (
-            &Skeleton,
+            Entity,
+            &mut Skeleton,
             &Facing,
             &Velocity,
             &Grounded,
             &Footing,
+            Option<&Grace>,
             &mut Sprite,
         ),
         Without<Bone>,
@@ -604,7 +646,17 @@ pub(crate) fn show(
         (((1. - left / total).clamp(0., 1.) * clip.frames as f32) as u32).min(clip.frames - 1)
     };
     let looping = |clip: &Clip, fps: f32| (t * fps) as u32 % clip.frames;
-    for (s, facing, velocity, grounded, footing, mut sprite) in &mut skeletons {
+    let dt = time.delta_secs();
+    for (entity, mut s, facing, velocity, grounded, footing, grace, mut sprite) in &mut skeletons {
+        // Al volver al piso tras estar en el aire, aterriza un instante.
+        let airborne = !grounded.0 && footing.water <= 0.2;
+        if s.in_air && !airborne {
+            s.landed = LANDED_SECS;
+        }
+        s.in_air = airborne;
+        s.landed = (s.landed - dt).max(0.);
+        // Recién golpeado: los primeros instantes del período sin daño.
+        let hurt_left = grace.map(|g| g.0 - (DAMAGE_GRACE_SECS - HURT_SECS));
         let (clip, index) = match s.pose {
             Pose::Crumbled(left) if left > CRUMBLE_SECS => (
                 &sheets.crumbling,
@@ -620,10 +672,33 @@ pub(crate) fn show(
                     &sheets.toss,
                 ),
             ),
+            // Se sobresalta de pie y, en la segunda mitad del aviso, te mira quieto.
+            Pose::Alert(left) if left > ALERT_SECS / 2. => (
+                &sheets.standing_wakeup,
+                progress(
+                    left - ALERT_SECS / 2.,
+                    ALERT_SECS / 2.,
+                    &sheets.standing_wakeup,
+                ),
+            ),
             Pose::Alert(_) => (&sheets.standing, 0),
+            _ if hurt_left.is_some_and(|left| left > 0.) => (
+                &sheets.hurt,
+                progress(hurt_left.unwrap_or(0.), HURT_SECS, &sheets.hurt),
+            ),
             // En el aire (cada impulso al cavar en la arena, un escalón o una caída), fuera del agua.
-            _ if !grounded.0 && footing.water <= 0.2 => (&sheets.jumping, 0),
+            _ if airborne => (&sheets.jumping, 0),
+            _ if s.landed > 0. => (
+                &sheets.landed,
+                progress(s.landed, LANDED_SECS, &sheets.landed),
+            ),
             _ if velocity.0.x.abs() > 1. => (&sheets.walking, looping(&sheets.walking, 8.)),
+            // Quieto en su puesto, cada tanto se pone inquieto.
+            Pose::Idle if twitch_at(t, entity) < TWITCH_SECS => (
+                &sheets.twitching,
+                ((twitch_at(t, entity) / TWITCH_SECS * sheets.twitching.frames as f32) as u32)
+                    .min(sheets.twitching.frames - 1),
+            ),
             _ => (&sheets.idle, looping(&sheets.idle, 6.)),
         };
         if sprite.image != clip.image {
@@ -713,6 +788,112 @@ mod tests {
             .query_filtered::<Entity, With<Skeleton>>()
             .single(world)
             .unwrap()
+    }
+
+    /// Los cuadros que se ven en `frames` cuadros seguidos, de la hoja `clip`.
+    fn frames_seen(app: &mut App, frames: usize, clip: fn(&SkeletonSheets) -> &Clip) -> Vec<usize> {
+        let mut seen = Vec::new();
+        for _ in 0..frames {
+            app.update();
+            let e = skeleton_entity(app);
+            let sprite = app.world().get::<Sprite>(e).unwrap();
+            let (image, index) = (
+                sprite.image.clone(),
+                sprite.texture_atlas.as_ref().unwrap().index,
+            );
+            if image == clip(app.world().resource::<SkeletonSheets>()).image {
+                seen.push(index);
+            }
+        }
+        seen
+    }
+
+    fn set_pose(app: &mut App, pose: Pose) {
+        let e = skeleton_entity(app);
+        app.world_mut().get_mut::<Skeleton>(e).unwrap().pose = pose;
+    }
+
+    /// Un Esqueleto lejos del jugador, que no lo ve.
+    fn calm_skeleton() -> App {
+        let (mut app, player) = with_skeleton(300.);
+        put_player(&mut app, player, -400.);
+        run(&mut app, 5);
+        app
+    }
+
+    #[test]
+    fn right_after_a_hit_it_shows_the_hurt_frames_and_then_goes_back() {
+        let mut app = calm_skeleton();
+        let e = skeleton_entity(&mut app);
+        app.world_mut()
+            .entity_mut(e)
+            .insert(Grace(DAMAGE_GRACE_SECS));
+        let seen = frames_seen(&mut app, 6, |s| &s.hurt);
+        assert!(seen.contains(&0) && seen.contains(&1), "{seen:?}");
+        assert_eq!(seen.first(), Some(&0));
+        // El período sin daño sigue, pero el dibujo de golpe ya pasó.
+        assert!(frames_seen(&mut app, 8, |s| &s.hurt).is_empty());
+    }
+
+    #[test]
+    fn it_does_not_show_the_hurt_frames_if_nothing_hit_it() {
+        let mut app = calm_skeleton();
+        assert!(frames_seen(&mut app, 40, |s| &s.hurt).is_empty());
+    }
+
+    #[test]
+    fn it_lands_for_an_instant_after_a_fall() {
+        let mut app = calm_skeleton();
+        let e = skeleton_entity(&mut app);
+        app.world_mut()
+            .get_mut::<Transform>(e)
+            .unwrap()
+            .translation
+            .y = FLOOR_TOP + HALF.y + 90.;
+        let jumping = frames_seen(&mut app, 1, |s| &s.jumping);
+        assert!(!jumping.is_empty(), "primero cae");
+        let landed = frames_seen(&mut app, 20, |s| &s.landed);
+        assert!(!landed.is_empty(), "aterrizó y no se vio");
+        assert!(landed.iter().all(|i| *i < 2));
+        assert!(frames_seen(&mut app, 10, |s| &s.landed).is_empty(), "pasó");
+    }
+
+    #[test]
+    fn it_does_not_show_the_landing_if_it_never_left_the_floor() {
+        let mut app = calm_skeleton();
+        assert!(frames_seen(&mut app, 60, |s| &s.landed).is_empty());
+    }
+
+    #[test]
+    fn standing_still_in_its_spot_it_twitches_now_and_then() {
+        let mut app = calm_skeleton();
+        // Un ciclo entero y más (6 s cada uno, a 50 ms por cuadro).
+        let seen = frames_seen(&mut app, 140, |s| &s.twitching);
+        for frame in 0..4 {
+            assert!(
+                seen.contains(&frame),
+                "no se vio el cuadro {frame}: {seen:?}"
+            );
+        }
+        assert!(seen.len() < 40, "un rato corto, no siempre: {}", seen.len());
+    }
+
+    #[test]
+    fn it_does_not_twitch_while_it_is_not_idle() {
+        let mut app = calm_skeleton();
+        set_pose(&mut app, Pose::Lost(100.));
+        assert!(frames_seen(&mut app, 140, |s| &s.twitching).is_empty());
+    }
+
+    #[test]
+    fn spotting_the_player_it_startles_and_then_stands_looking() {
+        let mut app = calm_skeleton();
+        set_pose(&mut app, Pose::Alert(ALERT_SECS));
+        let startled = frames_seen(&mut app, 3, |s| &s.standing_wakeup);
+        assert!(!startled.is_empty(), "no se sobresaltó");
+        assert_eq!(startled.first(), Some(&0));
+        let looking = frames_seen(&mut app, 3, |s| &s.standing);
+        assert!(!looking.is_empty(), "después te mira quieto");
     }
 
     /// Prueba del contrato (D-179): omite lo que no tiene y usa lo compartido.

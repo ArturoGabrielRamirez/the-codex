@@ -50,7 +50,7 @@ La slice excluye al Esqueleto hasta el playtest ([slice-plan](slice-plan.md)): e
 
 | Id | Qué | Quién | Depende de |
 |---|---|---|---|
-| **E-1** | Conectar los sprites sin usar: `hurt`, `limping` (pocos huesos), `preparing_jump`, `landed`, `twitching`, `standing_wakeup` | Arturo | — |
+| **E-1** | Conectar los sprites sin usar: `hurt`, `limping` (pocos huesos), `preparing_jump`, `landed`, `twitching`, `standing_wakeup`. **Parcial:** `hurt`, `landed`, `twitching` y `standing_wakeup` conectados; **`limping` espera a E-2** (necesita contar huesos) y **`preparing_jump` espera a que el Esqueleto salte** (hoy camina y cava, no salta, [Q-183](../07-audit/open-questions.md#q-183)) | Arturo | — |
 | **E-2** | **Lanzar cuesta un hueso**: el Esqueleto lleva huesos, el lanzado queda en el suelo, lo recoge y, sin huesos, se desarma | Arturo | — |
 | **E-3** | El **cráneo como pieza propia**: separado, con vida, se puede romper; rueda o da saltitos hacia su cuerpo; **sin cráneo no dispara**; el cuerpo va a buscar el suyo u otro (D-190, 15 s provisorios) | Arturo | [Q-188](../07-audit/open-questions.md#q-188) (sigue abierta hasta probarlo) |
 | **E-4** | Un hueso suelto **vuelve saltando** hacia el cuerpo | Arturo | E-2 |
