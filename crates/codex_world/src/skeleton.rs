@@ -164,8 +164,11 @@ pub(crate) struct Skeleton {
 }
 
 /// Un hueso que quedó en el suelo, a la espera de que el Esqueleto lo recoja.
-#[derive(Component, Debug)]
-pub(crate) struct LooseBone;
+#[derive(Component, Debug, Default)]
+pub(crate) struct LooseBone {
+    /// Velocidad de caída, en px/s (negativa hacia abajo). 0 si está apoyado.
+    vy: f32,
+}
 
 /// Un hueso en el aire.
 #[derive(Component, Debug)]
@@ -507,13 +510,47 @@ fn blocked_by_material(grid: &Grid, a: Vec2, b: Vec2) -> bool {
     })
 }
 
-/// El hueso deja de volar y queda en el suelo, en `x`, para que el Esqueleto lo recoja (E-2).
-/// **Provisorio:** baja directo al piso; que ruede o dé saltitos hacia su cuerpo es E-4.
-fn settle(commands: &mut Commands, entity: Entity, x: f32) {
+/// El hueso deja de volar y queda suelto, en `at`, para que el Esqueleto lo recoja (E-2). Desde ahí
+/// cae hasta apoyarse en lo que tenga debajo (el piso o lo alto de un sólido): ver [`rest_bones`].
+/// **Provisorio:** que ruede o dé saltitos hacia su cuerpo es E-4.
+fn settle(commands: &mut Commands, entity: Entity, at: Vec2) {
     commands.entity(entity).remove::<Bone>().insert((
-        LooseBone,
-        Transform::from_xyz(x, FLOOR_TOP + BONE_HALF.y + 8., 2.),
+        LooseBone::default(),
+        Transform::from_translation(at.extend(2.)),
     ));
+}
+
+/// Cuánto más arriba del apoyo queda el centro del dibujo de un hueso suelto, en píxeles.
+const BONE_REST_LIFT: f32 = BONE_HALF.y + 8.;
+
+/// Los huesos sueltos caen y se apoyan en lo más alto que tengan debajo: el piso o la cara de arriba
+/// de un sólido (una caja). Si lo que los sostenía desaparece (una caja que se rompe), vuelven a
+/// caer.
+#[allow(clippy::type_complexity)]
+pub(crate) fn rest_bones(
+    time: Res<Time>,
+    solids: Query<(&Transform, &Collider), (With<Solid>, Without<Player>, Without<LooseBone>)>,
+    mut bones: Query<(&mut LooseBone, &mut Transform)>,
+) {
+    let dt = time.delta_secs().min(MAX_STEP);
+    for (mut bone, mut transform) in &mut bones {
+        let x = transform.translation.x;
+        // La cara de arriba más alta, bajo el hueso, de lo que está debajo de él.
+        let support = solids
+            .iter()
+            .filter(|(t, c)| (t.translation.x - x).abs() < c.half.x + BONE_HALF.x)
+            .map(|(t, c)| t.translation.y + c.half.y)
+            .filter(|top| top + BONE_REST_LIFT <= transform.translation.y + 1.)
+            .fold(FLOOR_TOP, f32::max);
+        let rest = support + BONE_REST_LIFT;
+        if transform.translation.y <= rest + 0.5 {
+            transform.translation.y = rest;
+            bone.vy = 0.;
+        } else {
+            bone.vy -= BONE_GRAVITY * dt;
+            transform.translation.y = (transform.translation.y + bone.vy * dt).max(rest);
+        }
+    }
 }
 
 /// Un Esqueleto armado al que le falta algún hueso recoge el que toca.
@@ -591,7 +628,7 @@ pub(crate) fn fly_bones(
             .as_deref()
             .is_some_and(|g| blocked_by_material(&g.0, from, at))
         {
-            settle(&mut commands, entity, from.x);
+            settle(&mut commands, entity, from);
             continue;
         }
         let in_solid = solids
@@ -600,7 +637,7 @@ pub(crate) fn fly_bones(
         if at.x.abs() > 520. {
             commands.entity(entity).despawn();
         } else if at.y - BONE_HALF.y < FLOOR_TOP || in_solid {
-            settle(&mut commands, entity, if in_solid { from.x } else { at.x });
+            settle(&mut commands, entity, if in_solid { from } else { at });
         }
     }
 }
@@ -815,7 +852,7 @@ impl Plugin for SkeletonPlugin {
             (
                 spawn_on_key,
                 dress,
-                (fly_bones, pick_up_bones)
+                (fly_bones, rest_bones, pick_up_bones)
                     .chain()
                     .run_if(resource_equals(Simulation::Running)),
                 show,
@@ -1001,7 +1038,7 @@ mod tests {
     fn drop_loose_bone(app: &mut App, x: f32) {
         app.world_mut().spawn((
             RoomObject,
-            LooseBone,
+            LooseBone::default(),
             Transform::from_xyz(x, FLOOR_TOP + BONE_HALF.y + 8., 2.),
         ));
     }
@@ -1460,6 +1497,137 @@ mod tests {
     }
 
     /// La arena frena el hueso, como a la caja del medio: no pasa del otro lado.
+    /// La caja grande de la sala: lo alto de su cara de arriba.
+    fn room_crate_top(app: &mut App) -> (f32, f32) {
+        let world = app.world_mut();
+        let (t, c) = world
+            .query_filtered::<(&Transform, &Collider), (With<Solid>, With<crate::Inspectable>)>()
+            .iter(world)
+            .find(|(t, c)| c.half == Vec2::splat(48.) && t.translation.x.abs() < 1.)
+            .expect("la sala trae la caja grande");
+        (t.translation.x, t.translation.y + c.half.y)
+    }
+
+    fn loose_bone_at(app: &mut App) -> Vec2 {
+        let world = app.world_mut();
+        world
+            .query_filtered::<&Transform, With<LooseBone>>()
+            .single(world)
+            .unwrap()
+            .translation
+            .truncate()
+    }
+
+    /// Visto jugando: un hueso que cae sobre la caja grande se apoya **arriba** de ella, no
+    /// atraviesa hasta el piso.
+    #[test]
+    fn a_bone_landing_on_the_room_crate_rests_on_top_of_it() {
+        let (mut app, _) = with_skeleton(400.);
+        let (x, top) = room_crate_top(&mut app);
+        app.world_mut().spawn((
+            RoomObject,
+            Bone {
+                vel: Vec2::new(0., -60.),
+                quarters: 1,
+            },
+            Transform::from_xyz(x + 10., top + 70., 2.),
+        ));
+        run(&mut app, 60);
+        assert_eq!(count::<Bone>(&mut app), 0);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            (at.y - (top + BONE_REST_LIFT)).abs() < 1.,
+            "tenía que quedar sobre la caja (y = {}), está en y = {}",
+            top + BONE_REST_LIFT,
+            at.y
+        );
+    }
+
+    /// Sobre el piso libre, un hueso cae hasta el piso.
+    #[test]
+    fn a_bone_over_the_open_floor_falls_to_the_floor() {
+        let (mut app, _) = with_skeleton(400.);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-250., FLOOR_TOP + 200., 2.),
+        ));
+        run(&mut app, 60);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            (at.y - (FLOOR_TOP + BONE_REST_LIFT)).abs() < 1.,
+            "y = {}",
+            at.y
+        );
+    }
+
+    /// El hueso cae, no aparece de golpe en el suelo: al primer cuadro sigue en el aire.
+    #[test]
+    fn a_loose_bone_falls_instead_of_jumping_to_the_floor() {
+        let (mut app, _) = with_skeleton(400.);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-250., FLOOR_TOP + 200., 2.),
+        ));
+        app.update();
+        let at = loose_bone_at(&mut app);
+        assert!(at.y > FLOOR_TOP + BONE_REST_LIFT + 20., "y = {}", at.y);
+    }
+
+    /// Sobre el pedestal, se apoya en el pedestal y no baja hasta el piso.
+    #[test]
+    fn a_bone_over_the_pedestal_rests_on_the_pedestal() {
+        let (mut app, _) = with_skeleton(400.);
+        let x = crate::PEDESTAL_SPAN.1 - 10.;
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(x, FLOOR_TOP + 200., 2.),
+        ));
+        run(&mut app, 60);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            (at.y - (crate::PEDESTAL_TOP + BONE_REST_LIFT)).abs() < 1.,
+            "y = {}",
+            at.y
+        );
+    }
+
+    /// Si lo que sostiene al hueso desaparece (una caja que se rompe), vuelve a caer.
+    #[test]
+    fn a_bone_resting_on_a_crate_falls_again_if_the_crate_disappears() {
+        let (mut app, _) = with_skeleton(400.);
+        let crate_ = app
+            .world_mut()
+            .spawn((
+                Solid,
+                Collider {
+                    half: Vec2::splat(30.),
+                },
+                Transform::from_xyz(-250., FLOOR_TOP + 30., 1.),
+            ))
+            .id();
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-250., FLOOR_TOP + 120., 2.),
+        ));
+        run(&mut app, 60);
+        let on_top = loose_bone_at(&mut app).y;
+        assert!(
+            (on_top - (FLOOR_TOP + 60. + BONE_REST_LIFT)).abs() < 1.,
+            "{on_top}"
+        );
+        app.world_mut().entity_mut(crate_).despawn();
+        run(&mut app, 60);
+        let fallen = loose_bone_at(&mut app).y;
+        assert!(
+            (fallen - (FLOOR_TOP + BONE_REST_LIFT)).abs() < 1.,
+            "{fallen}"
+        );
+    }
+
     /// Un hueso frenado por la arena queda en el suelo, del lado de donde venía.
     #[test]
     fn a_bone_stopped_by_sand_stays_on_the_floor_before_it() {
