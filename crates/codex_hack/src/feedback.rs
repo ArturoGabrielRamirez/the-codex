@@ -6,8 +6,7 @@
 
 use crate::{
     button::{FAILURE_COLOR, SUCCESS_COLOR},
-    editor::{Created, LastResult},
-    panel::ResultIcon,
+    editor::Created,
 };
 use bevy::{
     asset::RenderAssetUsages,
@@ -150,7 +149,6 @@ impl Plugin for FeedbackPlugin {
                 Update,
                 (
                     (fade_world_icons, show_world_icons).chain(),
-                    show_panel_icon.run_if(resource_changed::<LastResult>),
                     discover_failures,
                 ),
             );
@@ -204,6 +202,7 @@ fn show_world_icons(
     }
     commands.spawn((
         WorldIcon { result, age: 0. },
+        codex_core::NoCode,
         Sprite {
             image: icons.get(result),
             color: icon_color(result),
@@ -234,22 +233,6 @@ fn discover_failures(
         };
         discovered.write(Discovered::new(id));
     }
-}
-
-/// El ícono de la fila `resultado:` dura lo mismo que ese texto.
-fn show_panel_icon(
-    last: Res<LastResult>,
-    icons: Res<ResultIcons>,
-    mut icon: Single<(&mut ImageNode, &mut Node), With<ResultIcon>>,
-) {
-    let (image, node) = &mut *icon;
-    let Some(result) = last.0 else {
-        node.display = Display::None;
-        return;
-    };
-    image.image = icons.get(result);
-    image.color = icon_color(result);
-    node.display = Display::Flex;
 }
 
 /// Firme la primera mitad de su vida; en la segunda se apaga. Corre también con el mundo en

@@ -52,6 +52,7 @@ fn spawn_bar(mut commands: Commands) {
     commands
         .spawn((
             StaminaBar,
+            codex_core::NoCode,
             Sprite::from_color(
                 Color::srgb(0.12, 0.13, 0.2),
                 Vec2::new(BAR_W + 2., BAR_H + 2.),
@@ -62,6 +63,7 @@ fn spawn_bar(mut commands: Commands) {
         .with_children(|bar| {
             bar.spawn((
                 StaminaFill,
+                codex_core::NoCode,
                 Sprite::from_color(FILL, Vec2::new(BAR_W, BAR_H)),
                 Transform::from_xyz(0., 0., 0.1),
             ));

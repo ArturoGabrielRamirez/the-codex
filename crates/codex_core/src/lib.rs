@@ -112,6 +112,15 @@ pub struct Inspected;
 #[derive(Component)]
 pub struct Unscanned;
 
+/// Un dibujo que el Hacker Mode no convierte en código: el fondo, los velos, lo que lleva el
+/// jugador y lo que dibuja el propio modo.
+#[derive(Component)]
+pub struct NoCode;
+
+/// El dibujo de los materiales de la simulación: en Hacker Mode son letras de su propio color.
+#[derive(Component)]
+pub struct MaterialView;
+
 #[derive(Resource, Default, Debug, PartialEq, Eq)]
 pub enum Simulation {
     #[default]

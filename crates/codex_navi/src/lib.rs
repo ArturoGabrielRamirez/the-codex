@@ -2,6 +2,7 @@
 //! depende del mundo. Los textos están en `lines.rs` y las reglas de cuándo hablar en `script.rs`.
 
 mod bubble;
+mod console_box;
 mod hold;
 mod lines;
 mod pages;
@@ -44,7 +45,14 @@ impl Plugin for NaviPlugin {
             .init_resource::<Bubble>()
             .init_resource::<codex_core::Simulation>()
             .add_systems(Startup, greet)
-            .add_systems(PostStartup, (bubble::spawn_bubble, hold::spawn_veil))
+            .add_systems(
+                PostStartup,
+                (
+                    bubble::spawn_bubble,
+                    console_box::spawn_box,
+                    hold::spawn_veil,
+                ),
+            )
             .add_systems(PreUpdate, hold::mute_input.after(InputSystems))
             // En `PostUpdate`, antes de acomodar la interfaz: así lee todo lo que pasó en el cuadro.
             .add_systems(
@@ -55,6 +63,7 @@ impl Plugin for NaviPlugin {
                     forget_on_key,
                     bubble::drive_bubble,
                     bubble::show_bubble,
+                    console_box::show_box,
                     hold::pause_for_dialogue,
                 )
                     .chain()

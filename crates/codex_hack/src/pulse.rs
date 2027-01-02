@@ -171,6 +171,7 @@ pub(crate) fn spawn_pulse(
         Sprite::from_color(color, Vec2::splat(PULSE_SIZE)),
         Transform::from_translation(start.extend(PULSE_Z)),
         Pulse::new(path, color, target),
+        codex_core::NoCode,
     ));
 }
 

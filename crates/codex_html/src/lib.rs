@@ -7,10 +7,18 @@
 //! atributos `id`, `class`, `type` y `data-*`. Lo válido pero no habilitado es
 //! [`CodeError::Unsupported`]; el HTML roto es [`CodeError::SyntaxError`].
 
+mod highlight;
+mod layout;
+
+pub use highlight::{Token, TokenKind, highlight};
+pub use layout::layout;
+
 use std::cell::Cell;
 
 use html5ever::tendril::{StrTendril, TendrilSink};
-use html5ever::tokenizer::{BufferQueue, TagKind, Token, TokenSink, TokenSinkResult, Tokenizer};
+use html5ever::tokenizer::{
+    BufferQueue, TagKind, Token as HtmlToken, TokenSink, TokenSinkResult, Tokenizer,
+};
 use html5ever::tree_builder::TreeBuilderOpts;
 use html5ever::{ParseOpts, QualName, local_name, ns, parse_fragment};
 use markup5ever_rcdom::{Handle, NodeData, RcDom};
@@ -225,11 +233,11 @@ struct ScanResult {
 impl TokenSink for TokenScan {
     type Handle = ();
 
-    fn process_token(&self, token: Token, _line_number: u64) -> TokenSinkResult<()> {
+    fn process_token(&self, token: HtmlToken, _line_number: u64) -> TokenSinkResult<()> {
         match token {
-            Token::ParseError(_) => self.lexical_error.set(true),
-            Token::DoctypeToken(_) => self.document_tag.set(true),
-            Token::TagToken(tag)
+            HtmlToken::ParseError(_) => self.lexical_error.set(true),
+            HtmlToken::DoctypeToken(_) => self.document_tag.set(true),
+            HtmlToken::TagToken(tag)
                 if tag.kind == TagKind::StartTag
                     && tag.self_closing
                     && matches!(tag.name, local_name!("button") | local_name!("div")) =>
@@ -243,7 +251,7 @@ impl TokenSink for TokenScan {
                     self.self_closing.set(Some(name));
                 }
             }
-            Token::TagToken(tag)
+            HtmlToken::TagToken(tag)
                 if matches!(
                     tag.name,
                     local_name!("html") | local_name!("head") | local_name!("body")

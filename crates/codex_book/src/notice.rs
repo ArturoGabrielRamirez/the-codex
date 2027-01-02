@@ -1,7 +1,7 @@
 //! Aviso breve al desbloquear una entrada: `Codex: nueva entrada [C]`, 2 s en tiempo real.
 
 use bevy::prelude::*;
-use codex_hack::HackFont;
+use codex_hack::{HackFont, HackMode};
 
 use crate::menu::BookMode;
 use crate::registry::Unlocked;
@@ -41,6 +41,7 @@ pub(crate) fn spawn_notice(mut commands: Commands, font: Res<HackFont>) {
 pub(crate) fn tick_notice(
     time: Res<Time<Real>>,
     mode: Res<BookMode>,
+    hack: Res<HackMode>,
     mut unlocked: MessageReader<Unlocked>,
     mut notice: ResMut<Notice>,
     mut text: Single<&mut Node, With<NoticeText>>,
@@ -61,6 +62,14 @@ pub(crate) fn tick_notice(
     if text.display != display {
         text.display = display;
     }
+    // Con el Hacker Mode abierto, abajo a la izquierda están las teclas de la consola.
+    let (left, right) = match *hack {
+        HackMode::Open => (Val::Auto, Val::Px(20.)),
+        HackMode::Closed => (Val::Px(16.), Val::Auto),
+    };
+    if (text.left, text.right) != (left, right) {
+        (text.left, text.right) = (left, right);
+    }
 }
 
 #[cfg(test)]
@@ -78,6 +87,7 @@ mod tests {
             .init_resource::<BookMode>()
             .init_resource::<Notice>()
             .insert_resource(HackFont(Handle::default()))
+            .init_resource::<codex_hack::HackMode>()
             .add_message::<Unlocked>()
             .add_systems(Startup, spawn_notice)
             .add_systems(Update, tick_notice);
@@ -134,6 +144,26 @@ mod tests {
         unlock(&mut app);
         app.update();
         assert!(!shown(&mut app));
+    }
+
+    #[test]
+    fn the_notice_leaves_the_keys_free_while_hacking() {
+        use codex_hack::HackMode;
+        let mut app = app();
+        let place = |app: &mut App| {
+            let w = app.world_mut();
+            let node = w
+                .query_filtered::<&Node, With<NoticeText>>()
+                .single(w)
+                .unwrap();
+            (node.left, node.right, node.bottom)
+        };
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Open;
+        app.update();
+        assert_eq!(place(&mut app), (Val::Auto, Val::Px(20.), Val::Px(16.)));
+        *app.world_mut().resource_mut::<HackMode>() = HackMode::Closed;
+        app.update();
+        assert_eq!(place(&mut app), (Val::Px(16.), Val::Auto, Val::Px(16.)));
     }
 
     #[test]

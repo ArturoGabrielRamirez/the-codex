@@ -7,7 +7,7 @@ use std::borrow::Cow;
 
 use crate::{
     HackMode,
-    panel::{Caret, InputLine},
+    input::{Caret, InputLine},
 };
 use bevy::prelude::*;
 use codex_core::{
@@ -16,9 +16,9 @@ use codex_core::{
 };
 use codex_html::{CodeError, parse};
 
-/// Energy provisional del jugador: base 10, sin recarga. Privada de `codex_hack`.
+/// Energy provisional del jugador: base 10, sin recarga. Solo `codex_hack` la cambia.
 #[derive(Resource, Debug, PartialEq, Eq)]
-pub(crate) struct Energy(pub u32);
+pub struct Energy(pub u32);
 
 impl Default for Energy {
     fn default() -> Self {

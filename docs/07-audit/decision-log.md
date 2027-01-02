@@ -968,6 +968,7 @@
 
 <a id="d-133"></a>
 ## D-133 — Estilo terminal del Hacker Mode
+- **Presentación modificada por [D-206](#d-206)**; la regla sigue vigente.
 - Fecha: 2026-12-17
 - Decisión: el panel y la pista del Hacker Mode usan un estilo de terminal de fósforo verde (fondo casi negro, borde fino, barra de título, filas `clave: valor` y línea `> entrada_`) construido con `bevy_ui`, para diferenciarlo del mundo en pixel art. La fuente es JetBrains Mono (SIL OFL 1.1, licencia en `crates/codex_hack/assets/fonts/OFL.txt`). Las animaciones (escaneo, parpadeo, tipeo, lluvia de caracteres) se deciden aparte.
 - Motivo: que el cambio de mundo al abrir el modo se note. Decisión de Horacio; la [dirección de arte](../00-overview/art-direction.md) sigue como `PROPUESTA`.
@@ -1030,6 +1031,7 @@
 
 <a id="d-140"></a>
 ## D-140 — El panel del Hacker Mode muestra el HTML de cada objeto; la línea se libera al crear
+- **Presentación modificada por [D-206](#d-206)**; la regla sigue vigente.
 - Fecha: 2026-12-18
 - Responde: la prueba manual de Horacio sobre el prototipo de S3 (el panel no decía qué elemento HTML forma cada objeto; la línea y el resultado quedaban de la creación anterior)
 - Decisión: el panel suma la fila `html:` con el elemento que forma el objeto marcado, tal como se escribiría. Es opcional (componente `HtmlSource` en `codex_core`): sin él la fila no aparece. Lo que crea el editor muestra lo escrito, normalizado; la caja de madera es `<div id="WOOD_BOX_001" data-material="wood"></div>` y el panel de luz muestra `<div id="light-panel">???</div>` hasta que el jugador **crea** el botón que escucha (un botón con `id` `light-btn`); entonces se completa a `<div id="light-panel"><button id="light-btn"></button></div>` y queda así (componente `HtmlReveal`). El jugador descubre primero y después conoce la estructura completa de un panel de luz, por si luego quiere armar uno desde cero. El panel suma además la fila `escucha: id "light-btn"` (componente `Listens`), que da el `id` que espera sin decir que es un `button` ni cómo se arma: así se cumple la revelación al inspeccionar de [D-008](decision-log.md#d-008) para el `id`, y la estructura se descubre al crear. Una creación válida deja la línea libre; un error, `Denied` o `Unsupported` la conservan. Al cerrar el panel se olvidan el último resultado y su mensaje. `resultado:` suma el costo: `Applied (-1 energy)` o `Applied (sin costo)`; `energy:` sigue mostrando la reserva. El `div` sin material se dibuja como un borde menta brillante y translúcido con el cuerpo casi invisible.
@@ -1345,6 +1347,7 @@
 
 <a id="d-171"></a>
 ## D-171 — El listener se muestra en palabras; su script queda como `???` hasta W3
+- **Presentación modificada por [D-206](#d-206)**; la regla sigue vigente.
 - Fecha: 2026-12-19
 - Responde: diseño de la compuerta `gate-btn`; cómo se ve el listener de [D-008](#d-008) en la slice.
 - Decisión: al inspeccionar un mecanismo con listener (el panel de luz y la compuerta), el panel del Hacker Mode muestra `escucha:` (el `id` que espera), **`evento:`** con el nombre real del evento y la acción en palabras (`click → abrir`, `click → encender`) y **`script: ???`** en un color atenuado. El texto JS del listener existe en el objeto pero **no se muestra en la slice**: se muestra en W3, cuando el jugador aprende JS y puede volver a leerlo y modificarlo ([D-008](#d-008)). El `???` del script no desbloquea nada en el Codex, para no competir con `SIGN_01` ([D-126](#d-126)).
@@ -1784,6 +1787,7 @@
 <a id="d-198"></a>
 ## D-198 — NAVI: primer recorte, con globo, tecla para avanzar y comentarios ante los intentos fallidos
 
+- **Presentación modificada por [D-206](#d-206)**; la regla sigue vigente.
 - Contexto: NAVI es el frente B como sistema; hay líneas en borrador en la [spec de la slice](../06-production/vertical-slice-spec.md) y hacía falta saber cómo se ven y cuándo salen en la sala de pruebas ([D-159](#d-159)).
 - Decisión (Horacio):
   - **El globo.** Abajo de la pantalla (centrado también con el Hacker Mode abierto; el panel va arriba a la derecha, con el mismo aire arriba que al costado, y por encima del globo), con el nombre `_ _ _ _` que pasa a `N _ _ _` al descansar en el santuario. Los textos largos se cortan en páginas de dos renglones. El globo no pasa de página ni se cierra solo, y muestra la tecla con la que se sigue.
@@ -1893,3 +1897,21 @@
 - Queda abierto: **qué etiquetas y atributos** se desbloquean primero y en qué orden, y cómo se desbloquean las del resto de la slice (un cofre, una quest, una criatura estudiada, [I-57](ideas.md#i-57)). Que nadie quede trabado si le falta uno ([G-5](../04-content/creature-workshop.md#parte-0-reglas-comunes), [R-55](game-breaking-risks.md#r-55)).
 - Confirma: Arturo (2027-01-01). **Falta que lo vea Horacio**, porque el registro (N-4), el inspector (N-3) y el editor son de su frente.
 - Documentos: [slice-plan](../06-production/slice-plan.md), [creatures-plan](../06-production/creatures-plan.md), [vertical-slice-spec](../06-production/vertical-slice-spec.md).
+
+<a id="d-206"></a>
+
+## D-206 — El Hacker Mode se lee junto al objeto y se escribe en una consola bajo el suelo
+- Fecha: 2026-12-29
+- Responde: el pedido de Horacio de cambiar el estilo visual del Hacker Mode. Modifica la **presentación** de [D-133](#d-133), [D-140](#d-140), [D-171](#d-171) y [D-198](#d-198), no sus reglas.
+- Decisión:
+  - **La consola.** El código se escribe en una consola fija debajo del suelo, con NAVI a su izquierda.
+  - **La tarjeta.** Los datos del objeto elegido van en una tarjeta junto a él; `escucha` y `evento`, en etiquetas unidas al objeto. Los nombres se muestran sin `#`, que es notación de CSS y todavía no se enseña.
+  - **La conexión.** La línea entre un mecanismo y su control se dibuja, menta y continua, cuando el control ya se pulsó y el mecanismo respondió: antes, las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML del mecanismo sí muestra el botón apenas se crea ([D-140](#d-140)).
+  - **La Energy** se lee solo en la barra del HUD.
+  - **Objetos hechos de código.** Todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se dibuja con caracteres; los que tienen HTML, con el suyo, y los materiales, en su color. El jugador, no ([D-086](#d-086)); lo oculto y el fondo, tampoco. Elegir y editar sigue limitado al alcance del Scanner, y los nombres marcan qué está a tiro.
+  - **La vista previa.** Una línea que se puede aplicar anticipa qué crea y cuánto cuesta, pero nunca si su `id` es el que espera un mecanismo ([R-16](game-breaking-risks.md#r-16)).
+- Se mantienen: el objeto más cercano elegido al abrir ([D-137](#d-137)), lo recién creado elegido ([D-146](#d-146)) y `script: ???` ([D-171](#d-171)).
+- Alternativas descartadas: abrir sin nada elegido (la pista promete «Inspeccionar» y habría que apretar otra tecla); convertir en código solo lo que alcanza el Scanner (el resto de la pantalla queda como si el modo no lo viera); nombres con `#`; unir la vista previa con la compuerta (anula el error didáctico de `gatebtn`).
+- Se hace en tres etapas: consola y Energy; tarjeta, nombres y conexiones; objetos hechos de código.
+- Confirma: Horacio (2026-12-29; que se convierta todo lo visible, 2027-01-01).
+- Documentos: [diseño de la etapa 1](../superpowers/specs/2026-12-29-hacker-mode-console-design.md), [plan de la etapa 1](../superpowers/plans/2026-12-29-hacker-mode-console.md), [diseño de la etapa 2](../superpowers/specs/2026-12-29-hacker-mode-card-design.md), [plan de la etapa 2](../superpowers/plans/2026-12-29-hacker-mode-card.md), [diseño de la etapa 3](../superpowers/specs/2026-12-29-hacker-mode-code-design.md), [plan de la etapa 3](../superpowers/plans/2026-12-29-hacker-mode-code.md).

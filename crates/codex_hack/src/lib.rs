@@ -1,16 +1,31 @@
 use bevy::{input::InputSystems, prelude::*};
+mod backdrop;
 mod button;
+mod card;
+mod code;
+mod code_view;
+mod console;
 mod editor;
 mod feedback;
 mod hand;
 mod hud;
+mod input;
+mod links;
 mod panel;
+mod place;
+mod preview;
 mod pulse;
 mod reveal;
 mod scan_command;
 mod scanner;
+#[cfg(test)]
+mod testing;
+mod theme;
+mod wrap;
 
-pub use panel::HackFont;
+pub use editor::Energy;
+pub use theme::HackFont;
+pub use wrap::wrap_words;
 
 use codex_core::Simulation;
 
@@ -20,7 +35,17 @@ impl Plugin for HackPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<HackMode>()
             .add_plugins((
+                theme::ThemePlugin,
+                input::InputPlugin,
                 panel::PanelPlugin,
+                (
+                    card::CardPlugin,
+                    links::LinksPlugin,
+                    code_view::CodeViewPlugin,
+                    backdrop::BackdropPlugin,
+                ),
+                console::ConsolePlugin,
+                preview::PreviewPlugin,
                 scanner::ScannerPlugin,
                 editor::EditorPlugin,
                 button::ButtonPlugin,

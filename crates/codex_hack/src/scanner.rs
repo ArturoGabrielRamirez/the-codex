@@ -2,8 +2,9 @@
 
 use crate::{
     HackMode,
+    code_view::Coded,
     editor::{Created, Hollow, apply_code, frame_edges},
-    panel::BORDER,
+    theme::SELECTED,
 };
 use bevy::prelude::*;
 use codex_core::{Inspectable, Inspected, Player, Unscanned};
@@ -50,6 +51,18 @@ fn step(len: usize, cursor: usize, delta: i32) -> usize {
 pub(crate) struct Selection {
     ranked: Vec<Entity>,
     cursor: usize,
+}
+
+impl Selection {
+    /// Los objetos al alcance, del más cercano al más lejano.
+    pub(crate) fn ranked(&self) -> &[Entity] {
+        &self.ranked
+    }
+
+    /// El lugar del elegido entre los que están al alcance, desde 1, y cuántos son.
+    pub(crate) fn position(&self) -> Option<(usize, usize)> {
+        (!self.ranked.is_empty()).then(|| (self.cursor + 1, self.ranked.len()))
+    }
 }
 
 pub(crate) struct ScannerPlugin;
@@ -388,10 +401,11 @@ pub(crate) fn half_ghosts_of(app: &mut App, parent: Entity) -> usize {
 }
 
 /// Objetos marcados que llevan el contorno de relleno del Scanner.
-type Outlinable = (With<Inspected>, Without<Hollow>);
+type Outlinable = (With<Inspected>, Without<Hollow>, Without<Coded>);
 
 /// Deja un solo contorno en el objeto marcado y quita los de los que ya no lo están. Un
-/// elemento `Hollow` no lleva este contorno: dibuja el suyo.
+/// elemento `Hollow` no lleva este contorno: dibuja el suyo. Tampoco lo convertido en código,
+/// que tiene el borde de su silueta.
 /// Sin tamaño de sprite todavía (imagen sin cargar y sin `custom_size`), espera al siguiente fotograma.
 fn sync_outline(
     mut commands: Commands,
@@ -419,7 +433,8 @@ fn sync_outline(
         };
         commands.spawn((
             Outline,
-            Sprite::from_color(BORDER, outline_size(base, transform.scale.x)),
+            codex_core::NoCode,
+            Sprite::from_color(SELECTED, outline_size(base, transform.scale.x)),
             Transform::from_xyz(0., 0., -0.5),
             ChildOf(entity),
         ));
@@ -567,13 +582,12 @@ mod tests {
                 app.update();
             }
             let world = app.world_mut();
-            let side = world
-                .query_filtered::<&Sprite, Without<Inspectable>>()
-                .iter(world)
-                .next()
-                .unwrap()
-                .color
-                .alpha();
+            // Un lado del destello, no cualquier sprite de la escena.
+            let ghost = world
+                .query_filtered::<&Children, With<Ghost>>()
+                .single(world)
+                .unwrap()[0];
+            let side = world.get::<Sprite>(ghost).unwrap().color.alpha();
             assert!(side < GHOST_COLOR.alpha(), "{side}");
             for _ in 0..20 {
                 app.update();
@@ -585,7 +599,7 @@ mod tests {
 
     mod outline {
         use super::*;
-        use crate::{HackPlugin, panel::BORDER};
+        use crate::{HackPlugin, theme::SELECTED};
         use codex_core::{Inspectable, Inspected, Simulation};
 
         fn app() -> App {
@@ -658,6 +672,22 @@ mod tests {
         }
 
         #[test]
+        fn a_coded_object_has_no_filled_outline() {
+            let mut app = app();
+            let e = object(&mut app, "A", true);
+            run(&mut app, 2);
+            assert_eq!(outlines_of(&mut app, e), 1);
+            app.world_mut()
+                .entity_mut(e)
+                .insert(crate::code_view::Coded);
+            // Un solo cuadro: con el modo cerrado `code_view` quita la marca al final de este.
+            app.update();
+            assert_eq!(outlines_of(&mut app, e), 0);
+            app.update();
+            assert_eq!(outlines_of(&mut app, e), 1);
+        }
+
+        #[test]
         fn outline_has_the_mint_color_and_sits_behind() {
             let mut app = app();
             object(&mut app, "A", true);
@@ -667,7 +697,7 @@ mod tests {
                 .query_filtered::<(&Sprite, &Transform), With<Outline>>()
                 .single(world)
                 .unwrap();
-            assert_eq!(sprite.color, BORDER);
+            assert_eq!(sprite.color, SELECTED);
             assert_eq!(
                 sprite.custom_size,
                 Some(outline_size(Vec2::new(20., 20.), 1.))

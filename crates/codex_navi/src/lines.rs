@@ -51,6 +51,30 @@ pub enum LineId {
 }
 
 impl LineId {
+    /// Todas las líneas, para las pruebas de tamaño.
+    #[cfg(test)]
+    pub(crate) fn all() -> Vec<LineId> {
+        use Failure::*;
+        let mut lines = vec![
+            Self::Greeting,
+            Self::FirstJump,
+            Self::Mimic,
+            Self::Sanctuary,
+            Self::Gate,
+            Self::FirstButton,
+            Self::BareDiv,
+            Self::Spotted,
+            Self::Kicked,
+            Self::Sign,
+        ];
+        lines.extend((1..=3).map(Self::Attempt));
+        lines.extend((0..3).map(Self::Loose));
+        for failure in [Syntax, Denied, Unsupported, NoEffect] {
+            lines.extend([Self::First(failure), Self::Stuck(failure)]);
+        }
+        lines
+    }
+
     pub fn text(self) -> &'static str {
         match self {
             Self::Greeting => {

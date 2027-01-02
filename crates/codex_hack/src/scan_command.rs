@@ -7,7 +7,7 @@
 use crate::{
     HackMode,
     editor::{LastCost, LastMessage, LastResult, frame_edges},
-    panel::{Caret, InputLine},
+    input::{Caret, InputLine},
     scanner::{Flash, Located, SCAN_RADIUS},
 };
 use bevy::prelude::*;
@@ -73,7 +73,7 @@ impl Plugin for ScanCommandPlugin {
 /// Con `Ctrl+Enter` y una línea que es un comando: lo ejecuta. Un comando bien escrito vacía
 /// la línea; uno desconocido la conserva para corregirla. Sin jugador no hace nada.
 #[allow(clippy::too_many_arguments)]
-fn run_command(
+pub(crate) fn run_command(
     mut commands: Commands,
     keys: Res<ButtonInput<KeyCode>>,
     mut line: ResMut<InputLine>,

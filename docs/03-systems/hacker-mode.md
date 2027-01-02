@@ -6,6 +6,45 @@ Hacker Mode convierte el mundo en un **sistema observable y modificable**. **No 
 
 El jugador selecciona un objeto y consulta su **ID, propiedades, capacidades, conexiones, scripts y estado**. Abrir el Hacker Mode pausa el mundo ([D-007](../07-audit/decision-log.md#d-007)).
 
+## La consola
+
+Se escribe en una consola debajo del suelo, así la sala queda a la vista ([D-206](../07-audit/decision-log.md#d-206)).
+
+| Zona | Qué muestra |
+|---|---|
+| Caja de NAVI, abajo a la izquierda | El mismo diálogo que el globo, en renglones angostos; si calla, su retrato y su nombre. Con el modo cerrado habla el globo |
+| `ESCRIBIR` | La línea con un color por tramo (etiqueta, atributo, valor, texto y `???`), desplazada para que el cursor quede a la vista |
+| Debajo de la línea | La **vista previa** de lo que hará `Ctrl+Enter` y cuánto cuesta; si no hay, el último resultado con su ícono y el mensaje de error |
+| Pie | Las teclas. `Ctrl+Enter` aparece cuando hay algo escrito |
+
+La vista previa usa las mismas reglas que aplicar, solo aparece si la línea saldría bien y no cambia nada. Nunca dice si el `id` es el que espera un mecanismo.
+
+La Energy se ve en el HUD: la barra, su número y, con una línea que cuesta, los puntos que se gastarían y `-n al aplicar`.
+
+## La tarjeta, las conexiones y los nombres
+
+Los datos se leen junto al objeto ([D-206](../07-audit/decision-log.md#d-206)).
+
+| Pieza | Qué muestra |
+|---|---|
+| **Tarjeta** del objeto elegido | Su HTML con un atributo por renglón (sin HTML, su `id`), `material`, `dureza`, `script ???` si tiene y su lugar en el orden de `↑ ↓`, unida al objeto por una línea |
+| **Etiquetas** de un mecanismo | `escucha id="…"` y `click → abrir`, con una línea punteada hasta él |
+| **Línea menta** entre un mecanismo y su control | Se dibuja cuando el control ya se pulsó y el mecanismo respondió |
+| **Nombres** | El `id`, en letra chica, de los demás objetos al alcance, donde entra sin tapar la tarjeta, las etiquetas, otro nombre, un objeto ni el HUD |
+
+La tarjeta no tapa al jugador, a los objetos visibles ni al HUD, y queda sobre la consola. Las etiquetas se ven con el mecanismo elegido; con su control elegido, solo después de que respondió, así antes de pulsar las etiquetas, las líneas y los nombres no dicen si el `id` es el correcto. El HTML de la tarjeta sí refleja el botón creado dentro del mecanismo que lo espera ([D-140](../07-audit/decision-log.md#d-140)). Un objeto oculto o sin escanear no tiene nombre, línea ni etiqueta, y no cambia dónde va la tarjeta.
+
+## Objetos hechos de código
+
+[D-206](../07-audit/decision-log.md#d-206). Con el modo abierto, todo lo visible en pantalla (objetos, enemigos y materiales, cerca o lejos) se ve normal 0,3 s y pasa a dibujarse con letras: las de su HTML y, si no tiene o no está escaneado, las de un `<div>`. Elegir y editar sigue limitado al alcance del Scanner.
+
+- Lo muy claro y lo muy oscuro del dibujo queda sólido (ojos, boca, herrajes); en el resto se leen las letras. Un objeto de un solo color va entero en letras.
+- Un borde sigue la silueta. El elegido va en menta, y reemplaza al contorno que tiene con el modo cerrado.
+- Los materiales se escriben en su propio color, para distinguir el agua de la arena.
+- El jugador no se convierte ([D-086](../07-audit/decision-log.md#d-086)) y se dibuja delante. El fondo, los velos, lo oculto y los elementos sin material quedan como están.
+- Detrás de materiales y objetos, el fondo se tiñe de violeta y cae una lluvia tenue de caracteres, también con el mundo en pausa.
+- El velo de la sala a oscuras queda por encima: a oscuras el código se ve apagado.
+
 ## Niveles de acceso
 
 | Nivel | Revela / permite | Mundo en que se desbloquea (inferido) |

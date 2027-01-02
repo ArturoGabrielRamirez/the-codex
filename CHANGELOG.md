@@ -9,10 +9,15 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 ### Añadido
 - **El Esqueleto usa cuatro hojas más** (E-1 del [plan de criaturas](docs/06-production/creatures-plan.md)): se **sobresalta** al verte (`standing_wakeup`) y después te mira quieto, muestra el **golpe recibido** en los primeros 0,3 s del período sin daño (`hurt`), **aterriza** un instante al volver al piso (`landed`) y, quieto en su puesto, se pone **inquieto** cada tanto (`twitching`). Son solo dibujos. Quedan sin conectar `preparing_jump` (no salta) y `limping` (espera a contar huesos, E-2).
 
-### Documentación
-- **Relaciones entre criaturas** ([I-68](docs/07-audit/ideas.md#i-68)): idea de que tengan miedo o agresividad entre sí, como en Rain World. Anotada sin decidir.
+### Cambiado
+- **El código se escribe en una consola debajo del suelo** ([D-206](docs/07-audit/decision-log.md#d-206)): con el Hacker Mode abierto, abajo quedan la caja de NAVI y la caja `ESCRIBIR`, con la línea coloreada por tramos, la **vista previa** de lo que hará `Ctrl+Enter` y su costo, el resultado con su ícono y las teclas.
+- **Los datos del objeto se leen junto a él** ([D-206](docs/07-audit/decision-log.md#d-206)): una tarjeta muestra su HTML con un atributo por renglón, su material y su dureza; `escucha` y `evento` son etiquetas unidas al mecanismo, la línea al control se vuelve menta cuando el mecanismo responde y los demás objetos al alcance muestran su nombre. Desaparece el panel de arriba a la derecha.
+- **Todo lo visible está hecho de código** ([D-206](docs/07-audit/decision-log.md#d-206)): al abrir el Hacker Mode los objetos, enemigos y materiales de la pantalla pasan a dibujarse con letras (las de su HTML; los materiales en su color), con un borde que sigue la silueta (menta el elegido), sobre un fondo violeta con lluvia de caracteres.
+- **La Energy se lee en el HUD:** número junto a la barra y, con una línea escrita que cuesta, los puntos que se gastarían y `-n al aplicar`. La barra de oxígeno baja para no taparlos.
+- El aviso del Codex pasa abajo a la derecha mientras el Hacker Mode está abierto.
 
 ### Documentación
+- **Relaciones entre criaturas** ([I-68](docs/07-audit/ideas.md#i-68)): idea de que tengan miedo o agresividad entre sí, como en Rain World. Anotada sin decidir.
 - **Las primeras etiquetas** ([D-205](docs/07-audit/decision-log.md#d-205), resuelve [Q-210](docs/07-audit/open-questions.md#q-210)): se desbloquean al verlas por primera vez en un objeto ya hecho, antes de la sala que las pide, con una frase de NAVI y un primer código para completar. Destraba el registro de etiquetas (N-4) de Horacio.
 
 ## [0.32.1] - 2027-01-01

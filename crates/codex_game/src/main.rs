@@ -154,7 +154,7 @@ mod tests {
     }
 
     use bevy::time::TimeUpdateStrategy;
-    use codex_core::{Inspectable, Inspected};
+    use codex_core::{Inspectable, Inspected, Player};
     use std::time::Duration;
 
     /// La sala ya empezada: con la bienvenida cerrada, que hasta entonces frena el teclado.
@@ -234,11 +234,16 @@ mod tests {
     }
 
     /// Todo el texto de la interfaz, junto.
+    /// Todo lo escrito en pantalla: cada texto con sus tramos, uno por línea.
     fn readout(world: &mut World) -> String {
-        world
-            .query::<&Text>()
+        let mut texts = world.query::<(&Text, Option<&Children>)>();
+        texts
             .iter(world)
-            .map(|t| t.0.as_str())
+            .map(|(text, children)| {
+                let spans = children.into_iter().flat_map(|c| c.iter());
+                let spans = spans.filter_map(|c| world.get::<TextSpan>(c));
+                text.0.clone() + &spans.map(|s| s.0.as_str()).collect::<String>()
+            })
             .collect::<Vec<_>>()
             .join("\n")
     }
@@ -300,36 +305,144 @@ mod tests {
         object.hardness = 40;
         app.update();
         let text = readout(app.world_mut());
-        // La fila `energy: 10` del panel también lleva un 10: no cuenta como dureza vieja.
-        let text = text.replace("energy: 10", "");
+        // El número de la Energy del HUD también es un 10: no cuenta como dureza vieja.
+        let mut energy_skipped = false;
+        let text = text
+            .lines()
+            .filter(|line| *line != "10" || std::mem::replace(&mut energy_skipped, true))
+            .collect::<Vec<_>>()
+            .join("\n");
         assert!(text.contains("Circuito") && text.contains("40") && !text.contains("10"));
     }
 
     #[test]
     fn tab_stops_motion_immediately_then_resumes() {
-        fn positions(world: &mut World) -> Vec<Vec3> {
-            world
-                .query_filtered::<&Transform, With<Sprite>>()
-                .iter(world)
-                .map(|t| t.translation)
+        // Solo lo que ya estaba en la sala y solo `x` e `y`: lo que agrega el modo (su fondo se
+        // mueve en pausa) y la capa del jugador no son movimiento del mundo.
+        fn positions(world: &mut World, of: &[Entity]) -> Vec<Vec2> {
+            of.iter()
+                .map(|&e| world.get::<Transform>(e).unwrap().translation.truncate())
                 .collect()
         }
         let mut app = scene();
-        let before = positions(app.world_mut());
+        let world = app.world_mut();
+        let room: Vec<Entity> = world
+            .query_filtered::<Entity, (With<Transform>, With<Sprite>)>()
+            .iter(world)
+            .collect();
+        let before = positions(app.world_mut(), &room);
         press_tab(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Paused);
         app.update();
-        assert_eq!(positions(app.world_mut()), before);
+        assert_eq!(positions(app.world_mut(), &room), before);
         press_esc(&mut app);
         assert_eq!(*app.world().resource::<Simulation>(), Simulation::Running);
-        assert_ne!(positions(app.world_mut()), before);
+        assert_ne!(positions(app.world_mut(), &room), before);
+    }
+
+    /// Con el modo abierto se convierte todo lo visible, también lo que está lejos; el fondo y los
+    /// velos no.
+    #[test]
+    fn everything_on_screen_turns_into_code_except_the_scenery() {
+        let mut app = scene();
+        let world = app.world_mut();
+        let mut own = world.query_filtered::<Entity, With<Sprite>>();
+        let before: Vec<Entity> = own.iter(world).collect();
+        press_tab(&mut app);
+        for _ in 0..8 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let naranjoso = world
+            .query_filtered::<Entity, With<codex_world::Naranjoso>>()
+            .single(world)
+            .unwrap();
+        let parents: Vec<Entity> = world
+            .query_filtered::<(Entity, &ChildOf), With<Sprite>>()
+            .iter(world)
+            .filter(|(e, _)| !before.contains(e))
+            .map(|(_, c)| c.parent())
+            .collect();
+        assert!(
+            parents.contains(&naranjoso),
+            "Naranjoso está lejos pero a la vista"
+        );
+        let materials = world
+            .query_filtered::<Entity, With<codex_core::MaterialView>>()
+            .single(world)
+            .unwrap();
+        assert!(parents.contains(&materials), "los materiales");
+        let mut scenery = world.query_filtered::<Entity, With<codex_core::NoCode>>();
+        let scenery: Vec<Entity> = scenery.iter(world).collect();
+        assert!(!scenery.is_empty());
+        assert!(scenery.iter().all(|e| !parents.contains(e)));
+    }
+
+    /// Morir con el modo abierto rehace la sala: no quedan imágenes de la sala vieja y el
+    /// jugador vuelve a su capa al cerrar.
+    #[test]
+    fn restarting_the_room_with_the_mode_open_leaves_nothing_behind() {
+        fn player(app: &mut App) -> (Entity, f32) {
+            let world = app.world_mut();
+            world
+                .query_filtered::<(Entity, &Transform), With<Player>>()
+                .single(world)
+                .map(|(e, t)| (e, t.translation.z))
+                .unwrap()
+        }
+        fn child_sprites(app: &mut App) -> Vec<Entity> {
+            let world = app.world_mut();
+            world
+                .query_filtered::<Entity, (With<ChildOf>, With<Sprite>)>()
+                .iter(world)
+                .collect()
+        }
+        let mut app = scene();
+        let (entity, z) = player(&mut app);
+        // Junto a la caja: desde el punto de partida el Scanner no alcanza nada.
+        app.world_mut()
+            .get_mut::<Transform>(entity)
+            .unwrap()
+            .translation
+            .x = -100.;
+        app.update();
+        let before = child_sprites(&mut app);
+        app.world_mut().write_message(codex_core::Damage {
+            target: entity,
+            quarters: u8::MAX,
+        });
+        app.update();
+        press_tab(&mut app);
+        for _ in 0..8 {
+            app.update();
+        }
+        let world = app.world_mut();
+        let old = world
+            .query_filtered::<Entity, With<codex_world::Naranjoso>>()
+            .single(world)
+            .unwrap();
+        // El Naranjoso se rehace con la sala: su imagen tiene que irse con el viejo.
+        let images: Vec<Entity> = child_sprites(&mut app)
+            .into_iter()
+            .filter(|&e| !before.contains(&e))
+            .filter(|&e| app.world().get::<ChildOf>(e).unwrap().parent() == old)
+            .collect();
+        assert!(
+            !images.is_empty(),
+            "no hubo nada convertido antes del reinicio"
+        );
+        for _ in 0..30 {
+            app.update();
+        }
+        assert!(images.iter().all(|&e| app.world().get_entity(e).is_err()));
+        press_esc(&mut app);
+        assert_eq!(player(&mut app).1, z);
     }
 
     /// Recorrido completo del editor: escribir el botón, aplicarlo, pulsarlo y ver la sala.
     ///
-    /// `InputLine`, `Energy` y `LastResult` son privados de `codex_hack`: la línea se escribe
-    /// como la escribe el jugador (mensajes `KeyboardInput`) y el resultado y la Energy se leen
-    /// en las filas `resultado:` y `energy:` del panel.
+    /// `InputLine` y `LastResult` son privados de `codex_hack`: la línea se escribe como la
+    /// escribe el jugador (mensajes `KeyboardInput`) y el resultado se lee en la consola.
     mod editor {
         use super::*;
         use bevy::input::{
@@ -340,6 +453,10 @@ mod tests {
 
         const RIGHT_ID: &str = "<button id=\"light-btn\">Luz</button>";
         const WRONG_ID: &str = "<button id=\"lightbtn\">Luz</button>";
+
+        fn energy(app: &App) -> u32 {
+            app.world().resource::<codex_hack::Energy>().0
+        }
 
         /// Pulsa todas las teclas juntas durante un fotograma y las suelta.
         fn chord(app: &mut App, keys: &[KeyCode]) {
@@ -438,12 +555,12 @@ mod tests {
             app.update();
             assert_eq!(veils(&mut app), 1);
             let shown = write_and_apply(&mut app, WRONG_ID);
-            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::Off);
             assert_eq!(veils(&mut app), 1);
             let text = readout(app.world_mut());
-            assert!(text.contains("resultado: NoEffect"), "{text}");
+            assert!(text.lines().any(|line| line == "NoEffect"), "{text}");
             assert!(text.contains("lightbtn: NoEffect"), "{text}");
         }
 
@@ -471,12 +588,12 @@ mod tests {
             assert_eq!(light(&mut app), LightPanelState::Off);
 
             let shown = write_and_apply(&mut app, RIGHT_ID);
-            assert!(shown.contains("resultado: Applied"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
             let text = readout(app.world_mut());
-            assert!(text.contains("energy: 8"), "{text}");
+            assert_eq!(energy(&app), 8);
             assert!(!text.contains("NoEffect"), "{text}");
             // El botón equivocado sigue en el mundo.
             assert_eq!(created_count(&mut app), 2);
@@ -488,8 +605,8 @@ mod tests {
             app.update();
             write_and_apply(&mut app, WRONG_ID);
             write_and_apply(&mut app, "<button id=\"lightbutton\">Luz</button>");
-            let shown = write_and_apply(&mut app, RIGHT_ID);
-            assert!(shown.contains("energy: 7"), "{shown}");
+            write_and_apply(&mut app, RIGHT_ID);
+            assert_eq!(energy(&app), 7);
             // Los tres botones quedan apilados en el mismo lugar; `E` pulsa el último escrito.
             assert_eq!(created_count(&mut app), 3);
             press_e(&mut app);
@@ -524,8 +641,8 @@ mod tests {
             let mut app = scene();
             app.update();
             let shown = write_and_apply(&mut app, "<div></div>");
-            assert!(shown.contains("resultado: Applied"), "{shown}");
-            assert!(shown.contains("energy: 10"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
+            assert_eq!(energy(&app), 10);
             // Un `div` sin material no es un botón ni lleva colisión: el jugador no se frena.
             let world = app.world_mut();
             let blocking = world
@@ -583,8 +700,8 @@ mod tests {
             let shown = write_and_apply(&mut app, "<div data-material=\"water\"></div>");
             // El frasco se guarda, así no junta lo derramado mientras se mide.
             hold(&mut app, None);
-            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert!(shown.contains("Applied · -3 Energy"), "{shown}");
+            assert_eq!(energy(&app), 7);
             // Se derramó una caja de 48 px (16 × 16 celdas de la grilla de 320 × 180) menos lo
             // que ya ocupaba un sólido: el panel de luz está justo ahí.
             let poured = cells_of(&app, codex_sim::Cell::Water) - before;
@@ -611,14 +728,14 @@ mod tests {
             app.update();
             let before = cells_of(&app, codex_sim::Cell::Sand);
             hold(&mut app, Some(codex_core::PourMaterial::Sand));
-            let shown = write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
+            write_and_apply(&mut app, "<div data-material=\"sand\"></div>");
             hold(&mut app, None);
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert_eq!(energy(&app), 7);
             let poured = cells_of(&app, codex_sim::Cell::Sand) - before;
             assert!((100..=16 * 16).contains(&poured), "{poured}");
             let shown = write_and_apply(&mut app, "<div data-material=\"lava\"></div>");
-            assert!(shown.contains("resultado: Unsupported"), "{shown}");
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert!(shown.contains("Unsupported · no gastó Energy"), "{shown}");
+            assert_eq!(energy(&app), 7);
         }
 
         #[test]
@@ -628,8 +745,8 @@ mod tests {
             hold(&mut app, Some(codex_core::PourMaterial::Ash));
             let shown = write_and_apply(&mut app, "<div data-material=\"ash\"></div>");
             hold(&mut app, None);
-            assert!(shown.contains("resultado: Applied (-3 energy)"), "{shown}");
-            assert!(shown.contains("energy: 7"), "{shown}");
+            assert!(shown.contains("Applied · -3 Energy"), "{shown}");
+            assert_eq!(energy(&app), 7);
             assert_eq!(created_count(&mut app), 0);
             let poured = cells_of(&app, codex_sim::Cell::Ash);
             assert!((100..=16 * 16).contains(&poured), "{poured}");
@@ -651,12 +768,12 @@ mod tests {
             app.update();
             assert_eq!(light(&mut app), LightPanelState::Off);
             let shown = write_and_apply(&mut app, RIGHT_ID);
-            assert!(shown.contains("resultado: Applied"), "{shown}");
-            assert!(shown.contains("energy: 9"), "{shown}");
+            assert!(shown.contains("Applied · "), "{shown}");
+            assert_eq!(energy(&app), 9);
             press_e(&mut app);
             assert_eq!(light(&mut app), LightPanelState::On);
             assert_eq!(veils(&mut app), 0);
-            assert!(readout(app.world_mut()).contains("energy: 9"));
+            assert_eq!(energy(&app), 9);
         }
 
         fn panel_visibility(app: &mut App) -> Visibility {
@@ -947,7 +1064,7 @@ mod tests {
             let mut app = scene();
             let shown = inspect_gate(&mut app);
             assert_eq!(veils(&mut app), 1, "sigue oscuro");
-            for wanted in ["GATE_01", "evento:", "click → abrir", "script:", "???"] {
+            for wanted in ["GATE_01", "click → abrir", "script ???"] {
                 assert!(shown.contains(wanted), "falta {wanted}: {shown}");
             }
             assert!(!shown.contains("getElementById"), "{shown}");
@@ -1102,13 +1219,12 @@ mod tests {
             let mut app = scene();
             app.update();
             light_the_room(&mut app);
-            let energy = readout(app.world_mut());
             walk_player_to(&mut app, -200.);
             peek(&mut app);
             let world = app.world_mut();
             let (entity, ..) = sign_parts_world(world);
             assert!(world.get::<codex_core::Solid>(entity).is_none());
-            assert!(readout(world).contains("energy: 9"), "{energy}");
+            assert_eq!(energy(&app), 9);
         }
 
         fn sign_parts_world(world: &mut World) -> (Entity,) {

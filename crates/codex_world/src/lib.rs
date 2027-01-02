@@ -169,6 +169,7 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     let mut sprite = |bytes: &[u8]| Sprite::from_image(images.add(pixel_image(bytes)));
     let scale = Vec3::splat(3.0);
     commands.spawn((
+        codex_core::NoCode,
         sprite(include_bytes!("../assets/chamber.png")),
         Transform::from_xyz(0., 0., -2.).with_scale(scale),
     ));
@@ -183,6 +184,7 @@ fn spawn_room(mut commands: Commands, mut images: ResMut<Assets<Image>>) {
     ] {
         commands.spawn((
             Spark,
+            codex_core::NoCode,
             Sprite::from_color(Color::srgb_u8(148, 255, 218), Vec2::splat(4.)),
             Transform::from_xyz(x, y, -1.),
         ));
@@ -331,6 +333,7 @@ fn spawn_light_panel(mut commands: Commands) {
     ));
     commands.spawn((
         Darkness,
+        codex_core::NoCode,
         Sprite::from_color(Color::srgba(0.01, 0.02, 0.05, 0.82), Vec2::new(960., 540.)),
         Transform::from_xyz(0., 0., 2.),
     ));
