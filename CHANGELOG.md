@@ -6,6 +6,15 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+## [0.34.0] - 2027-01-01
+
+### Añadido
+- **Al Esqueleto lanzar le cuesta un hueso** (E-2 del [plan de criaturas](docs/06-production/creatures-plan.md), [D-199](docs/07-audit/decision-log.md#d-199)): se arma con **5 huesos** (provisorio) y cada lanzamiento gasta uno; sin huesos no lanza y, al tirar el último, **se desarma**. Al rearmarse recupera los 5. **El hueso que falla queda suelto en el suelo**: cae y se apoya sobre lo que tenga debajo (piso, pedestal o la cara de arriba de una caja) y, si queda metido en un sólido, sube a apoyarse encima o sale por el costado. El Esqueleto **lo recoge al tocarlo** y, al volver a su puesto, **va a buscar** el que tiró si está a menos de 240 px. Con **2 huesos o menos camina cojeando** (`limping`). Que el hueso suelto vuelva saltando hacia su cuerpo queda para E-4.
+
+### Documentación
+- **Los huesos del Esqueleto no son infinitos** ([I-69](docs/07-audit/ideas.md#i-69)): idea de que, al desarmarse, sus huesos vuelvan al montón rodando o saltando (y se esfumen si algo los bloquea), y de que a futuro se puedan agarrar, tirar o moler en polvo de hueso. Anotada sin decidir.
+- **El hueso suelto atraviesa la arena** ([K-06](docs/06-production/known-issues.md#k-06)): problema conocido anotado, con su causa probable y cómo arreglarlo.
+
 ## [0.33.0] - 2027-01-01
 
 ### Añadido
@@ -530,7 +539,8 @@ Primera versión etiquetada. Cierra el concepto del juego y deja funcionando la 
 ### Cambiado
 - `.gitattributes` marca los PDFs y otros binarios para que git no los altere.
 
-[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.33.0...dev
+[Sin publicar]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.34.0...dev
+[0.34.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.33.0...v0.34.0
 [0.33.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.1...v0.33.0
 [0.32.1]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.32.0...v0.32.1
 [0.32.0]: https://github.com/ArturoGabrielRamirez/the-codex/compare/v0.31.0...v0.32.0

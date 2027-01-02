@@ -33,6 +33,6 @@ Esta carpeta registra todo lo que **impide** que la documentación sea una espec
 | Huecos | 20 | 9, incluidos borradores y parciales |
 | Preguntas | 213 | Q-118–Q-120, Q-124, Q-125, Q-132, Q-134, Q-135, Q-144, [Q-177](open-questions.md#q-177), [Q-180](open-questions.md#q-180), [Q-181](open-questions.md#q-181), [Q-186](open-questions.md#q-186), [Q-191](open-questions.md#q-191) y [Q-193](open-questions.md#q-193) (parcial) y [Q-199](open-questions.md#q-199) a [Q-213](open-questions.md#q-213) (combate, criaturas, Hacker Mode, proyectiles y primeras etiquetas; Q-199, Q-200, Q-203, Q-209 y Q-212 parciales) abiertas, salvo [Q-210](open-questions.md#q-210), resuelta; Q-16, Q-28 y Q-146 parciales; Q-65 en ideas |
 | Decisiones | 206 | la última es [D-206](decision-log.md#d-206) |
-| Ideas registradas | 68 | 60 guardadas, con I-35 parcial (B0 a B3 hechos, B4 parcial y B5 pendiente) e I-16 e I-42 parciales; I-02, I-18, I-19, I-22, I-25, I-33, I-49 e I-56 cerradas |
+| Ideas registradas | 69 | 61 guardadas, con I-35 parcial (B0 a B3 hechos, B4 parcial y B5 pendiente) e I-16 e I-42 parciales; I-02, I-18, I-19, I-22, I-25, I-33, I-49 e I-56 cerradas |
 
 Las [20 decisiones de cierre](open-questions.md#cierre-conceptual--2026-12-17) se complementan con [cuatro aclaraciones](open-questions.md#aclaraciones-del-cierre). No acreditan pruebas de juego. Las notas originales de cada riesgo describen el problema detectado entonces. Para implementar prevalecen las decisiones posteriores y la [especificación vigente](../06-production/vertical-slice-spec.md).
