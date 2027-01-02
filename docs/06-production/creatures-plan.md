@@ -51,9 +51,9 @@ La slice excluye al Esqueleto hasta el playtest ([slice-plan](slice-plan.md)): e
 | Id | Qué | Quién | Depende de |
 |---|---|---|---|
 | **E-1** | Conectar los sprites sin usar: `hurt`, `limping` (pocos huesos), `preparing_jump`, `landed`, `twitching`, `standing_wakeup`. **Parcial:** `hurt`, `landed`, `twitching`, `standing_wakeup` y `limping` (con 2 huesos o menos) conectados; **`preparing_jump` espera a que el Esqueleto salte** (hoy camina y cava, no salta, [Q-183](../07-audit/open-questions.md#q-183)) | Arturo | — |
-| **E-2** | **Lanzar cuesta un hueso**: el Esqueleto lleva huesos, el lanzado queda en el suelo, lo recoge y, sin huesos, se desarma. **Hecho** con 5 huesos (provisorio): al volver a su puesto va a buscar el que tiró si está a menos de 240 px, y al rearmarse recupera todos. Falta que el hueso **ruede o dé saltitos** hacia su cuerpo (E-4) | Arturo | — |
+| **E-2** | **Lanzar cuesta un hueso**: el Esqueleto lleva huesos, el lanzado queda en el suelo, lo recoge y, sin huesos, se desarma. **Hecho** con 5 huesos (provisorio): al volver a su puesto va a buscar el que tiró si está a menos de 240 px, y al rearmarse recupera todos. El hueso que queda suelto vuelve saltando (E-4) | Arturo | — |
 | **E-3** | El **cráneo como pieza propia**: separado, con vida, se puede romper; rueda o da saltitos hacia su cuerpo; **sin cráneo no dispara**; el cuerpo va a buscar el suyo u otro (D-190, 15 s provisorios) | Arturo | [Q-188](../07-audit/open-questions.md#q-188) (sigue abierta hasta probarlo) |
-| **E-4** | Un hueso suelto **vuelve saltando** hacia el cuerpo | Arturo | E-2 |
+| **E-4** | Un hueso suelto **vuelve saltando** hacia el cuerpo. **Hecho** (provisorio): da saltitos de unos 80 px/s de avance (240 px en unos 3 s) hacia el Esqueleto más cercano al que le falte algún hueso, dentro de los 240 px, y se recupera al tocarlo. **No** salta si al Esqueleto no le falta ninguno ni si está más lejos que eso. **Sin probar:** qué hace con una caja alta de por medio (podría no poder pasarla) | Arturo | E-2 |
 | **E-5** | El **estudio por capas** y su entrada «Bestiario» (`ul` y `li`) | Horacio | N-4, N-5 |
 | **E-6** | **Atajo opcional** con `<ul>` y `<li>` (el cráneo, un `li` con vida o «encantado») | Horacio | **se le pregunta a Arturo antes**; si es complejo se omite |
 
