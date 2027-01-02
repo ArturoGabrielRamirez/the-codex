@@ -523,17 +523,52 @@ fn settle(commands: &mut Commands, entity: Entity, at: Vec2) {
 /// Cuánto más arriba del apoyo queda el centro del dibujo de un hueso suelto, en píxeles.
 const BONE_REST_LIFT: f32 = BONE_HALF.y + 8.;
 
+/// Cuánto puede subir un hueso metido en un montón de arena hasta dar con la superficie, en píxeles.
+const BONE_PILE_CLIMB: f32 = 200.;
+
+/// La altura de la superficie de arena o ceniza donde se apoya un hueso con el centro en `(x, y)`:
+/// si está **metido** en el montón (el centro o los pies), sube hasta la superficie; si está **en el
+/// aire**, baja hasta la primera celda de arena o ceniza que tenga debajo. `None` si no hay nada hasta
+/// el piso. Lee la grilla, no las entidades sólidas: la arena no es un `Solid` (K-06).
+fn pile_top(grid: &Grid, x: f32, y: f32) -> Option<f32> {
+    let step = SCENE.x / grid.width() as f32 / 2.;
+    let heap = |y: f32| matches!(cell_at(grid, Vec2::new(x, y)), Some(Cell::Sand | Cell::Ash));
+    let feet = y - BONE_REST_LIFT;
+    let buried_from = if heap(y) {
+        Some(y)
+    } else {
+        heap(feet - step / 2.).then_some(feet)
+    };
+    if let Some(start) = buried_from {
+        let mut top = start;
+        while top - start < BONE_PILE_CLIMB && heap(top + step / 2.) {
+            top += step;
+        }
+        Some(top)
+    } else {
+        let mut at = feet;
+        while at > FLOOR_TOP {
+            if heap(at - step / 2.) {
+                return Some(at);
+            }
+            at -= step;
+        }
+        None
+    }
+}
+
 /// Cuánto puede estar hundido un hueso en la cara de arriba de un sólido y aun así subir a apoyarse
 /// encima, en píxeles. Más hondo que eso, sale por el costado.
 const BONE_SINK_LIMIT: f32 = BONE_HALF.y * 2.;
 
-/// Los huesos sueltos caen y se apoyan en lo más alto que tengan debajo: el piso o la cara de arriba
-/// de un sólido (una caja). Si lo que los sostenía desaparece (una caja que se rompe), vuelven a
+/// Los huesos sueltos caen y se apoyan en lo más alto que tengan debajo: el piso, la cara de arriba
+/// de un sólido (una caja) o la superficie de un montón de arena o ceniza. Si lo que los sostenía desaparece (una caja que se rompe), vuelven a
 /// caer.
 #[allow(clippy::type_complexity)]
 pub(crate) fn rest_bones(
     time: Res<Time>,
     solids: Query<(&Transform, &Collider), (With<Solid>, Without<Player>, Without<LooseBone>)>,
+    grid: Option<Res<SimGrid>>,
     mut bones: Query<(&mut LooseBone, &mut Transform)>,
 ) {
     let dt = time.delta_secs().min(MAX_STEP);
@@ -566,6 +601,11 @@ pub(crate) fn rest_bones(
             .map(|(t, c)| t.translation.y + c.half.y)
             .filter(|top| top + BONE_REST_LIFT <= transform.translation.y + 1.)
             .fold(FLOOR_TOP, f32::max);
+        // Y la arena o la ceniza que tenga debajo, o en la que esté metido.
+        let support = grid
+            .as_deref()
+            .and_then(|g| pile_top(&g.0, x, transform.translation.y))
+            .map_or(support, |pile| support.max(pile));
         let rest = support + BONE_REST_LIFT;
         if transform.translation.y <= rest + 0.5 {
             transform.translation.y = rest;
@@ -1635,6 +1675,177 @@ mod tests {
         // Fuera de la caja, pero todavía sobre el pedestal que tiene debajo.
         assert!(
             (at.y - (crate::PEDESTAL_TOP + BONE_REST_LIFT)).abs() < 1.,
+            "y = {}",
+            at.y
+        );
+    }
+
+    /// Un montón de `rows` filas de `cell` (arena o ceniza) parado en el piso, centrado en
+    /// `x = -300`. Devuelve la altura de su superficie en el mundo y el rectángulo (para vaciarlo).
+    fn pile(
+        app: &mut App,
+        cell: codex_sim::Cell,
+        rows: usize,
+    ) -> (f32, (usize, usize, usize, usize)) {
+        let mut grid = app.world_mut().resource_mut::<crate::SimGrid>();
+        let (w, h) = (grid.0.width(), grid.0.height());
+        let floor = h * 366 / 540;
+        let col = w * 180 / 960; // x = -300
+        let rect = (col - 10, floor - rows, col + 10, floor);
+        grid.0.fill_rect(rect.0, rect.1, rect.2, rect.3, cell);
+        (FLOOR_TOP + rows as f32 * 960. / w as f32, rect)
+    }
+
+    /// La altura real, en el mundo, de la superficie de arena o ceniza en la columna de `x`: la
+    /// simulación desmorona los montones, así que no se puede suponer la que se dibujó.
+    fn heap_surface_at(app: &mut App, x: f32) -> f32 {
+        let grid = &app.world().resource::<crate::SimGrid>().0;
+        let (w, h) = (grid.width(), grid.height());
+        let col = ((x + SCENE.x / 2.) / SCENE.x * w as f32) as usize;
+        let row = (0..h)
+            .find(|&r| {
+                matches!(
+                    grid.get(col, r),
+                    codex_sim::Cell::Sand | codex_sim::Cell::Ash
+                )
+            })
+            .expect("había un montón");
+        SCENE.y / 2. - row as f32 * SCENE.y / h as f32
+    }
+
+    /// Visto jugando (K-06): el hueso que cae sobre un montón de arena se apoya en su superficie,
+    /// no lo atraviesa hasta el piso.
+    #[test]
+    fn a_bone_falling_on_a_sand_pile_rests_on_top_of_it() {
+        let (mut app, _) = with_skeleton(400.);
+        let (top, _) = pile(&mut app, codex_sim::Cell::Sand, 10);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-300., top + 120., 2.),
+        ));
+        let mut lowest = f32::MAX;
+        for _ in 0..90 {
+            app.update();
+            lowest = lowest.min(loose_bone_at(&mut app).y);
+        }
+        let surface = heap_surface_at(&mut app, -300.);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            (at.y - (surface + BONE_REST_LIFT)).abs() < 4.,
+            "tenía que quedar sobre la arena (y = {}), está en y = {}",
+            surface + BONE_REST_LIFT,
+            at.y
+        );
+        assert!(
+            lowest > surface + BONE_REST_LIFT - 4.,
+            "se hundió en la arena antes de apoyarse: llegó a y = {lowest}"
+        );
+    }
+
+    /// Un hueso que cae muy rápido no se clava en el montón: se apoya en la superficie, sin pasar de
+    /// largo aunque en un cuadro avance más que una celda.
+    #[test]
+    fn a_fast_falling_bone_does_not_dig_into_the_sand() {
+        let (mut app, _) = with_skeleton(400.);
+        let (top, _) = pile(&mut app, codex_sim::Cell::Sand, 14);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone { vy: -4000. },
+            Transform::from_xyz(-300., top + 200., 2.),
+        ));
+        let mut lowest = f32::MAX;
+        for _ in 0..60 {
+            app.update();
+            lowest = lowest.min(loose_bone_at(&mut app).y);
+        }
+        let surface = heap_surface_at(&mut app, -300.);
+        assert!(
+            lowest > surface + BONE_REST_LIFT - 4.,
+            "se clavó en la arena: llegó a y = {lowest}, la superficie pide y = {}",
+            surface + BONE_REST_LIFT
+        );
+    }
+
+    /// Lo mismo con ceniza.
+    #[test]
+    fn a_bone_falling_on_an_ash_pile_rests_on_top_of_it() {
+        let (mut app, _) = with_skeleton(400.);
+        let (top, _) = pile(&mut app, codex_sim::Cell::Ash, 6);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-300., top + 80., 2.),
+        ));
+        run(&mut app, 90);
+        let at = loose_bone_at(&mut app);
+        assert!((at.y - (top + BONE_REST_LIFT)).abs() < 4., "y = {}", at.y);
+    }
+
+    /// Un hueso que queda metido en la arena (lo frenó un montón) sube a la superficie.
+    #[test]
+    fn a_bone_buried_in_sand_comes_up_to_the_surface() {
+        let (mut app, _) = with_skeleton(400.);
+        let (top, _) = pile(&mut app, codex_sim::Cell::Sand, 12);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-300., top - 15., 2.),
+        ));
+        run(&mut app, 60);
+        let surface = heap_surface_at(&mut app, -300.);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            at.y > FLOOR_TOP + BONE_REST_LIFT + 6.,
+            "seguía enterrado en el montón: y = {}",
+            at.y
+        );
+        assert!(
+            (at.y - (surface + BONE_REST_LIFT)).abs() < 4.,
+            "tenía que salir a la superficie (y = {}), está en y = {}",
+            surface + BONE_REST_LIFT,
+            at.y
+        );
+    }
+
+    /// Si se va la arena que lo sostenía, el hueso vuelve a caer hasta el piso.
+    #[test]
+    fn a_bone_on_sand_falls_again_if_the_sand_goes() {
+        let (mut app, _) = with_skeleton(400.);
+        let (top, rect) = pile(&mut app, codex_sim::Cell::Sand, 10);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-300., top + 60., 2.),
+        ));
+        run(&mut app, 90);
+        app.world_mut()
+            .resource_mut::<crate::SimGrid>()
+            .0
+            .fill_rect(rect.0, rect.1, rect.2, rect.3, codex_sim::Cell::Empty);
+        run(&mut app, 90);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            (at.y - (FLOOR_TOP + BONE_REST_LIFT)).abs() < 4.,
+            "y = {}",
+            at.y
+        );
+    }
+
+    /// A un costado del montón no hay nada que lo sostenga: cae al piso.
+    #[test]
+    fn a_bone_beside_a_sand_pile_falls_to_the_floor() {
+        let (mut app, _) = with_skeleton(400.);
+        pile(&mut app, codex_sim::Cell::Sand, 10);
+        app.world_mut().spawn((
+            RoomObject,
+            LooseBone::default(),
+            Transform::from_xyz(-200., FLOOR_TOP + 120., 2.),
+        ));
+        run(&mut app, 90);
+        let at = loose_bone_at(&mut app);
+        assert!(
+            (at.y - (FLOOR_TOP + BONE_REST_LIFT)).abs() < 4.,
             "y = {}",
             at.y
         );
