@@ -6,6 +6,9 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ## [Sin publicar]
 
+### Corregido
+- **El hueso suelto del Esqueleto ya no atraviesa la arena** (K-06): se apoya en la superficie de un montón de arena o ceniza, sube a la superficie si quedó metido y, si se va la arena que lo sostenía, vuelve a caer; también cae rápido sin clavarse.
+
 ## [0.34.0] - 2027-01-01
 
 ### Añadido
@@ -13,7 +16,7 @@ Mientras el juego esté en prototipo la versión es `0.x`: `v1.0.0` queda para e
 
 ### Documentación
 - **Los huesos del Esqueleto no son infinitos** ([I-69](docs/07-audit/ideas.md#i-69)): idea de que, al desarmarse, sus huesos vuelvan al montón rodando o saltando (y se esfumen si algo los bloquea), y de que a futuro se puedan agarrar, tirar o moler en polvo de hueso. Anotada sin decidir.
-- **El hueso suelto atraviesa la arena** ([K-06](docs/06-production/known-issues.md#k-06)): problema conocido anotado, con su causa probable y cómo arreglarlo.
+- **El hueso suelto atraviesa la arena** (K-06, arreglado después): problema conocido anotado, con su causa probable y cómo arreglarlo.
 
 ## [0.33.0] - 2027-01-01
 
